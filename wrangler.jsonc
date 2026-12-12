@@ -1,0 +1,12 @@
+{
+  // Worker name shown in the Cloudflare Dashboard
+  "name": "anchor-pinger",
+  // Entry point file in your repository
+  "main": "worker.js",
+  // Date-based Workers runtime compatibility version
+  "compatibility_date": "2026-12-12",
+  // Runs worker.js every 15 minutes via the scheduled() handler
+  "triggers": {
+    "crons": ["*/15 * * * *"]
+  }
+}
