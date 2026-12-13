@@ -15,7 +15,7 @@
     {
       "binding": "DB",
       "database_name": "anchor-db",
-      "database_id": "REPLACE_WITH_YOUR_D1_DATABASE_ID"
+      "database_id": "868b7911-0a21-43d1-b7f7-9ef8da17a4cd"
     }
   ]
 }
