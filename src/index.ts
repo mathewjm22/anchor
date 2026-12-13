@@ -25,10 +25,7 @@ interface EntryPayload {
 
 interface RealityCheckResponse {
   distortions: string[];
-  emergencyCheck: string;
-  distortionCallout: string;
-  groundedNextStep: string;
-  positivePerspective: string;
+  reflection: string;
   crisisAlert?: boolean;
   source: 'gemini' | 'fallback';
 }
@@ -235,19 +232,11 @@ function buildDeterministicFallback(
 
   return {
     distortions: highSuds ? ['Emotional Reasoning', 'Catastrophizing'] : ['Balanced Appraisal'],
-    emergencyCheck: crisisAlert
-      ? 'If you are in immediate danger or having thoughts of self-harm, call or text 988 (US) or contact local emergency services right now. You do not have to carry this alone.'
-      : highSuds
-      ? 'Your nervous system is signaling high urgency, but emotional intensity does not equal an immediate real-world emergency.'
-      : 'No immediate emergency is indicated; this looks like a manageable moment of stress or reflection.',
-    distortionCallout: isQuarantine
-      ? 'When activation is high, drafts often slip into mind-reading, preemptive retreat, or over-explaining to force certainty.'
-      : 'Notice whether your mind is treating a painful feeling or an unanswered question as a confirmed worst-case fact.',
-    groundedNextStep: isQuarantine
-      ? 'Keep this draft quarantined for at least 20–60 minutes. Step away from your phone, drink a glass of water, and take five slow exhales before deciding whether to revisit it.'
-      : 'Take two minutes to drop your shoulders, name three physical objects in the room, and pick one small, concrete task for the next 15 minutes.',
-    positivePerspective:
-      'Pausing to log this instead of reacting on autopilot is a real regulation win. Steady ground returns faster when you give your nervous system room to settle.',
+    reflection: crisisAlert
+      ? 'If you are in immediate danger or having thoughts of self-harm, please call or text 988 (US) or reach out to local emergency services right now—you do not have to carry this alone.'
+      : isQuarantine
+      ? 'When you feel the urge to send a reactive message, it is usually a protective part of you trying to force certainty or relieve discomfort fast. Pausing to put this draft in quarantine is not weakness—it is self-mastery in action. Give this draft 20 to 60 minutes to sit while your nervous system settles, and let your calmer future self decide what actually needs to be said.'
+      : 'What you are feeling right now is a signal, not a verdict. Often the heaviest moments are simply an old protective pattern trying to keep you safe in a familiar way, even when you are ready to outgrow it. You do not have to solve the whole story tonight—just take one small, steady microshift over the next 15 minutes and let yourself meet this moment without fighting it.',
     crisisAlert,
     source: 'fallback',
   };
@@ -265,20 +254,23 @@ async function runRealityCheckWithFallback(
 
   const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`;
 
-  const systemInstruction = `You are Anchor, a warm, clinically grounded CBT and ACT companion.
-Help the user regulate acute emotional activation, spot cognitive distortions without lecturing or shaming, and re-anchor in reality.
-Be concise, concrete, empathetic, and medically sound. Do NOT diagnose.
-If the entry mentions self-harm or immediate danger, prioritize directing the user to 988 or emergency services in emergencyCheck.
-Identify 1 to 3 Beck/Burns distortions from: Catastrophizing, Mind Reading, Emotional Reasoning, All-or-Nothing Thinking, Discounting the Positive, Should Statements, Personalization, Fortune Telling, Overgeneralization, Labeling. If grounded, return ["Balanced Appraisal"].
-Watch for preemptive retreat, mind-reading silence, or courtroom-style over-explaining in text drafts.`;
+  const systemInstruction = `You are Anchor, a deeply grounded, compassionate companion written in the voice and philosophy of "The Mountain Is You" by Brianna Wiest.
+Write ONE cohesive, natural, human paragraph (4–6 sentences). Do NOT use numbered lists, section headers, or robotic clinical disclaimers like "No immediate risk of self-harm detected."
+Weave these principles naturally into your prose:
+- Self-sabotage and painful reactions are protective coping mechanisms trying to meet an unmet need for safety, familiarity, or connection—never a character flaw.
+- Triggers and heavy emotions are information, not emergencies or permanent truths.
+- Real change comes from one small, honest microshift—responding from your grounded future self rather than reacting from old pain.
+If mode is quarantine, naturally encourage letting the draft sit for 20–60 minutes before deciding whether to send it.
+If the entry mentions self-harm or immediate danger, gently prioritize directing the user to call or text 988 or emergency services.
+Also identify 1 to 3 Beck/Burns distortions for the background chart (from: Catastrophizing, Mind Reading, Emotional Reasoning, All-or-Nothing Thinking, Discounting the Positive, Should Statements, Personalization, Fortune Telling, Overgeneralization, Labeling, or Balanced Appraisal).`;
 
   const userPrompt = `Mode: ${
     entryData.mode === 'quarantine'
       ? 'QUARANTINED TEXT DRAFT (user paused before sending a reactive message)'
       : 'THOUGHT CHECK-IN'
   }
-Self-Reported Affect: ${entryData.moodLabel} (Mood: ${entryData.mood}/10, SUDS: ${entryData.suds}/100)
-Situational Triggers: ${
+Affect: ${entryData.moodLabel} (Mood: ${entryData.mood}/10, SUDS: ${entryData.suds}/100)
+Triggers: ${
     entryData.triggers && entryData.triggers.length > 0
       ? entryData.triggers.join(', ')
       : 'None specified'
@@ -288,11 +280,7 @@ User Entry:
 ${entryData.text || ''}
 """
 
-Return a structured 4-part clinical reflection:
-1. emergencyCheck: Separate true actionable emergencies from acute nervous-system alarm.
-2. distortionCallout: Name active distortions and loops warmly without lecturing.
-3. groundedNextStep: One concrete, low-friction behavioral or ACT defusion action for the next 15 minutes (if mode is quarantine, explicitly advise keeping the draft quarantined for 20–60 minutes).
-4. positivePerspective: Highlight concrete strengths/wins shown right now and realistic things to look forward to.`;
+Respond with a single, warm, insightful paragraph in "reflection" and the 1–3 background tags in "distortions".`;
 
   const payload = {
     contents: [{ parts: [{ text: userPrompt }] }],
@@ -303,18 +291,9 @@ Return a structured 4-part clinical reflection:
         type: 'OBJECT',
         properties: {
           distortions: { type: 'ARRAY', items: { type: 'STRING' } },
-          emergencyCheck: { type: 'STRING' },
-          distortionCallout: { type: 'STRING' },
-          groundedNextStep: { type: 'STRING' },
-          positivePerspective: { type: 'STRING' },
+          reflection: { type: 'STRING' },
         },
-        required: [
-          'distortions',
-          'emergencyCheck',
-          'distortionCallout',
-          'groundedNextStep',
-          'positivePerspective',
-        ],
+        required: ['distortions', 'reflection'],
       },
     },
   };
@@ -330,15 +309,11 @@ Return a structured 4-part clinical reflection:
       signal: AbortSignal.timeout(15000),
     });
 
-    if (!res.ok) {
-      return buildDeterministicFallback(entryData, crisisAlert);
-    }
+    if (!res.ok) return buildDeterministicFallback(entryData, crisisAlert);
 
     const data = (await res.json()) as any;
     const rawJson = data?.candidates?.[0]?.content?.parts?.[0]?.text;
-    if (!rawJson) {
-      return buildDeterministicFallback(entryData, crisisAlert);
-    }
+    if (!rawJson) return buildDeterministicFallback(entryData, crisisAlert);
 
     const parsed = JSON.parse(rawJson);
     return {
