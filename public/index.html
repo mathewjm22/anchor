@@ -1,0 +1,1336 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="theme-color" content="#1B3022" />
+  <title>Anchor — CBT · ACT Companion</title>
+  <link rel="manifest" href="/manifest.webmanifest" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;0,6..72,600;1,6..72,400&display=swap" rel="stylesheet" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', 'sans-serif'],
+            serif: ['Newsreader', 'Georgia', 'serif'],
+          },
+          colors: {
+            forest: '#1B3022',
+            moss: '#3A5A40',
+            sage: '#588157',
+            softsage: '#A3B18A',
+            mist: '#F4F6F3',
+            ink: '#1F2421',
+            terracotta: '#B55D4C',
+            amberq: '#C88A3B',
+          },
+        },
+      },
+    };
+  </script>
+  <style>
+    body {
+      background-color: #F4F6F3;
+      color: #1F2421;
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+      margin: 0;
+    }
+    .font-serif { font-family: 'Newsreader', Georgia, serif; }
+    .breath-ring-progress {
+      transform: rotate(-90deg);
+      transform-origin: 50% 50%;
+      transition: stroke-dashoffset 1s linear;
+    }
+    .breath-orb {
+      transition: transform 4s cubic-bezier(0.4, 0, 0.2, 1), background-color 1s ease;
+      will-change: transform;
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .breath-orb { transition: opacity 1s ease; }
+    }
+    @media print {
+      .no-print { display: none !important; }
+      body { background: #FFFFFF !important; }
+      .print-flat { box-shadow: none !important; border: 1px solid #D1D5DB !important; }
+    }
+  </style>
+</head>
+<body class="min-h-screen bg-[#F4F6F3] text-[#1F2421] antialiased">
+  <div class="mx-auto max-w-[760px] px-4 pb-16 pt-4">
+
+    <!-- Top Header -->
+    <header class="no-print mb-5 rounded-2xl border border-[#A3B18A]/50 bg-white p-4 shadow-sm">
+      <div class="flex flex-wrap items-center justify-between gap-3">
+        <div class="flex items-center gap-2.5">
+          <h1 class="font-serif text-2xl font-semibold tracking-tight text-[#1B3022]">Anchor</h1>
+          <span class="rounded-full bg-[#F4F6F3] px-2.5 py-0.5 text-[11px] font-semibold tracking-wide text-[#3A5A40] border border-[#A3B18A]/60">
+            CBT · ACT
+          </span>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-2">
+          <button
+            type="button"
+            data-open-breath
+            class="inline-flex items-center gap-1.5 rounded-full border border-[#A3B18A] bg-[#F4F6F3] px-3 py-1.5 text-xs font-medium text-[#1B3022] transition hover:bg-[#E5EBE2]"
+          >
+            <span aria-hidden="true">🌿</span>
+            <span>Breathe</span>
+          </button>
+          <button
+            id="btn-token-modal"
+            type="button"
+            title="Set Cloud Sync Passphrase"
+            class="rounded-full border border-[#A3B18A]/70 bg-white px-2.5 py-1.5 text-xs font-medium text-[#1B3022] transition hover:bg-[#F4F6F3]"
+          >
+            🔑
+          </button>
+          <button
+            id="btn-sync-now"
+            type="button"
+            class="rounded-full bg-[#1B3022] px-3 py-1.5 text-xs font-medium text-white transition hover:bg-[#3A5A40]"
+          >
+            Sync Now
+          </button>
+          <button
+            id="btn-export-json"
+            type="button"
+            class="rounded-full border border-[#A3B18A]/70 bg-white px-2.5 py-1.5 text-xs font-medium text-[#1B3022] transition hover:bg-[#F4F6F3]"
+          >
+            Export
+          </button>
+          <label class="cursor-pointer rounded-full border border-[#A3B18A]/70 bg-white px-2.5 py-1.5 text-xs font-medium text-[#1B3022] transition hover:bg-[#F4F6F3]">
+            Import
+            <input id="input-import-json" type="file" accept="application/json" class="hidden" />
+          </label>
+        </div>
+      </div>
+
+      <p id="sync-status" class="mt-2 text-xs text-[#3A5A40]">
+        Local cache ready · Tap 🔑 to connect Cloudflare D1
+      </p>
+    </header>
+
+    <!-- Primary Navigation Tabs -->
+    <nav class="no-print mb-6 grid grid-cols-3 gap-2 rounded-2xl border border-[#A3B18A]/50 bg-white p-1.5 shadow-sm">
+      <button data-tab="checkin" class="tab-btn rounded-xl bg-[#1B3022] py-2 text-xs font-semibold text-white transition">
+        Check-In
+      </button>
+      <button data-tab="calendar" class="tab-btn rounded-xl py-2 text-xs font-semibold text-[#1B3022] transition hover:bg-[#F4F6F3]">
+        CBT Calendar
+      </button>
+      <button data-tab="brief" class="tab-btn rounded-xl py-2 text-xs font-semibold text-[#1B3022] transition hover:bg-[#F4F6F3]">
+        Session Brief
+      </button>
+    </nav>
+
+    <!-- ================= TAB 1: CHECK-IN ================= -->
+    <main id="tab-checkin" class="space-y-5">
+      <section class="rounded-2xl border border-[#A3B18A]/50 bg-white p-5 shadow-sm">
+        <!-- Mode Toggle -->
+        <div class="mb-4 grid grid-cols-2 gap-2 rounded-xl bg-[#F4F6F3] p-1">
+          <button id="mode-thought" type="button" class="rounded-lg bg-[#1B3022] py-2 text-xs font-semibold text-white transition">
+            Thought Check-In
+          </button>
+          <button id="mode-quarantine" type="button" class="rounded-lg py-2 text-xs font-semibold text-[#1B3022] transition hover:bg-white/60">
+            🛡️ Quarantine Text Draft
+          </button>
+        </div>
+
+        <!-- Quarantine Vault Banner -->
+        <div id="quarantine-banner" class="mb-4 hidden rounded-xl border border-[#C88A3B]/50 bg-[#C88A3B]/10 p-3.5 text-xs text-[#7A4E15]">
+          <p class="font-semibold">🛡️ 20-Minute Quarantine Vault Active</p>
+          <p class="mt-1 leading-relaxed">
+            Paste or write the message you feel urged to send here instead. Let it sit for at least 20–60 minutes while your nervous system settles.
+          </p>
+        </div>
+
+        <!-- 5-Face Mood & SUDS Selector -->
+        <div class="mb-4">
+          <div class="mb-2 flex items-center justify-between">
+            <label class="text-xs font-semibold uppercase tracking-wider text-[#3A5A40]">Affect &amp; SUDS Distress</label>
+            <span id="selected-mood-readout" class="text-xs font-medium text-[#1B3022]">🌫️ Flat / Guarded · Mood 6.0 · SUDS 45</span>
+          </div>
+          <div id="mood-grid" class="grid grid-cols-5 gap-2"></div>
+
+          <!-- Inline Box Breathing CTA -->
+          <button
+            id="checkin-breath-cta"
+            type="button"
+            data-open-breath
+            class="mt-3 flex w-full items-center justify-between rounded-xl border border-[#A3B18A]/70 bg-[#F4F6F3] px-4 py-2.5 text-left text-xs font-medium text-[#1B3022] transition hover:bg-[#E5EBE2]"
+          >
+            <span id="checkin-breath-cta-text">🌿 Pause for 60-second Box Breathing before writing</span>
+            <span class="text-[#3A5A40]">Open →</span>
+          </button>
+        </div>
+
+        <!-- Situational Triggers -->
+        <div class="mb-4">
+          <label class="mb-2 block text-xs font-semibold uppercase tracking-wider text-[#3A5A40]">Situational Triggers</label>
+          <div id="trigger-pills" class="flex flex-wrap gap-2"></div>
+          <div class="mt-2 flex gap-2">
+            <input
+              id="custom-trigger-input"
+              type="text"
+              placeholder="+ Custom trigger..."
+              class="w-full rounded-xl border border-[#A3B18A]/60 bg-[#F4F6F3] px-3 py-1.5 text-xs text-[#1F2421] focus:border-[#3A5A40] focus:bg-white focus:outline-none"
+            />
+            <button
+              id="btn-add-trigger"
+              type="button"
+              class="rounded-xl border border-[#A3B18A] bg-white px-3 py-1.5 text-xs font-medium text-[#1B3022] hover:bg-[#F4F6F3]"
+            >
+              Add
+            </button>
+          </div>
+        </div>
+
+        <!-- Clean-Slate Textarea -->
+        <div class="mb-4">
+          <label id="entry-label" for="entry-text" class="mb-2 block text-xs font-semibold uppercase tracking-wider text-[#3A5A40]">
+            What's running through your mind?
+          </label>
+          <div class="relative">
+            <textarea
+              id="entry-text"
+              rows="5"
+              autocomplete="off"
+              autocorrect="on"
+              placeholder="Write freely without editing. Anchor will help you separate urgency from reality…"
+              class="w-full rounded-2xl border border-[#A3B18A]/70 bg-[#F4F6F3] p-4 pr-10 text-sm leading-relaxed text-[#1F2421] focus:border-[#3A5A40] focus:bg-white focus:outline-none"
+            ></textarea>
+            <button
+              id="btn-clear-text"
+              type="button"
+              aria-label="Clear text"
+              class="absolute right-3 top-3 flex h-7 w-7 items-center justify-center rounded-full bg-white text-sm font-semibold text-[#1B3022] shadow-sm border border-[#A3B18A]/50 hover:bg-[#E5EBE2]"
+            >
+              ×
+            </button>
+          </div>
+        </div>
+
+        <button
+          id="btn-submit-entry"
+          type="button"
+          class="w-full rounded-xl bg-[#1B3022] py-3 text-sm font-semibold text-white shadow-sm transition hover:bg-[#3A5A40] disabled:opacity-50"
+        >
+          Run Reality Check &amp; Save
+        </button>
+      </section>
+
+      <!-- 4-Part Structured Feedback Card -->
+      <section id="feedback-card" class="hidden rounded-2xl border border-[#A3B18A]/60 bg-white p-5 shadow-sm">
+        <div id="crisis-banner" class="mb-4 hidden rounded-xl border border-[#B55D4C] bg-[#B55D4C]/10 p-4 text-xs text-[#7F2D1E]">
+          <p class="font-bold">Immediate Support Available</p>
+          <p class="mt-1 leading-relaxed">
+            If you are in immediate danger or having thoughts of self-harm, call or text <strong>988</strong> (US Suicide &amp; Crisis Lifeline) or contact local emergency services right now.
+          </p>
+        </div>
+
+        <div class="mb-3 flex flex-wrap items-center justify-between gap-2">
+          <h2 class="font-serif text-xl text-[#1B3022]">Grounded Reflection</h2>
+          <span id="feedback-source-badge" class="rounded-full bg-[#F4F6F3] px-2.5 py-0.5 text-[11px] font-medium text-[#3A5A40]"></span>
+        </div>
+
+        <div id="feedback-distortions" class="mb-4 flex flex-wrap gap-1.5"></div>
+
+        <div class="space-y-3 text-sm leading-relaxed">
+          <div class="rounded-xl bg-[#F4F6F3] p-3.5">
+            <p class="text-[11px] font-semibold uppercase tracking-wider text-[#3A5A40]">1. Emergency vs. Emotional Panic Check</p>
+            <p id="fb-emergency" class="mt-1 text-[#1F2421]"></p>
+          </div>
+          <div class="rounded-xl bg-[#F4F6F3] p-3.5">
+            <p class="text-[11px] font-semibold uppercase tracking-wider text-[#3A5A40]">2. Cognitive Pattern &amp; Distortion Call-Out</p>
+            <p id="fb-distortion" class="mt-1 text-[#1F2421]"></p>
+          </div>
+          <div class="rounded-xl bg-[#F4F6F3] p-3.5">
+            <p class="text-[11px] font-semibold uppercase tracking-wider text-[#3A5A40]">3. Grounded Next Step (Next 15 Minutes)</p>
+            <p id="fb-nextstep" class="mt-1 text-[#1F2421]"></p>
+          </div>
+          <div class="rounded-xl bg-[#F4F6F3] p-3.5">
+            <p class="text-[11px] font-semibold uppercase tracking-wider text-[#3A5A40]">4. What's Good &amp; Worth Looking Forward To</p>
+            <p id="fb-positive" class="mt-1 text-[#1F2421]"></p>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <!-- ================= TAB 2: CBT CALENDAR ================= -->
+    <main id="tab-calendar" class="hidden space-y-5">
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <h2 class="font-serif text-xl text-[#1B3022]">Longitudinal Recovery View</h2>
+        <button
+          id="btn-toggle-sample"
+          type="button"
+          class="rounded-full border border-[#A3B18A] bg-white px-3 py-1.5 text-xs font-medium text-[#1B3022] hover:bg-[#F4F6F3]"
+        >
+          Preview 21-Day Sample
+        </button>
+      </div>
+
+      <!-- 7-Day Recovery Trajectory Banner -->
+      <section id="trajectory-banner" class="rounded-2xl border border-[#A3B18A]/50 bg-white p-4 shadow-sm"></section>
+
+      <!-- 21-Day Inline SVG Chart -->
+      <section class="rounded-2xl border border-[#A3B18A]/50 bg-white p-4 shadow-sm">
+        <div class="mb-2 flex items-center justify-between">
+          <h3 class="text-xs font-semibold uppercase tracking-wider text-[#3A5A40]">21-Day Mood &amp; SUDS Trend</h3>
+          <span class="text-[11px] text-[#1F2421]/60">Line: Mood (0–10) · Bars: SUDS (0–100)</span>
+        </div>
+        <div id="svg-chart-container" class="w-full overflow-x-auto"></div>
+      </section>
+
+      <!-- Monthly Heatmap Calendar -->
+      <section class="rounded-2xl border border-[#A3B18A]/50 bg-white p-4 shadow-sm">
+        <div class="mb-3 flex items-center justify-between">
+          <button id="cal-prev" type="button" class="rounded-lg border border-[#A3B18A]/60 px-2.5 py-1 text-xs font-medium text-[#1B3022] hover:bg-[#F4F6F3]">← Prev</button>
+          <h3 id="cal-month-label" class="font-serif text-lg font-medium text-[#1B3022]"></h3>
+          <button id="cal-next" type="button" class="rounded-lg border border-[#A3B18A]/60 px-2.5 py-1 text-xs font-medium text-[#1B3022] hover:bg-[#F4F6F3]">Next →</button>
+        </div>
+        <div class="mb-1 grid grid-cols-7 text-center text-[11px] font-semibold text-[#3A5A40]">
+          <span>Sun</span><span>Mon</span><span>Tue</span><span>Wed</span><span>Thu</span><span>Fri</span><span>Sat</span>
+        </div>
+        <div id="cal-grid" class="grid grid-cols-7 gap-1.5"></div>
+        <div id="day-detail-drawer" class="mt-4 hidden rounded-xl border border-[#A3B18A]/60 bg-[#F4F6F3] p-4"></div>
+      </section>
+
+      <!-- Beck/Burns Distortion Frequency -->
+      <section class="rounded-2xl border border-[#A3B18A]/50 bg-white p-4 shadow-sm">
+        <h3 class="mb-3 text-xs font-semibold uppercase tracking-wider text-[#3A5A40]">30-Day Cognitive Distortion Frequency</h3>
+        <div id="distortion-bars" class="space-y-2.5"></div>
+      </section>
+    </main>
+
+    <!-- ================= TAB 3: SESSION BRIEF ================= -->
+    <main id="tab-brief" class="hidden space-y-5">
+      <div class="no-print flex flex-wrap items-center justify-between gap-2">
+        <div class="flex gap-1.5">
+          <button data-range="14" class="range-btn rounded-full bg-[#1B3022] px-3 py-1.5 text-xs font-medium text-white">14 Days</button>
+          <button data-range="30" class="range-btn rounded-full border border-[#A3B18A] bg-white px-3 py-1.5 text-xs font-medium text-[#1B3022]">30 Days</button>
+          <button data-range="90" class="range-btn rounded-full border border-[#A3B18A] bg-white px-3 py-1.5 text-xs font-medium text-[#1B3022]">90 Days</button>
+        </div>
+        <div class="flex gap-2">
+          <button id="btn-copy-brief" type="button" class="rounded-full border border-[#A3B18A] bg-white px-3 py-1.5 text-xs font-medium text-[#1B3022] hover:bg-[#F4F6F3]">Copy Summary</button>
+          <button id="btn-print-brief" type="button" class="rounded-full bg-[#1B3022] px-3 py-1.5 text-xs font-medium text-white hover:bg-[#3A5A40]">Print / Save PDF</button>
+        </div>
+      </div>
+
+      <!-- Clinician Summary Card -->
+      <section id="clinician-summary" class="print-flat rounded-2xl border border-[#A3B18A]/50 bg-white p-5 shadow-sm"></section>
+
+      <!-- Searchable Archive -->
+      <section class="no-print rounded-2xl border border-[#A3B18A]/50 bg-white p-5 shadow-sm">
+        <div class="mb-3 flex flex-wrap items-center justify-between gap-2">
+          <h3 class="font-serif text-lg text-[#1B3022]">Searchable Archive</h3>
+          <select id="archive-filter" class="rounded-lg border border-[#A3B18A]/70 bg-[#F4F6F3] px-2.5 py-1 text-xs text-[#1B3022]">
+            <option value="all">All Entries</option>
+            <option value="thought">Check-Ins Only</option>
+            <option value="quarantine">🛡️ Quarantined Drafts</option>
+          </select>
+        </div>
+        <input
+          id="archive-search"
+          type="text"
+          placeholder="Search entries, triggers, or distortions…"
+          class="mb-4 w-full rounded-xl border border-[#A3B18A]/60 bg-[#F4F6F3] px-3.5 py-2 text-xs text-[#1F2421] focus:border-[#3A5A40] focus:bg-white focus:outline-none"
+        />
+        <div id="archive-list" class="space-y-3"></div>
+      </section>
+    </main>
+  </div>
+
+  <!-- ================= PASSPHRASE MODAL ================= -->
+  <div id="token-modal" class="no-print fixed inset-0 z-50 hidden items-center justify-center bg-[#1F2421]/55 p-4 backdrop-blur-sm">
+    <div class="w-full max-w-sm rounded-2xl border border-[#A3B18A]/60 bg-white p-5 shadow-xl">
+      <h2 class="font-serif text-xl text-[#1B3022]">Cloudflare D1 Passphrase</h2>
+      <p class="mt-1 text-xs text-[#1F2421]/70">
+        Enter your private <code>ANCHOR_ACCESS_TOKEN</code> to sync across devices.
+      </p>
+      <input
+        id="token-input"
+        type="password"
+        placeholder="Enter passphrase…"
+        class="mt-3 w-full rounded-xl border border-[#A3B18A]/70 bg-[#F4F6F3] px-3.5 py-2.5 text-sm focus:border-[#3A5A40] focus:bg-white focus:outline-none"
+      />
+      <div class="mt-4 flex justify-end gap-2">
+        <button id="token-cancel" type="button" class="rounded-xl border border-[#A3B18A] px-3.5 py-2 text-xs font-medium text-[#1B3022]">Cancel</button>
+        <button id="token-save" type="button" class="rounded-xl bg-[#1B3022] px-4 py-2 text-xs font-semibold text-white">Save &amp; Sync</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ================= GLOBAL BOX BREATHING MODAL ================= -->
+  <div
+    id="breath-modal"
+    role="dialog"
+    aria-modal="true"
+    aria-labelledby="breath-modal-title"
+    class="no-print fixed inset-0 z-50 hidden items-center justify-center bg-[#1F2421]/55 p-4 backdrop-blur-sm"
+  >
+    <div class="relative w-full max-w-md rounded-2xl border border-[#A3B18A]/60 bg-white p-6 shadow-xl">
+      <button
+        id="breath-close-btn"
+        type="button"
+        aria-label="Close breathing exercise"
+        class="absolute right-4 top-4 flex h-8 w-8 items-center justify-center rounded-full bg-[#F4F6F3] text-lg leading-none text-[#1B3022] transition hover:bg-[#E5EBE2]"
+      >
+        ×
+      </button>
+
+      <div class="pr-8">
+        <p class="text-xs font-semibold uppercase tracking-wider text-[#588157]">Somatic Reset</p>
+        <h2 id="breath-modal-title" class="font-serif text-xl text-[#1B3022]">
+          Box Breathing (4 · 4 · 4 · 4)
+        </h2>
+      </div>
+
+      <div class="mt-2">
+        <span id="breath-cycle-badge" class="inline-block rounded-full bg-[#F4F6F3] px-3 py-1 text-xs font-medium text-[#3A5A40]">
+          0 / 4 cycles
+        </span>
+      </div>
+
+      <div class="my-6 flex flex-col items-center justify-center">
+        <div class="relative flex h-44 w-44 items-center justify-center">
+          <svg class="absolute inset-0 h-full w-full" viewBox="0 0 120 120" aria-hidden="true">
+            <circle cx="60" cy="60" r="54" fill="none" stroke="#E5EBE2" stroke-width="4" />
+            <circle
+              id="breath-progress"
+              class="breath-ring-progress"
+              cx="60" cy="60" r="54"
+              fill="none"
+              stroke="#3A5A40"
+              stroke-width="4"
+              stroke-linecap="round"
+              stroke-dasharray="339.292"
+              stroke-dashoffset="339.292"
+            />
+          </svg>
+          <div class="absolute h-28 w-28 rounded-full bg-[#A3B18A]/20"></div>
+          <div
+            id="breath-orb"
+            class="breath-orb flex h-24 w-24 flex-col items-center justify-center rounded-full bg-[#3A5A40] text-white shadow-md"
+            style="transform: scale(0.75);"
+          >
+            <span id="breath-phase" class="text-xs font-medium uppercase tracking-wide opacity-90">Ready</span>
+            <span id="breath-count" class="text-2xl font-semibold tabular-nums">4</span>
+          </div>
+        </div>
+        <p id="breath-cue" class="mt-3 text-center text-sm text-[#1F2421]/75" aria-live="polite">
+          Four slow cycles (~1 minute) to downshift your nervous system.
+        </p>
+      </div>
+
+      <div class="flex items-center justify-center gap-3">
+        <button id="breath-toggle-btn" type="button" class="rounded-xl bg-[#1B3022] px-5 py-2.5 text-sm font-medium text-white transition hover:bg-[#3A5A40]">
+          Start Breathing
+        </button>
+        <button id="breath-reset-btn" type="button" class="rounded-xl border border-[#A3B18A] bg-[#F4F6F3] px-4 py-2.5 text-sm font-medium text-[#1B3022] transition hover:bg-[#E5EBE2]">
+          Reset
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    (() => {
+      const STORAGE_KEY = 'anchor_entries_v1';
+      const TOKEN_KEY = 'anchor_access_token_v1';
+
+      const MOODS = [
+        { id: 1, emoji: '🌊', label: 'Spiraling / Overwhelmed', mood: 2.0, suds: 85 },
+        { id: 2, emoji: '🌧️', label: 'Struggling / Tense', mood: 4.0, suds: 65 },
+        { id: 3, emoji: '🌫️', label: 'Flat / Guarded', mood: 6.0, suds: 45 },
+        { id: 4, emoji: '🌿', label: 'Steady / Grounded', mood: 8.0, suds: 25 },
+        { id: 5, emoji: '🌲', label: 'Calm / Clear', mood: 9.5, suds: 10 },
+      ];
+
+      const DEFAULT_TRIGGERS = [
+        'Empty-house evening',
+        'Custody / handoff logistics',
+        'Post-therapy processing',
+        'Work / precepting load',
+        'Sleep debt',
+        'Unanswered message',
+      ];
+
+      let state = {
+        mode: 'thought',
+        selectedMood: MOODS[2],
+        selectedTriggers: new Set(),
+        customTriggers: [],
+        entries: loadLocalEntries(),
+        showSample: false,
+        sampleEntries: [],
+        calDate: new Date(),
+        briefRangeDays: 14,
+      };
+
+      function getLocalDateStr(d = new Date()) {
+        const y = d.getFullYear();
+        const m = String(d.getMonth() + 1).padStart(2, '0');
+        const day = String(d.getDate()).padStart(2, '0');
+        return `${y}-${m}-${day}`;
+      }
+
+      function loadLocalEntries() {
+        try {
+          const parsed = JSON.parse(localStorage.getItem(STORAGE_KEY) || '[]');
+          return Array.isArray(parsed) ? parsed.filter((e) => !e.isSample) : [];
+        } catch {
+          return [];
+        }
+      }
+
+      function saveLocalEntries() {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state.entries.filter((e) => !e.isSample)));
+      }
+
+      function getToken() {
+        return localStorage.getItem(TOKEN_KEY) || '';
+      }
+
+      function getActiveEntries(includeSample = false) {
+        return includeSample && state.showSample
+          ? [...state.entries, ...state.sampleEntries].sort((a, b) => b.timestamp.localeCompare(a.timestamp))
+          : [...state.entries].sort((a, b) => b.timestamp.localeCompare(a.timestamp));
+      }
+
+      function escapeHtml(str) {
+        return String(str || '')
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;');
+      }
+
+      function setSyncStatus(text) {
+        document.getElementById('sync-status').textContent = text;
+      }
+
+      async function apiFetch(path, options = {}) {
+        const token = getToken();
+        const headers = { 'Content-Type': 'application/json', ...(options.headers || {}) };
+        if (token) headers['X-Anchor-Token'] = token;
+        return fetch(path, { ...options, headers });
+      }
+
+      async function syncWithD1() {
+        if (!getToken()) {
+          setSyncStatus(`Local cache (${state.entries.length} records) · Tap 🔑 to connect Cloudflare D1`);
+          return;
+        }
+        setSyncStatus('Syncing with Cloudflare D1…');
+        try {
+          const res = await apiFetch('/api/sync', {
+            method: 'POST',
+            body: JSON.stringify({ entries: state.entries.filter((e) => !e.isSample) }),
+          });
+          if (res.status === 401) {
+            setSyncStatus('Invalid passphrase (401) · Tap 🔑 to update');
+            return;
+          }
+          if (!res.ok) throw new Error(`HTTP ${res.status}`);
+          const data = await res.json();
+          if (Array.isArray(data.entries)) {
+            state.entries = data.entries;
+            saveLocalEntries();
+            renderCalendar();
+            renderBrief();
+          }
+          setSyncStatus(`Synced with Cloudflare D1 · ${state.entries.length} records`);
+        } catch {
+          setSyncStatus(`Offline / sync paused · ${state.entries.length} local records`);
+        }
+      }
+
+      // ---- Clean-slate reset on load & bfcache ----
+      function clearEntryInputs() {
+        const ta = document.getElementById('entry-text');
+        if (ta) ta.value = '';
+        state.selectedTriggers.clear();
+        renderTriggers();
+      }
+      window.addEventListener('DOMContentLoaded', clearEntryInputs);
+      window.addEventListener('pageshow', clearEntryInputs);
+
+      // ---- Mode Toggle ----
+      function setMode(mode) {
+        state.mode = mode;
+        const isQ = mode === 'quarantine';
+        document.getElementById('mode-thought').className = isQ
+          ? 'rounded-lg py-2 text-xs font-semibold text-[#1B3022] transition hover:bg-white/60'
+          : 'rounded-lg bg-[#1B3022] py-2 text-xs font-semibold text-white transition';
+        document.getElementById('mode-quarantine').className = isQ
+          ? 'rounded-lg bg-[#C88A3B] py-2 text-xs font-semibold text-white transition'
+          : 'rounded-lg py-2 text-xs font-semibold text-[#1B3022] transition hover:bg-white/60';
+        document.getElementById('quarantine-banner').classList.toggle('hidden', !isQ);
+        document.getElementById('entry-label').textContent = isQ
+          ? 'Quarantined Text Draft (kept private here, not sent)'
+          : "What's running through your mind?";
+        document.getElementById('entry-text').placeholder = isQ
+          ? 'Paste or type the reactive message you want to hold back…'
+          : 'Write freely without editing. Anchor will help you separate urgency from reality…';
+      }
+      document.getElementById('mode-thought').addEventListener('click', () => setMode('thought'));
+      document.getElementById('mode-quarantine').addEventListener('click', () => setMode('quarantine'));
+
+      // ---- Mood Selector ----
+      function renderMoods() {
+        const grid = document.getElementById('mood-grid');
+        grid.innerHTML = '';
+        MOODS.forEach((m) => {
+          const active = state.selectedMood.id === m.id;
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = `flex flex-col items-center rounded-xl border p-2 text-center transition ${
+            active
+              ? 'border-[#1B3022] bg-[#1B3022] text-white shadow-sm'
+              : 'border-[#A3B18A]/60 bg-[#F4F6F3] text-[#1B3022] hover:bg-[#E5EBE2]'
+          }`;
+          btn.innerHTML = `<span class="text-xl">${m.emoji}</span><span class="mt-1 text-[10px] font-medium leading-tight">${m.label.split(' / ')[0]}</span>`;
+          btn.addEventListener('click', () => {
+            state.selectedMood = m;
+            document.getElementById('selected-mood-readout').textContent =
+              `${m.emoji} ${m.label} · Mood ${m.mood.toFixed(1)} · SUDS ${m.suds}`;
+            renderMoods();
+            if (typeof window.updateBreathingPrompt === 'function') {
+              window.updateBreathingPrompt(m.suds);
+            }
+          });
+          grid.appendChild(btn);
+        });
+      }
+
+      // ---- Triggers ----
+      function renderTriggers() {
+        const container = document.getElementById('trigger-pills');
+        container.innerHTML = '';
+        [...DEFAULT_TRIGGERS, ...state.customTriggers].forEach((t) => {
+          const active = state.selectedTriggers.has(t);
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.textContent = t;
+          btn.className = `rounded-full border px-3 py-1 text-xs font-medium transition ${
+            active
+              ? 'border-[#3A5A40] bg-[#3A5A40] text-white'
+              : 'border-[#A3B18A]/70 bg-white text-[#1B3022] hover:bg-[#F4F6F3]'
+          }`;
+          btn.addEventListener('click', () => {
+            if (active) state.selectedTriggers.delete(t);
+            else state.selectedTriggers.add(t);
+            renderTriggers();
+          });
+          container.appendChild(btn);
+        });
+      }
+
+      document.getElementById('btn-add-trigger').addEventListener('click', () => {
+        const inp = document.getElementById('custom-trigger-input');
+        const val = inp.value.trim();
+        if (!val) return;
+        if (!DEFAULT_TRIGGERS.includes(val) && !state.customTriggers.includes(val)) {
+          state.customTriggers.push(val);
+        }
+        state.selectedTriggers.add(val);
+        inp.value = '';
+        renderTriggers();
+      });
+
+      document.getElementById('btn-clear-text').addEventListener('click', () => {
+        document.getElementById('entry-text').value = '';
+        document.getElementById('entry-text').focus();
+      });
+
+      // ---- Submit Check-In ----
+      document.getElementById('btn-submit-entry').addEventListener('click', async () => {
+        const ta = document.getElementById('entry-text');
+        const text = ta.value.trim();
+        if (!text) return;
+
+        const btn = document.getElementById('btn-submit-entry');
+        btn.disabled = true;
+        btn.textContent = 'Running Reality Check…';
+
+        const now = new Date();
+        const entry = {
+          id: `anc_${Date.now()}_${Math.random().toString(36).slice(2, 8)}`,
+          timestamp: now.toISOString(),
+          updatedAt: now.toISOString(),
+          dateStr: getLocalDateStr(now),
+          mode: state.mode,
+          moodId: state.selectedMood.id,
+          moodLabel: state.selectedMood.label,
+          mood: state.selectedMood.mood,
+          suds: state.selectedMood.suds,
+          triggers: Array.from(state.selectedTriggers),
+          text,
+          aiFeedback: null,
+        };
+
+        clearEntryInputs();
+
+        let feedback = null;
+        try {
+          const res = await apiFetch('/api/reality-check', {
+            method: 'POST',
+            body: JSON.stringify(entry),
+          });
+          if (res.ok) feedback = await res.json();
+        } catch {}
+
+        if (!feedback) {
+          feedback = {
+            distortions: entry.suds >= 65 ? ['Emotional Reasoning', 'Catastrophizing'] : ['Balanced Appraisal'],
+            emergencyCheck:
+              entry.suds >= 65
+                ? 'High nervous-system activation feels urgent, but emotional intensity does not equal a real-world emergency.'
+                : 'No immediate emergency indicated; this is a manageable moment to reflect.',
+            distortionCallout:
+              entry.mode === 'quarantine'
+                ? 'High-activation drafts often lean on mind-reading or over-explaining to relieve discomfort fast.'
+                : 'Notice if your mind is treating an uncomfortable feeling as proof of a worst-case outcome.',
+            groundedNextStep:
+              entry.mode === 'quarantine'
+                ? 'Keep this draft quarantined for at least 20–60 minutes. Step away from your phone and try one round of Box Breathing.'
+                : 'Take 60 seconds for Box Breathing, drink a glass of water, and choose one low-friction task for the next 15 minutes.',
+            positivePerspective:
+              'Pausing to check in instead of reacting on autopilot is a meaningful regulation win.',
+            crisisAlert: false,
+            source: 'local-fallback',
+          };
+        }
+
+        entry.aiFeedback = feedback;
+        state.entries.unshift(entry);
+        saveLocalEntries();
+        renderFeedbackCard(feedback);
+
+        if (getToken()) {
+          apiFetch('/api/entries', { method: 'POST', body: JSON.stringify(entry) })
+            .then(() => setSyncStatus(`Synced with Cloudflare D1 · ${state.entries.length} records`))
+            .catch(() => setSyncStatus(`Saved locally · ${state.entries.length} records`));
+        }
+
+        btn.disabled = false;
+        btn.textContent = 'Run Reality Check & Save';
+      });
+
+      function renderFeedbackCard(fb) {
+        const card = document.getElementById('feedback-card');
+        card.classList.remove('hidden');
+        document.getElementById('crisis-banner').classList.toggle('hidden', !fb.crisisAlert);
+        document.getElementById('feedback-source-badge').textContent =
+          fb.source === 'gemini' ? 'Gemini Clinical Reflection' : 'Grounded Fallback';
+
+        const distEl = document.getElementById('feedback-distortions');
+        distEl.innerHTML = (fb.distortions || [])
+          .map(
+            (d) =>
+              `<span class="rounded-full bg-[#3A5A40]/10 px-2.5 py-1 text-xs font-medium text-[#1B3022]">${escapeHtml(d)}</span>`
+          )
+          .join('');
+
+        document.getElementById('fb-emergency').textContent = fb.emergencyCheck || '';
+        document.getElementById('fb-distortion').textContent = fb.distortionCallout || '';
+        document.getElementById('fb-nextstep').textContent = fb.groundedNextStep || '';
+        document.getElementById('fb-positive').textContent = fb.positivePerspective || '';
+        card.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+      }
+
+      // ---- Sample Data Generator (Client-Only) ----
+      function buildSampleEntries() {
+        const items = [
+          { daysAgo: 20, moodIdx: 0, mode: 'quarantine', trig: ['Unanswered message'], dist: ['Mind Reading', 'Catastrophizing'], text: 'Drafted a long defensive text after 4 hours of silence.' },
+          { daysAgo: 18, moodIdx: 1, mode: 'thought', trig: ['Empty-house evening'], dist: ['Emotional Reasoning'], text: 'Quiet evening felt heavy and permanent.' },
+          { daysAgo: 16, moodIdx: 2, mode: 'thought', trig: ['Work / precepting load'], dist: ['Should Statements'], text: 'Felt behind on charting and assumed everyone noticed.' },
+          { daysAgo: 14, moodIdx: 1, mode: 'quarantine', trig: ['Custody / handoff logistics'], dist: ['Fortune Telling'], text: 'Paused before sending a sharp reply about pickup times.' },
+          { daysAgo: 12, moodIdx: 3, mode: 'thought', trig: ['Post-therapy processing'], dist: ['Balanced Appraisal'], text: 'Reflected on therapy takeaways without spiraling.' },
+          { daysAgo: 10, moodIdx: 2, mode: 'thought', trig: ['Sleep debt'], dist: ['All-or-Nothing Thinking'], text: 'Tired morning made the whole week feel doomed.' },
+          { daysAgo: 8, moodIdx: 3, mode: 'thought', trig: ['Work / precepting load'], dist: ['Balanced Appraisal'], text: 'Completed rounds calmly and asked for help early.' },
+          { daysAgo: 6, moodIdx: 2, mode: 'quarantine', trig: ['Unanswered message'], dist: ['Mind Reading'], text: 'Quarantined a follow-up text; went for a walk instead.' },
+          { daysAgo: 4, moodIdx: 3, mode: 'thought', trig: ['Empty-house evening'], dist: ['Balanced Appraisal'], text: 'Cooked dinner and called a friend.' },
+          { daysAgo: 2, moodIdx: 4, mode: 'thought', trig: ['Post-therapy processing'], dist: ['Balanced Appraisal'], text: 'Clear headed and steady after evening routine.' },
+        ];
+        return items.map((it, idx) => {
+          const d = new Date();
+          d.setDate(d.getDate() - it.daysAgo);
+          const m = MOODS[it.moodIdx];
+          return {
+            id: `sample_${idx}`,
+            timestamp: d.toISOString(),
+            dateStr: getLocalDateStr(d),
+            mode: it.mode,
+            moodId: m.id,
+            moodLabel: m.label,
+            mood: m.mood,
+            suds: m.suds,
+            triggers: it.trig,
+            text: it.text,
+            isSample: true,
+            aiFeedback: {
+              distortions: it.dist,
+              emergencyCheck: 'No acute emergency; nervous-system activation.',
+              distortionCallout: `Active pattern: ${it.dist.join(', ')}.`,
+              groundedNextStep: 'Pause 20 minutes and take four slow box breaths.',
+              positivePerspective: 'Logging and pausing builds lasting emotional agility.',
+              source: 'sample',
+            },
+          };
+        });
+      }
+
+      document.getElementById('btn-toggle-sample').addEventListener('click', () => {
+        state.showSample = !state.showSample;
+        if (state.showSample && state.sampleEntries.length === 0) {
+          state.sampleEntries = buildSampleEntries();
+        }
+        document.getElementById('btn-toggle-sample').textContent = state.showSample
+          ? 'Clear Sample Data'
+          : 'Preview 21-Day Sample';
+        renderCalendar();
+      });
+
+      // ---- Calendar Tab Rendering ----
+      function renderCalendar() {
+        const entries = getActiveEntries(true);
+        renderTrajectoryBanner(entries);
+        render21DaySvgChart(entries);
+        renderMonthlyHeatmap(entries);
+        renderDistortionBars(entries);
+      }
+
+      function renderTrajectoryBanner(entries) {
+        const now = new Date();
+        const cutoff7 = new Date(now); cutoff7.setDate(now.getDate() - 7);
+        const cutoff14 = new Date(now); cutoff14.setDate(now.getDate() - 14);
+
+        const last7 = entries.filter((e) => new Date(e.timestamp) >= cutoff7);
+        const prev7 = entries.filter((e) => new Date(e.timestamp) >= cutoff14 && new Date(e.timestamp) < cutoff7);
+
+        const avg = (arr, k) => (arr.length ? arr.reduce((s, x) => s + Number(x[k] || 0), 0) / arr.length : null);
+        const m7 = avg(last7, 'mood');
+        const mPrev = avg(prev7, 'mood');
+        const s7 = avg(last7, 'suds');
+        const q7 = last7.filter((e) => e.mode === 'quarantine').length;
+
+        let badge = 'Stabilizing';
+        let badgeClass = 'bg-[#F4F6F3] text-[#3A5A40]';
+        if (m7 !== null && mPrev !== null) {
+          if (m7 - mPrev >= 0.5) { badge = 'Improving'; badgeClass = 'bg-[#588157]/15 text-[#1B3022]'; }
+          else if (m7 - mPrev <= -0.5) { badge = 'Elevated Activation'; badgeClass = 'bg-[#B55D4C]/15 text-[#B55D4C]'; }
+        }
+
+        document.getElementById('trajectory-banner').innerHTML = `
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <p class="text-[11px] font-semibold uppercase tracking-wider text-[#3A5A40]">7-Day Recovery Trajectory</p>
+              <p class="mt-1 text-xs text-[#1F2421]/75">
+                Mean Mood: <strong>${m7 !== null ? m7.toFixed(1) : '—'}/10</strong> ·
+                Mean SUDS: <strong>${s7 !== null ? Math.round(s7) : '—'}/100</strong> ·
+                Quarantined: <strong>${q7}</strong>
+              </p>
+            </div>
+            <span class="rounded-full px-3 py-1 text-xs font-semibold ${badgeClass}">${badge}</span>
+          </div>
+        `;
+      }
+
+      function render21DaySvgChart(entries) {
+        const days = [];
+        for (let i = 20; i >= 0; i--) {
+          const d = new Date();
+          d.setDate(d.getDate() - i);
+          const ds = getLocalDateStr(d);
+          const dayEntries = entries.filter((e) => e.dateStr === ds);
+          const mood = dayEntries.length ? dayEntries.reduce((s, e) => s + e.mood, 0) / dayEntries.length : null;
+          const suds = dayEntries.length ? dayEntries.reduce((s, e) => s + e.suds, 0) / dayEntries.length : null;
+          days.push({ ds, mood, suds });
+        }
+
+        const W = 680, H = 150, pad = 20;
+        const stepX = (W - pad * 2) / 20;
+        let bars = '', points = [], dots = '';
+
+        days.forEach((d, i) => {
+          const x = pad + i * stepX;
+          if (d.suds !== null) {
+            const bh = (d.suds / 100) * (H - pad * 2);
+            bars += `<rect x="${x - 6}" y="${H - pad - bh}" width="12" height="${bh}" rx="3" fill="#B55D4C" opacity="0.22" />`;
+          }
+          if (d.mood !== null) {
+            const y = H - pad - (d.mood / 10) * (H - pad * 2);
+            points.push(`${x},${y}`);
+            dots += `<circle cx="${x}" cy="${y}" r="4" fill="#1B3022" />`;
+          }
+        });
+
+        const polyline = points.length > 1
+          ? `<polyline fill="none" stroke="#3A5A40" stroke-width="2.5" points="${points.join(' ')}" />`
+          : '';
+
+        document.getElementById('svg-chart-container').innerHTML = `
+          <svg viewBox="0 0 ${W} ${H}" class="h-36 w-full">
+            <line x1="${pad}" y1="${H - pad}" x2="${W - pad}" y2="${H - pad}" stroke="#A3B18A" stroke-opacity="0.5" />
+            ${bars}
+            ${polyline}
+            ${dots}
+          </svg>
+        `;
+      }
+
+      function renderMonthlyHeatmap(entries) {
+        const y = state.calDate.getFullYear();
+        const m = state.calDate.getMonth();
+        document.getElementById('cal-month-label').textContent = state.calDate.toLocaleDateString(undefined, {
+          month: 'long',
+          year: 'numeric',
+        });
+
+        const firstDay = new Date(y, m, 1).getDay();
+        const daysInMonth = new Date(y, m + 1, 0).getDate();
+        const grid = document.getElementById('cal-grid');
+        grid.innerHTML = '';
+
+        for (let i = 0; i < firstDay; i++) {
+          grid.appendChild(document.createElement('div'));
+        }
+
+        for (let day = 1; day <= daysInMonth; day++) {
+          const ds = `${y}-${String(m + 1).padStart(2, '0')}-${String(day).padStart(2, '0')}`;
+          const dayEntries = entries.filter((e) => e.dateStr === ds);
+          const hasQ = dayEntries.some((e) => e.mode === 'quarantine');
+          let bg = 'bg-[#F4F6F3] text-[#1F2421]/60';
+          if (dayEntries.length) {
+            const avgMood = dayEntries.reduce((s, e) => s + e.mood, 0) / dayEntries.length;
+            if (avgMood < 3.5) bg = 'bg-[#B55D4C]/25 text-[#7F2D1E] font-semibold';
+            else if (avgMood < 5.5) bg = 'bg-[#C88A3B]/25 text-[#7A4E15] font-semibold';
+            else if (avgMood < 7.5) bg = 'bg-[#A3B18A]/40 text-[#1B3022] font-semibold';
+            else bg = 'bg-[#3A5A40] text-white font-semibold';
+          }
+
+          const cell = document.createElement('button');
+          cell.type = 'button';
+          cell.className = `relative flex h-10 flex-col items-center justify-center rounded-xl text-xs transition hover:ring-2 hover:ring-[#1B3022]/30 ${bg}`;
+          cell.innerHTML = `<span>${day}</span>${hasQ ? '<span class="text-[9px] leading-none">🛡️</span>' : ''}`;
+          cell.addEventListener('click', () => openDayDrawer(ds, dayEntries));
+          grid.appendChild(cell);
+        }
+      }
+
+      function openDayDrawer(ds, dayEntries) {
+        const drawer = document.getElementById('day-detail-drawer');
+        drawer.classList.remove('hidden');
+        if (!dayEntries.length) {
+          drawer.innerHTML = `<p class="text-xs text-[#1F2421]/70">No entries logged on <strong>${ds}</strong>.</p>`;
+          return;
+        }
+        drawer.innerHTML = `
+          <p class="mb-2 text-xs font-semibold text-[#1B3022]">Entries on ${ds} (${dayEntries.length})</p>
+          <div class="space-y-2">
+            ${dayEntries
+              .map(
+                (e) => `
+              <div class="rounded-xl bg-white p-3 text-xs border border-[#A3B18A]/40">
+                <div class="flex justify-between font-medium text-[#3A5A40]">
+                  <span>${e.mode === 'quarantine' ? '🛡️ Quarantine' : 'Thought'} · ${escapeHtml(e.moodLabel)} (SUDS ${e.suds})</span>
+                </div>
+                <p class="mt-1 text-[#1F2421]">${escapeHtml(e.text)}</p>
+                ${e.aiFeedback?.groundedNextStep ? `<p class="mt-1.5 text-[#3A5A40]"><strong>Next step:</strong> ${escapeHtml(e.aiFeedback.groundedNextStep)}</p>` : ''}
+              </div>`
+              )
+              .join('')}
+          </div>
+        `;
+      }
+
+      function renderDistortionBars(entries) {
+        const cutoff = new Date();
+        cutoff.setDate(cutoff.getDate() - 30);
+        const counts = {};
+        entries
+          .filter((e) => new Date(e.timestamp) >= cutoff)
+          .forEach((e) => {
+            (e.aiFeedback?.distortions || []).forEach((d) => {
+              counts[d] = (counts[d] || 0) + 1;
+            });
+          });
+
+        const sorted = Object.entries(counts).sort((a, b) => b[1] - a[1]);
+        const container = document.getElementById('distortion-bars');
+        if (!sorted.length) {
+          container.innerHTML = '<p class="text-xs text-[#1F2421]/60">No distortions logged in the past 30 days.</p>';
+          return;
+        }
+        const max = sorted[0][1];
+        container.innerHTML = sorted
+          .map(
+            ([name, count]) => `
+          <div>
+            <div class="mb-1 flex justify-between text-xs">
+              <span class="font-medium text-[#1B3022]">${escapeHtml(name)}</span>
+              <span class="text-[#3A5A40]">${count}</span>
+            </div>
+            <div class="h-2 w-full rounded-full bg-[#F4F6F3]">
+              <div class="h-2 rounded-full bg-[#588157]" style="width:${Math.round((count / max) * 100)}%"></div>
+            </div>
+          </div>`
+          )
+          .join('');
+      }
+
+      document.getElementById('cal-prev').addEventListener('click', () => {
+        state.calDate.setMonth(state.calDate.getMonth() - 1);
+        renderCalendar();
+      });
+      document.getElementById('cal-next').addEventListener('click', () => {
+        state.calDate.setMonth(state.calDate.getMonth() + 1);
+        renderCalendar();
+      });
+
+      // ---- Session Brief Tab ----
+      function renderBrief() {
+        const realEntries = getActiveEntries(false);
+        const cutoff = new Date();
+        cutoff.setDate(cutoff.getDate() - state.briefRangeDays);
+        const ranged = realEntries.filter((e) => new Date(e.timestamp) >= cutoff);
+
+        const meanMood = ranged.length ? (ranged.reduce((s, e) => s + e.mood, 0) / ranged.length).toFixed(1) : '—';
+        const meanSuds = ranged.length ? Math.round(ranged.reduce((s, e) => s + e.suds, 0) / ranged.length) : '—';
+        const qCount = ranged.filter((e) => e.mode === 'quarantine').length;
+
+        const trigCounts = {}, distCounts = {};
+        ranged.forEach((e) => {
+          (e.triggers || []).forEach((t) => (trigCounts[t] = (trigCounts[t] || 0) + 1));
+          (e.aiFeedback?.distortions || []).forEach((d) => (distCounts[d] = (distCounts[d] || 0) + 1));
+        });
+        const topTrigs = Object.entries(trigCounts).sort((a, b) => b[1] - a[1]).slice(0, 4).map(([k, v]) => `${k} (${v})`).join(', ') || 'None';
+        const topDists = Object.entries(distCounts).sort((a, b) => b[1] - a[1]).slice(0, 4).map(([k, v]) => `${k} (${v})`).join(', ') || 'None';
+
+        document.getElementById('clinician-summary').innerHTML = `
+          <div class="mb-4 flex items-center justify-between border-b border-[#A3B18A]/40 pb-3">
+            <div>
+              <h2 class="font-serif text-xl text-[#1B3022]">Clinician Session Brief</h2>
+              <p class="text-xs text-[#3A5A40]">Last ${state.briefRangeDays} Days · Real Entries Only</p>
+            </div>
+            <span class="text-xs text-[#1F2421]/60">${getLocalDateStr()}</span>
+          </div>
+          <div class="mb-4 grid grid-cols-2 gap-3 sm:grid-cols-4">
+            <div class="rounded-xl bg-[#F4F6F3] p-3"><p class="text-[10px] uppercase text-[#3A5A40]">Mean Mood</p><p class="text-lg font-semibold text-[#1B3022]">${meanMood}/10</p></div>
+            <div class="rounded-xl bg-[#F4F6F3] p-3"><p class="text-[10px] uppercase text-[#3A5A40]">Mean SUDS</p><p class="text-lg font-semibold text-[#1B3022]">${meanSuds}/100</p></div>
+            <div class="rounded-xl bg-[#F4F6F3] p-3"><p class="text-[10px] uppercase text-[#3A5A40]">Check-Ins</p><p class="text-lg font-semibold text-[#1B3022]">${ranged.length}</p></div>
+            <div class="rounded-xl bg-[#F4F6F3] p-3"><p class="text-[10px] uppercase text-[#3A5A40]">Quarantined</p><p class="text-lg font-semibold text-[#1B3022]">${qCount}</p></div>
+          </div>
+          <p class="text-xs text-[#1F2421]"><strong>Top Triggers:</strong> ${escapeHtml(topTrigs)}</p>
+          <p class="mt-1 text-xs text-[#1F2421]"><strong>Primary Distortions:</strong> ${escapeHtml(topDists)}</p>
+          <div class="mt-4 overflow-x-auto">
+            <table class="w-full border-collapse text-left text-xs">
+              <thead>
+                <tr class="border-b border-[#A3B18A]/60 text-[11px] uppercase text-[#3A5A40]">
+                  <th class="py-2 pr-2">Date / Trigger</th>
+                  <th class="py-2 pr-2">Thought / Draft</th>
+                  <th class="py-2 pr-2">Mood / SUDS</th>
+                  <th class="py-2 pr-2">Distortion</th>
+                  <th class="py-2">Balanced Step</th>
+                </tr>
+              </thead>
+              <tbody>
+                ${
+                  ranged.length
+                    ? ranged
+                        .slice(0, 15)
+                        .map(
+                          (e) => `
+                  <tr class="border-b border-[#A3B18A]/25 align-top">
+                    <td class="py-2 pr-2 whitespace-nowrap">${e.dateStr}<br/><span class="text-[10px] text-[#3A5A40]">${escapeHtml((e.triggers || []).join(', '))}</span></td>
+                    <td class="py-2 pr-2">${e.mode === 'quarantine' ? '🛡️ ' : ''}${escapeHtml(e.text.slice(0, 120))}</td>
+                    <td class="py-2 pr-2 whitespace-nowrap">${e.mood}/10 · ${e.suds}</td>
+                    <td class="py-2 pr-2">${escapeHtml((e.aiFeedback?.distortions || []).join(', '))}</td>
+                    <td class="py-2">${escapeHtml(e.aiFeedback?.groundedNextStep || '')}</td>
+                  </tr>`
+                        )
+                        .join('')
+                    : '<tr><td colspan="5" class="py-4 text-center text-[#1F2421]/60">No entries in this date range yet.</td></tr>'
+                }
+              </tbody>
+            </table>
+          </div>
+        `;
+
+        renderArchiveList(realEntries);
+      }
+
+      function renderArchiveList(entries) {
+        const filter = document.getElementById('archive-filter').value;
+        const q = document.getElementById('archive-search').value.trim().toLowerCase();
+        const filtered = entries.filter((e) => {
+          if (filter !== 'all' && e.mode !== filter) return false;
+          if (!q) return true;
+          const hay = `${e.text} ${(e.triggers || []).join(' ')} ${(e.aiFeedback?.distortions || []).join(' ')}`.toLowerCase();
+          return hay.includes(q);
+        });
+
+        const list = document.getElementById('archive-list');
+        if (!filtered.length) {
+          list.innerHTML = '<p class="text-xs text-[#1F2421]/60">No matching entries.</p>';
+          return;
+        }
+        list.innerHTML = filtered
+          .map(
+            (e) => `
+          <details class="rounded-xl border border-[#A3B18A]/50 bg-[#F4F6F3] p-3 text-xs">
+            <summary class="flex cursor-pointer items-center justify-between font-medium text-[#1B3022]">
+              <span>${e.dateStr} · ${e.mode === 'quarantine' ? '🛡️ Quarantine' : 'Check-In'} · ${escapeHtml(e.moodLabel)} (SUDS ${e.suds})</span>
+              <button data-delete-id="${escapeHtml(e.id)}" type="button" class="ml-2 rounded px-2 py-0.5 text-[11px] text-[#B55D4C] hover:bg-white">Delete</button>
+            </summary>
+            <p class="mt-2 text-[#1F2421]">${escapeHtml(e.text)}</p>
+            ${
+              e.aiFeedback
+                ? `<div class="mt-2 space-y-1 rounded-lg bg-white p-2.5 text-[#1F2421]/90">
+                    <p><strong>Emergency Check:</strong> ${escapeHtml(e.aiFeedback.emergencyCheck)}</p>
+                    <p><strong>Pattern:</strong> ${escapeHtml(e.aiFeedback.distortionCallout)}</p>
+                    <p><strong>Next Step:</strong> ${escapeHtml(e.aiFeedback.groundedNextStep)}</p>
+                    <p><strong>Positive:</strong> ${escapeHtml(e.aiFeedback.positivePerspective)}</p>
+                   </div>`
+                : ''
+            }
+          </details>`
+          )
+          .join('');
+
+        list.querySelectorAll('[data-delete-id]').forEach((btn) => {
+          btn.addEventListener('click', async (ev) => {
+            ev.preventDefault();
+            ev.stopPropagation();
+            const id = btn.getAttribute('data-delete-id');
+            state.entries = state.entries.filter((x) => x.id !== id);
+            saveLocalEntries();
+            renderBrief();
+            renderCalendar();
+            if (getToken()) {
+              await apiFetch(`/api/entries/${encodeURIComponent(id)}`, { method: 'DELETE' }).catch(() => {});
+            }
+          });
+        });
+      }
+
+      document.querySelectorAll('.range-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          state.briefRangeDays = Number(btn.getAttribute('data-range'));
+          document.querySelectorAll('.range-btn').forEach((b) => {
+            const active = Number(b.getAttribute('data-range')) === state.briefRangeDays;
+            b.className = active
+              ? 'range-btn rounded-full bg-[#1B3022] px-3 py-1.5 text-xs font-medium text-white'
+              : 'range-btn rounded-full border border-[#A3B18A] bg-white px-3 py-1.5 text-xs font-medium text-[#1B3022]';
+          });
+          renderBrief();
+        });
+      });
+
+      document.getElementById('archive-filter').addEventListener('change', renderBrief);
+      document.getElementById('archive-search').addEventListener('input', renderBrief);
+      document.getElementById('btn-print-brief').addEventListener('click', () => window.print());
+      document.getElementById('btn-copy-brief').addEventListener('click', async () => {
+        const text = document.getElementById('clinician-summary').innerText;
+        await navigator.clipboard.writeText(text);
+        const b = document.getElementById('btn-copy-brief');
+        b.textContent = 'Copied ✓';
+        setTimeout(() => (b.textContent = 'Copy Summary'), 1500);
+      });
+
+      // ---- Tabs ----
+      document.querySelectorAll('.tab-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const target = btn.getAttribute('data-tab');
+          ['checkin', 'calendar', 'brief'].forEach((t) => {
+            document.getElementById(`tab-${t}`).classList.toggle('hidden', t !== target);
+          });
+          document.querySelectorAll('.tab-btn').forEach((b) => {
+            const active = b.getAttribute('data-tab') === target;
+            b.className = active
+              ? 'tab-btn rounded-xl bg-[#1B3022] py-2 text-xs font-semibold text-white transition'
+              : 'tab-btn rounded-xl py-2 text-xs font-semibold text-[#1B3022] transition hover:bg-[#F4F6F3]';
+          });
+          if (target === 'calendar') renderCalendar();
+          if (target === 'brief') renderBrief();
+        });
+      });
+
+      // ---- Passphrase Modal & Export/Import ----
+      const tokenModal = document.getElementById('token-modal');
+      document.getElementById('btn-token-modal').addEventListener('click', () => {
+        document.getElementById('token-input').value = getToken();
+        tokenModal.classList.remove('hidden');
+        tokenModal.classList.add('flex');
+      });
+      document.getElementById('token-cancel').addEventListener('click', () => {
+        tokenModal.classList.add('hidden');
+        tokenModal.classList.remove('flex');
+      });
+      document.getElementById('token-save').addEventListener('click', () => {
+        localStorage.setItem(TOKEN_KEY, document.getElementById('token-input').value.trim());
+        tokenModal.classList.add('hidden');
+        tokenModal.classList.remove('flex');
+        syncWithD1();
+      });
+      document.getElementById('btn-sync-now').addEventListener('click', syncWithD1);
+
+      document.getElementById('btn-export-json').addEventListener('click', () => {
+        const blob = new Blob([JSON.stringify(state.entries, null, 2)], { type: 'application/json' });
+        const a = document.createElement('a');
+        a.href = URL.createObjectURL(blob);
+        a.download = `anchor-export-${getLocalDateStr()}.json`;
+        a.click();
+      });
+
+      document.getElementById('input-import-json').addEventListener('change', async (ev) => {
+        const file = ev.target.files?.[0];
+        if (!file) return;
+        try {
+          const imported = JSON.parse(await file.text());
+          if (Array.isArray(imported)) {
+            const byId = new Map(state.entries.map((e) => [e.id, e]));
+            imported.filter((e) => e && e.id && !e.isSample).forEach((e) => byId.set(e.id, e));
+            state.entries = Array.from(byId.values());
+            saveLocalEntries();
+            syncWithD1();
+          }
+        } catch {}
+        ev.target.value = '';
+      });
+
+      // ---- Global Box Breathing Modal ----
+      const PHASES = [
+        { label: 'Inhale', cue: 'Breathe in slowly through your nose…', scale: 1.25, color: '#588157' },
+        { label: 'Hold',   cue: 'Hold gently—drop your shoulders…',     scale: 1.25, color: '#3A5A40' },
+        { label: 'Exhale', cue: 'Exhale slowly and evenly…',            scale: 0.75, color: '#1B3022' },
+        { label: 'Hold',   cue: 'Rest at the bottom of the breath…',    scale: 0.75, color: '#3A5A40' },
+      ];
+      const PHASE_SECONDS = 4, TARGET_CYCLES = 4, CIRCUMFERENCE = 2 * Math.PI * 54;
+      const bModal = document.getElementById('breath-modal');
+      const bClose = document.getElementById('breath-close-btn');
+      const bOrb = document.getElementById('breath-orb');
+      const bPhase = document.getElementById('breath-phase');
+      const bCount = document.getElementById('breath-count');
+      const bCue = document.getElementById('breath-cue');
+      const bBadge = document.getElementById('breath-cycle-badge');
+      const bProg = document.getElementById('breath-progress');
+      const bToggle = document.getElementById('breath-toggle-btn');
+      const bReset = document.getElementById('breath-reset-btn');
+      const checkinCta = document.getElementById('checkin-breath-cta');
+      const checkinCtaText = document.getElementById('checkin-breath-cta-text');
+
+      let bTimer = null, bRunning = false, bIdx = 0, bSec = PHASE_SECONDS, bCycles = 0;
+
+      function renderBreathPhase() {
+        const p = PHASES[bIdx];
+        bPhase.textContent = p.label;
+        bCount.textContent = String(bSec);
+        bCue.textContent = p.cue;
+        bOrb.style.transform = `scale(${p.scale})`;
+        bOrb.style.backgroundColor = p.color;
+        const elapsed = PHASE_SECONDS - bSec + 1;
+        bProg.style.strokeDashoffset = String(CIRCUMFERENCE * (1 - elapsed / PHASE_SECONDS));
+      }
+
+      function breathTick() {
+        bSec -= 1;
+        if (bSec <= 0) {
+          bIdx = (bIdx + 1) % PHASES.length;
+          bSec = PHASE_SECONDS;
+          if (bIdx === 0) {
+            bCycles += 1;
+            bBadge.textContent = `${bCycles} / ${TARGET_CYCLES} cycles`;
+            if (bCycles >= TARGET_CYCLES) { stopBreath(true); return; }
+          }
+        }
+        renderBreathPhase();
+      }
+
+      function startBreath() {
+        if (bRunning) return;
+        if (bCycles >= TARGET_CYCLES) resetBreath();
+        bRunning = true;
+        bToggle.textContent = 'Pause';
+        renderBreathPhase();
+        bTimer = setInterval(breathTick, 1000);
+      }
+
+      function stopBreath(finished = false) {
+        bRunning = false;
+        clearInterval(bTimer);
+        bTimer = null;
+        bToggle.textContent = finished ? 'Breathe Again' : 'Resume';
+        if (finished) {
+          bPhase.textContent = 'Done';
+          bCount.textContent = '✓';
+          bCue.textContent = 'Nice work. Notice if your shoulders or jaw feel even 5% softer.';
+          bOrb.style.transform = 'scale(0.95)';
+          bOrb.style.backgroundColor = '#588157';
+          bProg.style.strokeDashoffset = '0';
+        }
+      }
+
+      function resetBreath() {
+        stopBreath(false);
+        bIdx = 0; bSec = PHASE_SECONDS; bCycles = 0;
+        bPhase.textContent = 'Ready';
+        bCount.textContent = '4';
+        bCue.textContent = 'Four slow cycles (~1 minute) to downshift your nervous system.';
+        bBadge.textContent = `0 / ${TARGET_CYCLES} cycles`;
+        bOrb.style.transform = 'scale(0.75)';
+        bOrb.style.backgroundColor = '#3A5A40';
+        bProg.style.strokeDashoffset = String(CIRCUMFERENCE);
+        bToggle.textContent = 'Start Breathing';
+      }
+
+      function openBreathModal() {
+        bModal.classList.remove('hidden');
+        bModal.classList.add('flex');
+        document.body.style.overflow = 'hidden';
+      }
+
+      function closeBreathModal() {
+        bModal.classList.add('hidden');
+        bModal.classList.remove('flex');
+        document.body.style.overflow = '';
+        resetBreath();
+      }
+
+      window.updateBreathingPrompt = function (suds) {
+        if (suds >= 65) {
+          checkinCta.classList.remove('border-[#A3B18A]/70', 'bg-[#F4F6F3]');
+          checkinCta.classList.add('border-[#B55D4C]', 'bg-[#B55D4C]/10');
+          checkinCtaText.textContent = '🌿 High distress detected — take 60s for Box Breathing first';
+        } else {
+          checkinCta.classList.remove('border-[#B55D4C]', 'bg-[#B55D4C]/10');
+          checkinCta.classList.add('border-[#A3B18A]/70', 'bg-[#F4F6F3]');
+          checkinCtaText.textContent = '🌿 Pause for 60-second Box Breathing before writing';
+        }
+      };
+
+      document.querySelectorAll('[data-open-breath]').forEach((btn) => btn.addEventListener('click', openBreathModal));
+      bClose.addEventListener('click', closeBreathModal);
+      bModal.addEventListener('click', (e) => { if (e.target === bModal) closeBreathModal(); });
+      document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape' && !bModal.classList.contains('hidden')) closeBreathModal();
+      });
+      bToggle.addEventListener('click', () => (bRunning ? stopBreath(false) : startBreath()));
+      bReset.addEventListener('click', resetBreath);
+
+      // ---- Init ----
+      renderMoods();
+      renderTriggers();
+      syncWithD1();
+    })();
+  </script>
+</body>
+</html>
