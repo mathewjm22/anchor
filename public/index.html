@@ -242,23 +242,8 @@
 
         <div id="feedback-distortions" class="mb-4 flex flex-wrap gap-1.5"></div>
 
-        <div class="space-y-3 text-sm leading-relaxed">
-          <div class="rounded-xl bg-[#F4F6F3] p-3.5">
-            <p class="text-[11px] font-semibold uppercase tracking-wider text-[#3A5A40]">1. Emergency vs. Emotional Panic Check</p>
-            <p id="fb-emergency" class="mt-1 text-[#1F2421]"></p>
-          </div>
-          <div class="rounded-xl bg-[#F4F6F3] p-3.5">
-            <p class="text-[11px] font-semibold uppercase tracking-wider text-[#3A5A40]">2. Cognitive Pattern &amp; Distortion Call-Out</p>
-            <p id="fb-distortion" class="mt-1 text-[#1F2421]"></p>
-          </div>
-          <div class="rounded-xl bg-[#F4F6F3] p-3.5">
-            <p class="text-[11px] font-semibold uppercase tracking-wider text-[#3A5A40]">3. Grounded Next Step (Next 15 Minutes)</p>
-            <p id="fb-nextstep" class="mt-1 text-[#1F2421]"></p>
-          </div>
-          <div class="rounded-xl bg-[#F4F6F3] p-3.5">
-            <p class="text-[11px] font-semibold uppercase tracking-wider text-[#3A5A40]">4. What's Good &amp; Worth Looking Forward To</p>
-            <p id="fb-positive" class="mt-1 text-[#1F2421]"></p>
-          </div>
+        <div class="rounded-xl bg-[#F4F6F3] p-4">
+          <p id="fb-reflection" class="font-serif text-[15px] leading-relaxed text-[#1F2421]"></p>
         </div>
       </section>
     </main>
@@ -739,10 +724,11 @@
           )
           .join('');
 
-        document.getElementById('fb-emergency').textContent = fb.emergencyCheck || '';
-        document.getElementById('fb-distortion').textContent = fb.distortionCallout || '';
-        document.getElementById('fb-nextstep').textContent = fb.groundedNextStep || '';
-        document.getElementById('fb-positive').textContent = fb.positivePerspective || '';
+        document.getElementById('fb-reflection').textContent =
+          fb.reflection ||
+          [fb.emergencyCheck, fb.distortionCallout, fb.groundedNextStep, fb.positivePerspective]
+            .filter(Boolean)
+            .join(' ');
         card.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
       }
 
@@ -944,7 +930,7 @@
                   <span>${e.mode === 'quarantine' ? '🛡️ Quarantine' : 'Thought'} · ${escapeHtml(e.moodLabel)} (SUDS ${e.suds})</span>
                 </div>
                 <p class="mt-1 text-[#1F2421]">${escapeHtml(e.text)}</p>
-                ${e.aiFeedback?.groundedNextStep ? `<p class="mt-1.5 text-[#3A5A40]"><strong>Next step:</strong> ${escapeHtml(e.aiFeedback.groundedNextStep)}</p>` : ''}
+                ${(e.aiFeedback?.reflection || e.aiFeedback?.groundedNextStep) ? `<p class="mt-1.5 text-[#3A5A40]">${escapeHtml(e.aiFeedback.reflection || e.aiFeedback.groundedNextStep)}</p>` : ''}
               </div>`
               )
               .join('')}
