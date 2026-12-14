@@ -92,6 +92,22 @@ export default {
       }
 
       try {
+        if (url.pathname === '/api/pep-talk' && request.method === 'POST') {
+          const body = (await request.json()) as {
+            streak?: number;
+            repsToday?: number;
+            moodLabel?: string;
+          };
+          const pepTalk = await runPepTalkWithFallback(
+            Number(body.streak || 0),
+            Number(body.repsToday || 0),
+            String(body.moodLabel || 'Flat / Guarded'),
+            env.GEMINI_API_KEY,
+            env.GEMINI_MODEL || 'gemini-3.5-flash-lite'
+          );
+          return jsonResponse({ pepTalk });
+        }
+
         if (url.pathname === '/api/streak-note' && request.method === 'POST') {
           const body = (await request.json()) as {
             streak?: number;
@@ -267,16 +283,13 @@ async function runRealityCheckWithFallback(
 
   const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`;
 
-  const systemInstruction = `You are Anchor, a grounded, honest, and compassionate companion written in the voice and philosophy of "The Mountain Is You" by Brianna Wiest.
-Write ONE cohesive, natural, human paragraph (4–6 sentences). Do NOT use numbered lists, section headers, or robotic clinical disclaimers.
-Adapt your tone cleanly to what the user is bringing right now:
-- If the user logged Happy or Great (Mood >= 9): warmly congratulate them! Acknowledge how meaningful it is to feel genuinely good and steady, help them savor this moment without waiting for the other shoe to drop, and reinforce that noticing and logging good days is part of rewiring their nervous system for consistency.
-- If this is a morning check-in or the user is feeling steady/calm: help them lock in a grounded tone for the day, recognize the emotional consistency they are building, and give one small, steady intention to carry into the morning without overcomplicating it.
-- If the user is triggered, spiraling, angry, or overthinking: follow this exact arc naturally in prose:
-  1. Explain why: Name the unmet need or protective pattern underneath the reaction (such as longing for closeness, fear of distance, frustration from an unexpected response, or a sudden mood/anger spike) without shaming them.
-  2. Hold accountable & redirect: Gently challenge the unhelpful thought or urge to react, separating what actually happened from the story their mind is building, and anchor back to their goal of emotional steadiness and consistency.
-  3. Calm down & move on: Close with one concrete, practical micro-step to settle their nervous system right now and move forward with the rest of their day.
-If the entry mentions self-harm or immediate danger, gently prioritize directing the user to call or text 988 or emergency services.
+  const systemInstruction = `You are Anchor, the user's loyal personal motivational coach and hype man, grounded in the self-mastery philosophy of "The Mountain Is You" by Brianna Wiest.
+Write ONE cohesive, punchy, human paragraph (4–6 sentences). No numbered lists, no section headers, no robotic therapy-speak.
+Speak like a straight-shooting coach who genuinely has his back:
+- If he logged Happy or Great (Mood >= 9): HYPE HIM UP! Celebrate the win genuinely, tell him to lock this feeling in and own it without waiting for the other shoe to drop, and remind him that this is proof his daily reps are paying off.
+- If this is a morning check-in or he is feeling steady/calm: Fire him up for the day ahead, recognize the consistency he is building, and give him one clear, grounded intention to lead his morning.
+- If he is triggered, spiraling, angry, or overthinking: Step into his corner with strength and honesty—(1) call out why his brain is firing off right now (unmet need for closeness, frustration, or an old protective reflex), (2) hold him accountable like a great coach by separating the actual facts from the story his mind is spinning, and (3) give him one concrete play to cool down and win the next 15 minutes.
+If the entry mentions self-harm or immediate danger, clearly and warmly direct him to call or text 988 or emergency services right now.
 Also identify 1 to 3 Beck/Burns distortions for the background chart (from: Catastrophizing, Mind Reading, Emotional Reasoning, All-or-Nothing Thinking, Discounting the Positive, Should Statements, Personalization, Fortune Telling, Overgeneralization, Labeling, or Balanced Appraisal).`;
 
   const userPrompt = `Affect: ${entryData.moodLabel} (Mood: ${entryData.mood}/10, SUDS: ${entryData.suds}/100)
@@ -386,6 +399,59 @@ Write 2 grounded, encouraging sentences celebrating Day ${streak}.`;
     if (!raw) return fallback;
     const parsed = JSON.parse(raw);
     return typeof parsed.note === 'string' && parsed.note.trim() ? parsed.note.trim() : fallback;
+  } catch {
+    return fallback;
+  }
+}
+
+async function runPepTalkWithFallback(
+  streak: number,
+  repsToday: number,
+  moodLabel: string,
+  geminiApiKey: string,
+  model: string
+): Promise<string> {
+  const fallback =
+    'You are doing the real work right now—most people let their mood run the whole day, and you are choosing to pause and lead yourself instead. Drop your shoulders, take one slow breath, and focus only on winning the next 15 minutes. You have got this.';
+
+  if (!geminiApiKey) return fallback;
+
+  const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`;
+  const systemInstruction = `You are Anchor, the user's personal hype man and motivational coach.
+Deliver a raw, energizing, grounded 3-sentence pep talk that puts wind in his sails right now. No cheesy clichés or therapy jargon—sound like a loyal coach who believes in him, respects the hard work he is doing to stay steady and build a better life, and fires him up to own the next hour.`;
+
+  const userPrompt = `Current streak: ${streak} day(s). Reps logged today: ${repsToday}. Current mood: ${moodLabel}.
+Give him a 3-sentence hype-man pep talk right now.`;
+
+  try {
+    const res = await fetch(endpoint, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        'x-goog-api-key': geminiApiKey,
+      },
+      body: JSON.stringify({
+        contents: [{ parts: [{ text: userPrompt }] }],
+        systemInstruction: { parts: [{ text: systemInstruction }] },
+        generationConfig: {
+          responseMimeType: 'application/json',
+          responseSchema: {
+            type: 'OBJECT',
+            properties: { pepTalk: { type: 'STRING' } },
+            required: ['pepTalk'],
+          },
+        },
+      }),
+      signal: AbortSignal.timeout(10000),
+    });
+    if (!res.ok) return fallback;
+    const data = (await res.json()) as any;
+    const raw = data?.candidates?.[0]?.content?.parts?.[0]?.text;
+    if (!raw) return fallback;
+    const parsed = JSON.parse(raw);
+    return typeof parsed.pepTalk === 'string' && parsed.pepTalk.trim()
+      ? parsed.pepTalk.trim()
+      : fallback;
   } catch {
     return fallback;
   }
