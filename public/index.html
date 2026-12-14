@@ -176,7 +176,7 @@
         />
         <h1 class="font-serif text-2xl font-semibold tracking-tight text-[#1B3022]">Anchor</h1>
         <span class="rounded-full bg-white px-2.5 py-0.5 text-[11px] font-semibold tracking-wide text-[#3A5A40] border border-[#A3B18A]/60">
-          CBT · ACT
+          Daily Coach
         </span>
       </div>
       <div class="flex items-center gap-2">
@@ -226,7 +226,7 @@
           <span class="text-2xl" aria-hidden="true">✍️</span>
           <div class="mt-3">
             <p class="font-serif text-lg font-medium leading-tight">Quick Log</p>
-            <p id="sub-quick-log" class="mt-0.5 text-[11px] text-white/75">Check in &amp; reality-check</p>
+            <p id="sub-quick-log" class="mt-0.5 text-[11px] text-white/75">Log a rep &amp; get coached</p>
           </div>
         </button>
 
@@ -241,6 +241,39 @@
             <p id="sub-quick-breathe" class="mt-0.5 text-[11px] text-[#3A5A40]">60s box breathing (4·4·4·4)</p>
           </div>
         </button>
+      </section>
+
+      <!-- 1-Tap Coach Pep Talk -->
+      <section>
+        <button
+          id="btn-pep-talk"
+          type="button"
+          class="flex min-h-[46px] w-full items-center justify-between rounded-2xl border border-[#A3B18A]/70 bg-white px-4 py-3 text-left text-xs font-semibold text-[#1B3022] shadow-sm transition hover:border-[#3A5A40] hover:bg-[#F4F6F3] active:scale-[0.99]"
+        >
+          <span class="flex items-center gap-2">
+            <span class="text-base" aria-hidden="true">⚡</span>
+            <span>Need a Pep Talk? Tap for your Coach</span>
+          </span>
+          <span id="pep-talk-arrow" class="text-[#3A5A40]">Hype Me Up →</span>
+        </button>
+
+        <div
+          id="pep-talk-card"
+          class="mt-3 hidden rounded-2xl border border-[#3A5A40] bg-[#1B3022] p-4 text-white shadow-md"
+        >
+          <div class="flex items-center justify-between gap-2">
+            <span class="text-[11px] font-semibold uppercase tracking-wider text-[#A3B18A]">⚡ Coach's Pep Talk</span>
+            <button
+              id="btn-pep-close"
+              type="button"
+              aria-label="Close pep talk"
+              class="flex h-6 w-6 items-center justify-center rounded-full bg-white/10 text-xs text-white hover:bg-white/20"
+            >
+              ×
+            </button>
+          </div>
+          <p id="pep-talk-text" class="mt-2 font-serif text-[15px] leading-relaxed text-white/95"></p>
+        </div>
       </section>
 
       <!-- Quick Breathe Launch Card (shown when Quick Breathe is selected) -->
@@ -263,7 +296,7 @@
         <!-- 5-Face Mood & SUDS Selector -->
         <div class="mb-4">
           <div class="mb-2 flex flex-wrap items-center justify-between gap-1">
-            <label class="text-xs font-semibold uppercase tracking-wider text-[#3A5A40]">Affect &amp; SUDS Distress</label>
+            <label class="text-xs font-semibold uppercase tracking-wider text-[#3A5A40]">How Are You Showing Up?</label>
             <span id="selected-mood-readout" class="text-xs font-medium text-[#1B3022]">🌫️ Flat / Guarded · Mood 5.5 · SUDS 45</span>
           </div>
           <div id="mood-grid" class="grid grid-cols-3 sm:grid-cols-6 gap-2"></div>
@@ -336,7 +369,7 @@
           type="button"
           class="min-h-[48px] w-full rounded-xl bg-[#1B3022] py-3.5 text-base sm:text-sm font-semibold text-white shadow-sm transition hover:bg-[#3A5A40] active:scale-[0.99] disabled:opacity-50"
         >
-          Log Mood Only (or type for Reality Check)
+          Log Rep Only (or type to Get Coached)
         </button>
       </section>
 
@@ -350,7 +383,7 @@
         </div>
 
         <div class="mb-3 flex flex-wrap items-center justify-between gap-2">
-          <h2 class="font-serif text-xl text-[#1B3022]">Grounded Reflection</h2>
+          <h2 class="font-serif text-xl text-[#1B3022]">Coach's Corner</h2>
           <span id="feedback-source-badge" class="rounded-full bg-[#F4F6F3] px-2.5 py-0.5 text-[11px] font-medium text-[#3A5A40]"></span>
         </div>
 
@@ -364,7 +397,7 @@
       <!-- Today's Intraday Mood Range -->
       <section id="today-swing-card" class="hidden rounded-2xl border border-[#A3B18A]/50 bg-white p-4 shadow-sm">
         <div class="mb-2 flex flex-wrap items-center justify-between gap-1">
-          <h3 class="text-xs font-semibold uppercase tracking-wider text-[#3A5A40]">Today's Mood Timeline</h3>
+          <h3 class="text-xs font-semibold uppercase tracking-wider text-[#3A5A40]">Today's Reps &amp; Mood Timeline</h3>
           <span id="today-swing-summary" class="text-xs font-medium text-[#1B3022]"></span>
         </div>
         <div id="today-swing-dots" class="flex flex-wrap items-center gap-2"></div>
@@ -748,8 +781,8 @@
         const swing = (maxM - minM).toFixed(1);
         summary.textContent =
           todays.length === 1
-            ? '1 check-in today'
-            : `${todays.length} check-ins · Swing: ${swing} pts (${minM.toFixed(1)}–${maxM.toFixed(1)})`;
+            ? '1 rep today'
+            : `${todays.length} reps today · Swing: ${swing} pts (${minM.toFixed(1)}–${maxM.toFixed(1)})`;
 
         dots.innerHTML = '';
         todays.forEach((e) => {
@@ -800,6 +833,48 @@
 
       btnQuickLog.addEventListener('click', () => setLaunchPanel('log'));
       btnQuickBreathe.addEventListener('click', () => setLaunchPanel('breathe'));
+
+      // ---- 1-Tap Coach Pep Talk ----
+      const btnPepTalk = document.getElementById('btn-pep-talk');
+      const pepArrow = document.getElementById('pep-talk-arrow');
+      const pepCard = document.getElementById('pep-talk-card');
+      const pepText = document.getElementById('pep-talk-text');
+      const btnPepClose = document.getElementById('btn-pep-close');
+
+      if (btnPepTalk) {
+        btnPepTalk.addEventListener('click', async () => {
+          btnPepTalk.disabled = true;
+          pepArrow.textContent = 'Coaching…';
+          const { streak } = computeStreak();
+          const todayStr = getLocalDateStr(new Date());
+          const repsToday = state.entries.filter((e) => !e.isSample && e.dateStr === todayStr).length;
+          let msg = 'You are doing the real work right now—most people let their mood run the whole day, and you are choosing to pause and lead yourself instead. Drop your shoulders, take one slow breath, and focus only on winning the next 15 minutes.';
+          try {
+            const res = await apiFetch('/api/pep-talk', {
+              method: 'POST',
+              body: JSON.stringify({
+                streak,
+                repsToday,
+                moodLabel: state.selectedMood.label,
+              }),
+            });
+            if (res.ok) {
+              const data = await res.json();
+              if (data && data.pepTalk) msg = data.pepTalk;
+            }
+          } catch {}
+          pepText.textContent = msg;
+          pepCard.classList.remove('hidden');
+          btnPepTalk.disabled = false;
+          pepArrow.textContent = 'Another One →';
+        });
+      }
+      if (btnPepClose) {
+        btnPepClose.addEventListener('click', () => {
+          pepCard.classList.add('hidden');
+          pepArrow.textContent = 'Hype Me Up →';
+        });
+      }
 
       // ---- Settings Modal ----
       const settingsModal = document.getElementById('settings-modal');
@@ -1064,8 +1139,8 @@
       function updateSubmitLabel() {
         if (!submitBtnEl.disabled) {
           submitBtnEl.textContent = entryTextEl.value.trim()
-            ? 'Run Reality Check & Save'
-            : 'Log Mood Only (or type for Reality Check)';
+            ? 'Check In & Get Coached'
+            : 'Log Rep Only (or type to Get Coached)';
         }
       }
       entryTextEl.addEventListener('input', updateSubmitLabel);
@@ -1075,7 +1150,7 @@
         const isQuickMoodOnly = !text;
         const btn = submitBtnEl;
         btn.disabled = true;
-        btn.textContent = isQuickMoodOnly ? 'Saving Mood…' : 'Running Reality Check…';
+        btn.textContent = isQuickMoodOnly ? 'Saving Mood…' : 'Getting Coached…';
 
         const now = new Date();
         const entry = {
