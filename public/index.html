@@ -439,7 +439,7 @@
           type="button"
           class="inline-flex items-center gap-1 rounded-full border border-[#A3B18A]/70 bg-[#F4F6F3] px-3 py-1 text-xs font-medium text-[#1B3022] transition hover:bg-[#E5EBE2]"
         >
-          🔊 Soft Chime: On
+          🔇 Heartbeat: Off
         </button>
       </div>
 
@@ -1359,35 +1359,44 @@
       const bHaloOuter = document.getElementById('breath-halo-outer');
       const bHaloMid = document.getElementById('breath-halo-mid');
       const bSoundBtn = document.getElementById('breath-sound-btn');
-      let bSoundEnabled = true;
+      let bSoundEnabled = false;
       let bAudioCtx = null;
 
-      function playSoftChime(freq = 432) {
-        if (navigator.vibrate) navigator.vibrate(25);
+      function playHeartbeat() {
         if (!bSoundEnabled) return;
         try {
           const AudioCtx = window.AudioContext || window.webkitAudioContext;
           if (!AudioCtx) return;
           if (!bAudioCtx) bAudioCtx = new AudioCtx();
           if (bAudioCtx.state === 'suspended') bAudioCtx.resume();
-          const osc = bAudioCtx.createOscillator();
-          const gain = bAudioCtx.createGain();
-          osc.type = 'sine';
-          osc.frequency.setValueAtTime(freq, bAudioCtx.currentTime);
-          gain.gain.setValueAtTime(0.001, bAudioCtx.currentTime);
-          gain.gain.exponentialRampToValueAtTime(0.08, bAudioCtx.currentTime + 0.08);
-          gain.gain.exponentialRampToValueAtTime(0.0001, bAudioCtx.currentTime + 1.4);
-          osc.connect(gain);
-          gain.connect(bAudioCtx.destination);
-          osc.start();
-          osc.stop(bAudioCtx.currentTime + 1.45);
+          const now = bAudioCtx.currentTime;
+
+          function thump(startTime, startFreq, endFreq, peakGain, duration) {
+            const osc = bAudioCtx.createOscillator();
+            const gain = bAudioCtx.createGain();
+            osc.type = 'sine';
+            osc.frequency.setValueAtTime(startFreq, startTime);
+            osc.frequency.exponentialRampToValueAtTime(endFreq, startTime + duration);
+            gain.gain.setValueAtTime(0.0001, startTime);
+            gain.gain.linearRampToValueAtTime(peakGain, startTime + 0.025);
+            gain.gain.exponentialRampToValueAtTime(0.0001, startTime + duration);
+            osc.connect(gain);
+            gain.connect(bAudioCtx.destination);
+            osc.start(startTime);
+            osc.stop(startTime + duration + 0.02);
+          }
+
+          // Gentle 60 BPM lub-dub
+          thump(now, 68, 40, 0.16, 0.14);
+          thump(now + 0.19, 58, 36, 0.10, 0.12);
         } catch {}
       }
 
       if (bSoundBtn) {
         bSoundBtn.addEventListener('click', () => {
           bSoundEnabled = !bSoundEnabled;
-          bSoundBtn.textContent = bSoundEnabled ? '🔊 Soft Chime: On' : '🔇 Soft Chime: Off';
+          bSoundBtn.textContent = bSoundEnabled ? '🫀 Heartbeat: On' : '🔇 Heartbeat: Off';
+          if (bSoundEnabled && bRunning) playHeartbeat();
         });
       }
       const checkinCta = document.getElementById('checkin-breath-cta');
@@ -1417,11 +1426,11 @@
       }
 
       function breathTick() {
+        playHeartbeat();
         bSec -= 1;
         if (bSec <= 0) {
           bIdx = (bIdx + 1) % PHASES.length;
-          const freqs = [396, 432, 329.6, 288];
-          playSoftChime(freqs[bIdx]);
+          if (navigator.vibrate) navigator.vibrate(20);
           bSec = PHASE_SECONDS;
           if (bIdx === 0) {
             bCycles += 1;
@@ -1438,7 +1447,7 @@
         if (bCycles >= TARGET_CYCLES) resetBreath();
         bRunning = true;
         bToggle.textContent = 'Pause';
-        playSoftChime(396);
+        playHeartbeat();
         renderBreathPhase();
         bTimer = setInterval(breathTick, 1000);
       }
