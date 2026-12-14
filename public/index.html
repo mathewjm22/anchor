@@ -14,6 +14,50 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;0,6..72,600;1,6..72,400&display=swap" rel="stylesheet" />
   <script src="https://cdn.tailwindcss.com"></script>
+  <!-- ================= FULL-SCREEN STREAK CELEBRATION MODAL ================= -->
+  <div
+    id="streak-modal"
+    role="dialog"
+    aria-modal="true"
+    aria-labelledby="streak-modal-title"
+    class="no-print fixed inset-0 z-50 hidden flex-col items-center justify-center bg-[#1B3022] p-6 text-center text-white"
+  >
+    <div class="mx-auto flex w-full max-w-sm flex-col items-center">
+      <div class="flex h-24 w-24 items-center justify-center rounded-full bg-[#3A5A40]/60 text-5xl shadow-[0_0_40px_rgba(163,177,138,0.45)] happy-pop">
+        🔥
+      </div>
+      <p class="mt-6 text-xs font-semibold uppercase tracking-[0.2em] text-[#A3B18A]">
+        Daily Check-In Streak
+      </p>
+      <h2 id="streak-modal-title" class="mt-2 font-serif text-5xl font-semibold tracking-tight text-white">
+        1 Day
+      </h2>
+      <p id="streak-modal-sub" class="mt-3 text-sm leading-relaxed text-white/80">
+        Showing up for yourself every day is how real emotional steadiness is built.
+      </p>
+
+      <!-- Last 7 Days Row -->
+      <div id="streak-week-row" class="mt-7 grid w-full grid-cols-7 gap-2 rounded-2xl bg-white/10 p-3.5"></div>
+
+      <button
+        id="streak-close-btn"
+        type="button"
+        class="mt-8 min-h-[50px] w-full rounded-2xl bg-[#F4F6F3] py-3.5 text-base font-semibold text-[#1B3022] shadow-md transition hover:bg-white active:scale-[0.99]"
+      >
+        Keep Going
+      </button>
+    </div>
+  </div>
+
+  <!-- ================= TOAST NOTIFICATION ================= -->
+  <div
+    id="anchor-toast"
+    role="status"
+    aria-live="polite"
+    class="no-print pointer-events-none fixed bottom-6 left-1/2 z-50 -translate-x-1/2 translate-y-3 rounded-full bg-[#1B3022] px-4 py-2.5 text-xs font-medium text-white opacity-0 shadow-lg"
+    style="bottom: max(1.5rem, env(safe-area-inset-bottom));"
+  ></div>
+
   <script>
     tailwind.config = {
       theme: {
@@ -83,6 +127,32 @@
       body { background: #FFFFFF !important; }
       .print-flat { box-shadow: none !important; border: 1px solid #D1D5DB !important; }
     }
+    @keyframes happyPop {
+      0% { transform: scale(1); }
+      35% { transform: scale(1.12) rotate(-3deg); }
+      65% { transform: scale(0.97) rotate(2deg); }
+      100% { transform: scale(1) rotate(0deg); }
+    }
+    .happy-pop {
+      animation: happyPop 0.45s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+    @keyframes floatSparkle {
+      0% { opacity: 1; transform: translate(0, 0) scale(0.6); }
+      100% { opacity: 0; transform: translate(var(--tx), var(--ty)) scale(1.15); }
+    }
+    .sparkle-particle {
+      position: fixed;
+      pointer-events: none;
+      z-index: 60;
+      font-size: 16px;
+      animation: floatSparkle 0.75s ease-out forwards;
+    }
+    #anchor-toast {
+      transition: opacity 0.25s ease, transform 0.25s ease;
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .happy-pop, .sparkle-particle { animation: none !important; }
+    }
   </style>
 </head>
 <body class="min-h-[100dvh] overflow-x-hidden bg-[#F4F6F3] text-[#1F2421] antialiased">
@@ -101,15 +171,26 @@
           CBT · ACT
         </span>
       </div>
-      <button
-        id="btn-settings-modal"
-        type="button"
+      <div class="flex items-center gap-2">
+        <button
+          id="btn-streak-pill"
+          type="button"
+          title="View Daily Streak"
+          class="inline-flex items-center gap-1 rounded-full border border-[#A3B18A]/70 bg-white px-2.5 py-1.5 text-xs font-semibold text-[#1B3022] shadow-sm transition hover:bg-[#E5EBE2]"
+        >
+          <span aria-hidden="true">🔥</span>
+          <span id="header-streak-count">0d</span>
+        </button>
+        <button
+          id="btn-settings-modal"
+          type="button"
         title="Sync &amp; Data Settings"
         class="inline-flex items-center gap-1.5 rounded-full border border-[#A3B18A]/70 bg-white px-3 py-1.5 text-xs font-medium text-[#1B3022] shadow-sm transition hover:bg-[#E5EBE2]"
       >
         <span aria-hidden="true">⚙️</span>
         <span>Sync &amp; Data</span>
-      </button>
+        </button>
+      </div>
     </header>
 
     <!-- Primary Navigation Tabs -->
@@ -175,9 +256,9 @@
         <div class="mb-4">
           <div class="mb-2 flex flex-wrap items-center justify-between gap-1">
             <label class="text-xs font-semibold uppercase tracking-wider text-[#3A5A40]">Affect &amp; SUDS Distress</label>
-            <span id="selected-mood-readout" class="text-xs font-medium text-[#1B3022]">🌫️ Flat / Guarded · Mood 6.0 · SUDS 45</span>
+            <span id="selected-mood-readout" class="text-xs font-medium text-[#1B3022]">🌫️ Flat / Guarded · Mood 5.5 · SUDS 45</span>
           </div>
-          <div id="mood-grid" class="grid grid-cols-5 gap-2"></div>
+          <div id="mood-grid" class="grid grid-cols-3 sm:grid-cols-6 gap-2"></div>
 
           <!-- Inline Box Breathing CTA -->
           <button
@@ -520,11 +601,12 @@
       const TOKEN_KEY = 'anchor_access_token_v1';
 
       const MOODS = [
-        { id: 1, emoji: '🌊', label: 'Spiraling / Overwhelmed', mood: 2.0, suds: 85 },
-        { id: 2, emoji: '🌧️', label: 'Struggling / Tense', mood: 4.0, suds: 65 },
-        { id: 3, emoji: '🌫️', label: 'Flat / Guarded', mood: 6.0, suds: 45 },
-        { id: 4, emoji: '🌿', label: 'Steady / Grounded', mood: 8.0, suds: 25 },
-        { id: 5, emoji: '🌲', label: 'Calm / Clear', mood: 9.5, suds: 10 },
+        { id: 1, emoji: '🌊', label: 'Spiraling / Overwhelmed', mood: 1.5, suds: 90 },
+        { id: 2, emoji: '🌧️', label: 'Struggling / Tense', mood: 3.5, suds: 70 },
+        { id: 3, emoji: '🌫️', label: 'Flat / Guarded', mood: 5.5, suds: 45 },
+        { id: 4, emoji: '🌿', label: 'Steady / Calm', mood: 7.5, suds: 25 },
+        { id: 5, emoji: '☀️', label: 'Happy / Good', mood: 9.0, suds: 5 },
+        { id: 6, emoji: '✨', label: 'Great / Grateful', mood: 10.0, suds: 0 },
       ];
 
       const DEFAULT_TRIGGERS = [
@@ -625,6 +707,7 @@
             state.entries = data.entries;
             saveLocalEntries();
             renderTodaySwing();
+        updateStreakPill();
             renderCalendar();
             renderBrief();
           }
@@ -724,6 +807,115 @@
       document.getElementById('settings-close-btn').addEventListener('click', closeSettingsModal);
       settingsModal.addEventListener('click', (e) => { if (e.target === settingsModal) closeSettingsModal(); });
 
+      let toastTimer = null;
+      function showToast(msg) {
+        const el = document.getElementById('anchor-toast');
+        if (!el) return;
+        el.textContent = msg;
+        el.classList.remove('opacity-0', 'translate-y-3');
+        el.classList.add('opacity-100', 'translate-y-0');
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => {
+          el.classList.add('opacity-0', 'translate-y-3');
+          el.classList.remove('opacity-100', 'translate-y-0');
+        }, 2600);
+      }
+
+      const STREAK_CELEBRATED_KEY = 'anchor_streak_celebrated_date_v1';
+
+      function computeStreak() {
+        const dates = new Set(state.entries.filter((e) => !e.isSample).map((e) => e.dateStr));
+        const today = new Date();
+        let streak = 0;
+        let cursor = new Date(today.getFullYear(), today.getMonth(), today.getDate());
+        const todayStr = getLocalDateStr(cursor);
+        if (!dates.has(todayStr)) {
+          cursor.setDate(cursor.getDate() - 1);
+        }
+        while (dates.has(getLocalDateStr(cursor))) {
+          streak += 1;
+          cursor.setDate(cursor.getDate() - 1);
+        }
+        return { streak, dates };
+      }
+
+      function updateStreakPill() {
+        const { streak } = computeStreak();
+        const el = document.getElementById('header-streak-count');
+        if (el) el.textContent = `${streak}d`;
+      }
+
+      function openStreakModal(force = false) {
+        const todayStr = getLocalDateStr(new Date());
+        if (!force && localStorage.getItem(STREAK_CELEBRATED_KEY) === todayStr) return;
+        const { streak, dates } = computeStreak();
+        if (!force && streak < 1) return;
+        localStorage.setItem(STREAK_CELEBRATED_KEY, todayStr);
+
+        const titleEl = document.getElementById('streak-modal-title');
+        const subEl = document.getElementById('streak-modal-sub');
+        const weekEl = document.getElementById('streak-week-row');
+        const modal = document.getElementById('streak-modal');
+        if (!titleEl || !weekEl || !modal) return;
+
+        titleEl.textContent = streak === 1 ? '1 Day' : `${streak} Days`;
+        subEl.textContent =
+          streak >= 7
+            ? 'A full week+ of showing up for yourself. This is how lasting steadiness takes root.'
+            : streak >= 3
+            ? 'Momentum is building. Every check-in trains your mind to pause instead of spiral.'
+            : 'You showed up today. Keeping the streak alive—even with a 3-second mood log—matters.';
+
+        weekEl.innerHTML = '';
+        const dayNames = ['S', 'M', 'T', 'W', 'T', 'F', 'S'];
+        for (let i = 6; i >= 0; i--) {
+          const d = new Date();
+          d.setDate(d.getDate() - i);
+          const dStr = getLocalDateStr(d);
+          const done = dates.has(dStr);
+          const cell = document.createElement('div');
+          cell.className = 'flex flex-col items-center gap-1.5';
+          cell.innerHTML = `<span class="text-[10px] font-medium text-white/65">${dayNames[d.getDay()]}</span>` +
+            `<span class="flex h-8 w-8 items-center justify-center rounded-full text-xs font-bold ${
+              done ? 'bg-[#A3B18A] text-[#1B3022]' : 'border border-white/25 text-white/35'
+            }">${done ? '✓' : '·'}</span>`;
+          weekEl.appendChild(cell);
+        }
+
+        modal.classList.remove('hidden');
+        modal.classList.add('flex');
+      }
+
+      function closeStreakModal() {
+        const modal = document.getElementById('streak-modal');
+        if (!modal) return;
+        modal.classList.add('hidden');
+        modal.classList.remove('flex');
+      }
+
+      document.getElementById('btn-streak-pill').addEventListener('click', () => openStreakModal(true));
+      document.getElementById('streak-close-btn').addEventListener('click', closeStreakModal);
+
+      function triggerHappySparkles(btnEl, emoji) {
+        const rect = btnEl.getBoundingClientRect();
+        const cx = rect.left + rect.width / 2;
+        const cy = rect.top + rect.height / 2;
+        const icons = emoji === '☀️' ? ['☀️', '✨', '💛', '✨'] : ['✨', '🌟', '🌿', '✨'];
+        icons.forEach((ic, idx) => {
+          const p = document.createElement('span');
+          p.className = 'sparkle-particle';
+          p.textContent = ic;
+          p.style.left = `${cx - 8}px`;
+          p.style.top = `${cy - 8}px`;
+          const angle = (-135 + idx * 30) * (Math.PI / 180);
+          const dist = 34 + idx * 6;
+          p.style.setProperty('--tx', `${(Math.cos(angle) * dist).toFixed(0)}px`);
+          p.style.setProperty('--ty', `${(Math.sin(angle) * dist - 14).toFixed(0)}px`);
+          document.body.appendChild(p);
+          setTimeout(() => p.remove(), 780);
+        });
+      }
+
       // ---- Mood Selector ----
       function renderMoods() {
         const grid = document.getElementById('mood-grid');
@@ -738,11 +930,19 @@
               : 'border-[#A3B18A]/60 bg-[#F4F6F3] text-[#1B3022] hover:bg-[#E5EBE2]'
           }`;
           btn.innerHTML = `<span class="text-xl">${m.emoji}</span><span class="mt-1 text-[10px] font-medium leading-tight">${m.label.split(' / ')[0]}</span>`;
-          btn.addEventListener('click', () => {
+          btn.addEventListener('click', (ev) => {
+            const clickedBtn = ev.currentTarget;
             state.selectedMood = m;
             document.getElementById('selected-mood-readout').textContent =
               `${m.emoji} ${m.label} · Mood ${m.mood.toFixed(1)} · SUDS ${m.suds}`;
+            if (m.id === 5 || m.id === 6) {
+              triggerHappySparkles(clickedBtn, m.emoji);
+            }
             renderMoods();
+            if (m.id === 5 || m.id === 6) {
+              const newActive = grid.children[m.id - 1];
+              if (newActive) newActive.classList.add('happy-pop');
+            }
             if (typeof window.updateBreathingPrompt === 'function') {
               window.updateBreathingPrompt(m.suds);
             }
@@ -835,14 +1035,34 @@
         updateSubmitLabel();
 
         if (isQuickMoodOnly) {
+          const isPositive = entry.moodId === 5 || entry.moodId === 6;
+          if (isPositive) {
+            btn.textContent = 'Celebrating with Anchor…';
+            try {
+              const res = await apiFetch('/api/reality-check', {
+                method: 'POST',
+                body: JSON.stringify({
+                  ...entry,
+                  text: `Quick mood check-in: feeling ${entry.moodLabel}.`,
+                }),
+              });
+              if (res.ok) {
+                entry.aiFeedback = await res.json();
+                renderFeedback(entry.aiFeedback);
+              }
+            } catch {}
+          }
           state.entries.unshift(entry);
           saveLocalEntries();
           renderTodaySwing();
+          updateStreakPill();
           renderCalendar();
           renderBrief();
           syncWithD1();
           btn.disabled = false;
           btn.textContent = 'Mood Logged ✓';
+          showToast(`${entry.moodLabel.split(' / ')[0]} logged to Today's Timeline`);
+          openStreakModal(false);
           setTimeout(updateSubmitLabel, 1800);
           return;
         }
@@ -890,7 +1110,9 @@
         }
 
         btn.disabled = false;
-        btn.textContent = 'Run Reality Check & Save';
+        updateSubmitLabel();
+        updateStreakPill();
+        openStreakModal(false);
       });
 
       function renderFeedbackCard(fb) {
@@ -1589,10 +1811,13 @@
           state.entries.unshift(entry);
           saveLocalEntries();
           renderTodaySwing();
+        updateStreakPill();
           renderCalendar();
           renderBrief();
           syncWithD1();
           bLogBtn.textContent = 'Logged ✓';
+          updateStreakPill();
+          setTimeout(() => openStreakModal(false), 750);
           setTimeout(() => {
             bLogBtn.textContent = '✓ Log Breathing Reset to Timeline';
             bLogBtn.classList.add('hidden');
@@ -1606,6 +1831,7 @@
       renderMoods();
       renderTriggers();
       renderTodaySwing();
+        updateStreakPill();
       syncWithD1();
     })();
   </script>
