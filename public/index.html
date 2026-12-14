@@ -213,7 +213,7 @@
           type="button"
           class="min-h-[48px] w-full rounded-xl bg-[#1B3022] py-3.5 text-base sm:text-sm font-semibold text-white shadow-sm transition hover:bg-[#3A5A40] active:scale-[0.99] disabled:opacity-50"
         >
-          Run Reality Check &amp; Save
+          Log Mood Only (or type for Reality Check)
         </button>
       </section>
 
@@ -236,6 +236,15 @@
         <div class="rounded-xl bg-[#F4F6F3] p-4">
           <p id="fb-reflection" class="font-serif text-[15px] leading-relaxed text-[#1F2421]"></p>
         </div>
+      </section>
+
+      <!-- Today's Intraday Mood Range -->
+      <section id="today-swing-card" class="hidden rounded-2xl border border-[#A3B18A]/50 bg-white p-4 shadow-sm">
+        <div class="mb-2 flex flex-wrap items-center justify-between gap-1">
+          <h3 class="text-xs font-semibold uppercase tracking-wider text-[#3A5A40]">Today's Mood Timeline</h3>
+          <span id="today-swing-summary" class="text-xs font-medium text-[#1B3022]"></span>
+        </div>
+        <div id="today-swing-dots" class="flex flex-wrap items-center gap-2"></div>
       </section>
     </main>
 
@@ -447,12 +456,17 @@
         </p>
       </div>
 
-      <div class="flex items-center justify-center gap-3">
-        <button id="breath-toggle-btn" type="button" class="rounded-xl bg-[#1B3022] px-5 py-2.5 text-sm font-medium text-white transition hover:bg-[#3A5A40]">
+      <div class="flex flex-wrap items-center justify-center gap-3">
+        <button id="breath-toggle-btn" type="button" class="min-h-[44px] rounded-xl bg-[#1B3022] px-5 py-2.5 text-sm font-medium text-white transition hover:bg-[#3A5A40]">
           Start Breathing
         </button>
-        <button id="breath-reset-btn" type="button" class="rounded-xl border border-[#A3B18A] bg-[#F4F6F3] px-4 py-2.5 text-sm font-medium text-[#1B3022] transition hover:bg-[#E5EBE2]">
+        <button id="breath-reset-btn" type="button" class="min-h-[44px] rounded-xl border border-[#A3B18A] bg-[#F4F6F3] px-4 py-2.5 text-sm font-medium text-[#1B3022] transition hover:bg-[#E5EBE2]">
           Reset
+        </button>
+      </div>
+      <div class="mt-3 flex justify-center">
+        <button id="breath-log-btn" type="button" class="hidden min-h-[44px] w-full rounded-xl border border-[#3A5A40] bg-[#F4F6F3] px-4 py-2.5 text-xs font-semibold text-[#1B3022] transition hover:bg-[#E5EBE2]">
+          ✓ Log Breathing Reset to Timeline
         </button>
       </div>
     </div>
@@ -568,6 +582,7 @@
           if (Array.isArray(data.entries)) {
             state.entries = data.entries;
             saveLocalEntries();
+            renderTodaySwing();
             renderCalendar();
             renderBrief();
           }
@@ -576,6 +591,48 @@
           setSyncStatus(`Offline / sync paused · ${state.entries.length} local records`);
         }
       }
+
+      function renderTodaySwing() {
+        const card = document.getElementById('today-swing-card');
+        const summary = document.getElementById('today-swing-summary');
+        const dots = document.getElementById('today-swing-dots');
+        if (!card || !summary || !dots) return;
+
+        const todayStr = getLocalDateStr(new Date());
+        const todays = state.entries
+          .filter((e) => !e.isSample && e.dateStr === todayStr)
+          .sort((a, b) => a.timestamp.localeCompare(b.timestamp));
+
+        if (todays.length === 0) {
+          card.classList.add('hidden');
+          return;
+        }
+        card.classList.remove('hidden');
+
+        const moods = todays.map((e) => Number(e.mood));
+        const minM = Math.min(...moods);
+        const maxM = Math.max(...moods);
+        const swing = (maxM - minM).toFixed(1);
+        summary.textContent =
+          todays.length === 1
+            ? '1 check-in today'
+            : `${todays.length} check-ins · Swing: ${swing} pts (${minM.toFixed(1)}–${maxM.toFixed(1)})`;
+
+        dots.innerHTML = '';
+        todays.forEach((e) => {
+          const mObj = MOODS.find((m) => m.id === e.moodId) || MOODS[2];
+          const t = new Date(e.timestamp).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' });
+          const chip = document.createElement('span');
+          chip.className =
+            'inline-flex items-center gap-1 rounded-full border border-[#A3B18A]/60 bg-[#F4F6F3] px-2.5 py-1 text-[11px] font-medium text-[#1B3022]';
+          chip.textContent = `${mObj.emoji} ${t}`;
+          dots.appendChild(chip);
+        });
+      }
+
+      window.addEventListener('online', () => {
+        syncWithD1();
+      });
 
       // ---- Clean-slate reset on load & bfcache ----
       function clearEntryInputs() {
@@ -681,14 +738,23 @@
       });
 
       // ---- Submit Check-In ----
-      document.getElementById('btn-submit-entry').addEventListener('click', async () => {
-        const ta = document.getElementById('entry-text');
-        const text = ta.value.trim();
-        if (!text) return;
+      const entryTextEl = document.getElementById('entry-text');
+      const submitBtnEl = document.getElementById('btn-submit-entry');
+      function updateSubmitLabel() {
+        if (!submitBtnEl.disabled) {
+          submitBtnEl.textContent = entryTextEl.value.trim()
+            ? 'Run Reality Check & Save'
+            : 'Log Mood Only (or type for Reality Check)';
+        }
+      }
+      entryTextEl.addEventListener('input', updateSubmitLabel);
 
-        const btn = document.getElementById('btn-submit-entry');
+      submitBtnEl.addEventListener('click', async () => {
+        const text = entryTextEl.value.trim();
+        const isQuickMoodOnly = !text;
+        const btn = submitBtnEl;
         btn.disabled = true;
-        btn.textContent = 'Running Reality Check…';
+        btn.textContent = isQuickMoodOnly ? 'Saving Mood…' : 'Running Reality Check…';
 
         const now = new Date();
         const entry = {
@@ -702,11 +768,25 @@
           mood: state.selectedMood.mood,
           suds: state.selectedMood.suds,
           triggers: Array.from(state.selectedTriggers),
-          text,
+          text: isQuickMoodOnly ? 'Quick mood check-in' : text,
           aiFeedback: null,
         };
 
         clearEntryInputs();
+        updateSubmitLabel();
+
+        if (isQuickMoodOnly) {
+          state.entries.unshift(entry);
+          saveLocalEntries();
+          renderTodaySwing();
+          renderCalendar();
+          renderBrief();
+          syncWithD1();
+          btn.disabled = false;
+          btn.textContent = 'Mood Logged ✓';
+          setTimeout(updateSubmitLabel, 1800);
+          return;
+        }
 
         let feedback = null;
         try {
@@ -1256,6 +1336,7 @@
       const bProg = document.getElementById('breath-progress');
       const bToggle = document.getElementById('breath-toggle-btn');
       const bReset = document.getElementById('breath-reset-btn');
+      const bLogBtn = document.getElementById('breath-log-btn');
       const checkinCta = document.getElementById('checkin-breath-cta');
       const checkinCtaText = document.getElementById('checkin-breath-cta-text');
 
@@ -1280,6 +1361,7 @@
           if (bIdx === 0) {
             bCycles += 1;
             bBadge.textContent = `${bCycles} / ${TARGET_CYCLES} cycles`;
+            if (bLogBtn) bLogBtn.classList.remove('hidden');
             if (bCycles >= TARGET_CYCLES) { stopBreath(true); return; }
           }
         }
@@ -1354,11 +1436,44 @@
         if (e.key === 'Escape' && !bModal.classList.contains('hidden')) closeBreathModal();
       });
       bToggle.addEventListener('click', () => (bRunning ? stopBreath(false) : startBreath()));
-      bReset.addEventListener('click', resetBreath);
+      bReset.addEventListener('click', () => { resetBreath(); if (bLogBtn) bLogBtn.classList.add('hidden'); });
+      if (bLogBtn) {
+        bLogBtn.addEventListener('click', () => {
+          const now = new Date();
+          const entry = {
+            id: `anc_${Date.now()}_${Math.random().toString(36).slice(2, 8)}`,
+            timestamp: now.toISOString(),
+            updatedAt: now.toISOString(),
+            dateStr: getLocalDateStr(now),
+            mode: 'thought',
+            moodId: state.selectedMood.id,
+            moodLabel: state.selectedMood.label,
+            mood: state.selectedMood.mood,
+            suds: state.selectedMood.suds,
+            triggers: Array.from(new Set([...state.selectedTriggers, 'Box Breathing reset'])),
+            text: `Completed ${bCycles} cycle${bCycles === 1 ? '' : 's'} of Box Breathing (4·4·4·4).`,
+            aiFeedback: null,
+          };
+          state.entries.unshift(entry);
+          saveLocalEntries();
+          renderTodaySwing();
+          renderCalendar();
+          renderBrief();
+          syncWithD1();
+          bLogBtn.textContent = 'Logged ✓';
+          setTimeout(() => {
+            bLogBtn.textContent = '✓ Log Breathing Reset to Timeline';
+            bLogBtn.classList.add('hidden');
+            closeBreathModal();
+          }, 700);
+        });
+      }
+
 
       // ---- Init ----
       renderMoods();
       renderTriggers();
+      renderTodaySwing();
       syncWithD1();
     })();
   </script>
