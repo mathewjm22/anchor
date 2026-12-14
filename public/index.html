@@ -59,8 +59,19 @@
       transition: stroke-dashoffset 1s linear;
     }
     .breath-orb {
-      transition: transform 4s cubic-bezier(0.4, 0, 0.2, 1), background-color 1s ease;
+      transition: transform 4s cubic-bezier(0.45, 0.05, 0.55, 0.95), background-color 1.2s ease, box-shadow 1.2s ease;
       will-change: transform;
+    }
+    .breath-halo {
+      transition: transform 4s cubic-bezier(0.45, 0.05, 0.55, 0.95), opacity 1.5s ease;
+      will-change: transform, opacity;
+    }
+    @keyframes gentlePulse {
+      0%, 100% { opacity: 0.35; }
+      50% { opacity: 0.65; }
+    }
+    .breath-holding {
+      animation: gentlePulse 2s ease-in-out infinite;
     }
     @media (prefers-reduced-motion: reduce) {
       .breath-orb { transition: opacity 1s ease; }
@@ -419,10 +430,17 @@
         </h2>
       </div>
 
-      <div class="mt-2">
+      <div class="mt-2 flex items-center justify-between gap-2">
         <span id="breath-cycle-badge" class="inline-block rounded-full bg-[#F4F6F3] px-3 py-1 text-xs font-medium text-[#3A5A40]">
           0 / 4 cycles
         </span>
+        <button
+          id="breath-sound-btn"
+          type="button"
+          class="inline-flex items-center gap-1 rounded-full border border-[#A3B18A]/70 bg-[#F4F6F3] px-3 py-1 text-xs font-medium text-[#1B3022] transition hover:bg-[#E5EBE2]"
+        >
+          🔊 Soft Chime: On
+        </button>
       </div>
 
       <div class="my-6 flex flex-col items-center justify-center">
@@ -441,11 +459,12 @@
               stroke-dashoffset="339.292"
             />
           </svg>
-          <div class="absolute h-28 w-28 rounded-full bg-[#A3B18A]/20"></div>
+          <div id="breath-halo-outer" class="breath-halo absolute h-32 w-32 rounded-full bg-[#A3B18A]/25 blur-[2px]" style="transform: scale(0.65); opacity: 0.35;"></div>
+          <div id="breath-halo-mid" class="breath-halo absolute h-28 w-28 rounded-full bg-[#588157]/25" style="transform: scale(0.7); opacity: 0.45;"></div>
           <div
             id="breath-orb"
-            class="breath-orb flex h-24 w-24 flex-col items-center justify-center rounded-full bg-[#3A5A40] text-white shadow-md"
-            style="transform: scale(0.75);"
+            class="breath-orb flex h-24 w-24 flex-col items-center justify-center rounded-full bg-[#3A5A40] text-white shadow-lg"
+            style="transform: scale(0.75); box-shadow: 0 0 24px rgba(58, 90, 64, 0.25);"
           >
             <span id="breath-phase" class="text-xs font-medium uppercase tracking-wide opacity-90">Ready</span>
             <span id="breath-count" class="text-2xl font-semibold tabular-nums">4</span>
@@ -1337,6 +1356,40 @@
       const bToggle = document.getElementById('breath-toggle-btn');
       const bReset = document.getElementById('breath-reset-btn');
       const bLogBtn = document.getElementById('breath-log-btn');
+      const bHaloOuter = document.getElementById('breath-halo-outer');
+      const bHaloMid = document.getElementById('breath-halo-mid');
+      const bSoundBtn = document.getElementById('breath-sound-btn');
+      let bSoundEnabled = true;
+      let bAudioCtx = null;
+
+      function playSoftChime(freq = 432) {
+        if (navigator.vibrate) navigator.vibrate(25);
+        if (!bSoundEnabled) return;
+        try {
+          const AudioCtx = window.AudioContext || window.webkitAudioContext;
+          if (!AudioCtx) return;
+          if (!bAudioCtx) bAudioCtx = new AudioCtx();
+          if (bAudioCtx.state === 'suspended') bAudioCtx.resume();
+          const osc = bAudioCtx.createOscillator();
+          const gain = bAudioCtx.createGain();
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(freq, bAudioCtx.currentTime);
+          gain.gain.setValueAtTime(0.001, bAudioCtx.currentTime);
+          gain.gain.exponentialRampToValueAtTime(0.08, bAudioCtx.currentTime + 0.08);
+          gain.gain.exponentialRampToValueAtTime(0.0001, bAudioCtx.currentTime + 1.4);
+          osc.connect(gain);
+          gain.connect(bAudioCtx.destination);
+          osc.start();
+          osc.stop(bAudioCtx.currentTime + 1.45);
+        } catch {}
+      }
+
+      if (bSoundBtn) {
+        bSoundBtn.addEventListener('click', () => {
+          bSoundEnabled = !bSoundEnabled;
+          bSoundBtn.textContent = bSoundEnabled ? '🔊 Soft Chime: On' : '🔇 Soft Chime: Off';
+        });
+      }
       const checkinCta = document.getElementById('checkin-breath-cta');
       const checkinCtaText = document.getElementById('checkin-breath-cta-text');
 
@@ -1349,6 +1402,16 @@
         bCue.textContent = p.cue;
         bOrb.style.transform = `scale(${p.scale})`;
         bOrb.style.backgroundColor = p.color;
+        const isHold = p.label === 'Hold';
+        if (bHaloOuter && bHaloMid) {
+          bHaloOuter.style.transform = `scale(${(p.scale * 1.18).toFixed(2)})`;
+          bHaloMid.style.transform = `scale(${(p.scale * 1.08).toFixed(2)})`;
+          bHaloOuter.classList.toggle('breath-holding', isHold);
+          bHaloMid.classList.toggle('breath-holding', isHold);
+        }
+        bOrb.style.boxShadow = p.scale > 1
+          ? '0 0 36px rgba(88, 129, 87, 0.45)'
+          : '0 0 18px rgba(27, 48, 34, 0.25)';
         const elapsed = PHASE_SECONDS - bSec + 1;
         bProg.style.strokeDashoffset = String(CIRCUMFERENCE * (1 - elapsed / PHASE_SECONDS));
       }
@@ -1357,6 +1420,8 @@
         bSec -= 1;
         if (bSec <= 0) {
           bIdx = (bIdx + 1) % PHASES.length;
+          const freqs = [396, 432, 329.6, 288];
+          playSoftChime(freqs[bIdx]);
           bSec = PHASE_SECONDS;
           if (bIdx === 0) {
             bCycles += 1;
@@ -1373,6 +1438,7 @@
         if (bCycles >= TARGET_CYCLES) resetBreath();
         bRunning = true;
         bToggle.textContent = 'Pause';
+        playSoftChime(396);
         renderBreathPhase();
         bTimer = setInterval(breathTick, 1000);
       }
