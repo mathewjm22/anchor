@@ -123,27 +123,43 @@
       <!-- Two-Action Launchpad -->
       <section class="grid grid-cols-2 gap-3">
         <button
-          type="button"
-          data-open-breath
-          class="flex flex-col items-start justify-between rounded-2xl border border-[#3A5A40] bg-[#1B3022] p-4 text-left text-white shadow-sm transition hover:bg-[#3A5A40] active:scale-[0.99]"
-        >
-          <span class="text-2xl" aria-hidden="true">🌿</span>
-          <div class="mt-3">
-            <p class="font-serif text-lg font-medium leading-tight">Quick Breathe</p>
-            <p class="mt-0.5 text-[11px] text-white/75">60s box breathing (4·4·4·4)</p>
-          </div>
-        </button>
-
-        <button
           id="btn-quick-log"
           type="button"
-          class="flex flex-col items-start justify-between rounded-2xl border border-[#A3B18A]/70 bg-white p-4 text-left text-[#1B3022] shadow-sm transition hover:border-[#3A5A40] hover:bg-[#F4F6F3] active:scale-[0.99]"
+          class="flex flex-col items-start justify-between rounded-2xl border border-[#3A5A40] bg-[#1B3022] p-4 text-left text-white shadow-sm transition hover:bg-[#3A5A40] active:scale-[0.99]"
         >
           <span class="text-2xl" aria-hidden="true">✍️</span>
           <div class="mt-3">
             <p class="font-serif text-lg font-medium leading-tight">Quick Log</p>
-            <p class="mt-0.5 text-[11px] text-[#3A5A40]">Check in &amp; reality-check</p>
+            <p id="sub-quick-log" class="mt-0.5 text-[11px] text-white/75">Check in &amp; reality-check</p>
           </div>
+        </button>
+
+        <button
+          id="btn-quick-breathe"
+          type="button"
+          class="flex flex-col items-start justify-between rounded-2xl border border-[#A3B18A]/70 bg-white p-4 text-left text-[#1B3022] shadow-sm transition hover:border-[#3A5A40] hover:bg-[#F4F6F3] active:scale-[0.99]"
+        >
+          <span class="text-2xl" aria-hidden="true">🌿</span>
+          <div class="mt-3">
+            <p class="font-serif text-lg font-medium leading-tight">Quick Breathe</p>
+            <p id="sub-quick-breathe" class="mt-0.5 text-[11px] text-[#3A5A40]">60s box breathing (4·4·4·4)</p>
+          </div>
+        </button>
+      </section>
+
+      <!-- Quick Breathe Launch Card (shown when Quick Breathe is selected) -->
+      <section id="breathe-launch-card" class="hidden rounded-2xl border border-[#A3B18A]/50 bg-white p-6 text-center shadow-sm">
+        <p class="text-xs font-semibold uppercase tracking-wider text-[#588157]">Somatic Reset</p>
+        <h2 class="mt-1 font-serif text-2xl text-[#1B3022]">Ready to start?</h2>
+        <p class="mx-auto mt-2 max-w-sm text-sm leading-relaxed text-[#1F2421]/75">
+          Four slow cycles of 4 · 4 · 4 · 4 box breathing (~60 seconds) to settle your nervous system before you react.
+        </p>
+        <button
+          type="button"
+          data-open-breath
+          class="mt-5 min-h-[48px] w-full rounded-xl bg-[#1B3022] py-3.5 text-base sm:text-sm font-semibold text-white shadow-sm transition hover:bg-[#3A5A40] active:scale-[0.99]"
+        >
+          🌿 Begin Box Breathing
         </button>
       </section>
 
@@ -663,12 +679,29 @@
       window.addEventListener('DOMContentLoaded', clearEntryInputs);
       window.addEventListener('pageshow', clearEntryInputs);
 
-      // ---- Quick Log Focus ----
-      document.getElementById('btn-quick-log').addEventListener('click', () => {
-        const ta = document.getElementById('entry-text');
-        document.getElementById('checkin-card').scrollIntoView({ behavior: 'smooth', block: 'start' });
-        setTimeout(() => ta.focus(), 200);
-      });
+      // ---- Quick Log / Quick Breathe Panel Toggle ----
+      const btnQuickLog = document.getElementById('btn-quick-log');
+      const btnQuickBreathe = document.getElementById('btn-quick-breathe');
+      const subQuickLog = document.getElementById('sub-quick-log');
+      const subQuickBreathe = document.getElementById('sub-quick-breathe');
+      const checkinCard = document.getElementById('checkin-card');
+      const breatheLaunchCard = document.getElementById('breathe-launch-card');
+
+      const ACTIVE_CARD_CLS = 'flex flex-col items-start justify-between rounded-2xl border border-[#3A5A40] bg-[#1B3022] p-4 text-left text-white shadow-sm transition hover:bg-[#3A5A40] active:scale-[0.99]';
+      const INACTIVE_CARD_CLS = 'flex flex-col items-start justify-between rounded-2xl border border-[#A3B18A]/70 bg-white p-4 text-left text-[#1B3022] shadow-sm transition hover:border-[#3A5A40] hover:bg-[#F4F6F3] active:scale-[0.99]';
+
+      function setLaunchPanel(panel) {
+        const isBreathe = panel === 'breathe';
+        btnQuickLog.className = isBreathe ? INACTIVE_CARD_CLS : ACTIVE_CARD_CLS;
+        btnQuickBreathe.className = isBreathe ? ACTIVE_CARD_CLS : INACTIVE_CARD_CLS;
+        subQuickLog.className = isBreathe ? 'mt-0.5 text-[11px] text-[#3A5A40]' : 'mt-0.5 text-[11px] text-white/75';
+        subQuickBreathe.className = isBreathe ? 'mt-0.5 text-[11px] text-white/75' : 'mt-0.5 text-[11px] text-[#3A5A40]';
+        checkinCard.classList.toggle('hidden', isBreathe);
+        breatheLaunchCard.classList.toggle('hidden', !isBreathe);
+      }
+
+      btnQuickLog.addEventListener('click', () => setLaunchPanel('log'));
+      btnQuickBreathe.addEventListener('click', () => setLaunchPanel('breathe'));
 
       // ---- Settings Modal ----
       const settingsModal = document.getElementById('settings-modal');
