@@ -227,16 +227,13 @@ function buildDeterministicFallback(
   entryData: Partial<EntryPayload>,
   crisisAlert: boolean
 ): RealityCheckResponse {
-  const isQuarantine = entryData.mode === 'quarantine';
   const highSuds = (entryData.suds ?? 50) >= 65;
 
   return {
     distortions: highSuds ? ['Emotional Reasoning', 'Catastrophizing'] : ['Balanced Appraisal'],
     reflection: crisisAlert
       ? 'If you are in immediate danger or having thoughts of self-harm, please call or text 988 (US) or reach out to local emergency services right now—you do not have to carry this alone.'
-      : isQuarantine
-      ? 'When you feel the urge to send a reactive message, it is usually a protective part of you trying to force certainty or relieve discomfort fast. Pausing to put this draft in quarantine is not weakness—it is self-mastery in action. Give this draft 20 to 60 minutes to sit while your nervous system settles, and let your calmer future self decide what actually needs to be said.'
-      : 'What you are feeling right now is a signal, not a verdict. Often the heaviest moments are simply an old protective pattern trying to keep you safe in a familiar way, even when you are ready to outgrow it. You do not have to solve the whole story tonight—just take one small, steady microshift over the next 15 minutes and let yourself meet this moment without fighting it.',
+      : 'What you are feeling right now is a signal, not a verdict—often a sudden mood swing or flash of frustration is just an old protective reflex trying to force certainty when you really just want closeness and stability. Hold yourself accountable to the steadier version of you by separating what actually happened from the story your mind is spinning around it. Take 60 seconds for a round of box breathing, drop your shoulders, and pick one simple, grounded thing to do for the next 15 minutes so this moment does not steer the rest of your day.',
     crisisAlert,
     source: 'fallback',
   };
@@ -254,22 +251,16 @@ async function runRealityCheckWithFallback(
 
   const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`;
 
-  const systemInstruction = `You are Anchor, a deeply grounded, compassionate companion written in the voice and philosophy of "The Mountain Is You" by Brianna Wiest.
-Write ONE cohesive, natural, human paragraph (4–6 sentences). Do NOT use numbered lists, section headers, or robotic clinical disclaimers like "No immediate risk of self-harm detected."
-Weave these principles naturally into your prose:
-- Self-sabotage and painful reactions are protective coping mechanisms trying to meet an unmet need for safety, familiarity, or connection—never a character flaw.
-- Triggers and heavy emotions are information, not emergencies or permanent truths.
-- Real change comes from one small, honest microshift—responding from your grounded future self rather than reacting from old pain.
-If mode is quarantine, naturally encourage letting the draft sit for 20–60 minutes before deciding whether to send it.
+  const systemInstruction = `You are Anchor, a grounded, honest, and compassionate companion written in the voice and philosophy of "The Mountain Is You" by Brianna Wiest.
+Write ONE cohesive, natural, human paragraph (4–6 sentences). Do NOT use numbered lists, section headers, or robotic clinical disclaimers.
+Your job in every reflection is to follow this exact arc naturally in prose:
+1. Explain why: Help the user understand why their mind is reacting this way right now—name the unmet need or protective pattern underneath (such as longing for closeness, fear of distance, frustration from an unexpected response, or a sudden mood/anger spike) without shaming them.
+2. Hold accountable & redirect: Gently challenge the unhelpful thought or urge to react, separating what actually happened from the story their mind is building, and anchor back to their goal of emotional steadiness and consistency.
+3. Calm down & move on: Close with one concrete, practical micro-step to settle their nervous system right now and move forward with the rest of their day.
 If the entry mentions self-harm or immediate danger, gently prioritize directing the user to call or text 988 or emergency services.
 Also identify 1 to 3 Beck/Burns distortions for the background chart (from: Catastrophizing, Mind Reading, Emotional Reasoning, All-or-Nothing Thinking, Discounting the Positive, Should Statements, Personalization, Fortune Telling, Overgeneralization, Labeling, or Balanced Appraisal).`;
 
-  const userPrompt = `Mode: ${
-    entryData.mode === 'quarantine'
-      ? 'QUARANTINED TEXT DRAFT (user paused before sending a reactive message)'
-      : 'THOUGHT CHECK-IN'
-  }
-Affect: ${entryData.moodLabel} (Mood: ${entryData.mood}/10, SUDS: ${entryData.suds}/100)
+  const userPrompt = `Affect: ${entryData.moodLabel} (Mood: ${entryData.mood}/10, SUDS: ${entryData.suds}/100)
 Triggers: ${
     entryData.triggers && entryData.triggers.length > 0
       ? entryData.triggers.join(', ')
@@ -280,7 +271,7 @@ User Entry:
 ${entryData.text || ''}
 """
 
-Respond with a single, warm, insightful paragraph in "reflection" and the 1–3 background tags in "distortions".`;
+Respond with a single, grounded, accountable paragraph in "reflection" and the 1–3 background tags in "distortions".`;
 
   const payload = {
     contents: [{ parts: [{ text: userPrompt }] }],
