@@ -1395,33 +1395,47 @@
       let bSoundEnabled = false;
       let bAudioCtx = null;
 
+      function ensureAudioUnlocked() {
+        const AudioCtx = window.AudioContext || window.webkitAudioContext;
+        if (!AudioCtx) return null;
+        if (!bAudioCtx) bAudioCtx = new AudioCtx();
+        if (bAudioCtx.state === 'suspended') bAudioCtx.resume();
+        return bAudioCtx;
+      }
+
       function playHeartbeat() {
         if (!bSoundEnabled) return;
         try {
-          const AudioCtx = window.AudioContext || window.webkitAudioContext;
-          if (!AudioCtx) return;
-          if (!bAudioCtx) bAudioCtx = new AudioCtx();
-          if (bAudioCtx.state === 'suspended') bAudioCtx.resume();
-          const now = bAudioCtx.currentTime;
+          const ctx = ensureAudioUnlocked();
+          if (!ctx) return;
+          const now = ctx.currentTime;
 
           function thump(startTime, startFreq, endFreq, peakGain, duration) {
-            const osc = bAudioCtx.createOscillator();
-            const gain = bAudioCtx.createGain();
-            osc.type = 'sine';
+            const osc = ctx.createOscillator();
+            const filter = ctx.createBiquadFilter();
+            const gain = ctx.createGain();
+
+            osc.type = 'triangle';
             osc.frequency.setValueAtTime(startFreq, startTime);
             osc.frequency.exponentialRampToValueAtTime(endFreq, startTime + duration);
+
+            filter.type = 'lowpass';
+            filter.frequency.setValueAtTime(220, startTime);
+
             gain.gain.setValueAtTime(0.0001, startTime);
-            gain.gain.linearRampToValueAtTime(peakGain, startTime + 0.025);
+            gain.gain.linearRampToValueAtTime(peakGain, startTime + 0.02);
             gain.gain.exponentialRampToValueAtTime(0.0001, startTime + duration);
-            osc.connect(gain);
-            gain.connect(bAudioCtx.destination);
+
+            osc.connect(filter);
+            filter.connect(gain);
+            gain.connect(ctx.destination);
             osc.start(startTime);
-            osc.stop(startTime + duration + 0.02);
+            osc.stop(startTime + duration + 0.03);
           }
 
-          // Gentle 60 BPM lub-dub
-          thump(now, 68, 40, 0.16, 0.14);
-          thump(now + 0.19, 58, 36, 0.10, 0.12);
+          // Warm, audible lub-dub tuned for phone & laptop speakers
+          thump(now, 145, 65, 0.48, 0.16);
+          thump(now + 0.21, 120, 55, 0.32, 0.14);
         } catch {}
       }
 
@@ -1429,7 +1443,10 @@
         bSoundBtn.addEventListener('click', () => {
           bSoundEnabled = !bSoundEnabled;
           bSoundBtn.textContent = bSoundEnabled ? '🫀 Heartbeat: On' : '🔇 Heartbeat: Off';
-          if (bSoundEnabled && bRunning) playHeartbeat();
+          if (bSoundEnabled) {
+            ensureAudioUnlocked();
+            playHeartbeat();
+          }
         });
       }
       const checkinCta = document.getElementById('checkin-breath-cta');
