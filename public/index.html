@@ -20,7 +20,7 @@
     role="dialog"
     aria-modal="true"
     aria-labelledby="streak-modal-title"
-    class="no-print fixed inset-0 z-50 hidden flex-col items-center justify-center bg-[#1B3022] p-6 text-center text-white"
+    class="no-print fixed inset-0 z-50 hidden flex-col items-center justify-center overflow-y-auto bg-[#1B3022] p-6 text-center text-white"
   >
     <div class="mx-auto flex w-full max-w-sm flex-col items-center">
       <div class="flex h-24 w-24 items-center justify-center rounded-full bg-[#3A5A40]/60 text-5xl shadow-[0_0_40px_rgba(163,177,138,0.45)] happy-pop">
@@ -37,7 +37,15 @@
       </p>
 
       <!-- Last 7 Days Row -->
-      <div id="streak-week-row" class="mt-7 grid w-full grid-cols-7 gap-2 rounded-2xl bg-white/10 p-3.5"></div>
+      <div id="streak-week-row" class="mt-6 grid w-full grid-cols-7 gap-2 rounded-2xl bg-white/10 p-3.5"></div>
+
+      <!-- Unlockable Badges -->
+      <div class="mt-5 w-full">
+        <p class="mb-2 text-left text-[10px] font-semibold uppercase tracking-[0.18em] text-[#A3B18A]">
+          Milestones &amp; Badges
+        </p>
+        <div id="streak-badges-grid" class="grid grid-cols-3 gap-2"></div>
+      </div>
 
       <button
         id="streak-close-btn"
@@ -860,11 +868,17 @@
 
         titleEl.textContent = streak === 1 ? '1 Day' : `${streak} Days`;
         subEl.textContent =
-          streak >= 7
-            ? 'A full week+ of showing up for yourself. This is how lasting steadiness takes root.'
-            : streak >= 3
-            ? 'Momentum is building. Every check-in trains your mind to pause instead of spiral.'
-            : 'You showed up today. Keeping the streak alive—even with a 3-second mood log—matters.';
+          streak >= 30
+            ? '30+ days of consistency. You have turned self-awareness into a daily habit—the kind of grounded, steady presence that lasts.'
+            : streak >= 14
+            ? 'Two weeks strong. You are not just hoping to feel steadier anymore—you are actively rewiring how you respond to hard days.'
+            : streak >= 7
+            ? 'A full week of showing up for yourself. This is what real emotional steadiness looks like—built quietly, one honest check-in at a time.'
+            : streak >= 4
+            ? 'Almost a full week of checking in. Pausing to name what you feel is already creating space before anger or overthinking takes over.'
+            : streak >= 2
+            ? 'You came back. Consistency is not about never having a hard moment—it is about catching yourself and staying in the driver’s seat.'
+            : 'Day one is the hardest part—and you showed up. Even a 3-second check-in proves you are choosing awareness over autopilot.';
 
         weekEl.innerHTML = '';
         const dayNames = ['S', 'M', 'T', 'W', 'T', 'F', 'S'];
@@ -882,8 +896,56 @@
           weekEl.appendChild(cell);
         }
 
+        // Render unlockable badges
+        const badgesEl = document.getElementById('streak-badges-grid');
+        const realEntries = state.entries.filter((e) => !e.isSample);
+        const breathingCount = realEntries.filter((e) =>
+          Array.isArray(e.triggers) && e.triggers.includes('Box Breathing reset')
+        ).length;
+
+        if (badgesEl) {
+          const BADGES = [
+            { icon: '🌱', name: 'First Anchor', req: '1d streak', unlocked: streak >= 1 },
+            { icon: '🔥', name: '3-Day Spark', req: '3d streak', unlocked: streak >= 3 },
+            { icon: '🌿', name: 'Steady Week', req: '7d streak', unlocked: streak >= 7 },
+            { icon: '⛰️', name: 'Climber', req: '14d streak', unlocked: streak >= 14 },
+            { icon: '⚓', name: 'Unshakeable', req: '30d streak', unlocked: streak >= 30 },
+            { icon: '🫁', name: 'Breath Master', req: '5 resets', unlocked: breathingCount >= 5 },
+          ];
+          badgesEl.innerHTML = '';
+          BADGES.forEach((b) => {
+            const card = document.createElement('div');
+            card.className = b.unlocked
+              ? 'flex flex-col items-center rounded-xl border border-[#A3B18A]/70 bg-[#3A5A40]/55 px-2 py-2.5 text-center shadow-sm'
+              : 'flex flex-col items-center rounded-xl border border-white/10 bg-white/5 px-2 py-2.5 text-center opacity-45';
+            card.innerHTML = `<span class="text-xl">${b.unlocked ? b.icon : '🔒'}</span>` +
+              `<span class="mt-1 text-[11px] font-semibold leading-tight text-white">${b.name}</span>` +
+              `<span class="mt-0.5 text-[9px] text-white/65">${b.req}</span>`;
+            badgesEl.appendChild(card);
+          });
+        }
+
         modal.classList.remove('hidden');
         modal.classList.add('flex');
+
+        // Fetch real-time Gemini streak note
+        if (streak >= 1) {
+          apiFetch('/api/streak-note', {
+            method: 'POST',
+            body: JSON.stringify({
+              streak,
+              totalEntries: realEntries.length,
+              breathingCount,
+            }),
+          })
+            .then((r) => (r.ok ? r.json() : null))
+            .then((data) => {
+              if (data && data.note && subEl) {
+                subEl.textContent = data.note;
+              }
+            })
+            .catch(() => {});
+        }
       }
 
       function closeStreakModal() {
