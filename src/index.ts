@@ -92,6 +92,22 @@ export default {
       }
 
       try {
+        if (url.pathname === '/api/streak-note' && request.method === 'POST') {
+          const body = (await request.json()) as {
+            streak?: number;
+            totalEntries?: number;
+            breathingCount?: number;
+          };
+          const note = await runStreakNoteWithFallback(
+            Number(body.streak || 1),
+            Number(body.totalEntries || 1),
+            Number(body.breathingCount || 0),
+            env.GEMINI_API_KEY,
+            env.GEMINI_MODEL || 'gemini-3.5-flash-lite'
+          );
+          return jsonResponse({ note });
+        }
+
         if (url.pathname === '/api/reality-check' && request.method === 'POST') {
           const body = (await request.json()) as Partial<EntryPayload>;
           const analysis = await runRealityCheckWithFallback(
@@ -317,5 +333,60 @@ Respond with a single, grounded, accountable paragraph in "reflection" and the 1
     };
   } catch {
     return buildDeterministicFallback(entryData, crisisAlert);
+  }
+}
+
+async function runStreakNoteWithFallback(
+  streak: number,
+  totalEntries: number,
+  breathingCount: number,
+  geminiApiKey: string,
+  model: string
+): Promise<string> {
+  const fallback =
+    streak >= 7
+      ? `${streak} days in a row of showing up for yourself. Real emotional steadiness is built quietly, one honest check-in at a time.`
+      : `Day ${streak} locked in. Every time you pause to check in instead of reacting on autopilot, you are rewiring how you meet hard moments.`;
+
+  if (!geminiApiKey) return fallback;
+
+  const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`;
+  const systemInstruction = `You are Anchor, a grounded, encouraging companion in the voice of "The Mountain Is You" by Brianna Wiest.
+Write a fresh, authentic 2-sentence milestone celebration for the user's daily check-in streak. Keep it warm, masculine-friendly, non-cheesy, and genuinely motivating—focused on emotional steadiness, catching reactions early, and showing up consistently.`;
+
+  const userPrompt = `Current daily check-in streak: ${streak} day(s) in a row.
+Total check-ins logged: ${totalEntries}.
+Total box breathing resets logged: ${breathingCount}.
+Write 2 grounded, encouraging sentences celebrating Day ${streak}.`;
+
+  try {
+    const res = await fetch(endpoint, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        'x-goog-api-key': geminiApiKey,
+      },
+      body: JSON.stringify({
+        contents: [{ parts: [{ text: userPrompt }] }],
+        systemInstruction: { parts: [{ text: systemInstruction }] },
+        generationConfig: {
+          responseMimeType: 'application/json',
+          responseSchema: {
+            type: 'OBJECT',
+            properties: { note: { type: 'STRING' } },
+            required: ['note'],
+          },
+        },
+      }),
+      signal: AbortSignal.timeout(10000),
+    });
+    if (!res.ok) return fallback;
+    const data = (await res.json()) as any;
+    const raw = data?.candidates?.[0]?.content?.parts?.[0]?.text;
+    if (!raw) return fallback;
+    const parsed = JSON.parse(raw);
+    return typeof parsed.note === 'string' && parsed.note.trim() ? parsed.note.trim() : fallback;
+  } catch {
+    return fallback;
   }
 }
