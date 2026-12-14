@@ -65,56 +65,22 @@
   <div class="mx-auto max-w-[760px] px-4 pb-16 pt-4">
 
     <!-- Top Header -->
-    <header class="no-print mb-5 rounded-2xl border border-[#A3B18A]/50 bg-white p-4 shadow-sm">
-      <div class="flex flex-wrap items-center justify-between gap-3">
-        <div class="flex items-center gap-2.5">
-          <h1 class="font-serif text-2xl font-semibold tracking-tight text-[#1B3022]">Anchor</h1>
-          <span class="rounded-full bg-[#F4F6F3] px-2.5 py-0.5 text-[11px] font-semibold tracking-wide text-[#3A5A40] border border-[#A3B18A]/60">
-            CBT · ACT
-          </span>
-        </div>
-
-        <div class="flex flex-wrap items-center gap-2">
-          <button
-            type="button"
-            data-open-breath
-            class="inline-flex items-center gap-1.5 rounded-full border border-[#A3B18A] bg-[#F4F6F3] px-3 py-1.5 text-xs font-medium text-[#1B3022] transition hover:bg-[#E5EBE2]"
-          >
-            <span aria-hidden="true">🌿</span>
-            <span>Breathe</span>
-          </button>
-          <button
-            id="btn-token-modal"
-            type="button"
-            title="Set Cloud Sync Passphrase"
-            class="rounded-full border border-[#A3B18A]/70 bg-white px-2.5 py-1.5 text-xs font-medium text-[#1B3022] transition hover:bg-[#F4F6F3]"
-          >
-            🔑
-          </button>
-          <button
-            id="btn-sync-now"
-            type="button"
-            class="rounded-full bg-[#1B3022] px-3 py-1.5 text-xs font-medium text-white transition hover:bg-[#3A5A40]"
-          >
-            Sync Now
-          </button>
-          <button
-            id="btn-export-json"
-            type="button"
-            class="rounded-full border border-[#A3B18A]/70 bg-white px-2.5 py-1.5 text-xs font-medium text-[#1B3022] transition hover:bg-[#F4F6F3]"
-          >
-            Export
-          </button>
-          <label class="cursor-pointer rounded-full border border-[#A3B18A]/70 bg-white px-2.5 py-1.5 text-xs font-medium text-[#1B3022] transition hover:bg-[#F4F6F3]">
-            Import
-            <input id="input-import-json" type="file" accept="application/json" class="hidden" />
-          </label>
-        </div>
+    <header class="no-print mb-4 flex items-center justify-between px-1">
+      <div class="flex items-center gap-2.5">
+        <h1 class="font-serif text-2xl font-semibold tracking-tight text-[#1B3022]">Anchor</h1>
+        <span class="rounded-full bg-white px-2.5 py-0.5 text-[11px] font-semibold tracking-wide text-[#3A5A40] border border-[#A3B18A]/60">
+          CBT · ACT
+        </span>
       </div>
-
-      <p id="sync-status" class="mt-2 text-xs text-[#3A5A40]">
-        Local cache ready · Tap 🔑 to connect Cloudflare D1
-      </p>
+      <button
+        id="btn-settings-modal"
+        type="button"
+        title="Sync &amp; Data Settings"
+        class="inline-flex items-center gap-1.5 rounded-full border border-[#A3B18A]/70 bg-white px-3 py-1.5 text-xs font-medium text-[#1B3022] shadow-sm transition hover:bg-[#E5EBE2]"
+      >
+        <span aria-hidden="true">⚙️</span>
+        <span>Sync &amp; Data</span>
+      </button>
     </header>
 
     <!-- Primary Navigation Tabs -->
@@ -131,26 +97,35 @@
     </nav>
 
     <!-- ================= TAB 1: CHECK-IN ================= -->
-    <main id="tab-checkin" class="space-y-5">
-      <section class="rounded-2xl border border-[#A3B18A]/50 bg-white p-5 shadow-sm">
-        <!-- Mode Toggle -->
-        <div class="mb-4 grid grid-cols-2 gap-2 rounded-xl bg-[#F4F6F3] p-1">
-          <button id="mode-thought" type="button" class="rounded-lg bg-[#1B3022] py-2 text-xs font-semibold text-white transition">
-            Thought Check-In
-          </button>
-          <button id="mode-quarantine" type="button" class="rounded-lg py-2 text-xs font-semibold text-[#1B3022] transition hover:bg-white/60">
-            🛡️ Quarantine Text Draft
-          </button>
-        </div>
+    <main id="tab-checkin" class="space-y-4">
+      <!-- Two-Action Launchpad -->
+      <section class="grid grid-cols-2 gap-3">
+        <button
+          type="button"
+          data-open-breath
+          class="flex flex-col items-start justify-between rounded-2xl border border-[#3A5A40] bg-[#1B3022] p-4 text-left text-white shadow-sm transition hover:bg-[#3A5A40] active:scale-[0.99]"
+        >
+          <span class="text-2xl" aria-hidden="true">🌿</span>
+          <div class="mt-3">
+            <p class="font-serif text-lg font-medium leading-tight">Quick Breathe</p>
+            <p class="mt-0.5 text-[11px] text-white/75">60s box breathing (4·4·4·4)</p>
+          </div>
+        </button>
 
-        <!-- Quarantine Vault Banner -->
-        <div id="quarantine-banner" class="mb-4 hidden rounded-xl border border-[#C88A3B]/50 bg-[#C88A3B]/10 p-3.5 text-xs text-[#7A4E15]">
-          <p class="font-semibold">🛡️ 20-Minute Quarantine Vault Active</p>
-          <p class="mt-1 leading-relaxed">
-            Paste or write the message you feel urged to send here instead. Let it sit for at least 20–60 minutes while your nervous system settles.
-          </p>
-        </div>
+        <button
+          id="btn-quick-log"
+          type="button"
+          class="flex flex-col items-start justify-between rounded-2xl border border-[#A3B18A]/70 bg-white p-4 text-left text-[#1B3022] shadow-sm transition hover:border-[#3A5A40] hover:bg-[#F4F6F3] active:scale-[0.99]"
+        >
+          <span class="text-2xl" aria-hidden="true">✍️</span>
+          <div class="mt-3">
+            <p class="font-serif text-lg font-medium leading-tight">Quick Log</p>
+            <p class="mt-0.5 text-[11px] text-[#3A5A40]">Check in &amp; reality-check</p>
+          </div>
+        </button>
+      </section>
 
+      <section id="checkin-card" class="rounded-2xl border border-[#A3B18A]/50 bg-white p-5 shadow-sm">
         <!-- 5-Face Mood & SUDS Selector -->
         <div class="mb-4">
           <div class="mb-2 flex items-center justify-between">
@@ -164,33 +139,38 @@
             id="checkin-breath-cta"
             type="button"
             data-open-breath
-            class="mt-3 flex w-full items-center justify-between rounded-xl border border-[#A3B18A]/70 bg-[#F4F6F3] px-4 py-2.5 text-left text-xs font-medium text-[#1B3022] transition hover:bg-[#E5EBE2]"
+            class="mt-3 hidden w-full items-center justify-between rounded-xl border border-[#B55D4C] bg-[#B55D4C]/10 px-4 py-2.5 text-left text-xs font-medium text-[#7F2D1E] transition hover:bg-[#B55D4C]/15"
           >
             <span id="checkin-breath-cta-text">🌿 Pause for 60-second Box Breathing before writing</span>
             <span class="text-[#3A5A40]">Open →</span>
           </button>
         </div>
 
-        <!-- Situational Triggers -->
-        <div class="mb-4">
-          <label class="mb-2 block text-xs font-semibold uppercase tracking-wider text-[#3A5A40]">Situational Triggers</label>
-          <div id="trigger-pills" class="flex flex-wrap gap-2"></div>
-          <div class="mt-2 flex gap-2">
-            <input
-              id="custom-trigger-input"
-              type="text"
-              placeholder="+ Custom trigger..."
-              class="w-full rounded-xl border border-[#A3B18A]/60 bg-[#F4F6F3] px-3 py-1.5 text-xs text-[#1F2421] focus:border-[#3A5A40] focus:bg-white focus:outline-none"
-            />
-            <button
-              id="btn-add-trigger"
-              type="button"
-              class="rounded-xl border border-[#A3B18A] bg-white px-3 py-1.5 text-xs font-medium text-[#1B3022] hover:bg-[#F4F6F3]"
-            >
-              Add
-            </button>
+        <!-- Situational Triggers (Collapsed by default) -->
+        <details id="triggers-details" class="mb-4 rounded-xl border border-[#A3B18A]/50 bg-[#F4F6F3]/60 px-3.5 py-2.5">
+          <summary class="flex cursor-pointer select-none items-center justify-between text-xs font-semibold uppercase tracking-wider text-[#3A5A40]">
+            <span>+ Situational Triggers (optional)</span>
+            <span id="triggers-count-badge" class="hidden rounded-full bg-[#3A5A40] px-2 py-0.5 text-[10px] font-medium text-white">0</span>
+          </summary>
+          <div class="mt-3">
+            <div id="trigger-pills" class="flex flex-wrap gap-2"></div>
+            <div class="mt-2 flex gap-2">
+              <input
+                id="custom-trigger-input"
+                type="text"
+                placeholder="+ Custom trigger..."
+                class="w-full rounded-xl border border-[#A3B18A]/60 bg-white px-3 py-1.5 text-xs text-[#1F2421] focus:border-[#3A5A40] focus:outline-none"
+              />
+              <button
+                id="btn-add-trigger"
+                type="button"
+                class="rounded-xl border border-[#A3B18A] bg-white px-3 py-1.5 text-xs font-medium text-[#1B3022] hover:bg-[#F4F6F3]"
+              >
+                Add
+              </button>
+            </div>
           </div>
-        </div>
+        </details>
 
         <!-- Clean-Slate Textarea -->
         <div class="mb-4">
@@ -315,11 +295,6 @@
       <section class="no-print rounded-2xl border border-[#A3B18A]/50 bg-white p-5 shadow-sm">
         <div class="mb-3 flex flex-wrap items-center justify-between gap-2">
           <h3 class="font-serif text-lg text-[#1B3022]">Searchable Archive</h3>
-          <select id="archive-filter" class="rounded-lg border border-[#A3B18A]/70 bg-[#F4F6F3] px-2.5 py-1 text-xs text-[#1B3022]">
-            <option value="all">All Entries</option>
-            <option value="thought">Check-Ins Only</option>
-            <option value="quarantine">🛡️ Quarantined Drafts</option>
-          </select>
         </div>
         <input
           id="archive-search"
@@ -330,6 +305,53 @@
         <div id="archive-list" class="space-y-3"></div>
       </section>
     </main>
+  </div>
+
+  <!-- ================= SETTINGS & SYNC MODAL ================= -->
+  <div id="settings-modal" class="no-print fixed inset-0 z-50 hidden items-center justify-center bg-[#1F2421]/55 p-4 backdrop-blur-sm">
+    <div class="relative w-full max-w-sm rounded-2xl border border-[#A3B18A]/60 bg-white p-5 shadow-xl">
+      <button
+        id="settings-close-btn"
+        type="button"
+        aria-label="Close settings"
+        class="absolute right-4 top-4 flex h-8 w-8 items-center justify-center rounded-full bg-[#F4F6F3] text-lg leading-none text-[#1B3022] transition hover:bg-[#E5EBE2]"
+      >
+        ×
+      </button>
+      <h2 class="font-serif text-xl text-[#1B3022]">Sync &amp; Data</h2>
+      <p id="sync-status" class="mt-1.5 text-xs text-[#3A5A40]">
+        Local cache ready · Set passphrase to connect Cloudflare D1
+      </p>
+      <div class="mt-4 flex flex-col gap-2">
+        <button
+          id="btn-sync-now"
+          type="button"
+          class="w-full rounded-xl bg-[#1B3022] px-4 py-2.5 text-xs font-semibold text-white transition hover:bg-[#3A5A40]"
+        >
+          Sync Now with Cloudflare D1
+        </button>
+        <button
+          id="btn-token-modal"
+          type="button"
+          class="w-full rounded-xl border border-[#A3B18A]/70 bg-[#F4F6F3] px-4 py-2.5 text-xs font-medium text-[#1B3022] transition hover:bg-[#E5EBE2]"
+        >
+          🔑 Set Cloud Sync Passphrase
+        </button>
+        <div class="mt-1 grid grid-cols-2 gap-2">
+          <button
+            id="btn-export-json"
+            type="button"
+            class="rounded-xl border border-[#A3B18A]/70 bg-white px-3 py-2 text-xs font-medium text-[#1B3022] transition hover:bg-[#F4F6F3]"
+          >
+            Export JSON
+          </button>
+          <label class="cursor-pointer rounded-xl border border-[#A3B18A]/70 bg-white px-3 py-2 text-center text-xs font-medium text-[#1B3022] transition hover:bg-[#F4F6F3]">
+            Import JSON
+            <input id="input-import-json" type="file" accept="application/json" class="hidden" />
+          </label>
+        </div>
+      </div>
+    </div>
   </div>
 
   <!-- ================= PASSPHRASE MODAL ================= -->
@@ -547,26 +569,26 @@
       window.addEventListener('DOMContentLoaded', clearEntryInputs);
       window.addEventListener('pageshow', clearEntryInputs);
 
-      // ---- Mode Toggle ----
-      function setMode(mode) {
-        state.mode = mode;
-        const isQ = mode === 'quarantine';
-        document.getElementById('mode-thought').className = isQ
-          ? 'rounded-lg py-2 text-xs font-semibold text-[#1B3022] transition hover:bg-white/60'
-          : 'rounded-lg bg-[#1B3022] py-2 text-xs font-semibold text-white transition';
-        document.getElementById('mode-quarantine').className = isQ
-          ? 'rounded-lg bg-[#C88A3B] py-2 text-xs font-semibold text-white transition'
-          : 'rounded-lg py-2 text-xs font-semibold text-[#1B3022] transition hover:bg-white/60';
-        document.getElementById('quarantine-banner').classList.toggle('hidden', !isQ);
-        document.getElementById('entry-label').textContent = isQ
-          ? 'Quarantined Text Draft (kept private here, not sent)'
-          : "What's running through your mind?";
-        document.getElementById('entry-text').placeholder = isQ
-          ? 'Paste or type the reactive message you want to hold back…'
-          : 'Write freely without editing. Anchor will help you separate urgency from reality…';
+      // ---- Quick Log Focus ----
+      document.getElementById('btn-quick-log').addEventListener('click', () => {
+        const ta = document.getElementById('entry-text');
+        document.getElementById('checkin-card').scrollIntoView({ behavior: 'smooth', block: 'start' });
+        setTimeout(() => ta.focus(), 200);
+      });
+
+      // ---- Settings Modal ----
+      const settingsModal = document.getElementById('settings-modal');
+      function openSettingsModal() {
+        settingsModal.classList.remove('hidden');
+        settingsModal.classList.add('flex');
       }
-      document.getElementById('mode-thought').addEventListener('click', () => setMode('thought'));
-      document.getElementById('mode-quarantine').addEventListener('click', () => setMode('quarantine'));
+      function closeSettingsModal() {
+        settingsModal.classList.add('hidden');
+        settingsModal.classList.remove('flex');
+      }
+      document.getElementById('btn-settings-modal').addEventListener('click', openSettingsModal);
+      document.getElementById('settings-close-btn').addEventListener('click', closeSettingsModal);
+      settingsModal.addEventListener('click', (e) => { if (e.target === settingsModal) closeSettingsModal(); });
 
       // ---- Mood Selector ----
       function renderMoods() {
@@ -616,6 +638,11 @@
           });
           container.appendChild(btn);
         });
+        const badge = document.getElementById('triggers-count-badge');
+        if (badge) {
+          badge.textContent = String(state.selectedTriggers.size);
+          badge.classList.toggle('hidden', state.selectedTriggers.size === 0);
+        }
       }
 
       document.getElementById('btn-add-trigger').addEventListener('click', () => {
@@ -1055,7 +1082,7 @@
       }
 
       function renderArchiveList(entries) {
-        const filter = document.getElementById('archive-filter').value;
+        const filter = 'all';
         const q = document.getElementById('archive-search').value.trim().toLowerCase();
         const filtered = entries.filter((e) => {
           if (filter !== 'all' && e.mode !== filter) return false;
@@ -1121,8 +1148,7 @@
         });
       });
 
-      document.getElementById('archive-filter').addEventListener('change', renderBrief);
-      document.getElementById('archive-search').addEventListener('input', renderBrief);
+            document.getElementById('archive-search').addEventListener('input', renderBrief);
       document.getElementById('btn-print-brief').addEventListener('click', () => window.print());
       document.getElementById('btn-copy-brief').addEventListener('click', async () => {
         const text = document.getElementById('clinician-summary').innerText;
@@ -1153,6 +1179,7 @@
       // ---- Passphrase Modal & Export/Import ----
       const tokenModal = document.getElementById('token-modal');
       document.getElementById('btn-token-modal').addEventListener('click', () => {
+        closeSettingsModal();
         document.getElementById('token-input').value = getToken();
         tokenModal.classList.remove('hidden');
         tokenModal.classList.add('flex');
@@ -1293,13 +1320,12 @@
 
       window.updateBreathingPrompt = function (suds) {
         if (suds >= 65) {
-          checkinCta.classList.remove('border-[#A3B18A]/70', 'bg-[#F4F6F3]');
-          checkinCta.classList.add('border-[#B55D4C]', 'bg-[#B55D4C]/10');
+          checkinCta.classList.remove('hidden');
+          checkinCta.classList.add('flex');
           checkinCtaText.textContent = '🌿 High distress detected — take 60s for Box Breathing first';
         } else {
-          checkinCta.classList.remove('border-[#B55D4C]', 'bg-[#B55D4C]/10');
-          checkinCta.classList.add('border-[#A3B18A]/70', 'bg-[#F4F6F3]');
-          checkinCtaText.textContent = '🌿 Pause for 60-second Box Breathing before writing';
+          checkinCta.classList.add('hidden');
+          checkinCta.classList.remove('flex');
         }
       };
 
