@@ -328,6 +328,8 @@
           <summary class="sr-only">Practice a Worksheet</summary>
           <div class="mt-3 space-y-3">
             <label class="block">What are you noticing? <select id="practice-choice" class="mt-1 block w-full rounded-lg border p-2"></select></label>
+            <h3 id="practice-title" class="font-semibold"></h3>
+            <p id="practice-purpose" class="text-sm text-[#59655D]"></p>
             <label class="block"><span id="practice-q1"></span><textarea id="practice-a1" maxlength="2000" class="block w-full rounded-lg border p-2"></textarea></label>
             <label class="block"><span id="practice-q2"></span><textarea id="practice-a2" maxlength="2000" class="block w-full rounded-lg border p-2"></textarea></label>
             <button type="button" id="practice-save" class="rounded-lg bg-[#19382B] p-3 text-white">Save to Past Sessions</button>
@@ -335,6 +337,7 @@
           </div>
         </details>
         <p id="practice-status" role="status" class="mt-2 text-sm"></p>
+        <div id="practice-coach" class="mt-3"></div>
       </section>
 
       <!-- 4-Hour Rotating Encouragement Banner + 1-Tap Coach Pep Talk -->
@@ -2938,6 +2941,7 @@
 
       const practiceOptions = [...worksheetPrompts.map(row => row.slice(1)),
         ['Balanced perspective', 'What happened that you can directly observe?', 'What is one balanced way to look at it?']];
+      const practicePurposes = ["Separate observations from guesses without replacing a scary guess with a comforting certainty.", "Separate what is possible from what is likely, then identify a response you can control.", "Keep the standard you care about while replacing a rigid rule with a fairer one.", "Acknowledge the feeling without treating it as proof about the situation.", "Make room for other facts and explanations without minimizing what genuinely hurt."];
       const practiceLabels = ['I’m guessing what others think or what will happen', 'I keep jumping to the worst case', 'I’m holding myself to a rigid rule', 'It feels true, so I’m treating it as true', 'I’m not sure — help me think it through'];
       const practice = id => document.getElementById(`practice-${id}`);
       const worksheetsButton = document.getElementById('btn-worksheets');
@@ -2945,11 +2949,41 @@
       setLaunchPanel('log');
       const practiceKey = 'anchor_standalone_worksheets_v1';
       const readPractice = () => { try { return JSON.parse(localStorage.getItem(practiceKey) || '[]'); } catch { return []; } };
+      function worksheetCoach(w) {
+        const box = document.createElement('div');
+        box.className = 'mt-3 space-y-2 whitespace-normal';
+        const button = document.createElement('button');
+        button.type = 'button';
+        button.className = 'rounded-lg bg-[#19382B] p-2 text-sm text-white';
+        button.textContent = 'Get Coach Feedback';
+        const note = document.createElement('p');
+        note.className = 'text-xs text-[#59655D]';
+        note.textContent = 'Sends this worksheet’s prompts and answers to Gemini, not your journal history.';
+        const result = document.createElement('div');
+        result.setAttribute('role', 'status');
+        result.className = 'whitespace-pre-wrap text-sm';
+        button.onclick = async () => {
+          button.disabled = true;
+          result.textContent = 'Reviewing your answers…';
+          try {
+            const res = await apiFetch('/api/worksheet-feedback', { method: 'POST', signal: AbortSignal.timeout(20000),
+              body: JSON.stringify({ title: w.title, first: w.first, second: w.second }) });
+            if (!res.ok) throw new Error(String(res.status));
+            const data = await res.json();
+            if (typeof data.reflection !== 'string') throw new Error('Invalid response');
+            result.textContent = [data.source === 'gemini' ? 'Gemini feedback' : data.source === 'safety' ? 'Support' : 'Practice prompt · Gemini unavailable', data.reflection, data.question].filter(Boolean).join('\n\n');
+          } catch { result.textContent = 'Feedback is unavailable right now. Your worksheet is still saved.'; }
+          finally { button.disabled = false; }
+        };
+        box.append(button, note, result);
+        return box;
+      }
       function renderPractice() {
         practice('history').replaceChildren(...readPractice().sort((a,b) => b.created.localeCompare(a.created)).map(w => {
           const el = document.createElement('article');
           el.className = 'rounded-lg border p-3 whitespace-pre-wrap break-words';
           el.textContent = [w.title, new Date(w.created).toLocaleDateString() + (w.pending ? ' · Saved on this device' : ' · Synced to Cloudflare'), w.first, w.second].join('\n');
+          el.appendChild(worksheetCoach(w));
           return el;
         }));
       }
@@ -2975,7 +3009,9 @@
       practiceLabels.forEach((label, i) => practice('choice').add(new Option(label, i)));
       practice('choice').value = '4';
       function showPracticeQuestions() {
-        const [, q1, q2] = practiceOptions[practice('choice').value];
+        const [title, q1, q2] = practiceOptions[practice('choice').value];
+        practice('title').textContent = title;
+        practice('purpose').textContent = practicePurposes[practice('choice').value];
         practice('q1').textContent = q1;
         practice('q2').textContent = q2;
       }
@@ -2985,7 +3021,7 @@
         practice('a1').value = practice('a2').value = '';
         practice('status').textContent = message + ' Takeaway: What do I know, and what am I filling in?';
       }
-      practice('done').onclick = () => finishPractice('Finished without saving.');
+      practice('done').onclick = () => { practice('coach').replaceChildren(); finishPractice('Finished without saving.'); };
       practice('save').onclick = async () => {
         const first = practice('a1').value.trim(), second = practice('a2').value.trim();
         if (!first && !second) { practice('status').textContent = 'Write at least one answer before saving.'; return; }
@@ -2993,6 +3029,7 @@
         try { localStorage.setItem(practiceKey, JSON.stringify([...readPractice(), w])); }
         catch { practice('status').textContent = 'Could not save on this device. Your answers are still here.'; return; }
         finishPractice('Saved on this device. See Past Sessions for cloud sync status.');
+        practice('coach').replaceChildren(worksheetCoach(w));
         renderPractice();
         await syncPractice();
       };
