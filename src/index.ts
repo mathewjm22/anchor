@@ -109,7 +109,8 @@ export default {
             env.GEMINI_API_KEY,
             env.GEMINI_MODEL || 'gemini-3.5-flash-lite'
           );
-          return jsonResponse({ pepTalk }
+          return jsonResponse({ pepTalk });
+        }
 
         if (url.pathname === '/api/daily-banner' && request.method === 'POST') {
           const body = (await request.json().catch(() => ({}))) as { timeOfDay?: string; streak?: number };
@@ -120,7 +121,6 @@ export default {
             env.GEMINI_MODEL || 'gemini-3.5-flash-lite'
           );
           return jsonResponse(banner);
-        });
         }
 
         if (url.pathname === '/api/streak-note' && request.method === 'POST') {
