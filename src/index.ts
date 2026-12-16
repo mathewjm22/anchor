@@ -112,6 +112,24 @@ export default {
           return jsonResponse({ pepTalk });
         }
 
+        if (url.pathname === '/api/worksheets') {
+          if (request.method === 'GET') {
+            const { results } = await env.DB.prepare('SELECT * FROM worksheets ORDER BY created DESC LIMIT 200').all();
+            return jsonResponse({ worksheets: results });
+          }
+          if (request.method === 'POST') {
+            const w = await request.json() as Record<string, unknown> | null;
+            if (!w || typeof w.id !== 'string' || !/^[a-f0-9-]{36}$/i.test(w.id) ||
+                !['created', 'title', 'first', 'second'].every(k => typeof w[k] === 'string' && (w[k] as string).length <= 2000) ||
+                typeof w.created !== 'string' || !Number.isFinite(Date.parse(w.created))) {
+              return jsonResponse({ error: 'Invalid worksheet' }, 400);
+            }
+            await env.DB.prepare('INSERT OR IGNORE INTO worksheets (id, created, title, first, second) VALUES (?, ?, ?, ?, ?)')
+              .bind(w.id, w.created, w.title, w.first, w.second).run();
+            return jsonResponse({ ok: true, id: w.id });
+          }
+        }
+
         if (url.pathname === '/api/daily-banner' && request.method === 'POST') {
           const body = (await request.json().catch(() => ({}))) as { timeOfDay?: string; streak?: number };
           const banner = await runDailyBannerWithFallback(
