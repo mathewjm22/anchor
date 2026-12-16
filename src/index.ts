@@ -109,7 +109,18 @@ export default {
             env.GEMINI_API_KEY,
             env.GEMINI_MODEL || 'gemini-3.5-flash-lite'
           );
-          return jsonResponse({ pepTalk });
+          return jsonResponse({ pepTalk }
+
+        if (url.pathname === '/api/daily-banner' && request.method === 'POST') {
+          const body = (await request.json().catch(() => ({}))) as { timeOfDay?: string; streak?: number };
+          const banner = await runDailyBannerWithFallback(
+            body.timeOfDay || 'day',
+            Number(body.streak || 0),
+            env.GEMINI_API_KEY,
+            env.GEMINI_MODEL || 'gemini-3.5-flash-lite'
+          );
+          return jsonResponse(banner);
+        });
         }
 
         if (url.pathname === '/api/streak-note' && request.method === 'POST') {
@@ -486,6 +497,71 @@ Give him a 3-sentence hype-man pep talk right now.`;
     return typeof parsed.pepTalk === 'string' && parsed.pepTalk.trim()
       ? parsed.pepTalk.trim()
       : fallback;
+  } catch {
+    return fallback;
+  }
+}
+
+
+async function runDailyBannerWithFallback(
+  timeOfDay: string,
+  streak: number,
+  geminiApiKey: string,
+  model: string
+): Promise<{ headline: string; subline: string }> {
+  const fallbacks = [
+    { headline: "You've got this. A calmer, kinder you is possible.", subline: "Take a deep breath. You're doing better than you think." },
+    { headline: "Steady beats perfect every single time.", subline: "One honest pause right now can change the trajectory of your whole day." },
+    { headline: "You don't have to solve everything this hour.", subline: "Drop your shoulders, breathe slow, and just win the next 15 minutes." },
+    { headline: "Notice the feeling without letting it drive the car.", subline: "Showing up for yourself is how real emotional strength is built." },
+  ];
+  const slot = Math.floor(Date.now() / (4 * 60 * 60 * 1000)) % fallbacks.length;
+  const fallback = fallbacks[slot];
+
+  if (!geminiApiKey) return fallback;
+
+  const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`;
+  const systemInstruction = `You are Anchor, a warm, grounded personal coach inspired by "The Mountain Is You" by Brianna Wiest.
+Write a short, fresh, non-cheesy encouragement banner for the top of the app:
+- "headline": 1 crisp sentence (max 10 words).
+- "subline": 1 calm, grounding sentence (max 14 words).
+No emojis, no clichés.`;
+
+  const userPrompt = `Time of day: ${timeOfDay}. Current streak: ${streak} day(s). Generate a fresh headline and subline.`;
+
+  try {
+    const res = await fetch(endpoint, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        'x-goog-api-key': geminiApiKey,
+      },
+      body: JSON.stringify({
+        contents: [{ parts: [{ text: userPrompt }] }],
+        systemInstruction: { parts: [{ text: systemInstruction }] },
+        generationConfig: {
+          responseMimeType: 'application/json',
+          responseSchema: {
+            type: 'OBJECT',
+            properties: {
+              headline: { type: 'STRING' },
+              subline: { type: 'STRING' },
+            },
+            required: ['headline', 'subline'],
+          },
+        },
+      }),
+      signal: AbortSignal.timeout(8000),
+    });
+    if (!res.ok) return fallback;
+    const data = (await res.json()) as any;
+    const raw = data?.candidates?.[0]?.content?.parts?.[0]?.text;
+    if (!raw) return fallback;
+    const parsed = JSON.parse(raw);
+    if (typeof parsed.headline === 'string' && parsed.headline.trim() && typeof parsed.subline === 'string' && parsed.subline.trim()) {
+      return { headline: parsed.headline.trim(), subline: parsed.subline.trim() };
+    }
+    return fallback;
   } catch {
     return fallback;
   }
