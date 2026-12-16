@@ -317,7 +317,7 @@
           </div>
           <span class="mt-1 text-[#1C332B]" aria-hidden="true">→</span>
         </button>
-        <button id="btn-worksheets" type="button" aria-controls="practice-sheet" aria-expanded="false" class="flex items-start gap-2 rounded-2xl border border-[#D8D6CA] bg-[#FFFCF6] p-4 text-left text-[#1C332B] transition hover:bg-[#DFEBDD]/40">
+        <button id="btn-worksheets" type="button" aria-controls="practice-panel" aria-pressed="false" class="flex items-start gap-2 rounded-2xl border border-[#D8D6CA] bg-[#FFFCF6] p-4 text-left text-[#1C332B] transition hover:bg-[#DFEBDD]/40">
           <svg class="h-6 w-6 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="3" width="14" height="18" rx="2"/><path d="M9 8h6m-6 4h6m-6 4h4"/></svg>
           <div><p class="text-[19px] font-bold leading-tight">Worksheets</p><p class="mt-1 text-[13px] leading-snug text-[#59655D]">Practice a two-question reframe.</p></div>
         </button>
@@ -430,6 +430,7 @@
         </div>
       </section>
 
+      <div id="quick-log-panel" class="space-y-4">
       <section id="checkin-card" class="space-y-5 rounded-2xl border border-[#8FA893] p-5">
         <!-- Mood Selector -->
         <div>
@@ -610,6 +611,7 @@
         </div>
         <div id="today-swing-dots" class="flex flex-wrap items-center gap-2"></div>
       </section>
+      </div>
     </main>
 
     <!-- ================= TAB 2: CBT CALENDAR ================= -->
@@ -1192,13 +1194,20 @@
       const INACTIVE_CARD_CLS = 'flex items-start justify-between gap-2 rounded-2xl border border-[#D8D6CA] bg-[#FFFCF6] p-4 text-left text-[#1C332B] transition hover:bg-[#DFEBDD]/40 active:scale-[0.99]';
 
       function setLaunchPanel(panel) {
+        const isLog = panel === 'log';
         const isBreathe = panel === 'breathe';
-        btnQuickLog.className = isBreathe ? INACTIVE_CARD_CLS : ACTIVE_CARD_CLS;
+        const isWorksheets = panel === 'worksheets';
+        const worksheetsButton = document.getElementById('btn-worksheets');
+        btnQuickLog.className = isLog ? ACTIVE_CARD_CLS : INACTIVE_CARD_CLS;
         btnQuickBreathe.className = isBreathe ? ACTIVE_CARD_CLS : INACTIVE_CARD_CLS;
-        subQuickLog.className = isBreathe ? 'mt-1 text-[13px] leading-snug text-[#59655D]' : 'mt-1 text-[13px] leading-snug text-[#1C332B]/80';
-        subQuickBreathe.className = isBreathe ? 'mt-1 text-[13px] leading-snug text-[#1C332B]/80' : 'mt-1 text-[13px] leading-snug text-[#59655D]';
-        checkinCard.classList.toggle('hidden', isBreathe);
+        worksheetsButton.className = isWorksheets ? ACTIVE_CARD_CLS : INACTIVE_CARD_CLS;
+        [[btnQuickLog, isLog], [btnQuickBreathe, isBreathe], [worksheetsButton, isWorksheets]].forEach(([button, active]) => {
+          button.setAttribute('aria-pressed', String(active));
+        });
+        document.getElementById('quick-log-panel').hidden = !isLog;
         breatheLaunchCard.classList.toggle('hidden', !isBreathe);
+        document.getElementById('practice-panel').hidden = !isWorksheets;
+        document.getElementById('practice-sheet').open = isWorksheets;
       }
 
       btnQuickLog.addEventListener('click', () => setLaunchPanel('log'));
@@ -2932,14 +2941,8 @@
       const practiceLabels = ['I’m guessing what others think or what will happen', 'I keep jumping to the worst case', 'I’m holding myself to a rigid rule', 'It feels true, so I’m treating it as true', 'I’m not sure — help me think it through'];
       const practice = id => document.getElementById(`practice-${id}`);
       const worksheetsButton = document.getElementById('btn-worksheets');
-      worksheetsButton.addEventListener('click', () => {
-        practice('sheet').open = !practice('sheet').open;
-        practice('panel').hidden = !practice('sheet').open;
-        if (practice('sheet').open) practice('choice').focus();
-      });
-      practice('sheet').addEventListener('toggle', () => {
-        worksheetsButton.setAttribute('aria-expanded', String(practice('sheet').open));
-      });
+      worksheetsButton.addEventListener('click', () => setLaunchPanel('worksheets'));
+      setLaunchPanel('log');
       const practiceKey = 'anchor_standalone_worksheets_v1';
       const readPractice = () => { try { return JSON.parse(localStorage.getItem(practiceKey) || '[]'); } catch { return []; } };
       function renderPractice() {
@@ -2980,7 +2983,6 @@
       practice('choice').addEventListener('change', showPracticeQuestions);
       function finishPractice(message) {
         practice('a1').value = practice('a2').value = '';
-        practice('sheet').open = false;
         practice('status').textContent = message + ' Takeaway: What do I know, and what am I filling in?';
       }
       practice('done').onclick = () => finishPractice('Finished without saving.');
