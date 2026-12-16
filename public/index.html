@@ -238,7 +238,7 @@
           <span class="text-2xl" aria-hidden="true">🌿</span>
           <div class="mt-3">
             <p class="font-serif text-lg font-medium leading-tight">Quick Breathe</p>
-            <p id="sub-quick-breathe" class="mt-0.5 text-[11px] text-[#3A5A40]">60s box breathing (4·4·4·4)</p>
+            <p id="sub-quick-breathe" class="mt-0.5 text-[11px] text-[#3A5A40]">4·7·8 alternate-nostril (5–8 rounds)</p>
           </div>
         </button>
       </section>
@@ -281,14 +281,14 @@
         <p class="text-xs font-semibold uppercase tracking-wider text-[#588157]">Somatic Reset</p>
         <h2 class="mt-1 font-serif text-2xl text-[#1B3022]">Ready to start?</h2>
         <p class="mx-auto mt-2 max-w-sm text-sm leading-relaxed text-[#1F2421]/75">
-          Four slow cycles of 4 · 4 · 4 · 4 box breathing (~60 seconds) to settle your nervous system before you react.
+          Five slow rounds of 4 · 7 · 8 alternate-nostril breathing (~3 minutes) to settle your nervous system, with an option to add 3 more rounds.
         </p>
         <button
           type="button"
           data-open-breath
           class="mt-5 min-h-[48px] w-full rounded-xl bg-[#1B3022] py-3.5 text-base sm:text-sm font-semibold text-white shadow-sm transition hover:bg-[#3A5A40] active:scale-[0.99]"
         >
-          🌿 Begin Box Breathing
+          🌿 Begin 4-7-8 Breathing
         </button>
       </section>
 
@@ -308,7 +308,7 @@
             data-open-breath
             class="mt-3 hidden w-full items-center justify-between rounded-xl border border-[#B55D4C] bg-[#B55D4C]/10 px-4 py-2.5 text-left text-xs font-medium text-[#7F2D1E] transition hover:bg-[#B55D4C]/15"
           >
-            <span id="checkin-breath-cta-text">🌿 Pause for 60-second Box Breathing before writing</span>
+            <span id="checkin-breath-cta-text">🌿 Pause for 4-7-8 Alternate-Nostril Breathing before writing</span>
             <span class="text-[#3A5A40]">Open →</span>
           </button>
         </div>
@@ -550,7 +550,7 @@
     </div>
   </div>
 
-  <!-- ================= GLOBAL BOX BREATHING MODAL ================= -->
+  <!-- ================= GLOBAL 4-7-8 BREATHING MODAL ================= -->
   <div
     id="breath-modal"
     role="dialog"
@@ -571,13 +571,13 @@
       <div class="pr-8">
         <p class="text-xs font-semibold uppercase tracking-wider text-[#588157]">Somatic Reset</p>
         <h2 id="breath-modal-title" class="font-serif text-xl text-[#1B3022]">
-          Box Breathing (4 · 4 · 4 · 4)
+          4 · 7 · 8 Alternate-Nostril
         </h2>
       </div>
 
       <div class="mt-2 flex items-center justify-between gap-2">
         <span id="breath-cycle-badge" class="inline-block rounded-full bg-[#F4F6F3] px-3 py-1 text-xs font-medium text-[#3A5A40]">
-          0 / 4 cycles
+          0 / 5 rounds
         </span>
         <button
           id="breath-sound-btn"
@@ -588,7 +588,20 @@
         </button>
       </div>
 
-      <div class="my-6 flex flex-col items-center justify-center">
+      <div class="mt-3 rounded-xl border border-[#A3B18A]/50 bg-[#F4F6F3] px-3.5 py-2.5 text-xs leading-relaxed text-[#1F2421]">
+        <strong class="text-[#1B3022]">Setup:</strong> Rest your tongue gently against the roof of your mouth, just behind your top front teeth.
+      </div>
+
+      <div class="mt-3 grid grid-cols-2 gap-2 text-center text-[11px] font-semibold">
+        <div id="nostril-left-pill" class="rounded-xl border border-[#A3B18A]/60 bg-[#F4F6F3] py-1.5 text-[#1B3022]">
+          Left · Ready
+        </div>
+        <div id="nostril-right-pill" class="rounded-xl border border-[#A3B18A]/60 bg-[#F4F6F3] py-1.5 text-[#1B3022]">
+          Right · Ready
+        </div>
+      </div>
+
+      <div class="my-5 flex flex-col items-center justify-center">
         <div class="relative flex h-44 w-44 items-center justify-center">
           <svg class="absolute inset-0 h-full w-full" viewBox="0 0 120 120" aria-hidden="true">
             <circle cx="60" cy="60" r="54" fill="none" stroke="#E5EBE2" stroke-width="4" />
@@ -611,24 +624,27 @@
             class="breath-orb flex h-24 w-24 flex-col items-center justify-center rounded-full bg-[#3A5A40] text-white shadow-lg"
             style="transform: scale(0.75); box-shadow: 0 0 24px rgba(58, 90, 64, 0.25);"
           >
-            <span id="breath-phase" class="text-xs font-medium uppercase tracking-wide opacity-90">Ready</span>
+            <span id="breath-phase" class="text-[11px] font-medium uppercase tracking-wide opacity-90">Ready</span>
             <span id="breath-count" class="text-2xl font-semibold tabular-nums">4</span>
           </div>
         </div>
-        <p id="breath-cue" class="mt-3 text-center text-sm text-[#1F2421]/75" aria-live="polite">
-          Four slow cycles (~1 minute) to downshift your nervous system.
+        <p id="breath-cue" class="mt-3 min-h-[3.5rem] text-center text-sm leading-relaxed text-[#1F2421]/85" aria-live="polite">
+          Place your tongue gently behind your top front teeth, then press Start for 5 rounds.
         </p>
       </div>
 
       <div class="flex flex-wrap items-center justify-center gap-3">
         <button id="breath-toggle-btn" type="button" class="min-h-[44px] rounded-xl bg-[#1B3022] px-5 py-2.5 text-sm font-medium text-white transition hover:bg-[#3A5A40]">
-          Start Breathing
+          Start 5 Rounds
         </button>
         <button id="breath-reset-btn" type="button" class="min-h-[44px] rounded-xl border border-[#A3B18A] bg-[#F4F6F3] px-4 py-2.5 text-sm font-medium text-[#1B3022] transition hover:bg-[#E5EBE2]">
           Reset
         </button>
       </div>
-      <div class="mt-3 flex justify-center">
+      <div class="mt-3 flex flex-col gap-2">
+        <button id="breath-extend-btn" type="button" class="hidden min-h-[44px] w-full rounded-xl border border-[#3A5A40] bg-[#1B3022] px-4 py-2.5 text-xs font-semibold text-white transition hover:bg-[#3A5A40]">
+          + Add 3 More Rounds (8 Total)
+        </button>
         <button id="breath-log-btn" type="button" class="hidden min-h-[44px] w-full rounded-xl border border-[#3A5A40] bg-[#F4F6F3] px-4 py-2.5 text-xs font-semibold text-[#1B3022] transition hover:bg-[#E5EBE2]">
           ✓ Log Breathing Reset to Timeline
         </button>
@@ -975,7 +991,7 @@
         const badgesEl = document.getElementById('streak-badges-grid');
         const realEntries = state.entries.filter((e) => !e.isSample);
         const breathingCount = realEntries.filter((e) =>
-          Array.isArray(e.triggers) && e.triggers.includes('Box Breathing reset')
+          Array.isArray(e.triggers) && (e.triggers.includes('Box Breathing reset') || e.triggers.includes('4-7-8 Breathing reset'))
         ).length;
 
         if (badgesEl) {
@@ -1736,14 +1752,78 @@
         ev.target.value = '';
       });
 
-      // ---- Global Box Breathing Modal ----
+      // ---- Global 4-7-8 Alternate-Nostril Breathing Modal ----
       const PHASES = [
-        { label: 'Inhale', cue: 'Breathe in slowly through your nose…', scale: 1.25, color: '#588157' },
-        { label: 'Hold',   cue: 'Hold gently—drop your shoulders…',     scale: 1.25, color: '#3A5A40' },
-        { label: 'Exhale', cue: 'Exhale slowly and evenly…',            scale: 0.75, color: '#1B3022' },
-        { label: 'Hold',   cue: 'Rest at the bottom of the breath…',    scale: 0.75, color: '#3A5A40' },
+        {
+          label: 'Inhale Left',
+          seconds: 4,
+          cue: 'Press gently on your right nostril with your right thumb to close it. Take a slow, smooth deep breath in through your left nostril for 4 seconds.',
+          scale: 1.25,
+          color: '#588157',
+          holding: false,
+          leftState: 'Open · Inhale',
+          rightState: 'Closed (Thumb)',
+          activeSide: 'left',
+        },
+        {
+          label: 'Hold',
+          seconds: 7,
+          cue: 'Close your left nostril with your right ring finger (next to your little finger) while releasing your thumb from your right nostril, and hold for 7 seconds.',
+          scale: 1.25,
+          color: '#3A5A40',
+          holding: true,
+          leftState: 'Closed (Ring)',
+          rightState: 'Open · Ready',
+          activeSide: null,
+        },
+        {
+          label: 'Exhale Right',
+          seconds: 8,
+          cue: 'Breathe out slowly through your right nostril for 8 seconds.',
+          scale: 0.75,
+          color: '#1B3022',
+          holding: false,
+          leftState: 'Closed (Ring)',
+          rightState: 'Open · Exhale',
+          activeSide: 'right',
+        },
+        {
+          label: 'Inhale Right',
+          seconds: 4,
+          cue: 'Keeping your left nostril closed, breathe in slowly through your right nostril for 4 seconds.',
+          scale: 1.25,
+          color: '#588157',
+          holding: false,
+          leftState: 'Closed (Ring)',
+          rightState: 'Open · Inhale',
+          activeSide: 'right',
+        },
+        {
+          label: 'Hold',
+          seconds: 7,
+          cue: 'Close your right nostril again with your right thumb and hold for 7 seconds.',
+          scale: 1.25,
+          color: '#3A5A40',
+          holding: true,
+          leftState: 'Closed (Ring)',
+          rightState: 'Closed (Thumb)',
+          activeSide: null,
+        },
+        {
+          label: 'Exhale Left',
+          seconds: 8,
+          cue: 'Open your left nostril and breathe out slowly through it for 8 seconds.',
+          scale: 0.75,
+          color: '#1B3022',
+          holding: false,
+          leftState: 'Open · Exhale',
+          rightState: 'Closed (Thumb)',
+          activeSide: 'left',
+        },
       ];
-      const PHASE_SECONDS = 4, TARGET_CYCLES = 4, CIRCUMFERENCE = 2 * Math.PI * 54;
+      const DEFAULT_TARGET_ROUNDS = 5;
+      const EXTENDED_TARGET_ROUNDS = 8;
+      const CIRCUMFERENCE = 2 * Math.PI * 54;
       const bModal = document.getElementById('breath-modal');
       const bClose = document.getElementById('breath-close-btn');
       const bOrb = document.getElementById('breath-orb');
@@ -1754,10 +1834,13 @@
       const bProg = document.getElementById('breath-progress');
       const bToggle = document.getElementById('breath-toggle-btn');
       const bReset = document.getElementById('breath-reset-btn');
+      const bExtendBtn = document.getElementById('breath-extend-btn');
       const bLogBtn = document.getElementById('breath-log-btn');
       const bHaloOuter = document.getElementById('breath-halo-outer');
       const bHaloMid = document.getElementById('breath-halo-mid');
       const bSoundBtn = document.getElementById('breath-sound-btn');
+      const bLeftPill = document.getElementById('nostril-left-pill');
+      const bRightPill = document.getElementById('nostril-right-pill');
       let bSoundEnabled = false;
       let bAudioCtx = null;
 
@@ -1799,7 +1882,6 @@
             osc.stop(startTime + duration + 0.03);
           }
 
-          // Warm, audible lub-dub tuned for phone & laptop speakers
           thump(now, 145, 65, 0.48, 0.16);
           thump(now + 0.21, 120, 55, 0.32, 0.14);
         } catch {}
@@ -1818,27 +1900,41 @@
       const checkinCta = document.getElementById('checkin-breath-cta');
       const checkinCtaText = document.getElementById('checkin-breath-cta-text');
 
-      let bTimer = null, bRunning = false, bIdx = 0, bSec = PHASE_SECONDS, bCycles = 0;
+      let bTimer = null, bRunning = false, bIdx = 0, bSec = PHASES[0].seconds, bCycles = 0, bTargetRounds = DEFAULT_TARGET_ROUNDS;
+
+      function updateNostrilPills(leftText, rightText, activeSide) {
+        if (!bLeftPill || !bRightPill) return;
+        bLeftPill.textContent = `Left · ${leftText}`;
+        bRightPill.textContent = `Right · ${rightText}`;
+        const activeCls = 'rounded-xl border border-[#3A5A40] bg-[#1B3022] py-1.5 text-white transition';
+        const idleCls = 'rounded-xl border border-[#A3B18A]/60 bg-[#F4F6F3] py-1.5 text-[#1B3022] transition';
+        bLeftPill.className = activeSide === 'left' ? activeCls : idleCls;
+        bRightPill.className = activeSide === 'right' ? activeCls : idleCls;
+      }
 
       function renderBreathPhase() {
         const p = PHASES[bIdx];
         bPhase.textContent = p.label;
         bCount.textContent = String(bSec);
         bCue.textContent = p.cue;
+        const dur = p.holding ? '0.6s' : `${p.seconds}s`;
+        bOrb.style.transitionDuration = dur;
         bOrb.style.transform = `scale(${p.scale})`;
         bOrb.style.backgroundColor = p.color;
-        const isHold = p.label === 'Hold';
         if (bHaloOuter && bHaloMid) {
+          bHaloOuter.style.transitionDuration = dur;
+          bHaloMid.style.transitionDuration = dur;
           bHaloOuter.style.transform = `scale(${(p.scale * 1.18).toFixed(2)})`;
           bHaloMid.style.transform = `scale(${(p.scale * 1.08).toFixed(2)})`;
-          bHaloOuter.classList.toggle('breath-holding', isHold);
-          bHaloMid.classList.toggle('breath-holding', isHold);
+          bHaloOuter.classList.toggle('breath-holding', p.holding);
+          bHaloMid.classList.toggle('breath-holding', p.holding);
         }
         bOrb.style.boxShadow = p.scale > 1
           ? '0 0 36px rgba(88, 129, 87, 0.45)'
           : '0 0 18px rgba(27, 48, 34, 0.25)';
-        const elapsed = PHASE_SECONDS - bSec + 1;
-        bProg.style.strokeDashoffset = String(CIRCUMFERENCE * (1 - elapsed / PHASE_SECONDS));
+        const elapsed = p.seconds - bSec + 1;
+        bProg.style.strokeDashoffset = String(CIRCUMFERENCE * (1 - elapsed / p.seconds));
+        updateNostrilPills(p.leftState, p.rightState, p.activeSide);
       }
 
       function breathTick() {
@@ -1847,12 +1943,12 @@
         if (bSec <= 0) {
           bIdx = (bIdx + 1) % PHASES.length;
           if (navigator.vibrate) navigator.vibrate(20);
-          bSec = PHASE_SECONDS;
+          bSec = PHASES[bIdx].seconds;
           if (bIdx === 0) {
             bCycles += 1;
-            bBadge.textContent = `${bCycles} / ${TARGET_CYCLES} cycles`;
+            bBadge.textContent = `${bCycles} / ${bTargetRounds} rounds`;
             if (bLogBtn) bLogBtn.classList.remove('hidden');
-            if (bCycles >= TARGET_CYCLES) { stopBreath(true); return; }
+            if (bCycles >= bTargetRounds) { stopBreath(true); return; }
           }
         }
         renderBreathPhase();
@@ -1860,9 +1956,10 @@
 
       function startBreath() {
         if (bRunning) return;
-        if (bCycles >= TARGET_CYCLES) resetBreath();
+        if (bCycles >= bTargetRounds) resetBreath();
         bRunning = true;
         bToggle.textContent = 'Pause';
+        if (bExtendBtn) bExtendBtn.classList.add('hidden');
         playHeartbeat();
         renderBreathPhase();
         bTimer = setInterval(breathTick, 1000);
@@ -1872,28 +1969,42 @@
         bRunning = false;
         clearInterval(bTimer);
         bTimer = null;
-        bToggle.textContent = finished ? 'Breathe Again' : 'Resume';
+        bToggle.textContent = finished ? 'Restart (5 Rounds)' : 'Resume';
         if (finished) {
           bPhase.textContent = 'Done';
           bCount.textContent = '✓';
-          bCue.textContent = 'Nice work. Notice if your shoulders or jaw feel even 5% softer.';
+          if (bTargetRounds === DEFAULT_TARGET_ROUNDS) {
+            bCue.textContent = '5 rounds complete. You can finish here or add 3 more rounds for a full 8-round session.';
+            if (bExtendBtn) bExtendBtn.classList.remove('hidden');
+          } else {
+            bCue.textContent = 'All 8 rounds complete. Notice if your shoulders, jaw, or chest feel even 5% softer.';
+            if (bExtendBtn) bExtendBtn.classList.add('hidden');
+          }
+          bOrb.style.transitionDuration = '0.6s';
           bOrb.style.transform = 'scale(0.95)';
           bOrb.style.backgroundColor = '#588157';
           bProg.style.strokeDashoffset = '0';
+          updateNostrilPills('Complete', 'Complete', null);
         }
       }
 
       function resetBreath() {
         stopBreath(false);
-        bIdx = 0; bSec = PHASE_SECONDS; bCycles = 0;
+        bIdx = 0;
+        bSec = PHASES[0].seconds;
+        bCycles = 0;
+        bTargetRounds = DEFAULT_TARGET_ROUNDS;
         bPhase.textContent = 'Ready';
         bCount.textContent = '4';
-        bCue.textContent = 'Four slow cycles (~1 minute) to downshift your nervous system.';
-        bBadge.textContent = `0 / ${TARGET_CYCLES} cycles`;
+        bCue.textContent = 'Place your tongue gently behind your top front teeth, then press Start for 5 rounds.';
+        bBadge.textContent = `0 / ${bTargetRounds} rounds`;
+        bOrb.style.transitionDuration = '0.6s';
         bOrb.style.transform = 'scale(0.75)';
         bOrb.style.backgroundColor = '#3A5A40';
         bProg.style.strokeDashoffset = String(CIRCUMFERENCE);
-        bToggle.textContent = 'Start Breathing';
+        bToggle.textContent = 'Start 5 Rounds';
+        if (bExtendBtn) bExtendBtn.classList.add('hidden');
+        updateNostrilPills('Ready', 'Ready', null);
       }
 
       function openBreathModal() {
@@ -1907,13 +2018,14 @@
         bModal.classList.remove('flex');
         document.body.style.overflow = '';
         resetBreath();
+        if (bLogBtn) bLogBtn.classList.add('hidden');
       }
 
       window.updateBreathingPrompt = function (suds) {
         if (suds >= 65) {
           checkinCta.classList.remove('hidden');
           checkinCta.classList.add('flex');
-          checkinCtaText.textContent = '🌿 High distress detected — take 60s for Box Breathing first';
+          checkinCtaText.textContent = '🌿 High distress detected — try 4-7-8 Alternate-Nostril Breathing first';
         } else {
           checkinCta.classList.add('hidden');
           checkinCta.classList.remove('flex');
@@ -1928,6 +2040,16 @@
       });
       bToggle.addEventListener('click', () => (bRunning ? stopBreath(false) : startBreath()));
       bReset.addEventListener('click', () => { resetBreath(); if (bLogBtn) bLogBtn.classList.add('hidden'); });
+      if (bExtendBtn) {
+        bExtendBtn.addEventListener('click', () => {
+          bTargetRounds = EXTENDED_TARGET_ROUNDS;
+          bBadge.textContent = `${bCycles} / ${bTargetRounds} rounds`;
+          bIdx = 0;
+          bSec = PHASES[0].seconds;
+          bExtendBtn.classList.add('hidden');
+          startBreath();
+        });
+      }
       if (bLogBtn) {
         bLogBtn.addEventListener('click', () => {
           const now = new Date();
@@ -1941,14 +2063,14 @@
             moodLabel: state.selectedMood.label,
             mood: state.selectedMood.mood,
             suds: state.selectedMood.suds,
-            triggers: Array.from(new Set([...state.selectedTriggers, 'Box Breathing reset'])),
-            text: `Completed ${bCycles} cycle${bCycles === 1 ? '' : 's'} of Box Breathing (4·4·4·4).`,
+            triggers: Array.from(new Set([...state.selectedTriggers, '4-7-8 Breathing reset'])),
+            text: `Completed ${bCycles} round${bCycles === 1 ? '' : 's'} of 4-7-8 Alternate-Nostril Breathing.`,
             aiFeedback: null,
           };
           state.entries.unshift(entry);
           saveLocalEntries();
           renderTodaySwing();
-        updateStreakPill();
+          updateStreakPill();
           renderCalendar();
           renderBrief();
           syncWithD1();
