@@ -123,6 +123,20 @@ export default {
           return jsonResponse(banner);
         }
 
+        if (url.pathname === '/api/therapy-prep' && request.method === 'POST') {
+          const body = (await request.json().catch(() => ({}))) as {
+            rangeDays?: number;
+            entries?: Partial<EntryPayload>[];
+          };
+          const prep = await runTherapyPrepWithFallback(
+            Number(body.rangeDays || 14),
+            Array.isArray(body.entries) ? body.entries : [],
+            env.GEMINI_API_KEY,
+            env.GEMINI_MODEL || 'gemini-3.5-flash-lite'
+          );
+          return jsonResponse(prep);
+        }
+
         if (url.pathname === '/api/streak-note' && request.method === 'POST') {
           const body = (await request.json()) as {
             streak?: number;
@@ -562,6 +576,137 @@ No emojis, no clichés.`;
       return { headline: parsed.headline.trim(), subline: parsed.subline.trim() };
     }
     return fallback;
+  } catch {
+    return fallback;
+  }
+}
+
+
+interface TherapyPrepResponse {
+  recurringLoops: string[];
+  whatWorked: string;
+  sessionQuestions: string[];
+  source: 'gemini' | 'fallback';
+}
+
+async function runTherapyPrepWithFallback(
+  rangeDays: number,
+  entries: Partial<EntryPayload>[],
+  geminiApiKey: string,
+  model: string
+): Promise<TherapyPrepResponse> {
+  const realEntries = entries.filter((e) => !e.isSample).slice(0, 60);
+  const triggerCounts: Record<string, number> = {};
+  const distortionCounts: Record<string, number> = {};
+  let somaticCount = 0;
+
+  for (const e of realEntries) {
+    for (const t of e.triggers || []) {
+      triggerCounts[t] = (triggerCounts[t] || 0) + 1;
+      if (/reset|breathing|pmr|body scan/i.test(t)) somaticCount += 1;
+    }
+    const fb = e.aiFeedback as any;
+    for (const d of fb?.distortions || []) {
+      if (d !== 'Balanced Appraisal') {
+        distortionCounts[d] = (distortionCounts[d] || 0) + 1;
+      }
+    }
+  }
+
+  const topTriggers = Object.entries(triggerCounts)
+    .sort((a, b) => b[1] - a[1])
+    .slice(0, 2)
+    .map(([k]) => k);
+  const topDistortions = Object.entries(distortionCounts)
+    .sort((a, b) => b[1] - a[1])
+    .slice(0, 2)
+    .map(([k]) => k);
+
+  const fallback: TherapyPrepResponse = {
+    recurringLoops: [
+      topTriggers.length
+        ? `Recurring trigger (${topTriggers.join(', ')}) tending to activate ${topDistortions[0] || 'protective overthinking'}.`
+        : 'Not enough tagged triggers yet—keep logging situational triggers to map your core loops.',
+      topDistortions[1]
+        ? `Secondary pattern of ${topDistortions[1]} showing up during higher-SUDS check-ins.`
+        : 'Spikes in distress tend to cluster around moments of uncertainty or wanting immediate resolution.',
+    ],
+    whatWorked:
+      somaticCount > 0
+        ? `You logged ${somaticCount} somatic reset(s) in the last ${rangeDays} days—pausing to regulate your body before reacting is building measurable steadiness.`
+        : `Consistent daily check-ins over the last ${rangeDays} days are helping you catch emotional shifts earlier before they escalate.`,
+    sessionQuestions: [
+      'When my top trigger hits, what is the earliest physical cue I can catch before the spiral starts?',
+      'What unmet need is underneath my strongest protective reaction right now, and how can I express it calmly?',
+      'What is one small, values-aligned boundary or habit I should practice between now and our next session?',
+    ],
+    source: 'fallback',
+  };
+
+  if (!geminiApiKey || realEntries.length === 0) return fallback;
+
+  const compactLogs = realEntries.slice(0, 35).map((e) => {
+    const fb = e.aiFeedback as any;
+    return {
+      date: e.dateStr,
+      mood: e.moodLabel,
+      suds: e.suds,
+      triggers: e.triggers || [],
+      distortions: fb?.distortions || [],
+      text: (e.text || '').slice(0, 220),
+      reframe: fb?.reframe || undefined,
+      committedAction: fb?.committedAction || undefined,
+    };
+  });
+
+  const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`;
+  const systemInstruction = `You are a sharp, compassionate CBT/ACT clinical synthesis assistant preparing a concise pre-session therapy brief for the user to bring to his therapist or counselor.
+Be specific to his actual logs—reference real triggers, distortions, and somatic tools he used. Avoid generic platitudes.
+Return JSON with:
+- "recurringLoops": 2 to 3 concise strings describing his top Trigger -> Distortion/Reaction loops.
+- "whatWorked": 1 to 2 sentences summarizing which somatic resets (4-7-8, PMR, Body Scan), reframes, or values-aligned actions actually helped him regulate.
+- "sessionQuestions": 3 concrete, high-leverage questions he can ask in his next therapy/counseling session.`;
+
+  const userPrompt = `Timeframe: Last ${rangeDays} days (${realEntries.length} check-ins).
+Entries JSON:
+${JSON.stringify(compactLogs)}`;
+
+  try {
+    const res = await fetch(endpoint, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        'x-goog-api-key': geminiApiKey,
+      },
+      body: JSON.stringify({
+        contents: [{ parts: [{ text: userPrompt }] }],
+        systemInstruction: { parts: [{ text: systemInstruction }] },
+        generationConfig: {
+          responseMimeType: 'application/json',
+          responseSchema: {
+            type: 'OBJECT',
+            properties: {
+              recurringLoops: { type: 'ARRAY', items: { type: 'STRING' } },
+              whatWorked: { type: 'STRING' },
+              sessionQuestions: { type: 'ARRAY', items: { type: 'STRING' } },
+            },
+            required: ['recurringLoops', 'whatWorked', 'sessionQuestions'],
+          },
+        },
+      }),
+      signal: AbortSignal.timeout(15000),
+    });
+    if (!res.ok) return fallback;
+    const data = (await res.json()) as any;
+    const raw = data?.candidates?.[0]?.content?.parts?.[0]?.text;
+    if (!raw) return fallback;
+    const parsed = JSON.parse(raw);
+    return {
+      recurringLoops: Array.isArray(parsed.recurringLoops) && parsed.recurringLoops.length ? parsed.recurringLoops : fallback.recurringLoops,
+      whatWorked: typeof parsed.whatWorked === 'string' && parsed.whatWorked.trim() ? parsed.whatWorked.trim() : fallback.whatWorked,
+      sessionQuestions: Array.isArray(parsed.sessionQuestions) && parsed.sessionQuestions.length ? parsed.sessionQuestions : fallback.sessionQuestions,
+      source: 'gemini',
+    };
   } catch {
     return fallback;
   }
