@@ -261,7 +261,7 @@
         <button
           id="btn-pep-talk"
           type="button"
-          class="flex w-full items-center gap-3.5 rounded-2xl bg-[#F3E8D0] px-4 py-3.5 text-left text-[#1C332B] transition hover:brightness-[0.98] active:scale-[0.99]"
+          class="flex w-full items-center gap-3.5 rounded-2xl border border-[#B58934]/75 bg-[#F3E8D0] px-4 py-3.5 text-left text-[#1C332B] transition hover:brightness-[0.98] active:scale-[0.99]"
         >
           <svg class="h-7 w-7 shrink-0 text-[#1C332B]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
             <circle cx="12" cy="12" r="4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="m4.93 4.93 1.41 1.41"/><path d="m17.66 17.66 1.41 1.41"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="m6.34 17.66-1.41 1.41"/><path d="m19.07 4.93-1.41 1.41"/>
@@ -349,7 +349,7 @@
         </div>
       </section>
 
-      <section id="checkin-card" class="space-y-5 pt-1">
+      <section id="checkin-card" class="space-y-5 rounded-2xl border border-[#8FA893] p-5">
         <!-- Mood Selector -->
         <div>
           <h2 class="mb-3 text-[24px] font-bold tracking-tight text-[#1C332B]">How are you feeling today?</h2>
@@ -995,8 +995,8 @@
         const isBreathe = panel === 'breathe';
         btnQuickLog.className = isBreathe ? INACTIVE_CARD_CLS : ACTIVE_CARD_CLS;
         btnQuickBreathe.className = isBreathe ? ACTIVE_CARD_CLS : INACTIVE_CARD_CLS;
-        subQuickLog.className = isBreathe ? 'mt-0.5 text-[11px] text-[#3A5A40]' : 'mt-0.5 text-[11px] text-white/75';
-        subQuickBreathe.className = isBreathe ? 'mt-0.5 text-[11px] text-white/75' : 'mt-0.5 text-[11px] text-[#3A5A40]';
+        subQuickLog.className = isBreathe ? 'mt-1 text-[13px] leading-snug text-[#59655D]' : 'mt-1 text-[13px] leading-snug text-[#1C332B]/80';
+        subQuickBreathe.className = isBreathe ? 'mt-1 text-[13px] leading-snug text-[#1C332B]/80' : 'mt-1 text-[13px] leading-snug text-[#59655D]';
         checkinCard.classList.toggle('hidden', isBreathe);
         breatheLaunchCard.classList.toggle('hidden', !isBreathe);
       }
