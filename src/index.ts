@@ -23,9 +23,13 @@ interface EntryPayload {
   deletedAt?: string | null;
 }
 
+type RecommendedTool = 'pmr' | 'bodyscan' | 'breathing' | 'pmr_then_bodyscan' | 'none';
+
 interface RealityCheckResponse {
   distortions: string[];
   reflection: string;
+  recommendedTool?: RecommendedTool;
+  toolReason?: string;
   crisisAlert?: boolean;
   source: 'gemini' | 'fallback';
 }
@@ -259,13 +263,32 @@ function buildDeterministicFallback(
   entryData: Partial<EntryPayload>,
   crisisAlert: boolean
 ): RealityCheckResponse {
-  const highSuds = (entryData.suds ?? 50) >= 65;
+  const suds = entryData.suds ?? 50;
+  const highSuds = suds >= 65;
+  const text = (entryData.text || '').toLowerCase();
+  const hasAngerOrPanic = /(angry|furious|rage|jaw|clench|panic|chest tight|yell|slam|pacing|fists)/.test(text);
+  const hasMentalLoop = /(sleep|awake|overthink|spiral|loop|numb|disconnect|bed|tomorrow|worry)/.test(text);
+
+  let recommendedTool: RecommendedTool = 'none';
+  let toolReason = '';
+  if (highSuds && hasMentalLoop) {
+    recommendedTool = 'pmr_then_bodyscan';
+    toolReason = 'Start with 2 minutes of PMR to bleed off the physical charge, then transition into a Body Scan to quiet the racing thoughts.';
+  } else if (highSuds || hasAngerOrPanic) {
+    recommendedTool = 'pmr';
+    toolReason = 'Your body is carrying high physical tension right now—PMR will actively burn off the adrenaline spike.';
+  } else if (suds >= 40 || hasMentalLoop) {
+    recommendedTool = 'bodyscan';
+    toolReason = 'A quiet Body Scan will pull your focus out of looping thoughts and anchor you back into your body.';
+  }
 
   return {
     distortions: highSuds ? ['Emotional Reasoning', 'Catastrophizing'] : ['Balanced Appraisal'],
     reflection: crisisAlert
       ? 'If you are in immediate danger or having thoughts of self-harm, please call or text 988 (US) or reach out to local emergency services right now—you do not have to carry this alone.'
-      : 'What you are feeling right now is a signal, not a verdict—often a sudden mood swing or flash of frustration is just an old protective reflex trying to force certainty when you really just want closeness and stability. Hold yourself accountable to the steadier version of you by separating what actually happened from the story your mind is spinning around it. Take 60 seconds for a round of box breathing, drop your shoulders, and pick one simple, grounded thing to do for the next 15 minutes so this moment does not steer the rest of your day.',
+      : 'What you are feeling right now is a signal, not a verdict—often a sudden mood swing or flash of frustration is just an old protective reflex trying to force certainty when you really just want closeness and stability. Hold yourself accountable to the steadier version of you by separating what actually happened from the story your mind is spinning around it. Take a moment for a somatic reset, drop your shoulders, and pick one simple, grounded thing to do for the next 15 minutes so this moment does not steer the rest of your day.',
+    recommendedTool,
+    toolReason,
     crisisAlert,
     source: 'fallback',
   };
@@ -290,7 +313,13 @@ Speak like a straight-shooting coach who genuinely has his back:
 - If this is a morning check-in or he is feeling steady/calm: Fire him up for the day ahead, recognize the consistency he is building, and give him one clear, grounded intention to lead his morning.
 - If he is triggered, spiraling, angry, or overthinking: Step into his corner with strength and honesty—(1) call out why his brain is firing off right now (unmet need for closeness, frustration, or an old protective reflex), (2) hold him accountable like a great coach by separating the actual facts from the story his mind is spinning, and (3) give him one concrete play to cool down and win the next 15 minutes.
 If the entry mentions self-harm or immediate danger, clearly and warmly direct him to call or text 988 or emergency services right now.
-Also identify 1 to 3 Beck/Burns distortions for the background chart (from: Catastrophizing, Mind Reading, Emotional Reasoning, All-or-Nothing Thinking, Discounting the Positive, Should Statements, Personalization, Fortune Telling, Overgeneralization, Labeling, or Balanced Appraisal).`;
+Also identify 1 to 3 Beck/Burns distortions for the background chart (from: Catastrophizing, Mind Reading, Emotional Reasoning, All-or-Nothing Thinking, Discounting the Positive, Should Statements, Personalization, Fortune Telling, Overgeneralization, Labeling, or Balanced Appraisal).
+Also decide whether he would benefit from one of the app's built-in somatic tools right now, and return it in "recommendedTool" with a crisp 1-sentence explanation in "toolReason":
+- "pmr": Best for high-energy anger, clenched jaw, tight fists, acute panic, intense physical tension, urge to yell/pace, or before a high-stress event.
+- "bodyscan": Best for mild anxiety, early-stage spiraling/looping thoughts, feeling numb or disconnected, lying awake overthinking at night, or in public/social settings where tensing muscles isn't practical.
+- "pmr_then_bodyscan": Best when overwhelmed by BOTH intense physical charge AND racing thoughts (start with 2 minutes of PMR to bleed off physical charge, then switch to Body Scan).
+- "breathing": Best for a fast 4-7-8 alternate-nostril nervous-system reset when he just needs quick grounding.
+- "none": Use when he is Happy, Great, or Calm (Mood >= 8 and SUDS < 35) and does not need a somatic reset.`;
 
   const userPrompt = `Affect: ${entryData.moodLabel} (Mood: ${entryData.mood}/10, SUDS: ${entryData.suds}/100)
 Triggers: ${
@@ -315,8 +344,13 @@ Respond with a single, grounded, accountable paragraph in "reflection" and the 1
         properties: {
           distortions: { type: 'ARRAY', items: { type: 'STRING' } },
           reflection: { type: 'STRING' },
+          recommendedTool: {
+            type: 'STRING',
+            enum: ['pmr', 'bodyscan', 'breathing', 'pmr_then_bodyscan', 'none'],
+          },
+          toolReason: { type: 'STRING' },
         },
-        required: ['distortions', 'reflection'],
+        required: ['distortions', 'reflection', 'recommendedTool', 'toolReason'],
       },
     },
   };
