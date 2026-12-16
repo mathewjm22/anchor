@@ -237,8 +237,8 @@
         >
           <span class="text-2xl" aria-hidden="true">🌿</span>
           <div class="mt-3">
-            <p class="font-serif text-lg font-medium leading-tight">Quick Breathe</p>
-            <p id="sub-quick-breathe" class="mt-0.5 text-[11px] text-[#3A5A40]">4·7·8 alternate-nostril (5–8 rounds)</p>
+            <p class="font-serif text-lg font-medium leading-tight">Somatic Reset</p>
+            <p id="sub-quick-breathe" class="mt-0.5 text-[11px] text-[#3A5A40]">4·7·8 · PMR · Body Scan</p>
           </div>
         </button>
       </section>
@@ -276,20 +276,57 @@
         </div>
       </section>
 
-      <!-- Quick Breathe Launch Card (shown when Quick Breathe is selected) -->
-      <section id="breathe-launch-card" class="hidden rounded-2xl border border-[#A3B18A]/50 bg-white p-6 text-center shadow-sm">
-        <p class="text-xs font-semibold uppercase tracking-wider text-[#588157]">Somatic Reset</p>
-        <h2 class="mt-1 font-serif text-2xl text-[#1B3022]">Ready to start?</h2>
-        <p class="mx-auto mt-2 max-w-sm text-sm leading-relaxed text-[#1F2421]/75">
-          Five slow rounds of 4 · 7 · 8 alternate-nostril breathing (~3 minutes) to settle your nervous system, with an option to add 3 more rounds.
-        </p>
-        <button
-          type="button"
-          data-open-breath
-          class="mt-5 min-h-[48px] w-full rounded-xl bg-[#1B3022] py-3.5 text-base sm:text-sm font-semibold text-white shadow-sm transition hover:bg-[#3A5A40] active:scale-[0.99]"
-        >
-          🌿 Begin 4-7-8 Breathing
-        </button>
+      <!-- Somatic Reset Hub (shown when Somatic Reset is selected) -->
+      <section id="breathe-launch-card" class="hidden space-y-3 rounded-2xl border border-[#A3B18A]/50 bg-white p-5 shadow-sm">
+        <div class="text-center">
+          <p class="text-xs font-semibold uppercase tracking-wider text-[#588157]">Somatic Reset Hub</p>
+          <h2 class="mt-1 font-serif text-2xl text-[#1B3022]">Match the Tool to Your Body</h2>
+        </div>
+
+        <div class="rounded-xl border border-[#A3B18A]/50 bg-[#F4F6F3] p-3.5 text-xs leading-relaxed text-[#1F2421]">
+          <p class="font-semibold uppercase tracking-wider text-[#3A5A40] text-[10px] mb-1">Simple Rule of Thumb</p>
+          <p><strong>Pacing or want to hit a pillow?</strong> Start with <strong>PMR</strong> to bleed off the physical charge.</p>
+          <p class="mt-1"><strong>Stuck in your head or lying awake?</strong> Use <strong>Body Scan</strong> to shift out of looping thoughts.</p>
+          <p class="mt-1"><strong>Overwhelmed by both?</strong> Do 2 min of PMR, then switch to Body Scan once your heart rate slows.</p>
+        </div>
+
+        <div class="grid grid-cols-1 gap-2.5">
+          <button
+            type="button"
+            data-open-audio="pmr"
+            class="flex items-start justify-between gap-3 rounded-xl border border-[#B55D4C]/50 bg-[#B55D4C]/5 p-4 text-left transition hover:bg-[#B55D4C]/10 active:scale-[0.99]"
+          >
+            <div>
+              <p class="font-serif text-base font-semibold text-[#1B3022]">💪 Progressive Muscle Relaxation (PMR)</p>
+              <p class="mt-0.5 text-xs text-[#1F2421]/75">Best for high-energy anger, clenched jaw, acute panic, or intense physical tension.</p>
+            </div>
+            <span class="shrink-0 rounded-full bg-[#1B3022] px-2.5 py-1 text-[11px] font-semibold text-white">Play →</span>
+          </button>
+
+          <button
+            type="button"
+            data-open-audio="bodyscan"
+            class="flex items-start justify-between gap-3 rounded-xl border border-[#3A5A40]/40 bg-[#F4F6F3] p-4 text-left transition hover:bg-[#E5EBE2] active:scale-[0.99]"
+          >
+            <div>
+              <p class="font-serif text-base font-semibold text-[#1B3022]">🧘 Guided Body Scan</p>
+              <p class="mt-0.5 text-xs text-[#1F2421]/75">Best for mild anxiety, early-stage spiraling, feeling numb/disconnected, or trouble sleeping.</p>
+            </div>
+            <span class="shrink-0 rounded-full bg-[#3A5A40] px-2.5 py-1 text-[11px] font-semibold text-white">Play →</span>
+          </button>
+
+          <button
+            type="button"
+            data-open-breath
+            class="flex items-start justify-between gap-3 rounded-xl border border-[#A3B18A]/70 bg-white p-4 text-left transition hover:bg-[#F4F6F3] active:scale-[0.99]"
+          >
+            <div>
+              <p class="font-serif text-base font-semibold text-[#1B3022]">🌿 4 · 7 · 8 Alternate-Nostril Breathing</p>
+              <p class="mt-0.5 text-xs text-[#1F2421]/75">5 slow rounds (~3 min) with an option to add 3 more rounds for a fast nervous-system reset.</p>
+            </div>
+            <span class="shrink-0 rounded-full border border-[#3A5A40] px-2.5 py-1 text-[11px] font-semibold text-[#1B3022]">Start →</span>
+          </button>
+        </div>
       </section>
 
       <section id="checkin-card" class="rounded-2xl border border-[#A3B18A]/50 bg-white p-5 shadow-sm">
@@ -301,16 +338,14 @@
           </div>
           <div id="mood-grid" class="grid grid-cols-3 sm:grid-cols-6 gap-2"></div>
 
-          <!-- Inline Box Breathing CTA -->
-          <button
+          <!-- State-Aware Inline Somatic CTA -->
+          <div
             id="checkin-breath-cta"
-            type="button"
-            data-open-breath
-            class="mt-3 hidden w-full items-center justify-between rounded-xl border border-[#B55D4C] bg-[#B55D4C]/10 px-4 py-2.5 text-left text-xs font-medium text-[#7F2D1E] transition hover:bg-[#B55D4C]/15"
+            class="mt-3 hidden flex-col gap-2 rounded-xl border border-[#B55D4C] bg-[#B55D4C]/10 px-4 py-3 text-left text-xs font-medium text-[#7F2D1E]"
           >
-            <span id="checkin-breath-cta-text">🌿 Pause for 4-7-8 Alternate-Nostril Breathing before writing</span>
-            <span class="text-[#3A5A40]">Open →</span>
-          </button>
+            <span id="checkin-breath-cta-text">🌿 Pause for a Somatic Reset before writing</span>
+            <div id="checkin-somatic-actions" class="flex flex-wrap gap-2"></div>
+          </div>
         </div>
 
         <!-- Situational Triggers (Collapsed by default) -->
@@ -391,6 +426,12 @@
 
         <div class="rounded-xl bg-[#F4F6F3] p-4">
           <p id="fb-reflection" class="font-serif text-[15px] leading-relaxed text-[#1F2421]"></p>
+        </div>
+
+        <div id="fb-tool-rec" class="mt-3 hidden rounded-xl border border-[#3A5A40]/40 bg-[#1B3022] p-4 text-white">
+          <p class="text-[10px] font-semibold uppercase tracking-wider text-[#A3B18A]">Recommended Somatic Reset</p>
+          <p id="fb-tool-reason" class="mt-1 text-xs leading-relaxed text-white/90"></p>
+          <div id="fb-tool-buttons" class="mt-3 flex flex-wrap gap-2"></div>
         </div>
       </section>
 
@@ -647,6 +688,105 @@
         </button>
         <button id="breath-log-btn" type="button" class="hidden min-h-[44px] w-full rounded-xl border border-[#3A5A40] bg-[#F4F6F3] px-4 py-2.5 text-xs font-semibold text-[#1B3022] transition hover:bg-[#E5EBE2]">
           ✓ Log Breathing Reset to Timeline
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ================= GUIDED AUDIO RESET MODAL (PMR & BODY SCAN) ================= -->
+  <div
+    id="audio-reset-modal"
+    role="dialog"
+    aria-modal="true"
+    aria-labelledby="audio-modal-title"
+    class="no-print fixed inset-0 z-50 hidden items-center justify-center bg-[#121A15]/75 p-4 backdrop-blur-md transition-opacity"
+  >
+    <div class="relative max-h-[90dvh] w-full max-w-md overflow-y-auto rounded-2xl border border-[#A3B18A]/60 bg-white p-6 shadow-xl">
+      <button
+        id="audio-close-btn"
+        type="button"
+        aria-label="Close guided audio"
+        class="absolute right-4 top-4 flex h-8 w-8 items-center justify-center rounded-full bg-[#F4F6F3] text-lg leading-none text-[#1B3022] transition hover:bg-[#E5EBE2]"
+      >
+        ×
+      </button>
+
+      <div class="pr-8">
+        <p id="audio-modal-eyebrow" class="text-xs font-semibold uppercase tracking-wider text-[#588157]">Guided Somatic Audio</p>
+        <h2 id="audio-modal-title" class="font-serif text-xl text-[#1B3022]">Progressive Muscle Relaxation</h2>
+        <p id="audio-modal-subtitle" class="mt-1 text-xs leading-relaxed text-[#1F2421]/75"></p>
+      </div>
+
+      <audio id="somatic-audio-el" preload="metadata" playsinline></audio>
+
+      <!-- Player Controls -->
+      <div class="mt-5 rounded-2xl border border-[#A3B18A]/50 bg-[#F4F6F3] p-4">
+        <div class="flex items-center justify-center gap-4">
+          <button
+            id="audio-back-btn"
+            type="button"
+            class="flex h-11 w-11 items-center justify-center rounded-full border border-[#A3B18A]/70 bg-white text-xs font-semibold text-[#1B3022] transition hover:bg-[#E5EBE2]"
+          >
+            -15s
+          </button>
+          <button
+            id="audio-play-btn"
+            type="button"
+            class="flex h-14 w-14 items-center justify-center rounded-full bg-[#1B3022] text-xl text-white shadow-md transition hover:bg-[#3A5A40] active:scale-95"
+            aria-label="Play or pause audio"
+          >
+            ▶
+          </button>
+          <button
+            id="audio-fwd-btn"
+            type="button"
+            class="flex h-11 w-11 items-center justify-center rounded-full border border-[#A3B18A]/70 bg-white text-xs font-semibold text-[#1B3022] transition hover:bg-[#E5EBE2]"
+          >
+            +15s
+          </button>
+        </div>
+
+        <div class="mt-4">
+          <input
+            id="audio-seek-bar"
+            type="range"
+            min="0"
+            max="100"
+            value="0"
+            step="0.1"
+            class="w-full accent-[#1B3022] cursor-pointer"
+          />
+          <div class="mt-1 flex justify-between text-[11px] font-medium tabular-nums text-[#3A5A40]">
+            <span id="audio-time-current">0:00</span>
+            <span id="audio-time-total">0:00</span>
+          </div>
+        </div>
+        <p id="audio-status-msg" class="mt-2 hidden text-center text-xs text-[#B55D4C]"></p>
+      </div>
+
+      <!-- Collapsible When to Use Guide -->
+      <details class="mt-4 rounded-xl border border-[#A3B18A]/50 bg-[#F4F6F3]/60 px-3.5 py-2.5">
+        <summary class="cursor-pointer select-none text-xs font-semibold uppercase tracking-wider text-[#3A5A40]">
+          When to use this technique
+        </summary>
+        <ul id="audio-when-list" class="mt-2 space-y-1.5 text-xs leading-relaxed text-[#1F2421]/85 list-disc pl-4"></ul>
+      </details>
+
+      <!-- PMR -> Body Scan Handoff + Timeline Logging -->
+      <div class="mt-4 flex flex-col gap-2">
+        <button
+          id="audio-switch-bodyscan-btn"
+          type="button"
+          class="hidden min-h-[44px] w-full rounded-xl border border-[#3A5A40] bg-white px-4 py-2.5 text-xs font-semibold text-[#1B3022] transition hover:bg-[#F4F6F3]"
+        >
+          🧘 Heart rate slowing? Switch to Body Scan →
+        </button>
+        <button
+          id="audio-log-btn"
+          type="button"
+          class="min-h-[44px] w-full rounded-xl bg-[#1B3022] px-4 py-2.5 text-xs font-semibold text-white transition hover:bg-[#3A5A40]"
+        >
+          ✓ Log Reset to Timeline
         </button>
       </div>
     </div>
@@ -991,7 +1131,7 @@
         const badgesEl = document.getElementById('streak-badges-grid');
         const realEntries = state.entries.filter((e) => !e.isSample);
         const breathingCount = realEntries.filter((e) =>
-          Array.isArray(e.triggers) && (e.triggers.includes('Box Breathing reset') || e.triggers.includes('4-7-8 Breathing reset'))
+          Array.isArray(e.triggers) && (e.triggers.includes('Box Breathing reset') || e.triggers.includes('4-7-8 Breathing reset') || e.triggers.includes('PMR reset') || e.triggers.includes('Body Scan reset'))
         ).length;
 
         if (badgesEl) {
@@ -1288,6 +1428,42 @@
           [fb.emergencyCheck, fb.distortionCallout, fb.groundedNextStep, fb.positivePerspective]
             .filter(Boolean)
             .join(' ');
+
+        const toolRecEl = document.getElementById('fb-tool-rec');
+        const toolReasonEl = document.getElementById('fb-tool-reason');
+        const toolBtnsEl = document.getElementById('fb-tool-buttons');
+        const rec = fb.recommendedTool;
+
+        if (toolRecEl && rec && rec !== 'none') {
+          toolRecEl.classList.remove('hidden');
+          toolReasonEl.textContent = fb.toolReason || 'A quick somatic reset will help anchor your body right now.';
+          toolBtnsEl.innerHTML = '';
+
+          const addBtn = (label, onClick, secondary = false) => {
+            const b = document.createElement('button');
+            b.type = 'button';
+            b.textContent = label;
+            b.className = secondary
+              ? 'rounded-xl border border-white/30 bg-white/10 px-3.5 py-2 text-xs font-semibold text-white transition hover:bg-white/20'
+              : 'rounded-xl bg-[#F4F6F3] px-3.5 py-2 text-xs font-semibold text-[#1B3022] shadow-sm transition hover:bg-white';
+            b.addEventListener('click', onClick);
+            toolBtnsEl.appendChild(b);
+          };
+
+          if (rec === 'pmr') {
+            addBtn('💪 Start PMR Audio', () => window.openAudioModal('pmr'));
+          } else if (rec === 'bodyscan') {
+            addBtn('🧘 Start Body Scan Audio', () => window.openAudioModal('bodyscan'));
+          } else if (rec === 'breathing') {
+            addBtn('🌿 Start 4-7-8 Breathing', () => document.querySelector('[data-open-breath]')?.click());
+          } else if (rec === 'pmr_then_bodyscan') {
+            addBtn('💪 1. Start PMR (2 min)', () => window.openAudioModal('pmr'));
+            addBtn('🧘 2. Body Scan', () => window.openAudioModal('bodyscan'), true);
+          }
+        } else if (toolRecEl) {
+          toolRecEl.classList.add('hidden');
+        }
+
         card.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
       }
 
@@ -2022,15 +2198,201 @@
       }
 
       window.updateBreathingPrompt = function (suds) {
+        const actionsEl = document.getElementById('checkin-somatic-actions');
+        if (!checkinCta || !actionsEl) return;
+        actionsEl.innerHTML = '';
+
+        const makeChip = (label, onClick, isPrimary) => {
+          const b = document.createElement('button');
+          b.type = 'button';
+          b.textContent = label;
+          b.className = isPrimary
+            ? 'rounded-lg bg-[#1B3022] px-3 py-1.5 text-[11px] font-semibold text-white transition hover:bg-[#3A5A40]'
+            : 'rounded-lg border border-[#3A5A40]/50 bg-white px-3 py-1.5 text-[11px] font-semibold text-[#1B3022] transition hover:bg-[#F4F6F3]';
+          b.addEventListener('click', onClick);
+          actionsEl.appendChild(b);
+        };
+
         if (suds >= 65) {
-          checkinCta.classList.remove('hidden');
-          checkinCta.classList.add('flex');
-          checkinCtaText.textContent = '🌿 High distress detected — try 4-7-8 Alternate-Nostril Breathing first';
+          checkinCta.className = 'mt-3 flex flex-col gap-2 rounded-xl border border-[#B55D4C] bg-[#B55D4C]/10 px-4 py-3 text-left text-xs font-medium text-[#7F2D1E]';
+          checkinCtaText.textContent = '🔥 High physical charge detected — bleed off adrenaline with PMR or 4-7-8 Breathing first:';
+          makeChip('💪 Start PMR Audio', () => window.openAudioModal('pmr'), true);
+          makeChip('🌿 4-7-8 Breathing', () => openBreathModal(), false);
+        } else if (suds >= 40) {
+          checkinCta.className = 'mt-3 flex flex-col gap-2 rounded-xl border border-[#A3B18A] bg-[#F4F6F3] px-4 py-3 text-left text-xs font-medium text-[#1B3022]';
+          checkinCtaText.textContent = '🧘 Mind looping or feeling disconnected? Try a quiet Body Scan before writing:';
+          makeChip('🧘 Start Body Scan', () => window.openAudioModal('bodyscan'), true);
+          makeChip('🌿 4-7-8 Breathing', () => openBreathModal(), false);
         } else {
-          checkinCta.classList.add('hidden');
-          checkinCta.classList.remove('flex');
+          checkinCta.className = 'mt-3 hidden flex-col gap-2 rounded-xl border border-[#B55D4C] bg-[#B55D4C]/10 px-4 py-3 text-left text-xs font-medium text-[#7F2D1E]';
         }
       };
+
+      // ---- Guided Audio Reset Modal (PMR & Body Scan) ----
+      const AUDIO_TRACKS = {
+        pmr: {
+          title: 'Progressive Muscle Relaxation (PMR)',
+          eyebrow: 'High-Energy Charge · Adrenaline Reset',
+          subtitle: 'Best for acute anger, clenched jaw, tight fists, panic, or intense physical tension.',
+          src: 'https://mathewjm22.github.io/anchor/media/pmr.mp3',
+          triggerTag: 'PMR reset',
+          logText: 'Completed Progressive Muscle Relaxation (PMR) guided audio reset.',
+          showBodyScanHandoff: true,
+          whenList: [
+            'During an anger spike: clenched jaw, pounding heart, or urge to yell/pace.',
+            'When catastrophizing causes physical panic: tight chest, hunched shoulders, shallow breathing.',
+            'Before high-stress events: 5 minutes before a difficult conversation or appointment.',
+            'Overwhelmed by both tension & racing thoughts: do 2 minutes of PMR, then switch to Body Scan.'
+          ]
+        },
+        bodyscan: {
+          title: 'Guided Body Scan',
+          eyebrow: 'Mental Loop · Gentle Grounding',
+          subtitle: 'Best for mild anxiety, early-stage spiraling, numbness/disconnection, or trouble sleeping.',
+          src: 'https://mathewjm22.github.io/anchor/media/bodyscan.mp3',
+          triggerTag: 'Body Scan reset',
+          logText: 'Completed Guided Body Scan audio reset.',
+          showBodyScanHandoff: false,
+          whenList: [
+            'At the very start of a spiral: pulls focus out of future worry before panic builds.',
+            'In public or social settings: quietly scan your feet or hands without anyone noticing.',
+            'When you feel numb or checked out: noticing temperature or weight brings you back into your body.',
+            'Lying in bed at night: gives a racing mind a low-effort rhythmic task that encourages sleep.'
+          ]
+        }
+      };
+
+      const aModal = document.getElementById('audio-reset-modal');
+      const aClose = document.getElementById('audio-close-btn');
+      const aEl = document.getElementById('somatic-audio-el');
+      const aPlayBtn = document.getElementById('audio-play-btn');
+      const aBackBtn = document.getElementById('audio-back-btn');
+      const aFwdBtn = document.getElementById('audio-fwd-btn');
+      const aSeek = document.getElementById('audio-seek-bar');
+      const aCurTime = document.getElementById('audio-time-current');
+      const aTotTime = document.getElementById('audio-time-total');
+      const aStatusMsg = document.getElementById('audio-status-msg');
+      const aSwitchBtn = document.getElementById('audio-switch-bodyscan-btn');
+      const aLogBtn = document.getElementById('audio-log-btn');
+      let activeAudioKey = 'pmr';
+
+      function formatAudioTime(sec) {
+        if (!Number.isFinite(sec) || sec < 0) return '0:00';
+        const m = Math.floor(sec / 60);
+        const s = Math.floor(sec % 60);
+        return `${m}:${String(s).padStart(2, '0')}`;
+      }
+
+      window.openAudioModal = function (trackKey) {
+        const track = AUDIO_TRACKS[trackKey] || AUDIO_TRACKS.pmr;
+        activeAudioKey = trackKey in AUDIO_TRACKS ? trackKey : 'pmr';
+
+        document.getElementById('audio-modal-eyebrow').textContent = track.eyebrow;
+        document.getElementById('audio-modal-title').textContent = track.title;
+        document.getElementById('audio-modal-subtitle').textContent = track.subtitle;
+        document.getElementById('audio-when-list').innerHTML = track.whenList
+          .map((item) => `<li>${escapeHtml(item)}</li>`)
+          .join('');
+        aSwitchBtn.classList.toggle('hidden', !track.showBodyScanHandoff);
+        aStatusMsg.classList.add('hidden');
+        aStatusMsg.textContent = '';
+
+        aEl.pause();
+        aEl.src = track.src;
+        aEl.load();
+        aPlayBtn.textContent = '▶';
+        aSeek.value = '0';
+        aCurTime.textContent = '0:00';
+        aTotTime.textContent = '0:00';
+
+        aModal.classList.remove('hidden');
+        aModal.classList.add('flex');
+        document.body.style.overflow = 'hidden';
+      };
+
+      function closeAudioModal() {
+        aEl.pause();
+        aModal.classList.add('hidden');
+        aModal.classList.remove('flex');
+        document.body.style.overflow = '';
+      }
+
+      document.querySelectorAll('[data-open-audio]').forEach((btn) => {
+        btn.addEventListener('click', () => window.openAudioModal(btn.getAttribute('data-open-audio')));
+      });
+
+      aClose.addEventListener('click', closeAudioModal);
+      aModal.addEventListener('click', (e) => { if (e.target === aModal) closeAudioModal(); });
+      document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape' && !aModal.classList.contains('hidden')) closeAudioModal();
+      });
+
+      aPlayBtn.addEventListener('click', () => {
+        if (aEl.paused) {
+          aEl.play().catch(() => {
+            aStatusMsg.textContent = 'Unable to play audio. Check your connection and tap Play again.';
+            aStatusMsg.classList.remove('hidden');
+          });
+        } else {
+          aEl.pause();
+        }
+      });
+
+      aEl.addEventListener('play', () => { aPlayBtn.textContent = '❚❚'; aStatusMsg.classList.add('hidden'); });
+      aEl.addEventListener('pause', () => { aPlayBtn.textContent = '▶'; });
+      aEl.addEventListener('ended', () => { aPlayBtn.textContent = '▶'; });
+      aEl.addEventListener('loadedmetadata', () => {
+        aTotTime.textContent = formatAudioTime(aEl.duration);
+      });
+      aEl.addEventListener('timeupdate', () => {
+        aCurTime.textContent = formatAudioTime(aEl.currentTime);
+        if (Number.isFinite(aEl.duration) && aEl.duration > 0) {
+          aSeek.value = String((aEl.currentTime / aEl.duration) * 100);
+        }
+      });
+      aSeek.addEventListener('input', () => {
+        if (Number.isFinite(aEl.duration) && aEl.duration > 0) {
+          aEl.currentTime = (Number(aSeek.value) / 100) * aEl.duration;
+        }
+      });
+      aBackBtn.addEventListener('click', () => { aEl.currentTime = Math.max(0, aEl.currentTime - 15); });
+      aFwdBtn.addEventListener('click', () => {
+        const maxT = Number.isFinite(aEl.duration) ? aEl.duration : aEl.currentTime + 15;
+        aEl.currentTime = Math.min(maxT, aEl.currentTime + 15);
+      });
+      aSwitchBtn.addEventListener('click', () => window.openAudioModal('bodyscan'));
+
+      aLogBtn.addEventListener('click', () => {
+        const track = AUDIO_TRACKS[activeAudioKey] || AUDIO_TRACKS.pmr;
+        const now = new Date();
+        const entry = {
+          id: `anc_${Date.now()}_${Math.random().toString(36).slice(2, 8)}`,
+          timestamp: now.toISOString(),
+          updatedAt: now.toISOString(),
+          dateStr: getLocalDateStr(now),
+          mode: 'thought',
+          moodId: state.selectedMood.id,
+          moodLabel: state.selectedMood.label,
+          mood: state.selectedMood.mood,
+          suds: state.selectedMood.suds,
+          triggers: Array.from(new Set([...state.selectedTriggers, track.triggerTag])),
+          text: track.logText,
+          aiFeedback: null,
+        };
+        state.entries.unshift(entry);
+        saveLocalEntries();
+        renderTodaySwing();
+        updateStreakPill();
+        renderCalendar();
+        renderBrief();
+        syncWithD1();
+        aLogBtn.textContent = 'Logged ✓';
+        setTimeout(() => openStreakModal(false), 750);
+        setTimeout(() => {
+          aLogBtn.textContent = '✓ Log Reset to Timeline';
+          closeAudioModal();
+        }, 700);
+      });
 
       document.querySelectorAll('[data-open-breath]').forEach((btn) => btn.addEventListener('click', openBreathModal));
       bClose.addEventListener('click', closeBreathModal);
