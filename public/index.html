@@ -23,8 +23,35 @@
     class="no-print fixed inset-0 z-50 hidden flex-col items-center justify-center overflow-y-auto bg-[#1B3022] p-6 text-center text-white"
   >
     <div class="mx-auto flex w-full max-w-sm flex-col items-center">
-      <div class="flex h-24 w-24 items-center justify-center rounded-full bg-[#3A5A40]/60 text-5xl shadow-[0_0_40px_rgba(163,177,138,0.45)] happy-pop">
-        🔥
+      <div class="streak-flame-wrap flex h-24 w-24 items-center justify-center rounded-full bg-[#3A5A40]/60 happy-pop">
+        <svg class="h-14 w-14 overflow-visible" viewBox="0 0 64 64" aria-hidden="true">
+          <defs>
+            <linearGradient id="anchorFlameOuter" x1="0" y1="1" x2="0" y2="0">
+              <stop offset="0%" stop-color="#D95D1E"/>
+              <stop offset="60%" stop-color="#F59E0B"/>
+              <stop offset="100%" stop-color="#FDE047"/>
+            </linearGradient>
+            <linearGradient id="anchorFlameInner" x1="0" y1="1" x2="0" y2="0">
+              <stop offset="0%" stop-color="#FEF08A"/>
+              <stop offset="100%" stop-color="#FFFFFF"/>
+            </linearGradient>
+          </defs>
+          <path
+            class="flame-outer"
+            fill="url(#anchorFlameOuter)"
+            d="M33.5 6C34 15 24 19 21 27.5C18.5 34.5 21 43 27 47.5C24.5 43 25.5 37.5 29.5 34.5C29.5 39 32.5 42 35.5 44C34.5 48 31.5 51 28 53C38 55 48 47.5 48 36C48 25.5 41 19 38.5 14C37.5 12 36 8.5 33.5 6Z"
+          />
+          <path
+            class="flame-outer"
+            fill="url(#anchorFlameOuter)"
+            d="M32 10C26 19 16 25 16 37C16 47.5 23.2 55 32 55C40.8 55 48 47.5 48 37C48 27.5 41.5 21.5 38 15.5C37 19.5 34.5 22 32 23C33 17.5 33.5 13.5 32 10Z"
+          />
+          <path
+            class="flame-inner"
+            fill="url(#anchorFlameInner)"
+            d="M32 29C28.5 34 24 37.5 24 43.5C24 48.5 27.6 52 32 52C36.4 52 40 48.5 40 43.5C40 38.5 36.5 35 34.5 31.5C34 33.8 32.8 35 31.5 35.5C32.2 33 32.5 31 32 29Z"
+          />
+        </svg>
       </div>
       <p class="mt-6 text-xs font-semibold uppercase tracking-[0.2em] text-[#A3B18A]">
         Daily Check-In Streak
@@ -160,6 +187,35 @@
     }
     @media (prefers-reduced-motion: reduce) {
       .happy-pop, .sparkle-particle { animation: none !important; }
+    }
+    @keyframes flameFlicker {
+      0%, 100% { transform: scaleY(1) scaleX(1) rotate(-1.5deg); }
+      25% { transform: scaleY(1.08) scaleX(0.95) rotate(2deg); }
+      50% { transform: scaleY(0.96) scaleX(1.04) rotate(-2deg); }
+      75% { transform: scaleY(1.06) scaleX(0.97) rotate(1.5deg); }
+    }
+    @keyframes flameCore {
+      0%, 100% { transform: scaleY(1) translateY(0); opacity: 0.95; }
+      35% { transform: scaleY(1.12) translateY(-1.5px); opacity: 1; }
+      70% { transform: scaleY(0.92) translateY(1px); opacity: 0.88; }
+    }
+    @keyframes flameGlow {
+      0%, 100% { box-shadow: 0 0 32px rgba(245, 158, 11, 0.35), 0 0 60px rgba(163, 177, 138, 0.25); }
+      50% { box-shadow: 0 0 46px rgba(245, 158, 11, 0.55), 0 0 75px rgba(163, 177, 138, 0.35); }
+    }
+    .streak-flame-wrap {
+      animation: flameGlow 2.4s ease-in-out infinite;
+    }
+    .flame-outer {
+      transform-origin: 50% 85%;
+      animation: flameFlicker 1.35s ease-in-out infinite;
+    }
+    .flame-inner {
+      transform-origin: 50% 88%;
+      animation: flameCore 1.05s ease-in-out infinite;
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .streak-flame-wrap, .flame-outer, .flame-inner { animation: none !important; }
     }
   </style>
 </head>
@@ -1447,21 +1503,59 @@
         saveLocalEntries();
         renderFeedbackCard(feedback);
 
+        let cloudSynced = false;
         if (getToken()) {
-          apiFetch('/api/entries', { method: 'POST', body: JSON.stringify(entry) })
-            .then(() => setSyncStatus(`Synced with Cloudflare D1 · ${state.entries.length} records`))
-            .catch(() => setSyncStatus(`Saved locally · ${state.entries.length} records`));
+          try {
+            const syncRes = await apiFetch('/api/entries', {
+              method: 'POST',
+              body: JSON.stringify(entry),
+            });
+            if (syncRes.ok) {
+              cloudSynced = true;
+              setSyncStatus(`Synced with Cloudflare D1 · ${state.entries.length} records`);
+              if (typeof showToast === 'function') showToast('Saved & synced to Cloudflare ✓');
+            } else {
+              setSyncStatus(`Sync failed (${syncRes.status}) · Saved locally`);
+              if (typeof showToast === 'function') showToast('Saved locally — sync will retry automatically');
+            }
+          } catch {
+            setSyncStatus(`Saved locally · ${state.entries.length} records`);
+            if (typeof showToast === 'function') showToast('Offline — saved locally, will auto-sync');
+          }
         }
 
         btn.disabled = false;
         updateSubmitLabel();
         updateStreakPill();
         if (!text) {
+          if (cloudSynced || !getToken()) {
+            resetCheckinForm();
+          }
           openStreakModal(false);
         }
       });
 
+      function resetCheckinForm() {
+        const entryEl = document.getElementById('entry-text');
+        if (entryEl) entryEl.value = '';
+        state.selectedTriggers.clear();
+        otherTriggerChecked = false;
+        const customInput = document.getElementById('custom-trigger-input');
+        if (customInput) customInput.value = '';
+        state.selectedMood = MOODS[2];
+        renderMoods();
+        renderTriggers();
+        if (typeof window.updateBreathingPrompt === 'function') {
+          window.updateBreathingPrompt(0);
+        }
+        const fbCard = document.getElementById('feedback-card');
+        if (fbCard) fbCard.classList.add('hidden');
+        updateSubmitLabel();
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      }
+
       document.getElementById('btn-feedback-continue')?.addEventListener('click', () => {
+        resetCheckinForm();
         openStreakModal(false);
       });
 
