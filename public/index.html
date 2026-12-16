@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-  <meta name="theme-color" content="#1B3022" />
+  <meta name="theme-color" content="#19382B" />
   <title>Anchor — CBT · ACT Companion</title>
   <link rel="manifest" href="/manifest.webmanifest" />
   <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png" />
@@ -90,8 +90,8 @@
   </script>
   <style>
     body {
-      background-color: #F4F6F3;
-      color: #1F2421;
+      background-color: #F5F1E8;
+      color: #1C332B;
       font-family: 'Inter', system-ui, -apple-system, sans-serif;
       margin: 0;
       -webkit-tap-highlight-color: transparent;
@@ -163,54 +163,60 @@
     }
   </style>
 </head>
-<body class="min-h-[100dvh] overflow-x-hidden bg-[#F4F6F3] text-[#1F2421] antialiased">
+<body class="min-h-[100dvh] overflow-x-hidden bg-[#F5F1E8] text-[#1C332B] antialiased">
   <div class="safe-shell mx-auto max-w-[760px]">
 
     <!-- Top Header -->
-    <header class="no-print mb-4 flex items-center justify-between px-1">
+    <header class="no-print mb-5 flex items-center justify-between gap-2 px-0.5">
       <div class="flex items-center gap-2.5">
         <img
           src="/icon-192.png"
           alt="Anchor icon"
-          class="h-8 w-8 rounded-lg border border-[#A3B18A]/60 object-cover shadow-[0_0_12px_rgba(88,129,87,0.45)]"
+          class="h-9 w-9 rounded-xl border border-[#D8D6CA] object-cover shadow-sm"
         />
-        <h1 class="font-serif text-2xl font-semibold tracking-tight text-[#1B3022]">Anchor</h1>
-        <span class="rounded-full bg-white px-2.5 py-0.5 text-[11px] font-semibold tracking-wide text-[#3A5A40] border border-[#A3B18A]/60">
-          Daily Coach
-        </span>
+        <h1 class="font-serif text-[26px] font-semibold leading-none tracking-tight text-[#1C332B]">
+          Anchor Daily Coach
+        </h1>
       </div>
       <div class="flex items-center gap-2">
         <button
           id="btn-streak-pill"
           type="button"
           title="View Daily Streak"
-          class="inline-flex items-center gap-1 rounded-full border border-[#A3B18A]/70 bg-white px-2.5 py-1.5 text-xs font-semibold text-[#1B3022] shadow-sm transition hover:bg-[#E5EBE2]"
+          class="inline-flex items-center gap-1.5 rounded-full border border-[#D8D6CA] bg-[#FFFCF6] px-3 py-1.5 text-[14px] font-semibold text-[#1C332B] shadow-sm transition hover:bg-[#DFEBDD]/50"
         >
-          <span aria-hidden="true">🔥</span>
+          <svg class="h-4 w-4 text-[#BF791F]" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+            <path d="M12.7 2.3a.75.75 0 0 0-1.18.23c-.9 1.65-2.05 2.75-3.2 3.85C6.75 7.88 5.25 9.32 5.25 13a6.75 6.75 0 1 0 13.5 0c0-2.66-1.15-4.7-2.4-6.48-.68-.97-1.36-1.88-1.7-2.97a.75.75 0 0 0-1.26-.3c-.36.38-.62.82-.81 1.24-.22-.8-.32-1.53-.12-2.19ZM12 18.25a3.25 3.25 0 0 1-3.25-3.25c0-1.58.78-2.47 1.75-3.44.45-.45.93-.93 1.38-1.52.39.67.92 1.28 1.4 1.84.88 1.02 1.97 2.28 1.97 3.12A3.25 3.25 0 0 1 12 18.25Z"/>
+          </svg>
           <span id="header-streak-count">0d</span>
         </button>
         <button
           id="btn-settings-modal"
           type="button"
-        title="Sync &amp; Data Settings"
-        class="inline-flex items-center gap-1.5 rounded-full border border-[#A3B18A]/70 bg-white px-3 py-1.5 text-xs font-medium text-[#1B3022] shadow-sm transition hover:bg-[#E5EBE2]"
-      >
-        <span aria-hidden="true">⚙️</span>
-        <span>Sync &amp; Data</span>
+          title="Sync &amp; Data Settings"
+          class="inline-flex items-center gap-1.5 rounded-full border border-[#D8D6CA] bg-[#FFFCF6] px-3 py-1.5 text-[13px] font-semibold text-[#1C332B] shadow-sm transition hover:bg-[#DFEBDD]/50"
+        >
+          <svg class="h-4 w-4 text-[#1C332B]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.6.85 1 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1Z"/>
+          </svg>
+          <span>Sync &amp; Data</span>
         </button>
       </div>
     </header>
 
     <!-- Primary Navigation Tabs -->
-    <nav class="no-print mb-6 grid grid-cols-3 gap-2 rounded-2xl border border-[#A3B18A]/50 bg-white p-1.5 shadow-sm">
-      <button data-tab="checkin" class="tab-btn min-h-[44px] rounded-xl bg-[#1B3022] py-2.5 text-xs font-semibold text-white transition">
-        Check-In
+    <nav class="no-print mb-5 grid grid-cols-3 gap-2 border-b border-[#D8D6CA] pb-3.5">
+      <button data-tab="checkin" class="tab-btn inline-flex min-h-[44px] items-center justify-center gap-1.5 rounded-xl bg-[#19382B] px-3 py-2 text-[15px] font-semibold text-[#FFFCF6] transition">
+        <svg class="h-4 w-4 shrink-0" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M11.47 3.84a.75.75 0 0 1 1.06 0l8.69 8.69a.75.75 0 1 0 1.06-1.06l-8.689-8.69a2.25 2.25 0 0 0-3.182 0l-8.69 8.69a.75.75 0 0 0 1.061 1.06l8.69-8.69Z"/><path d="m12 5.432 8.159 8.159c.03.03.06.058.091.086v6.198c0 1.035-.84 1.875-1.875 1.875H15a.75.75 0 0 1-.75-.75v-4.5a.75.75 0 0 0-.75-.75h-3a.75.75 0 0 0-.75.75V21a.75.75 0 0 1-.75.75H5.625a1.875 1.875 0 0 1-1.875-1.875v-6.198a2.29 2.29 0 0 0 .091-.086L12 5.432Z"/></svg>
+        <span>Check-In</span>
       </button>
-      <button data-tab="calendar" class="tab-btn min-h-[44px] rounded-xl py-2.5 text-xs font-semibold text-[#1B3022] transition hover:bg-[#F4F6F3]">
-        CBT Calendar
+      <button data-tab="calendar" class="tab-btn inline-flex min-h-[44px] items-center justify-center gap-1.5 rounded-xl px-3 py-2 text-[15px] font-semibold text-[#1C332B] transition hover:bg-[#DFEBDD]/50">
+        <svg class="h-4 w-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+        <span>CBT Calendar</span>
       </button>
-      <button data-tab="brief" class="tab-btn min-h-[44px] rounded-xl py-2.5 text-xs font-semibold text-[#1B3022] transition hover:bg-[#F4F6F3]">
-        Session Brief
+      <button data-tab="brief" class="tab-btn inline-flex min-h-[44px] items-center justify-center gap-1.5 rounded-xl px-3 py-2 text-[15px] font-semibold text-[#1C332B] transition hover:bg-[#DFEBDD]/50">
+        <svg class="h-4 w-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20c4.5-2.5 7-6 7-10.5 0-1.5-.5-3-1.5-4-1.5 1-3 2.5-3.5 4-.5-2-1-4-2-5.5-1 1.5-1.5 3.5-2 5.5-.5-1.5-2-3-3.5-4-1 1-1.5 2.5-1.5 4C5 14 7.5 17.5 12 20Z"/></svg>
+        <span>Past Sessions</span>
       </button>
     </nav>
 
@@ -221,48 +227,62 @@
         <button
           id="btn-quick-log"
           type="button"
-          class="flex flex-col items-start justify-between rounded-2xl border border-[#3A5A40] bg-[#1B3022] p-4 text-left text-white shadow-sm transition hover:bg-[#3A5A40] active:scale-[0.99]"
+          class="flex items-start gap-3 rounded-2xl border border-[#D8D6CA] bg-[#DFEBDD] p-4 text-left text-[#1C332B] transition hover:brightness-[0.98] active:scale-[0.99]"
         >
-          <span class="text-2xl" aria-hidden="true">✍️</span>
-          <div class="mt-3">
-            <p class="font-serif text-lg font-medium leading-tight">Quick Log</p>
-            <p id="sub-quick-log" class="mt-0.5 text-[11px] text-white/75">Log a rep &amp; get coached</p>
+          <svg class="mt-0.5 h-6 w-6 shrink-0 text-[#1C332B]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M11 20A7 7 0 0 1 9.8 6.1C15.5 5 17 4.48 19 2c1 2 2 4.18 2 8 0 5.5-4.78 10-10 10Z"/><path d="M2 21c0-3 1.85-5.36 5.08-6C9.5 14.52 12 13 13 12"/>
+          </svg>
+          <div>
+            <p class="text-[19px] font-bold leading-tight text-[#1C332B]">Quick Log</p>
+            <p id="sub-quick-log" class="mt-1 text-[13px] leading-snug text-[#59655D]">Track your mood, triggers, and what's on your mind.</p>
           </div>
         </button>
 
         <button
           id="btn-quick-breathe"
           type="button"
-          class="flex flex-col items-start justify-between rounded-2xl border border-[#A3B18A]/70 bg-white p-4 text-left text-[#1B3022] shadow-sm transition hover:border-[#3A5A40] hover:bg-[#F4F6F3] active:scale-[0.99]"
+          class="flex items-start justify-between gap-2 rounded-2xl border border-[#D8D6CA] bg-[#FFFCF6] p-4 text-left text-[#1C332B] transition hover:bg-[#DFEBDD]/40 active:scale-[0.99]"
         >
-          <span class="text-2xl" aria-hidden="true">🌿</span>
-          <div class="mt-3">
-            <p class="font-serif text-lg font-medium leading-tight">Somatic Reset</p>
-            <p id="sub-quick-breathe" class="mt-0.5 text-[11px] text-[#3A5A40]">4·7·8 · PMR · Body Scan</p>
+          <div class="flex items-start gap-3">
+            <svg class="mt-0.5 h-6 w-6 shrink-0 text-[#1C332B]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M2 8c2-2 4-2 6 0s4 2 6 0 4-2 6 0"/><path d="M2 13c2-2 4-2 6 0s4 2 6 0 4-2 6 0"/><path d="M2 18c2-2 4-2 6 0s4 2 6 0 4-2 6 0"/>
+            </svg>
+            <div>
+              <p class="text-[19px] font-bold leading-tight text-[#1C332B]">Somatic Reset</p>
+              <p id="sub-quick-breathe" class="mt-1 text-[13px] leading-snug text-[#59655D]">4·7·8, PMR &amp; Body Scan to release tension.</p>
+            </div>
           </div>
+          <span class="mt-1 text-[#1C332B]" aria-hidden="true">→</span>
         </button>
       </section>
 
-      <!-- 1-Tap Coach Pep Talk -->
+      <!-- 4-Hour Rotating Encouragement Banner + 1-Tap Coach Pep Talk -->
       <section>
         <button
           id="btn-pep-talk"
           type="button"
-          class="flex min-h-[46px] w-full items-center justify-between rounded-2xl border border-[#A3B18A]/70 bg-white px-4 py-3 text-left text-xs font-semibold text-[#1B3022] shadow-sm transition hover:border-[#3A5A40] hover:bg-[#F4F6F3] active:scale-[0.99]"
+          class="flex w-full items-center gap-3.5 rounded-2xl bg-[#F3E8D0] px-4 py-3.5 text-left text-[#1C332B] transition hover:brightness-[0.98] active:scale-[0.99]"
         >
-          <span class="flex items-center gap-2">
-            <span class="text-base" aria-hidden="true">⚡</span>
-            <span>Need a Pep Talk? Tap for your Coach</span>
-          </span>
-          <span id="pep-talk-arrow" class="text-[#3A5A40]">Hype Me Up →</span>
+          <svg class="h-7 w-7 shrink-0 text-[#1C332B]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="12" cy="12" r="4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="m4.93 4.93 1.41 1.41"/><path d="m17.66 17.66 1.41 1.41"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="m6.34 17.66-1.41 1.41"/><path d="m19.07 4.93-1.41 1.41"/>
+          </svg>
+          <div class="min-w-0 flex-1">
+            <p id="banner-headline" class="text-[15px] font-bold leading-snug text-[#1C332B]">
+              You've got this. A calmer, kinder you is possible.
+            </p>
+            <p class="mt-0.5 text-[14px] leading-snug text-[#59655D]">
+              <span id="banner-subline">Take a deep breath. You're doing better than you think.</span>
+              <span id="pep-talk-arrow" class="ml-1 font-semibold text-[#19382B] underline decoration-[#19382B]/40 underline-offset-2">Need a Pep Talk? →</span>
+            </p>
+          </div>
         </button>
 
         <div
           id="pep-talk-card"
-          class="mt-3 hidden rounded-2xl border border-[#3A5A40] bg-[#1B3022] p-4 text-white shadow-md"
+          class="mt-3 hidden rounded-2xl border border-[#19382B] bg-[#19382B] p-4 text-[#FFFCF6] shadow-md"
         >
           <div class="flex items-center justify-between gap-2">
-            <span class="text-[11px] font-semibold uppercase tracking-wider text-[#A3B18A]">⚡ Coach's Pep Talk</span>
+            <span class="text-[11px] font-semibold uppercase tracking-wider text-[#DFEBDD]">Coach's Pep Talk</span>
             <button
               id="btn-pep-close"
               type="button"
@@ -272,19 +292,19 @@
               ×
             </button>
           </div>
-          <p id="pep-talk-text" class="mt-2 font-serif text-[15px] leading-relaxed text-white/95"></p>
+          <p id="pep-talk-text" class="mt-2 font-serif text-[15px] leading-relaxed text-[#FFFCF6]/95"></p>
         </div>
       </section>
 
       <!-- Somatic Reset Hub (shown when Somatic Reset is selected) -->
-      <section id="breathe-launch-card" class="hidden space-y-3 rounded-2xl border border-[#A3B18A]/50 bg-white p-5 shadow-sm">
+      <section id="breathe-launch-card" class="hidden space-y-3 rounded-2xl border border-[#D8D6CA] bg-[#FFFCF6] p-5 shadow-sm">
         <div class="text-center">
-          <p class="text-xs font-semibold uppercase tracking-wider text-[#588157]">Somatic Reset Hub</p>
-          <h2 class="mt-1 font-serif text-2xl text-[#1B3022]">Match the Tool to Your Body</h2>
+          <p class="text-xs font-semibold uppercase tracking-wider text-[#59655D]">Somatic Reset Hub</p>
+          <h2 class="mt-1 text-[22px] font-bold text-[#1C332B]">Match the Tool to Your Body</h2>
         </div>
 
-        <div class="rounded-xl border border-[#A3B18A]/50 bg-[#F4F6F3] p-3.5 text-xs leading-relaxed text-[#1F2421]">
-          <p class="font-semibold uppercase tracking-wider text-[#3A5A40] text-[10px] mb-1">Simple Rule of Thumb</p>
+        <div class="rounded-xl bg-[#F3E8D0]/70 p-3.5 text-xs leading-relaxed text-[#1C332B]">
+          <p class="font-semibold uppercase tracking-wider text-[#59655D] text-[10px] mb-1">Simple Rule of Thumb</p>
           <p><strong>Pacing or want to hit a pillow?</strong> Start with <strong>PMR</strong> to bleed off the physical charge.</p>
           <p class="mt-1"><strong>Stuck in your head or lying awake?</strong> Use <strong>Body Scan</strong> to shift out of looping thoughts.</p>
           <p class="mt-1"><strong>Overwhelmed by both?</strong> Do 2 min of PMR, then switch to Body Scan once your heart rate slows.</p>
@@ -294,105 +314,99 @@
           <button
             type="button"
             data-open-audio="pmr"
-            class="flex items-start justify-between gap-3 rounded-xl border border-[#B55D4C]/50 bg-[#B55D4C]/5 p-4 text-left transition hover:bg-[#B55D4C]/10 active:scale-[0.99]"
+            class="flex items-start justify-between gap-3 rounded-xl border border-[#D8D6CA] bg-[#F5F1E8] p-4 text-left transition hover:bg-[#DFEBDD]/50 active:scale-[0.99]"
           >
             <div>
-              <p class="font-serif text-base font-semibold text-[#1B3022]">💪 Progressive Muscle Relaxation (PMR)</p>
-              <p class="mt-0.5 text-xs text-[#1F2421]/75">Best for high-energy anger, clenched jaw, acute panic, or intense physical tension.</p>
+              <p class="text-[16px] font-bold text-[#1C332B]">Progressive Muscle Relaxation (PMR)</p>
+              <p class="mt-0.5 text-xs text-[#59655D]">Best for high-energy anger, clenched jaw, acute panic, or intense physical tension.</p>
             </div>
-            <span class="shrink-0 rounded-full bg-[#1B3022] px-2.5 py-1 text-[11px] font-semibold text-white">Play →</span>
+            <span class="shrink-0 rounded-full bg-[#19382B] px-3 py-1 text-[11px] font-semibold text-[#FFFCF6]">Play →</span>
           </button>
 
           <button
             type="button"
             data-open-audio="bodyscan"
-            class="flex items-start justify-between gap-3 rounded-xl border border-[#3A5A40]/40 bg-[#F4F6F3] p-4 text-left transition hover:bg-[#E5EBE2] active:scale-[0.99]"
+            class="flex items-start justify-between gap-3 rounded-xl border border-[#D8D6CA] bg-[#DFEBDD]/60 p-4 text-left transition hover:bg-[#DFEBDD] active:scale-[0.99]"
           >
             <div>
-              <p class="font-serif text-base font-semibold text-[#1B3022]">🧘 Guided Body Scan</p>
-              <p class="mt-0.5 text-xs text-[#1F2421]/75">Best for mild anxiety, early-stage spiraling, feeling numb/disconnected, or trouble sleeping.</p>
+              <p class="text-[16px] font-bold text-[#1C332B]">Guided Body Scan</p>
+              <p class="mt-0.5 text-xs text-[#59655D]">Best for mild anxiety, early-stage spiraling, feeling numb/disconnected, or trouble sleeping.</p>
             </div>
-            <span class="shrink-0 rounded-full bg-[#3A5A40] px-2.5 py-1 text-[11px] font-semibold text-white">Play →</span>
+            <span class="shrink-0 rounded-full bg-[#19382B] px-3 py-1 text-[11px] font-semibold text-[#FFFCF6]">Play →</span>
           </button>
 
           <button
             type="button"
             data-open-breath
-            class="flex items-start justify-between gap-3 rounded-xl border border-[#A3B18A]/70 bg-white p-4 text-left transition hover:bg-[#F4F6F3] active:scale-[0.99]"
+            class="flex items-start justify-between gap-3 rounded-xl border border-[#D8D6CA] bg-[#FFFCF6] p-4 text-left transition hover:bg-[#DFEBDD]/40 active:scale-[0.99]"
           >
             <div>
-              <p class="font-serif text-base font-semibold text-[#1B3022]">🌿 4 · 7 · 8 Alternate-Nostril Breathing</p>
-              <p class="mt-0.5 text-xs text-[#1F2421]/75">5 slow rounds (~3 min) with an option to add 3 more rounds for a fast nervous-system reset.</p>
+              <p class="text-[16px] font-bold text-[#1C332B]">4 · 7 · 8 Alternate-Nostril Breathing</p>
+              <p class="mt-0.5 text-xs text-[#59655D]">5 slow rounds (~3 min) with an option to add 3 more rounds for a fast nervous-system reset.</p>
             </div>
-            <span class="shrink-0 rounded-full border border-[#3A5A40] px-2.5 py-1 text-[11px] font-semibold text-[#1B3022]">Start →</span>
+            <span class="shrink-0 rounded-full border border-[#19382B] px-3 py-1 text-[11px] font-semibold text-[#19382B]">Start →</span>
           </button>
         </div>
       </section>
 
-      <section id="checkin-card" class="rounded-2xl border border-[#A3B18A]/50 bg-white p-5 shadow-sm">
-        <!-- 5-Face Mood & SUDS Selector -->
-        <div class="mb-4">
-          <div class="mb-2 flex flex-wrap items-center justify-between gap-1">
-            <label class="text-xs font-semibold uppercase tracking-wider text-[#3A5A40]">How Are You Showing Up?</label>
-            <span id="selected-mood-readout" class="text-xs font-medium text-[#1B3022]">🌫️ Flat / Guarded · Mood 5.5 · SUDS 45</span>
-          </div>
-          <div id="mood-grid" class="grid grid-cols-3 sm:grid-cols-6 gap-2"></div>
+      <section id="checkin-card" class="space-y-5 pt-1">
+        <!-- Mood Selector -->
+        <div>
+          <h2 class="mb-3 text-[24px] font-bold tracking-tight text-[#1C332B]">How are you feeling today?</h2>
+          <span id="selected-mood-readout" class="sr-only">Flat / Guarded</span>
+          <div id="mood-grid" class="grid grid-cols-3 sm:grid-cols-6 gap-2.5"></div>
 
           <!-- State-Aware Inline Somatic CTA -->
           <div
             id="checkin-breath-cta"
-            class="mt-3 hidden flex-col gap-2 rounded-xl border border-[#B55D4C] bg-[#B55D4C]/10 px-4 py-3 text-left text-xs font-medium text-[#7F2D1E]"
+            class="mt-3 hidden flex-col gap-2 rounded-xl border border-[#D8D6CA] bg-[#F3E8D0] px-4 py-3 text-left text-xs font-medium text-[#1C332B]"
           >
-            <span id="checkin-breath-cta-text">🌿 Pause for a Somatic Reset before writing</span>
+            <span id="checkin-breath-cta-text">Pause for a Somatic Reset before writing</span>
             <div id="checkin-somatic-actions" class="flex flex-wrap gap-2"></div>
           </div>
         </div>
 
-        <!-- Situational Triggers (Collapsed by default) -->
-        <details id="triggers-details" class="mb-4 rounded-xl border border-[#A3B18A]/50 bg-[#F4F6F3]/60 px-3.5 py-2.5">
-          <summary class="flex cursor-pointer select-none items-center justify-between text-xs font-semibold uppercase tracking-wider text-[#3A5A40]">
-            <span>+ Situational Triggers (optional)</span>
-            <span id="triggers-count-badge" class="hidden rounded-full bg-[#3A5A40] px-2 py-0.5 text-[10px] font-medium text-white">0</span>
-          </summary>
-          <div class="mt-3">
-            <div id="trigger-pills" class="flex flex-wrap gap-2"></div>
-            <div class="mt-2 flex gap-2">
-              <input
-                id="custom-trigger-input"
-                type="text"
-                placeholder="+ Custom trigger..."
-                class="w-full rounded-xl border border-[#A3B18A]/60 bg-white px-3 py-2 text-base sm:text-xs text-[#1F2421] focus:border-[#3A5A40] focus:outline-none"
-              />
-              <button
-                id="btn-add-trigger"
-                type="button"
-                class="rounded-xl border border-[#A3B18A] bg-white px-3 py-1.5 text-xs font-medium text-[#1B3022] hover:bg-[#F4F6F3]"
-              >
-                Add
-              </button>
-            </div>
+        <!-- Optional Triggers (Inline Checkboxes + Other -> Custom Input) -->
+        <div>
+          <p class="mb-2.5 text-[16px] font-semibold text-[#1C332B]">Optional Triggers</p>
+          <div id="trigger-pills" class="flex flex-wrap items-center gap-x-4 gap-y-2.5"></div>
+          <div id="custom-trigger-wrap" class="mt-2.5 hidden flex gap-2">
+            <input
+              id="custom-trigger-input"
+              type="text"
+              placeholder="Type a custom trigger..."
+              class="w-full rounded-xl border border-[#858D80] bg-[#FFFCF6] px-3.5 py-2 text-[15px] text-[#1C332B] placeholder:text-[#59655D] focus:border-[#19382B] focus:outline-none"
+            />
+            <button
+              id="btn-add-trigger"
+              type="button"
+              class="rounded-xl bg-[#19382B] px-4 py-2 text-xs font-semibold text-[#FFFCF6] hover:brightness-110"
+            >
+              Add
+            </button>
           </div>
-        </details>
+          <span id="triggers-count-badge" class="hidden">0</span>
+        </div>
 
-        <!-- Clean-Slate Textarea -->
-        <div class="mb-4">
-          <label id="entry-label" for="entry-text" class="mb-2 block text-xs font-semibold uppercase tracking-wider text-[#3A5A40]">
-            What's running through your mind?
+        <!-- Journal Textarea -->
+        <div>
+          <label id="entry-label" for="entry-text" class="mb-2 block text-[16px] font-semibold text-[#1C332B]">
+            Journal (optional)
           </label>
           <div class="relative">
             <textarea
               id="entry-text"
-              rows="5"
+              rows="4"
               autocomplete="off"
               autocorrect="on"
-              placeholder="Write freely without editing. Anchor will help you separate urgency from reality…"
-              class="w-full rounded-2xl border border-[#A3B18A]/70 bg-[#F4F6F3] p-4 pr-11 text-base sm:text-sm leading-relaxed text-[#1F2421] focus:border-[#3A5A40] focus:bg-white focus:outline-none"
+              placeholder="What's on your mind?..."
+              class="w-full rounded-xl border border-[#858D80] bg-[#FFFCF6] p-4 pr-11 text-[15px] leading-relaxed text-[#1C332B] placeholder:text-[#59655D] focus:border-[#19382B] focus:outline-none"
             ></textarea>
             <button
               id="btn-clear-text"
               type="button"
               aria-label="Clear text"
-              class="absolute right-3 top-3 flex h-7 w-7 items-center justify-center rounded-full bg-white text-sm font-semibold text-[#1B3022] shadow-sm border border-[#A3B18A]/50 hover:bg-[#E5EBE2]"
+              class="absolute right-3 top-3 flex h-7 w-7 items-center justify-center rounded-full bg-[#F5F1E8] text-sm font-semibold text-[#1C332B] border border-[#D8D6CA] hover:bg-[#DFEBDD]"
             >
               ×
             </button>
@@ -402,9 +416,9 @@
         <button
           id="btn-submit-entry"
           type="button"
-          class="min-h-[48px] w-full rounded-xl bg-[#1B3022] py-3.5 text-base sm:text-sm font-semibold text-white shadow-sm transition hover:bg-[#3A5A40] active:scale-[0.99] disabled:opacity-50"
+          class="min-h-[52px] w-full rounded-xl bg-[#19382B] py-3.5 text-[16px] font-semibold text-[#FFFCF6] shadow-sm transition hover:brightness-110 active:scale-[0.99] disabled:opacity-50"
         >
-          Log Rep Only (or type to Get Coached)
+          Check-In Only (or type to Get Coached)
         </button>
       </section>
 
@@ -974,8 +988,8 @@
       const checkinCard = document.getElementById('checkin-card');
       const breatheLaunchCard = document.getElementById('breathe-launch-card');
 
-      const ACTIVE_CARD_CLS = 'flex flex-col items-start justify-between rounded-2xl border border-[#3A5A40] bg-[#1B3022] p-4 text-left text-white shadow-sm transition hover:bg-[#3A5A40] active:scale-[0.99]';
-      const INACTIVE_CARD_CLS = 'flex flex-col items-start justify-between rounded-2xl border border-[#A3B18A]/70 bg-white p-4 text-left text-[#1B3022] shadow-sm transition hover:border-[#3A5A40] hover:bg-[#F4F6F3] active:scale-[0.99]';
+      const ACTIVE_CARD_CLS = 'flex items-start justify-between gap-2 rounded-2xl border border-[#D8D6CA] bg-[#DFEBDD] p-4 text-left text-[#1C332B] transition hover:brightness-[0.98] active:scale-[0.99]';
+      const INACTIVE_CARD_CLS = 'flex items-start justify-between gap-2 rounded-2xl border border-[#D8D6CA] bg-[#FFFCF6] p-4 text-left text-[#1C332B] transition hover:bg-[#DFEBDD]/40 active:scale-[0.99]';
 
       function setLaunchPanel(panel) {
         const isBreathe = panel === 'breathe';
@@ -1210,6 +1224,16 @@
       }
 
       // ---- Mood Selector ----
+      const MOOD_SVGS = {
+        1: '<svg class="h-9 w-9" viewBox="0 0 36 36" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="18" cy="18" r="14"/><circle cx="13" cy="15" r="1.2" fill="currentColor"/><circle cx="23" cy="15" r="1.2" fill="currentColor"/><path d="M12.5 23.5c1.5-2.2 9.5-2.2 11 0"/></svg>',
+        2: '<svg class="h-9 w-9" viewBox="0 0 36 36" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="18" cy="18" r="14"/><circle cx="13" cy="15" r="1.2" fill="currentColor"/><circle cx="23" cy="15" r="1.2" fill="currentColor"/><path d="M13 22.5c1.5-1 8.5-1 10 0"/></svg>',
+        3: '<svg class="h-9 w-9" viewBox="0 0 36 36" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="18" cy="18" r="14"/><circle cx="13" cy="15" r="1.2" fill="currentColor"/><circle cx="23" cy="15" r="1.2" fill="currentColor"/><line x1="13" y1="22" x2="23" y2="22"/></svg>',
+        4: '<svg class="h-9 w-9" viewBox="0 0 36 36" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="18" cy="18" r="14"/><circle cx="13" cy="15" r="1.2" fill="currentColor"/><circle cx="23" cy="15" r="1.2" fill="currentColor"/><path d="M12.5 21c1.5 2.5 9.5 2.5 11 0"/></svg>',
+        5: '<svg class="h-9 w-9" viewBox="0 0 36 36" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="18" cy="18" r="14"/><circle cx="13" cy="14.5" r="1.2" fill="currentColor"/><circle cx="23" cy="14.5" r="1.2" fill="currentColor"/><path d="M11.5 20.5c1.8 3.5 11.2 3.5 13 0Z"/></svg>',
+        6: '<svg class="h-9 w-9" viewBox="0 0 36 36" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m18 5.5 3.6 7.4 8.2 1.2-5.9 5.7 1.4 8.1L18 24l-7.3 3.9 1.4-8.1-5.9-5.7 8.2-1.2L18 5.5Z"/></svg>',
+      };
+      const MOOD_SHORT_LABELS = { 1: 'Low', 2: 'Tense', 3: 'Flat', 4: 'Good', 5: 'Great', 6: 'Thriving' };
+
       function renderMoods() {
         const grid = document.getElementById('mood-grid');
         grid.innerHTML = '';
@@ -1217,25 +1241,20 @@
           const active = state.selectedMood.id === m.id;
           const btn = document.createElement('button');
           btn.type = 'button';
-          btn.className = `flex flex-col items-center rounded-xl border p-2 text-center transition ${
-            active
-              ? 'border-[#1B3022] bg-[#1B3022] text-white shadow-sm'
-              : 'border-[#A3B18A]/60 bg-[#F4F6F3] text-[#1B3022] hover:bg-[#E5EBE2]'
-          }`;
-          btn.innerHTML = `<span class="text-xl">${m.emoji}</span><span class="mt-1 text-[10px] font-medium leading-tight">${m.label.split(' / ')[0]}</span>`;
-          btn.addEventListener('click', (ev) => {
-            const clickedBtn = ev.currentTarget;
+          btn.title = m.label;
+          btn.className = 'flex flex-col items-center gap-1.5 text-center transition active:scale-95';
+          btn.innerHTML = `
+            <span class="flex h-14 w-14 items-center justify-center rounded-full border transition ${
+              active
+                ? 'border-[#19382B] bg-[#DFEBDD] text-[#19382B] ring-2 ring-[#19382B]/20'
+                : 'border-[#D8D6CA] bg-[#FFFCF6] text-[#1C332B] hover:border-[#858D80]'
+            }">${MOOD_SVGS[m.id] || ''}</span>
+            <span class="text-[14px] font-semibold ${active ? 'text-[#19382B]' : 'text-[#1C332B]'}">${MOOD_SHORT_LABELS[m.id] || m.label}</span>
+          `;
+          btn.addEventListener('click', () => {
             state.selectedMood = m;
-            document.getElementById('selected-mood-readout').textContent =
-              `${m.emoji} ${m.label} · Mood ${m.mood.toFixed(1)} · SUDS ${m.suds}`;
-            if (m.id === 5 || m.id === 6) {
-              triggerHappySparkles(clickedBtn, m.emoji);
-            }
+            document.getElementById('selected-mood-readout').textContent = m.label;
             renderMoods();
-            if (m.id === 5 || m.id === 6) {
-              const newActive = grid.children[m.id - 1];
-              if (newActive) newActive.classList.add('happy-pop');
-            }
             if (typeof window.updateBreathingPrompt === 'function') {
               window.updateBreathingPrompt(m.suds);
             }
@@ -1244,31 +1263,55 @@
         });
       }
 
-      // ---- Triggers ----
+      let otherTriggerChecked = false;
+
       function renderTriggers() {
         const container = document.getElementById('trigger-pills');
+        const customWrap = document.getElementById('custom-trigger-wrap');
         container.innerHTML = '';
-        [...DEFAULT_TRIGGERS, ...state.customTriggers].forEach((t) => {
+
+        const coreTriggers = [
+          'Missing her',
+          'Overthinking a conversation',
+          'Work',
+          'Feeling isolated',
+          ...state.customTriggers,
+        ];
+
+        coreTriggers.forEach((t) => {
           const active = state.selectedTriggers.has(t);
-          const btn = document.createElement('button');
-          btn.type = 'button';
-          btn.textContent = t;
-          btn.className = `rounded-full border px-3 py-1 text-xs font-medium transition ${
-            active
-              ? 'border-[#3A5A40] bg-[#3A5A40] text-white'
-              : 'border-[#A3B18A]/70 bg-white text-[#1B3022] hover:bg-[#F4F6F3]'
-          }`;
-          btn.addEventListener('click', () => {
-            if (active) state.selectedTriggers.delete(t);
-            else state.selectedTriggers.add(t);
-            renderTriggers();
+          const label = document.createElement('label');
+          label.className = 'inline-flex cursor-pointer items-center gap-2 text-[15px] text-[#1C332B] select-none';
+          label.innerHTML = `
+            <input type="checkbox" ${active ? 'checked' : ''} class="h-4 w-4 rounded border-[#858D80] accent-[#19382B]" />
+            <span>${escapeHtml(t)}</span>
+          `;
+          label.querySelector('input').addEventListener('change', (e) => {
+            if (e.target.checked) state.selectedTriggers.add(t);
+            else state.selectedTriggers.delete(t);
           });
-          container.appendChild(btn);
+          container.appendChild(label);
         });
-        const badge = document.getElementById('triggers-count-badge');
-        if (badge) {
-          badge.textContent = String(state.selectedTriggers.size);
-          badge.classList.toggle('hidden', state.selectedTriggers.size === 0);
+
+        const otherLabel = document.createElement('label');
+        otherLabel.className = 'inline-flex cursor-pointer items-center gap-2 text-[15px] text-[#1C332B] select-none';
+        otherLabel.innerHTML = `
+          <input type="checkbox" id="trigger-other-cb" ${otherTriggerChecked ? 'checked' : ''} class="h-4 w-4 rounded border-[#858D80] accent-[#19382B]" />
+          <span>Other</span>
+        `;
+        otherLabel.querySelector('input').addEventListener('change', (e) => {
+          otherTriggerChecked = e.target.checked;
+          if (customWrap) {
+            customWrap.classList.toggle('hidden', !otherTriggerChecked);
+            if (otherTriggerChecked) {
+              document.getElementById('custom-trigger-input')?.focus();
+            }
+          }
+        });
+        container.appendChild(otherLabel);
+
+        if (customWrap) {
+          customWrap.classList.toggle('hidden', !otherTriggerChecked);
         }
       }
 
@@ -1296,7 +1339,7 @@
         if (!submitBtnEl.disabled) {
           submitBtnEl.textContent = entryTextEl.value.trim()
             ? 'Check In & Get Coached'
-            : 'Log Rep Only (or type to Get Coached)';
+            : 'Check-In Only (or type to Get Coached)';
         }
       }
       entryTextEl.addEventListener('input', updateSubmitLabel);
@@ -1629,7 +1672,7 @@
           const ds = `${y}-${String(m + 1).padStart(2, '0')}-${String(day).padStart(2, '0')}`;
           const dayEntries = entries.filter((e) => e.dateStr === ds);
           const hasQ = dayEntries.some((e) => e.mode === 'quarantine');
-          let bg = 'bg-[#F4F6F3] text-[#1F2421]/60';
+          let bg = 'bg-[#F5F1E8] text-[#1C332B]/60';
           if (dayEntries.length) {
             const avgMood = dayEntries.reduce((s, e) => s + e.mood, 0) / dayEntries.length;
             if (avgMood < 3.5) bg = 'bg-[#B55D4C]/25 text-[#7F2D1E] font-semibold';
@@ -2447,6 +2490,47 @@
         });
       }
 
+
+      // ---- 4-Hour Rotating Encouragement Banner ----
+      async function loadRotatingBanner() {
+        const BANNER_KEY = 'anchor_daily_banner_v1';
+        const FOUR_HOURS = 4 * 60 * 60 * 1000;
+        const headEl = document.getElementById('banner-headline');
+        const subEl = document.getElementById('banner-subline');
+        if (!headEl || !subEl) return;
+
+        try {
+          const cached = JSON.parse(localStorage.getItem(BANNER_KEY) || 'null');
+          if (cached && cached.ts && Date.now() - cached.ts < FOUR_HOURS && cached.headline && cached.subline) {
+            headEl.textContent = cached.headline;
+            subEl.textContent = cached.subline;
+            return;
+          }
+        } catch {}
+
+        const hr = new Date().getHours();
+        const timeOfDay = hr < 12 ? 'morning' : hr < 17 ? 'afternoon' : 'evening';
+        const token = localStorage.getItem('anchor_access_token') || '';
+        if (!token) return;
+
+        try {
+          const res = await fetch('/api/daily-banner', {
+            method: 'POST',
+            headers: {
+              'Content-Type': 'application/json',
+              'X-Anchor-Token': token,
+            },
+            body: JSON.stringify({ timeOfDay, streak: computeStreak() }),
+          });
+          if (!res.ok) return;
+          const data = await res.json();
+          if (data.headline && data.subline) {
+            headEl.textContent = data.headline;
+            subEl.textContent = data.subline;
+            localStorage.setItem(BANNER_KEY, JSON.stringify({ ts: Date.now(), headline: data.headline, subline: data.subline }));
+          }
+        } catch {}
+      }
 
       // ---- Init ----
       renderMoods();
