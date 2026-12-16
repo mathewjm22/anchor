@@ -312,6 +312,20 @@
         </button>
       </section>
 
+      <section class="rounded-2xl border border-[#8FA893] p-4">
+        <details id="practice-sheet">
+          <summary class="cursor-pointer font-semibold">Practice a Worksheet</summary>
+          <div class="mt-3 space-y-3">
+            <label class="block">What are you noticing? <select id="practice-choice" class="mt-1 block w-full rounded-lg border p-2"></select></label>
+            <label class="block"><span id="practice-q1"></span><textarea id="practice-a1" maxlength="2000" class="block w-full rounded-lg border p-2"></textarea></label>
+            <label class="block"><span id="practice-q2"></span><textarea id="practice-a2" maxlength="2000" class="block w-full rounded-lg border p-2"></textarea></label>
+            <button type="button" id="practice-save" class="rounded-lg bg-[#19382B] p-3 text-white">Save to Past Sessions</button>
+            <button type="button" id="practice-done" class="p-3 underline">Done without saving</button>
+          </div>
+        </details>
+        <p id="practice-status" role="status" class="mt-2 text-sm"></p>
+      </section>
+
       <!-- 4-Hour Rotating Encouragement Banner + 1-Tap Coach Pep Talk -->
       <section>
         <button
@@ -648,6 +662,10 @@
         </div>
       </div>
 
+      <details class="rounded-2xl border border-[#8FA893] p-4">
+        <summary class="cursor-pointer font-semibold">Standalone Worksheets</summary>
+        <div id="practice-history" class="mt-3 space-y-3"></div>
+      </details>
       <!-- #5: AI Therapy-Prep Brief Card -->
       <section id="therapy-prep-card" class="print-flat hidden rounded-2xl border border-[#8FA893] bg-[#FFFCF6] p-5 shadow-sm">
         <div class="flex flex-wrap items-center justify-between gap-2">
@@ -1608,7 +1626,7 @@
         entry.aiFeedback = feedback;
         state.entries.unshift(entry);
         saveLocalEntries();
-        renderFeedbackCard(feedback);
+        renderFeedbackCard(feedback, entry);
 
         let cloudSynced = false;
         if (getToken()) {
@@ -1666,7 +1684,9 @@
         openStreakModal(false);
       });
 
-      function renderFeedbackCard(fb) {
+      function renderFeedbackCard(fb, entry) {
+        feedbackEntryId = entry.id;
+        configureWorksheet(fb, entry);
         const card = document.getElementById('feedback-card');
         card.classList.remove('hidden');
         document.getElementById('crisis-banner').classList.toggle('hidden', !fb.crisisAlert);
@@ -1722,8 +1742,6 @@
           toolRecEl.classList.add('hidden');
         }
 
-        const rfDet = document.getElementById('reframe-details');
-        if (rfDet) rfDet.open = (state.selectedMood?.suds || 0) >= 65;
         const rfF = document.getElementById('reframe-facts'); if (rfF) rfF.value = '';
         const rfA = document.getElementById('reframe-alt'); if (rfA) rfA.value = '';
         const vaI = document.getElementById('values-action-input'); if (vaI) vaI.value = '';
@@ -2805,8 +2823,31 @@
         }
       });
 
+      let feedbackEntryId;
+      let worksheetType = 'Balanced perspective';
+      const worksheetPrompts = [
+        [/mind reading|fortune telling/i, 'Check the prediction', 'What would a camera have recorded?', 'What is another plausible explanation or outcome?'],
+        [/catastrophizing/i, 'Put the worry in perspective', 'What is the most likely outcome, based on what you know?', 'If the harder outcome happens, what could help you handle it?'],
+        [/all-or-nothing|should statements/i, 'Try the friend test', 'What rigid rule or either-or judgment are you applying?', 'What would you say to a friend in this situation?'],
+        [/emotional reasoning/i, 'Separate feeling from evidence', 'What are you feeling, and what does that feeling seem to tell you?', 'What facts support or challenge that conclusion?'],
+      ];
+      function configureWorksheet(fb, entry) {
+        const details = document.getElementById('reframe-details');
+        const tags = Array.isArray(fb.distortions) ? fb.distortions : [];
+        const match = tags.map(tag => worksheetPrompts.find(([pattern]) => pattern.test(tag))).find(Boolean);
+        const [, title, first, second] = match || [null, 'Balanced perspective', 'What happened that you can directly observe?', 'What is one balanced way to look at it?'];
+        worksheetType = title;
+        details.hidden = Boolean(fb.crisisAlert);
+        details.open = !details.hidden && entry.suds >= 65;
+        details.querySelector('summary').textContent = `${title} · Optional worksheet`;
+        ['reframe-facts', 'reframe-alt'].forEach((id, i) => {
+          details.querySelector(`label[for="${id}"]`).textContent = `${i + 1}. ${i ? second : first}`;
+          document.getElementById(id).placeholder = 'Write in your own words';
+        });
+      }
+
       async function persistLatestEntryUpdate(updater, successMsg) {
-        const latest = state.entries.find((e) => !e.isSample);
+        const latest = state.entries.find((e) => e.id === feedbackEntryId && !e.isSample);
         if (!latest) return;
         updater(latest);
         latest.updatedAt = new Date().toISOString();
@@ -2817,7 +2858,7 @@
             const res = await apiFetch('/api/entries', { method: 'POST', body: JSON.stringify(latest) });
             if (res.ok && typeof showToast === 'function') showToast(successMsg);
           } catch {
-            if (typeof showToast === 'function') showToast('Saved locally — will auto-sync');
+            if (typeof showToast === 'function') showToast('Saved locally — cloud save not confirmed');
           }
         } else if (typeof showToast === 'function') {
           showToast(successMsg);
@@ -2829,7 +2870,7 @@
         const alternative = (document.getElementById('reframe-alt')?.value || '').trim();
         if (!facts && !alternative) return;
         await persistLatestEntryUpdate((entry) => {
-          entry.aiFeedback = { ...(entry.aiFeedback || {}), reframe: { facts, alternative } };
+          entry.aiFeedback = { ...(entry.aiFeedback || {}), reframe: { worksheet: worksheetType, facts, alternative } };
         }, 'Reframe saved & synced ✓');
       });
 
@@ -2874,6 +2915,69 @@
           btn.textContent = '✨ Generate Therapy Prep';
         }
       });
+
+      const practiceOptions = [...worksheetPrompts.map(row => row.slice(1)),
+        ['Balanced perspective', 'What happened that you can directly observe?', 'What is one balanced way to look at it?']];
+      const practiceLabels = ['I’m guessing what others think or what will happen', 'I keep jumping to the worst case', 'I’m holding myself to a rigid rule', 'It feels true, so I’m treating it as true', 'I’m not sure — help me think it through'];
+      const practice = id => document.getElementById(`practice-${id}`);
+      const practiceKey = 'anchor_standalone_worksheets_v1';
+      const readPractice = () => { try { return JSON.parse(localStorage.getItem(practiceKey) || '[]'); } catch { return []; } };
+      function renderPractice() {
+        practice('history').replaceChildren(...readPractice().sort((a,b) => b.created.localeCompare(a.created)).map(w => {
+          const el = document.createElement('article');
+          el.className = 'rounded-lg border p-3 whitespace-pre-wrap break-words';
+          el.textContent = [w.title, new Date(w.created).toLocaleDateString() + (w.pending ? ' · Saved on this device' : ' · Synced to Cloudflare'), w.first, w.second].join('\n');
+          return el;
+        }));
+      }
+      let practiceSyncing = false;
+      async function syncPractice() {
+        if (practiceSyncing || !getToken()) return;
+        practiceSyncing = true;
+        try {
+          for (const w of readPractice().filter(w => w.pending)) {
+            const res = await apiFetch('/api/worksheets', { method: 'POST', body: JSON.stringify(w), signal: AbortSignal.timeout(10000) });
+            if (!res.ok || (await res.json()).id !== w.id) continue;
+            localStorage.setItem(practiceKey, JSON.stringify(readPractice().map(item => item.id === w.id ? {...item, pending: false} : item)));
+          }
+          const res = await apiFetch('/api/worksheets', { signal: AbortSignal.timeout(10000) });
+          if (res.ok) {
+            const { worksheets } = await res.json();
+            const merged = new Map(readPractice().map(w => [w.id, w]));
+            worksheets.forEach(w => merged.set(w.id, w));
+            localStorage.setItem(practiceKey, JSON.stringify([...merged.values()]));
+          }
+        } catch {} finally { practiceSyncing = false; renderPractice(); }
+      }
+      practiceLabels.forEach((label, i) => practice('choice').add(new Option(label, i)));
+      practice('choice').value = '4';
+      function showPracticeQuestions() {
+        const [, q1, q2] = practiceOptions[practice('choice').value];
+        practice('q1').textContent = q1;
+        practice('q2').textContent = q2;
+      }
+      showPracticeQuestions();
+      practice('choice').addEventListener('change', showPracticeQuestions);
+      function finishPractice(message) {
+        practice('a1').value = practice('a2').value = '';
+        practice('sheet').open = false;
+        practice('status').textContent = message + ' Takeaway: What do I know, and what am I filling in?';
+      }
+      practice('done').onclick = () => finishPractice('Finished without saving.');
+      practice('save').onclick = async () => {
+        const first = practice('a1').value.trim(), second = practice('a2').value.trim();
+        if (!first && !second) { practice('status').textContent = 'Write at least one answer before saving.'; return; }
+        const w = { id: crypto.randomUUID(), created: new Date().toISOString(), title: practiceOptions[practice('choice').value][0], first, second, pending: true };
+        try { localStorage.setItem(practiceKey, JSON.stringify([...readPractice(), w])); }
+        catch { practice('status').textContent = 'Could not save on this device. Your answers are still here.'; return; }
+        finishPractice('Saved on this device. See Past Sessions for cloud sync status.');
+        renderPractice();
+        await syncPractice();
+      };
+      renderPractice();
+      void syncPractice();
+      window.addEventListener('online', syncPractice);
+      setInterval(() => { if (!document.hidden && readPractice().some(w => w.pending)) void syncPractice(); }, 60000);
 
       // ---- Init ----
       renderMoods();
