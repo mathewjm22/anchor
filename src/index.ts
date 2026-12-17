@@ -225,13 +225,18 @@ export default {
         }
 
         if (url.pathname === '/api/daily-banner' && request.method === 'POST') {
-          const body = (await request.json().catch(() => ({}))) as { timeOfDay?: string; streak?: number };
+          const body = (await request.json().catch(() => ({}))) as {
+            timeOfDay?: string;
+            streak?: number;
+            nonce?: string;
+          };
           const banner = await runDailyBannerWithFallback(
             body.timeOfDay || 'day',
             Number(body.streak || 0),
             env.GEMINI_API_KEY,
             env.GEMINI_MODEL || 'gemini-3.5-flash-lite',
-            env.AI
+            env.AI,
+            body.nonce || String(Date.now())
           );
           if (!banner) {
             return jsonResponse({ error: 'All live AI models are temporarily unavailable.' }, 503);
@@ -1066,10 +1071,17 @@ async function runDailyBannerWithFallback(
   streak: number,
   geminiApiKey: string,
   model: string,
-  aiBinding?: Ai
+  aiBinding?: Ai,
+  nonce = ''
 ): Promise<{ headline: string; subline: string; source: 'gemini' | 'workers-ai'; modelUsed: string } | null> {
-  const systemInstruction = `You are Anchor, a calm, grounded CBT/ACT companion. Write a short daily banner headline (under 12 words) and subline (under 16 words) appropriate for the time of day. No emojis.`;
-  const userPrompt = `Time of day: ${timeOfDay}. Current streak: ${streak} day(s). Return JSON with "headline" and "subline".`;
+  const systemInstruction = `You are Anchor, a sharp, warm, human companion greeting the user when they open the app.
+Generate a completely original, spontaneous two-part banner for this page load:
+- "headline": punchy bold line (under 13 words)
+- "subline": short complementary follow-up line (under 16 words) that flows naturally right before the link "Need a Pep Talk? →"
+Freely decide the angle yourself each time—it can be a cool motivating quote, a grounded original line, or something genuinely funny/witty with the dry, warm comedy sensibility of shows like The Office, Parks and Recreation, or Abbott Elementary.
+Never repeat generic Hallmark clichés, never preach, and no emojis.`;
+
+  const userPrompt = `Time of day: ${timeOfDay}. Current streak: ${streak} day(s). Random seed: ${nonce || `${Date.now()}-${Math.random()}`}. Surprise me with a fresh JSON object containing "headline" and "subline".`;
   const schema = {
     type: 'OBJECT',
     properties: {
