@@ -432,11 +432,13 @@ export default {
 
         if (url.pathname === '/api/reality-check' && request.method === 'POST') {
           const body = (await request.json()) as Partial<EntryPayload> & { coreValues?: string[] };
+          const recentHistory = await fetchRecentHistoryContext(env.DB, body.id);
           const analysis = await runRealityCheckWithFallback(
             body,
             env.GEMINI_API_KEY,
             env.GEMINI_MODEL || 'gemini-3.5-flash-lite',
-            env.AI
+            env.AI,
+            recentHistory
           );
           if (!analysis) {
             return jsonResponse(
@@ -566,6 +568,41 @@ function mapRowToEntry(row: Record<string, unknown>): EntryPayload {
     updatedAt: String(row.updated_at || row.timestamp),
     deletedAt: row.deleted_at ? String(row.deleted_at) : null,
   };
+}
+
+async function fetchRecentHistoryContext(db: D1Database, excludeId?: string): Promise<string> {
+  try {
+    const { results } = await db
+      .prepare(
+        'SELECT id, date_str, mood_label, mood, suds, triggers_json, text, ai_feedback_json FROM entries WHERE deleted_at IS NULL ORDER BY timestamp DESC LIMIT 10'
+      )
+      .all();
+
+    const rows = (results || []).filter((r: any) => !excludeId || String(r.id) !== excludeId).slice(0, 8);
+    if (!rows.length) return 'No prior entries yet.';
+
+    const distortionCounts: Record<string, number> = {};
+    const lines = rows.map((r: any) => {
+      const fb = safeJsonParse<{ distortions?: string[]; stuckPointTheme?: string } | null>(r.ai_feedback_json, null);
+      for (const d of fb?.distortions || []) {
+        if (d && d !== 'Balanced Appraisal' && d !== 'Self-Observation') {
+          distortionCounts[d] = (distortionCounts[d] || 0) + 1;
+        }
+      }
+      const snippet = String(r.text || '').replace(/\s+/g, ' ').trim().slice(0, 140);
+      return `- [${r.date_str}] Mood: ${r.mood_label} (${r.mood}/10, SUDS ${r.suds}): "${snippet}"`;
+    });
+
+    const topPatterns = Object.entries(distortionCounts)
+      .sort((a, b) => b[1] - a[1])
+      .slice(0, 4)
+      .map(([k, v]) => `${k} (${v}x)`)
+      .join(', ');
+
+    return `Recent patterns observed: ${topPatterns || 'None dominant yet'}\nRecent entries (newest first):\n${lines.join('\n')}`;
+  } catch {
+    return 'Recent history unavailable.';
+  }
 }
 
 function extractJsonObject(raw: string): Record<string, unknown> | null {
@@ -738,12 +775,14 @@ async function runRealityCheckWithFallback(
   entryData: Partial<EntryPayload> & { coreValues?: string[] },
   geminiApiKey: string,
   primaryModel: string,
-  aiBinding?: Ai
+  aiBinding?: Ai,
+  recentHistory = ''
 ): Promise<RealityCheckResponse | null> {
   const crisisAlert = CRISIS_REGEX.test(entryData.text || '');
 
   const systemInstruction = `You are Anchor, a grounded, perceptive, evidence-based CBT/ACT/DBT/CPT reflection companion who learns from what the user actually writes in the moment.
 CRITICAL RULE: Read the user's selected mood face (Mood score / label), SUDS level, and actual journal text FIRST before choosing your tone. NEVER assume the user is upset, spiraling, or having a mood swing if they are simply making a calm observation, reflecting on a pattern, or logging a neutral/positive moment.
+LONGITUDINAL CONTEXT RULE: You are given a brief summary of the user's recent journal entries so you can learn his baseline, communication style, recurring themes (such as black-and-white thinking, catastrophizing, or wins), and progress over time. Use that history ONLY when it genuinely illuminates today's entry—never let past negative entries override a calm, neutral, or positive entry today.
 
 Match your tone to what is actually happening in the entry:
 1. NEUTRAL / OBSERVATIONAL / META-REFLECTION (e.g., calmly noticing black-and-white thinking, analyzing a habit, or making a matter-of-fact observation without high distress):
@@ -812,6 +851,9 @@ IFS PROTECTIVE PARTS ("ifsRelevant", "ifsQuestion1", "ifsQuestion2"):
       : DEFAULT_CORE_VALUES;
 
   const userPrompt = `Core Values: ${activeValues.join(', ')}
+Recent History Context:
+${recentHistory || 'No prior entries yet.'}
+
 Selected Mood Face: ${entryData.moodLabel || 'Unspecified'} (Mood: ${entryData.mood ?? 'N/A'}/10, SUDS: ${entryData.suds ?? 'N/A'}/100)
 Triggers: ${
     entryData.triggers && entryData.triggers.length > 0
