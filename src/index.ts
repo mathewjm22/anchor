@@ -46,6 +46,9 @@ interface RealityCheckResponse {
   relatedValues?: string[];
   valueAlignment?: ValueAlignment;
   valueInsight?: string;
+  ifsRelevant?: boolean;
+  ifsQuestion1?: string;
+  ifsQuestion2?: string;
   crisisAlert?: boolean;
   source: 'gemini' | 'fallback';
 }
@@ -545,6 +548,9 @@ function buildDeterministicFallback(
         ? `This moment reflects your commitment to ${matchedValues.join(' & ')}.`
         : `This feels sharp because it touches ${matchedValues.join(' & ')}—pause before reacting so your next move honors that value instead of fighting it.`
       : '',
+    ifsRelevant: false,
+    ifsQuestion1: '',
+    ifsQuestion2: '',
     crisisAlert,
     source: 'fallback',
   };
@@ -583,7 +589,11 @@ Also evaluate the entry against the user's personal Core Values (ACT values comp
   - "threatened": when this is a negative entry and he feels someone else or a situation violated or neglected that core value.
   - "aligned": when he is actively living or honoring that core value.
   - "neutral": when no core value clearly applies.
-- "valueInsight": if relatedValues is non-empty, write 1 crisp sentence naming how this moment connects to or clashes with that value and one small value-aligned move; otherwise return "".`;
+- "valueInsight": if relatedValues is non-empty, write 1 crisp sentence naming how this moment connects to or clashes with that value and one small value-aligned move; otherwise return "".
+Also decide whether a brief Internal Family Systems (IFS) protective-parts check-in is genuinely relevant to this specific entry:
+- "ifsRelevant": set to true ONLY if the entry clearly involves a strong protective reaction (e.g., anger, defensiveness, shutting down, panic, hypervigilance, or a relational wound). Set to false for calm, happy, positive, or ordinary entries.
+- "ifsQuestion1": if ifsRelevant is true, write ONE natural, conversational, grammatically smooth question tailored directly to what he just typed, asking what the protective reaction is trying to keep him safe from. Otherwise return "".
+- "ifsQuestion2": if ifsRelevant is true, write ONE natural, conversational follow-up question tailored to what he typed, gently asking if there is a softer or younger feeling underneath (like feeling unheard, overlooked, or alone). Otherwise return "".`;
 
   const activeValues =
     Array.isArray(entryData.coreValues) && entryData.coreValues.length > 0
@@ -625,6 +635,9 @@ Respond with a single, grounded, accountable paragraph in "reflection" and the 1
             enum: ['aligned', 'clashing', 'threatened', 'neutral'],
           },
           valueInsight: { type: 'STRING' },
+          ifsRelevant: { type: 'BOOLEAN' },
+          ifsQuestion1: { type: 'STRING' },
+          ifsQuestion2: { type: 'STRING' },
         },
         required: [
           'distortions',
@@ -634,6 +647,9 @@ Respond with a single, grounded, accountable paragraph in "reflection" and the 1
           'relatedValues',
           'valueAlignment',
           'valueInsight',
+          'ifsRelevant',
+          'ifsQuestion1',
+          'ifsQuestion2',
         ],
       },
     },
