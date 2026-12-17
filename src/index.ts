@@ -170,10 +170,12 @@ export default {
           const body = (await request.json().catch(() => ({}))) as {
             rangeDays?: number;
             entries?: Partial<EntryPayload>[];
+            coreValues?: string[];
           };
           const prep = await runTherapyPrepWithFallback(
             Number(body.rangeDays || 14),
             Array.isArray(body.entries) ? body.entries : [],
+            Array.isArray(body.coreValues) && body.coreValues.length ? body.coreValues : DEFAULT_CORE_VALUES,
             env.GEMINI_API_KEY,
             env.GEMINI_MODEL || 'gemini-3.5-flash-lite'
           );
@@ -738,6 +740,7 @@ No emojis, no clichés.`;
 
 interface TherapyPrepResponse {
   recurringLoops: string[];
+  valuesTensions: string[];
   whatWorked: string;
   sessionQuestions: string[];
   source: 'gemini' | 'fallback';
@@ -746,12 +749,14 @@ interface TherapyPrepResponse {
 async function runTherapyPrepWithFallback(
   rangeDays: number,
   entries: Partial<EntryPayload>[],
+  coreValues: string[],
   geminiApiKey: string,
   model: string
 ): Promise<TherapyPrepResponse> {
   const realEntries = entries.filter((e) => !e.isSample).slice(0, 60);
   const triggerCounts: Record<string, number> = {};
   const distortionCounts: Record<string, number> = {};
+  const valueTensionCounts: Record<string, number> = {};
   let somaticCount = 0;
 
   for (const e of realEntries) {
@@ -765,6 +770,11 @@ async function runTherapyPrepWithFallback(
         distortionCounts[d] = (distortionCounts[d] || 0) + 1;
       }
     }
+    if (fb?.valueAlignment === 'clashing' || fb?.valueAlignment === 'threatened') {
+      for (const v of fb?.relatedValues || []) {
+        valueTensionCounts[v] = (valueTensionCounts[v] || 0) + 1;
+      }
+    }
   }
 
   const topTriggers = Object.entries(triggerCounts)
@@ -775,6 +785,10 @@ async function runTherapyPrepWithFallback(
     .sort((a, b) => b[1] - a[1])
     .slice(0, 2)
     .map(([k]) => k);
+  const topValueTensions = Object.entries(valueTensionCounts)
+    .sort((a, b) => b[1] - a[1])
+    .slice(0, 2)
+    .map(([k, count]) => `${k} (${count}x flagged as at odds or threatened)`);
 
   const fallback: TherapyPrepResponse = {
     recurringLoops: [
@@ -785,6 +799,9 @@ async function runTherapyPrepWithFallback(
         ? `Secondary pattern of ${topDistortions[1]} showing up during higher-SUDS check-ins.`
         : 'Spikes in distress tend to cluster around moments of uncertainty or wanting immediate resolution.',
     ],
+    valuesTensions: topValueTensions.length
+      ? topValueTensions
+      : [`Core values (${coreValues.slice(0, 3).join(', ')}) will surface here as check-ins tag value clashes or alignment.`],
     whatWorked:
       somaticCount > 0
         ? `You logged ${somaticCount} somatic reset(s) in the last ${rangeDays} days—pausing to regulate your body before reacting is building measurable steadiness.`
@@ -807,6 +824,8 @@ async function runTherapyPrepWithFallback(
       suds: e.suds,
       triggers: e.triggers || [],
       distortions: fb?.distortions || [],
+      relatedValues: fb?.relatedValues || [],
+      valueAlignment: fb?.valueAlignment || undefined,
       text: (e.text || '').slice(0, 220),
       reframe: fb?.reframe || undefined,
       committedAction: fb?.committedAction || undefined,
@@ -815,13 +834,15 @@ async function runTherapyPrepWithFallback(
 
   const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`;
   const systemInstruction = `You are a sharp, compassionate CBT/ACT clinical synthesis assistant preparing a concise pre-session therapy brief for the user to bring to his therapist or counselor.
-Be specific to his actual logs—reference real triggers, distortions, and somatic tools he used. Avoid generic platitudes.
+Be specific to his actual logs—reference real triggers, distortions, core values, and somatic tools he used. Avoid generic platitudes.
 Return JSON with:
 - "recurringLoops": 2 to 3 concise strings describing his top Trigger -> Distortion/Reaction loops.
+- "valuesTensions": 1 to 2 concise strings highlighting which of his Core Values were most frequently clashed with (self-sabotage/reactive urges) or threatened, and how that showed up in his logs.
 - "whatWorked": 1 to 2 sentences summarizing which somatic resets (4-7-8, PMR, Body Scan), reframes, or values-aligned actions actually helped him regulate.
 - "sessionQuestions": 3 concrete, high-leverage questions he can ask in his next therapy/counseling session.`;
 
   const userPrompt = `Timeframe: Last ${rangeDays} days (${realEntries.length} check-ins).
+Core Values: ${coreValues.join(', ')}
 Entries JSON:
 ${JSON.stringify(compactLogs)}`;
 
@@ -841,10 +862,11 @@ ${JSON.stringify(compactLogs)}`;
             type: 'OBJECT',
             properties: {
               recurringLoops: { type: 'ARRAY', items: { type: 'STRING' } },
+              valuesTensions: { type: 'ARRAY', items: { type: 'STRING' } },
               whatWorked: { type: 'STRING' },
               sessionQuestions: { type: 'ARRAY', items: { type: 'STRING' } },
             },
-            required: ['recurringLoops', 'whatWorked', 'sessionQuestions'],
+            required: ['recurringLoops', 'valuesTensions', 'whatWorked', 'sessionQuestions'],
           },
         },
       }),
