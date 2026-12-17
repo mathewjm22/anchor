@@ -3382,9 +3382,9 @@
         kokoroLoadingPromise = (async () => {
           let mod;
           try {
-            mod = await import('https://esm.sh/kokoro-js@1.2.1');
+            mod = await import('https://cdn.jsdelivr.net/npm/kokoro-js@1.2.1/dist/kokoro.web.min.js');
           } catch {
-            mod = await import('https://cdn.jsdelivr.net/npm/kokoro-js@1.2.1/+esm');
+            mod = await import('https://cdn.jsdelivr.net/npm/kokoro-js@1.2.1/dist/kokoro.web.js');
           }
           const modelId = 'onnx-community/Kokoro-82M-v1.0-ONNX';
           let adapter = null;
