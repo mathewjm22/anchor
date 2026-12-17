@@ -109,6 +109,30 @@ export default {
   async fetch(request: Request, env: Env): Promise<Response> {
     const url = new URL(request.url);
 
+    if (url.pathname.startsWith('/api/hf/')) {
+      if (request.method !== 'GET' && request.method !== 'HEAD') {
+        return jsonResponse({ error: 'Method Not Allowed' }, 405);
+      }
+      const subPath = url.pathname.slice('/api/hf/'.length);
+      if (!subPath.startsWith('onnx-community/Kokoro-82M-v1.0-ONNX/')) {
+        return jsonResponse({ error: 'Forbidden model path' }, 403);
+      }
+      const targetUrl = `https://huggingface.co/${subPath}${url.search}`;
+      const upstream = await fetch(targetUrl, {
+        method: request.method,
+        redirect: 'follow',
+        headers: { 'User-Agent': 'Anchor-Worker/1.0' },
+      });
+      const headers = new Headers(upstream.headers);
+      headers.set('Access-Control-Allow-Origin', '*');
+      headers.set('Cache-Control', 'public, max-age=86400');
+      headers.delete('set-cookie');
+      return new Response(upstream.body, {
+        status: upstream.status,
+        headers,
+      });
+    }
+
     if (url.pathname.startsWith('/api/')) {
       if (!(await isAuthorized(request, env))) {
         return jsonResponse({ error: 'Invalid or missing X-Anchor-Token' }, 401);
