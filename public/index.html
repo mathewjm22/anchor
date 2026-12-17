@@ -703,6 +703,16 @@
             <p class="text-[11px] font-semibold uppercase tracking-wider text-[#59655D]">Recurring Trigger → Distortion Loops</p>
             <ul id="tp-loops" class="mt-1.5 list-disc space-y-1.5 pl-4 text-xs leading-relaxed"></ul>
           </div>
+          <div id="tp-values-block" class="hidden rounded-xl border border-[#B86B4B]/30 bg-[#FDF7F3] p-3.5">
+            <p class="flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-wider text-[#8A3B1B]">
+              <svg class="h-3.5 w-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <circle cx="12" cy="12" r="10"></circle>
+                <polygon points="16.24 7.76 14.12 14.12 7.76 16.24 9.88 9.88 16.24 7.76"></polygon>
+              </svg>
+              Core Values Under Tension
+            </p>
+            <ul id="tp-values-list" class="mt-1.5 list-disc space-y-1.5 pl-4 text-xs leading-relaxed text-[#1C332B]"></ul>
+          </div>
           <div class="rounded-xl bg-[#DFEBDD]/55 p-3.5">
             <p class="text-[11px] font-semibold uppercase tracking-wider text-[#19382B]">What Helped You Regulate</p>
             <p id="tp-worked" class="mt-1 text-xs leading-relaxed text-[#1C332B]"></p>
@@ -3026,7 +3036,7 @@
           const slice = state.entries.filter((e) => !e.isSample && new Date(e.timestamp).getTime() >= cutoff);
           const res = await apiFetch('/api/therapy-prep', {
             method: 'POST',
-            body: JSON.stringify({ rangeDays: days, entries: slice }),
+            body: JSON.stringify({ rangeDays: days, entries: slice, coreValues: getCoreValues() }),
           });
           if (!res.ok) throw new Error(`HTTP ${res.status}`);
           const data = await res.json();
@@ -3034,6 +3044,17 @@
             data.source === 'gemini' ? `Gemini Synthesis · Last ${days}d` : `Pattern Summary · Last ${days}d`;
           document.getElementById('tp-loops').innerHTML = (data.recurringLoops || [])
             .map((l) => `<li>${escapeHtml(l)}</li>`).join('');
+          const tpValsBlock = document.getElementById('tp-values-block');
+          const tpValsList = document.getElementById('tp-values-list');
+          if (tpValsBlock && tpValsList) {
+            const tensions = Array.isArray(data.valuesTensions) ? data.valuesTensions.filter(Boolean) : [];
+            if (tensions.length) {
+              tpValsList.innerHTML = tensions.map((v) => `<li>${escapeHtml(v)}</li>`).join('');
+              tpValsBlock.classList.remove('hidden');
+            } else {
+              tpValsBlock.classList.add('hidden');
+            }
+          }
           document.getElementById('tp-worked').textContent = data.whatWorked || '';
           document.getElementById('tp-questions').innerHTML = (data.sessionQuestions || [])
             .map((q) => `<li>${escapeHtml(q)}</li>`).join('');
