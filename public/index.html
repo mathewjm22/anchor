@@ -527,6 +527,16 @@
           <p id="fb-reflection" class="font-serif text-[15px] leading-relaxed text-[#1F2421]"></p>
         </div>
 
+        <div id="fb-value-insight" class="mt-3 hidden rounded-xl border border-[#B86B4B]/30 bg-[#FDF7F3] px-3.5 py-2.5 text-xs leading-relaxed text-[#1F2421]">
+          <div class="flex items-start gap-2">
+            <svg class="mt-0.5 h-4 w-4 shrink-0 text-[#8A3B1B]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <circle cx="12" cy="12" r="10"></circle>
+              <polygon points="16.24 7.76 14.12 14.12 7.76 16.24 9.88 9.88 16.24 7.76"></polygon>
+            </svg>
+            <p id="fb-value-insight-text"></p>
+          </div>
+        </div>
+
         <div id="fb-tool-rec" class="mt-3 hidden rounded-xl border border-[#3A5A40]/40 bg-[#19382B] p-4 text-[#FFFCF6]">
           <p class="text-[10px] font-semibold uppercase tracking-wider text-[#DFEBDD]">Recommended Somatic Reset</p>
           <p id="fb-tool-reason" class="mt-1 text-xs leading-relaxed text-[#FFFCF6]/90"></p>
@@ -768,22 +778,43 @@
         </div>
 
         <div class="mt-3 border-t border-[#D8D6CA] pt-3">
-          <p class="text-xs font-semibold text-[#1C332B]">My Core Values (ACT Anchor)</p>
-          <p class="mt-0.5 text-[11px] text-[#59655D]">Comma-separated values shown after check-ins.</p>
-          <div class="mt-2 flex gap-2">
-            <input
-              id="settings-values-input"
-              type="text"
-              placeholder="Steady Partner, Present Dad, Self-Respect, Calm Leader"
-              class="w-full rounded-xl border border-[#858D80] bg-[#F5F1E8] px-3 py-2 text-xs text-[#1C332B] focus:border-[#19382B] focus:bg-white focus:outline-none"
-            />
+          <div class="flex items-center justify-between gap-2">
+            <div>
+              <p class="text-xs font-semibold text-[#1C332B]">My Core Values (ACT Compass)</p>
+              <p class="mt-0.5 text-[11px] text-[#59655D]">Used by Gemini to spot value clashes &amp; alignment.</p>
+            </div>
             <button
-              id="btn-save-values"
+              id="btn-toggle-values-editor"
               type="button"
-              class="shrink-0 rounded-xl bg-[#19382B] px-3 py-2 text-xs font-semibold text-[#FFFCF6]"
+              title="Edit Core Values"
+              aria-label="Edit Core Values"
+              aria-expanded="false"
+              class="flex h-8 w-8 shrink-0 items-center justify-center rounded-full border border-[#A3B18A]/70 bg-[#F4F6F3] text-[#1B3022] transition hover:bg-[#DFEBDD]"
             >
-              Save
+              <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <circle cx="12" cy="12" r="10"></circle>
+                <polygon points="16.24 7.76 14.12 14.12 7.76 16.24 9.88 9.88 16.24 7.76"></polygon>
+              </svg>
             </button>
+          </div>
+          <div id="settings-values-preview" class="mt-2 flex flex-wrap gap-1.5"></div>
+          <div id="settings-values-editor" class="mt-2.5 hidden space-y-2">
+            <p class="text-[11px] text-[#59655D]">Comma-separated (up to 7 core values):</p>
+            <div class="flex gap-2">
+              <input
+                id="settings-values-input"
+                type="text"
+                placeholder="Trust / Loyalty, Family, Justice / Fairness / Equality, Knowledge, Appreciation & Reciprocity"
+                class="w-full rounded-xl border border-[#858D80] bg-[#F5F1E8] px-3 py-2 text-xs text-[#1C332B] focus:border-[#19382B] focus:bg-white focus:outline-none"
+              />
+              <button
+                id="btn-save-values"
+                type="button"
+                class="shrink-0 rounded-xl bg-[#19382B] px-3 py-2 text-xs font-semibold text-[#FFFCF6]"
+              >
+                Save
+              </button>
+            </div>
           </div>
         </div>
       </div>
@@ -1592,6 +1623,7 @@
                 body: JSON.stringify({
                   ...entry,
                   text: `Quick mood check-in: feeling ${entry.moodLabel}.`,
+                  coreValues: getCoreValues(),
                 }),
               });
               if (res.ok) {
@@ -1619,7 +1651,7 @@
         try {
           const res = await apiFetch('/api/reality-check', {
             method: 'POST',
-            body: JSON.stringify(entry),
+            body: JSON.stringify({ ...entry, coreValues: getCoreValues() }),
           });
           if (res.ok) feedback = await res.json();
         } catch {}
@@ -1717,12 +1749,39 @@
           fb.source === 'gemini' ? 'Gemini Clinical Reflection' : 'Grounded Fallback';
 
         const distEl = document.getElementById('feedback-distortions');
-        distEl.innerHTML = (fb.distortions || [])
-          .map(
-            (d) =>
-              `<span class="rounded-full bg-[#3A5A40]/10 px-2.5 py-1 text-xs font-medium text-[#1B3022]">${escapeHtml(d)}</span>`
-          )
-          .join('');
+        const distTags = (fb.distortions || []).map(
+          (d) =>
+            `<span class="rounded-full bg-[#3A5A40]/10 px-2.5 py-1 text-xs font-medium text-[#1B3022]">${escapeHtml(d)}</span>`
+        );
+        const alignment = fb.valueAlignment || 'neutral';
+        const valueTags = (fb.relatedValues || []).map((v) => {
+          const isOdds = alignment === 'clashing' || alignment === 'threatened';
+          const prefix =
+            alignment === 'clashing'
+              ? 'At odds: '
+              : alignment === 'threatened'
+                ? 'Value touched: '
+                : alignment === 'aligned'
+                  ? 'Aligned: '
+                  : '';
+          const cls = isOdds
+            ? 'inline-flex items-center gap-1 rounded-full border border-[#B86B4B]/40 bg-[#FDF3EE] px-2.5 py-1 text-xs font-semibold text-[#8A3B1B]'
+            : 'inline-flex items-center gap-1 rounded-full border border-[#3A5A40]/35 bg-[#E6F0E8] px-2.5 py-1 text-xs font-semibold text-[#1B3022]';
+          const compassSvg = `<svg class="h-3.5 w-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"></circle><polygon points="16.24 7.76 14.12 14.12 7.76 16.24 9.88 9.88 16.24 7.76"></polygon></svg>`;
+          return `<span class="${cls}">${compassSvg}${escapeHtml(prefix + v)}</span>`;
+        });
+        distEl.innerHTML = [...valueTags, ...distTags].join('');
+
+        const valInsightEl = document.getElementById('fb-value-insight');
+        const valInsightText = document.getElementById('fb-value-insight-text');
+        if (valInsightEl && valInsightText) {
+          if (fb.valueInsight && fb.valueInsight.trim()) {
+            valInsightText.textContent = fb.valueInsight.trim();
+            valInsightEl.classList.remove('hidden');
+          } else {
+            valInsightEl.classList.add('hidden');
+          }
+        }
 
         document.getElementById('fb-reflection').textContent =
           fb.reflection ||
@@ -2796,7 +2855,13 @@
 
       // ---- #3 Active Reframe, #4 Core Values (ACT), & #5 AI Therapy-Prep Brief ----
       const VALUES_KEY = 'anchor_core_values_v1';
-      const DEFAULT_VALUES = ['Steady Partner', 'Present Dad', 'Self-Respect', 'Calm Leader'];
+      const DEFAULT_VALUES = [
+        'Trust / Loyalty',
+        'Family',
+        'Justice / Fairness / Equality',
+        'Knowledge',
+        'Appreciation & Reciprocity',
+      ];
       let selectedCoreValue = null;
 
       function getCoreValues() {
@@ -2810,8 +2875,17 @@
       function renderValuesPills() {
         const row = document.getElementById('values-pills-row');
         const settingsInput = document.getElementById('settings-values-input');
+        const previewEl = document.getElementById('settings-values-preview');
         const vals = getCoreValues();
         if (settingsInput) settingsInput.value = vals.join(', ');
+        if (previewEl) {
+          previewEl.innerHTML = vals
+            .map(
+              (v) =>
+                `<span class="rounded-full bg-[#F4F6F3] border border-[#A3B18A]/50 px-2.5 py-0.5 text-[11px] font-medium text-[#1B3022]">${escapeHtml(v)}</span>`
+            )
+            .join('');
+        }
         if (!row) return;
         row.innerHTML = '';
         if (!selectedCoreValue || !vals.includes(selectedCoreValue)) selectedCoreValue = vals[0];
@@ -2835,13 +2909,47 @@
         });
       }
 
-      document.getElementById('btn-save-values')?.addEventListener('click', () => {
+      document.getElementById('btn-toggle-values-editor')?.addEventListener('click', () => {
+        const editor = document.getElementById('settings-values-editor');
+        const btn = document.getElementById('btn-toggle-values-editor');
+        if (!editor || !btn) return;
+        const isHidden = editor.classList.toggle('hidden');
+        btn.setAttribute('aria-expanded', String(!isHidden));
+        if (!isHidden) document.getElementById('settings-values-input')?.focus();
+      });
+
+      async function loadCloudValues() {
+        if (!getToken()) return;
+        try {
+          const res = await apiFetch('/api/values', { method: 'GET' });
+          if (res.ok) {
+            const data = await res.json();
+            if (Array.isArray(data.values) && data.values.length) {
+              localStorage.setItem(VALUES_KEY, JSON.stringify(data.values));
+              renderValuesPills();
+            }
+          }
+        } catch {}
+      }
+      loadCloudValues();
+
+      document.getElementById('btn-save-values')?.addEventListener('click', async () => {
         const inp = document.getElementById('settings-values-input');
         if (!inp) return;
-        const vals = inp.value.split(',').map((s) => s.trim()).filter(Boolean).slice(0, 6);
+        const vals = inp.value.split(',').map((s) => s.trim()).filter(Boolean).slice(0, 7);
         if (vals.length) {
           localStorage.setItem(VALUES_KEY, JSON.stringify(vals));
           renderValuesPills();
+          document.getElementById('settings-values-editor')?.classList.add('hidden');
+          document.getElementById('btn-toggle-values-editor')?.setAttribute('aria-expanded', 'false');
+          if (getToken()) {
+            try {
+              await apiFetch('/api/values', {
+                method: 'POST',
+                body: JSON.stringify({ values: vals }),
+              });
+            } catch {}
+          }
           if (typeof showToast === 'function') showToast('Core values saved ✓');
         }
       });
