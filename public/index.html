@@ -3376,24 +3376,48 @@
         const statusEl = document.getElementById('kokoro-status');
         if (statusEl) {
           statusEl.classList.remove('hidden');
-          statusEl.textContent = 'Kokoro-82M: Warming up local model (~85 MB first time)…';
+          statusEl.textContent = 'Kokoro-82M: Loading local model (cached after first download)…';
         }
         kokoroLoadingPromise = (async () => {
-          const mod = await import('https://cdn.jsdelivr.net/npm/kokoro-js@1.2.1/+esm');
-          const hasWebGPU = typeof navigator !== 'undefined' && 'gpu' in navigator;
-          const device = hasWebGPU ? 'webgpu' : 'wasm';
-          const tts = await mod.KokoroTTS.from_pretrained('onnx-community/Kokoro-82M-v1.0-ONNX', {
-            dtype: 'q8',
-            device,
-          });
+          let mod;
+          try {
+            mod = await import('https://esm.sh/kokoro-js@1.2.1');
+          } catch {
+            mod = await import('https://cdn.jsdelivr.net/npm/kokoro-js@1.2.1/+esm');
+          }
+          const modelId = 'onnx-community/Kokoro-82M-v1.0-ONNX';
+          let adapter = null;
+          try {
+            if (typeof navigator !== 'undefined' && navigator.gpu) {
+              adapter = await navigator.gpu.requestAdapter();
+            }
+          } catch {}
+
+          let tts = null;
+          let activeDevice = 'wasm';
+          if (adapter) {
+            try {
+              if (statusEl) statusEl.textContent = 'Kokoro-82M: Loading WebGPU model…';
+              tts = await mod.KokoroTTS.from_pretrained(modelId, { dtype: 'fp32', device: 'webgpu' });
+              activeDevice = 'webgpu';
+            } catch {
+              tts = null;
+            }
+          }
+          if (!tts) {
+            if (statusEl) statusEl.textContent = 'Kokoro-82M: Loading WASM model (~85 MB)…';
+            tts = await mod.KokoroTTS.from_pretrained(modelId, { dtype: 'q8', device: 'wasm' });
+            activeDevice = 'wasm';
+          }
           kokoroInstance = tts;
           if (statusEl) {
-            statusEl.textContent = `Kokoro-82M ready (${device.toUpperCase()} · unlimited local voice)`;
+            statusEl.textContent = `Kokoro-82M ready (${activeDevice.toUpperCase()} · unlimited local voice)`;
           }
           return tts;
         })().catch((err) => {
           kokoroLoadingPromise = null;
-          if (statusEl) statusEl.textContent = 'Kokoro-82M unavailable on this browser; using fallback.';
+          const reason = err instanceof Error ? err.message : String(err || 'unknown error');
+          if (statusEl) statusEl.textContent = `Kokoro-82M unavailable (${reason.slice(0, 90)}); using fallback.`;
           throw err;
         });
         return kokoroLoadingPromise;
