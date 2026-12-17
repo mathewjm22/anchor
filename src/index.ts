@@ -4,7 +4,11 @@ export interface Env {
   GEMINI_API_KEY: string;
   ANCHOR_ACCESS_TOKEN: string;
   GEMINI_MODEL?: string;
+  SPEECHIFY_API_KEY?: string;
+  SPEECHIFY_VOICE_ID?: string;
 }
+
+const TTS_MONTHLY_CHAR_CAP = 490000;
 
 interface EntryPayload {
   id: string;
@@ -240,6 +244,105 @@ export default {
               .run();
             return jsonResponse({ ok: true, values: cleaned });
           }
+        }
+
+        if (url.pathname === '/api/tts-usage' && request.method === 'GET') {
+          const usage = await getTtsUsage(env.DB);
+          return jsonResponse({
+            ...usage,
+            cap: TTS_MONTHLY_CHAR_CAP,
+            remaining: Math.max(0, TTS_MONTHLY_CHAR_CAP - usage.charsUsed),
+            configured: Boolean(env.SPEECHIFY_API_KEY),
+          });
+        }
+
+        if (url.pathname === '/api/tts' && request.method === 'POST') {
+          if (!env.SPEECHIFY_API_KEY) {
+            return jsonResponse({ error: 'SPEECHIFY_API_KEY is not configured in Cloudflare Secrets' }, 503);
+          }
+          const body = (await request.json().catch(() => null)) as { text?: unknown; voiceId?: unknown } | null;
+          const text = typeof body?.text === 'string' ? body.text.trim() : '';
+          if (!text || text.length > 3000) {
+            return jsonResponse({ error: 'Text must be between 1 and 3000 characters' }, 400);
+          }
+          const usage = await getTtsUsage(env.DB);
+          if (usage.charsUsed + text.length > TTS_MONTHLY_CHAR_CAP) {
+            return jsonResponse(
+              {
+                error: 'Monthly Speechify character cap reached',
+                charsUsed: usage.charsUsed,
+                cap: TTS_MONTHLY_CHAR_CAP,
+              },
+              429
+            );
+          }
+          const voiceId =
+            typeof body?.voiceId === 'string' && body.voiceId.trim()
+              ? body.voiceId.trim()
+              : env.SPEECHIFY_VOICE_ID || 'geffen_32';
+
+          const ttsRes = await fetch('https://api.speechify.ai/v1/audio/stream', {
+            method: 'POST',
+            headers: {
+              Authorization: `Bearer ${env.SPEECHIFY_API_KEY}`,
+              'Content-Type': 'application/json',
+            },
+            body: JSON.stringify({
+              input: text,
+              voice_id: voiceId,
+              model: 'simba-3.2',
+            }),
+            signal: AbortSignal.timeout(20000),
+          });
+
+          if (!ttsRes.ok) {
+            return jsonResponse({ error: `Speechify API error (${ttsRes.status})` }, 502);
+          }
+
+          const audioBytes = await ttsRes.arrayBuffer();
+          const newTotal = await incrementTtsUsage(env.DB, usage.monthKey, text.length);
+          return new Response(audioBytes, {
+            status: 200,
+            headers: {
+              'Content-Type': 'audio/mpeg',
+              'Cache-Control': 'no-store',
+              'X-TTS-Chars-Used': String(newTotal),
+              'X-TTS-Chars-Remaining': String(Math.max(0, TTS_MONTHLY_CHAR_CAP - newTotal)),
+            },
+          });
+        }
+
+        if (url.pathname === '/api/voice-note' && request.method === 'POST') {
+          const body = (await request.json().catch(() => ({}))) as Partial<EntryPayload> & {
+            coreValues?: string[];
+            relatedValues?: string[];
+            valueAlignment?: ValueAlignment;
+          };
+          const note = await runVoiceNoteWithFallback(
+            body,
+            env.GEMINI_API_KEY,
+            env.GEMINI_MODEL || 'gemini-3.5-flash-lite'
+          );
+          return jsonResponse(note);
+        }
+
+        if (url.pathname === '/api/ifs-response' && request.method === 'POST') {
+          const body = (await request.json().catch(() => null)) as {
+            moodLabel?: string;
+            suds?: number;
+            text?: string;
+            guardFear?: string;
+            youngerFeeling?: string;
+          } | null;
+          if (!body || (!(body.guardFear || '').trim() && !(body.youngerFeeling || '').trim())) {
+            return jsonResponse({ error: 'Please answer at least one IFS question' }, 400);
+          }
+          const ifs = await runIfsResponseWithFallback(
+            body,
+            env.GEMINI_API_KEY,
+            env.GEMINI_MODEL || 'gemini-3.5-flash-lite'
+          );
+          return jsonResponse(ifs);
         }
 
         if (url.pathname === '/api/reality-check' && request.method === 'POST') {
@@ -945,4 +1048,199 @@ async function coachWorksheet(title: string, first: string, second: string, key:
     if (typeof result.reflection !== 'string' || !result.reflection.trim() || typeof result.question !== 'string' || !result.question.trim()) return fallback;
     return { source: 'gemini', reflection: result.reflection.trim().slice(0, 1200), question: result.question.trim().slice(0, 500) };
   } catch { return fallback; }
+}
+
+
+function getCurrentMonthKey(): string {
+  const now = new Date();
+  const y = now.getUTCFullYear();
+  const m = String(now.getUTCMonth() + 1).padStart(2, '0');
+  return `${y}-${m}`;
+}
+
+async function ensureTtsTable(db: D1Database): Promise<void> {
+  await db
+    .prepare(
+      `CREATE TABLE IF NOT EXISTS tts_usage (
+        month_key TEXT PRIMARY KEY,
+        chars_used INTEGER NOT NULL DEFAULT 0,
+        updated_at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ', 'now'))
+      )`
+    )
+    .run();
+}
+
+async function getTtsUsage(db: D1Database): Promise<{ monthKey: string; charsUsed: number }> {
+  await ensureTtsTable(db);
+  const monthKey = getCurrentMonthKey();
+  const row = await db
+    .prepare('SELECT chars_used FROM tts_usage WHERE month_key = ?')
+    .bind(monthKey)
+    .first<{ chars_used?: number }>();
+  return { monthKey, charsUsed: Number(row?.chars_used || 0) };
+}
+
+async function incrementTtsUsage(db: D1Database, monthKey: string, delta: number): Promise<number> {
+  const now = new Date().toISOString();
+  await db
+    .prepare(
+      `INSERT INTO tts_usage (month_key, chars_used, updated_at)
+       VALUES (?, ?, ?)
+       ON CONFLICT(month_key) DO UPDATE SET
+         chars_used = tts_usage.chars_used + excluded.chars_used,
+         updated_at = excluded.updated_at`
+    )
+    .bind(monthKey, delta, now)
+    .run();
+  const row = await db
+    .prepare('SELECT chars_used FROM tts_usage WHERE month_key = ?')
+    .bind(monthKey)
+    .first<{ chars_used?: number }>();
+  return Number(row?.chars_used || delta);
+}
+
+async function runVoiceNoteWithFallback(
+  entryData: Partial<EntryPayload> & {
+    coreValues?: string[];
+    relatedValues?: string[];
+    valueAlignment?: ValueAlignment;
+  },
+  geminiApiKey: string,
+  model: string
+): Promise<{ script: string; source: 'gemini' | 'fallback' }> {
+  const combined = `${entryData.text || ''}`;
+  if (CRISIS_REGEX.test(combined)) {
+    return {
+      script:
+        'Pause right here. If you are in immediate danger or having thoughts of hurting yourself, please call or text 988 right now, or reach out to local emergency services. You do not have to carry this alone.',
+      source: 'fallback',
+    };
+  }
+
+  const triggerText =
+    entryData.triggers && entryData.triggers.length > 0 ? entryData.triggers[0] : 'what just happened';
+  const fallbackScript = `Hey, take one slow breath with me right now. Drop your shoulders and unclench your jaw. What just came up around ${triggerText} makes sense—your nervous system is trying to protect you, not ruin your day. You do not have to solve the whole story in the next five minutes. For the next hour, just pick one steady, grounded step that respects who you want to be, and let the rest wait until the wave passes. You are okay, and you have got this.`;
+
+  if (!geminiApiKey) return { script: fallbackScript, source: 'fallback' };
+
+  const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`;
+  const systemInstruction = `You are Anchor, a warm, steady, grounded personal coach recording a 45-to-60 second spoken voice note directly to the user right after he logged a check-in.
+Rules:
+- Write 110 to 140 words of natural spoken language meant to be read aloud by text-to-speech.
+- No markdown, no bullet points, no emojis, no stage directions like [pause]. Use natural punctuation and short, calm sentences.
+- Directly name the specific stressor or trigger he just logged, validate why the nervous-system spike makes sense without feeding the spiral, and gently guide his focus to one steady, values-aligned move for the next hour.
+- Warm, friendly, human tone.`;
+
+  const userPrompt = `Mood: ${entryData.moodLabel || 'Unknown'} (SUDS: ${entryData.suds ?? 50}/100)
+Triggers: ${(entryData.triggers || []).join(', ') || 'None specified'}
+Related Core Values: ${(entryData.relatedValues || []).join(', ') || 'None'} (${entryData.valueAlignment || 'neutral'})
+Entry:
+"""
+${(entryData.text || '').slice(0, 800)}
+"""
+Write the 45-second spoken voice note script.`;
+
+  try {
+    const res = await fetch(endpoint, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        'x-goog-api-key': geminiApiKey,
+      },
+      body: JSON.stringify({
+        contents: [{ parts: [{ text: userPrompt }] }],
+        systemInstruction: { parts: [{ text: systemInstruction }] },
+        generationConfig: {
+          responseMimeType: 'application/json',
+          responseSchema: {
+            type: 'OBJECT',
+            properties: { script: { type: 'STRING' } },
+            required: ['script'],
+          },
+        },
+      }),
+      signal: AbortSignal.timeout(15000),
+    });
+    if (!res.ok) return { script: fallbackScript, source: 'fallback' };
+    const data = (await res.json()) as any;
+    const raw = data?.candidates?.[0]?.content?.parts?.[0]?.text;
+    if (!raw) return { script: fallbackScript, source: 'fallback' };
+    const parsed = JSON.parse(raw);
+    if (typeof parsed.script === 'string' && parsed.script.trim()) {
+      return { script: parsed.script.trim(), source: 'gemini' };
+    }
+    return { script: fallbackScript, source: 'fallback' };
+  } catch {
+    return { script: fallbackScript, source: 'fallback' };
+  }
+}
+
+async function runIfsResponseWithFallback(
+  input: {
+    moodLabel?: string;
+    suds?: number;
+    text?: string;
+    guardFear?: string;
+    youngerFeeling?: string;
+  },
+  geminiApiKey: string,
+  model: string
+): Promise<{ response: string; source: 'gemini' | 'fallback' }> {
+  const combined = `${input.text || ''} ${input.guardFear || ''} ${input.youngerFeeling || ''}`;
+  if (CRISIS_REGEX.test(combined)) {
+    return {
+      response:
+        'Please pause this exercise if you are in immediate danger or having thoughts of self-harm. Call or text 988 (US) or contact local emergency services right now.',
+      source: 'fallback',
+    };
+  }
+
+  const fallback =
+    'That protective part is working overtime because it genuinely believes staying on high alert is the only way to keep you safe from getting hurt or overlooked. You can thank it for trying to protect you while reminding it that the steadier, adult version of you is here right now and can handle this moment without going to war.';
+
+  if (!geminiApiKey) return { response: fallback, source: 'fallback' };
+
+  const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`;
+  const systemInstruction = `You are Anchor, a warm, non-shaming companion grounded in Internal Family Systems (IFS).
+Write 2 to 3 calm, human sentences acknowledging the protective part's positive intent (what it is trying to prevent), validating the younger feeling underneath without dramatizing it, and inviting the user's steady, grounded Self to take the wheel for the next few minutes. No jargon, no bullet lists, no clinical coldness.`;
+
+  const userPrompt = `Mood: ${input.moodLabel || 'Unknown'} (SUDS: ${input.suds ?? 50}/100)
+Original entry: ${(input.text || '').slice(0, 400)}
+Q1 (What the protective part fears if it lets its guard down): ${input.guardFear || '(not answered)'}
+Q2 (Younger feeling underneath): ${input.youngerFeeling || '(not answered)'}
+Write a warm, non-shaming 2-3 sentence IFS reflection.`;
+
+  try {
+    const res = await fetch(endpoint, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        'x-goog-api-key': geminiApiKey,
+      },
+      body: JSON.stringify({
+        contents: [{ parts: [{ text: userPrompt }] }],
+        systemInstruction: { parts: [{ text: systemInstruction }] },
+        generationConfig: {
+          responseMimeType: 'application/json',
+          responseSchema: {
+            type: 'OBJECT',
+            properties: { response: { type: 'STRING' } },
+            required: ['response'],
+          },
+        },
+      }),
+      signal: AbortSignal.timeout(12000),
+    });
+    if (!res.ok) return { response: fallback, source: 'fallback' };
+    const data = (await res.json()) as any;
+    const raw = data?.candidates?.[0]?.content?.parts?.[0]?.text;
+    if (!raw) return { response: fallback, source: 'fallback' };
+    const parsed = JSON.parse(raw);
+    if (typeof parsed.response === 'string' && parsed.response.trim()) {
+      return { response: parsed.response.trim(), source: 'gemini' };
+    }
+    return { response: fallback, source: 'fallback' };
+  } catch {
+    return { response: fallback, source: 'fallback' };
+  }
 }
