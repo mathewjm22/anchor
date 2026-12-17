@@ -3380,12 +3380,23 @@
           statusEl.textContent = 'Kokoro-82M: Loading local model (cached after first download)…';
         }
         kokoroLoadingPromise = (async () => {
-          let mod;
-          try {
-            mod = await import('https://cdn.jsdelivr.net/npm/kokoro-js@1.2.1/dist/kokoro.web.min.js');
-          } catch {
-            mod = await import('https://cdn.jsdelivr.net/npm/kokoro-js@1.2.1/dist/kokoro.web.js');
+          let step = 'cdn-import';
+          let mod = null;
+          const cdns = [
+            'https://cdn.jsdelivr.net/npm/kokoro-js@1.2.1/dist/kokoro.web.min.js',
+            'https://unpkg.com/kokoro-js@1.2.1/dist/kokoro.web.min.js',
+          ];
+          let lastErr = null;
+          for (const url of cdns) {
+            try {
+              mod = await import(url);
+              break;
+            } catch (e) {
+              lastErr = e;
+            }
           }
+          if (!mod) throw new Error(`[${step}] ${lastErr?.message || lastErr}`);
+
           const modelId = 'onnx-community/Kokoro-82M-v1.0-ONNX';
           let adapter = null;
           try {
@@ -3397,6 +3408,7 @@
           let tts = null;
           let activeDevice = 'wasm';
           if (adapter) {
+            step = 'webgpu-model';
             try {
               if (statusEl) statusEl.textContent = 'Kokoro-82M: Loading WebGPU model…';
               tts = await mod.KokoroTTS.from_pretrained(modelId, { dtype: 'fp32', device: 'webgpu' });
@@ -3406,9 +3418,14 @@
             }
           }
           if (!tts) {
+            step = 'wasm-model';
             if (statusEl) statusEl.textContent = 'Kokoro-82M: Loading WASM model (~85 MB)…';
-            tts = await mod.KokoroTTS.from_pretrained(modelId, { dtype: 'q8', device: 'wasm' });
-            activeDevice = 'wasm';
+            try {
+              tts = await mod.KokoroTTS.from_pretrained(modelId, { dtype: 'q8', device: 'wasm' });
+              activeDevice = 'wasm';
+            } catch (e) {
+              throw new Error(`[${step}] ${e?.message || e}`);
+            }
           }
           kokoroInstance = tts;
           if (statusEl) {
@@ -3418,7 +3435,7 @@
         })().catch((err) => {
           kokoroLoadingPromise = null;
           const reason = err instanceof Error ? err.message : String(err || 'unknown error');
-          if (statusEl) statusEl.textContent = `Kokoro-82M unavailable (${reason.slice(0, 90)}); using fallback.`;
+          if (statusEl) statusEl.textContent = `Kokoro-82M unavailable (${reason.slice(0, 110)}); using fallback.`;
           throw err;
         });
         return kokoroLoadingPromise;
