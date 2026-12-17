@@ -517,7 +517,17 @@
         </div>
 
         <div class="mb-3 flex flex-wrap items-center justify-between gap-2">
-          <h2 class="font-serif text-xl text-[#1B3022]">Coach's Corner</h2>
+          <div class="flex items-center gap-2">
+            <h2 class="font-serif text-xl text-[#1B3022]">Coach's Corner</h2>
+            <button
+              id="btn-listen-reflection"
+              type="button"
+              class="inline-flex items-center gap-1 rounded-full border border-[#A3B18A]/70 bg-[#F4F6F3] px-2.5 py-1 text-[11px] font-semibold text-[#1B3022] transition hover:bg-[#DFEBDD]"
+              title="Listen to Coach's Corner"
+            >
+              ▶ Listen
+            </button>
+          </div>
           <span id="feedback-source-badge" class="rounded-full bg-[#F4F6F3] px-2.5 py-0.5 text-[11px] font-medium text-[#3A5A40]"></span>
         </div>
 
@@ -537,11 +547,87 @@
           </div>
         </div>
 
+        <!-- #6: Personalized 45-Second Voice Note -->
+        <div id="voicenote-card" class="mt-3 rounded-xl border border-[#A3B18A]/60 bg-[#FFFCF6] p-3.5">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <p class="text-xs font-semibold text-[#1C332B]">🎙️ 45-Second Personalized Voice Note</p>
+              <p class="text-[11px] text-[#59655D]">Tailored spoken grounding for what you just logged.</p>
+            </div>
+            <div class="flex items-center gap-1.5">
+              <button
+                id="btn-generate-voicenote"
+                type="button"
+                class="rounded-full bg-[#19382B] px-3 py-1.5 text-[11px] font-semibold text-[#FFFCF6] transition hover:bg-[#3A5A40]"
+              >
+                Generate &amp; Listen
+              </button>
+              <button
+                id="btn-play-voicenote"
+                type="button"
+                class="hidden rounded-full border border-[#A3B18A]/70 bg-[#F4F6F3] px-3 py-1.5 text-[11px] font-semibold text-[#1B3022] transition hover:bg-[#DFEBDD]"
+              >
+                ▶ Replay
+              </button>
+            </div>
+          </div>
+          <p id="vn-script-box" class="mt-2.5 hidden rounded-lg bg-[#F4F6F3] p-3 font-serif text-xs leading-relaxed text-[#1F2421]"></p>
+        </div>
+
         <div id="fb-tool-rec" class="mt-3 hidden rounded-xl border border-[#3A5A40]/40 bg-[#19382B] p-4 text-[#FFFCF6]">
           <p class="text-[10px] font-semibold uppercase tracking-wider text-[#DFEBDD]">Recommended Somatic Reset</p>
           <p id="fb-tool-reason" class="mt-1 text-xs leading-relaxed text-[#FFFCF6]/90"></p>
           <div id="fb-tool-buttons" class="mt-3 flex flex-wrap gap-2"></div>
         </div>
+
+        <!-- #5: Brief IFS "Parts" Check-In -->
+        <details id="ifs-details" class="mt-3 rounded-xl border border-[#A3B18A]/70 bg-[#FFFCF6] p-3.5">
+          <summary class="flex cursor-pointer select-none items-center justify-between text-xs font-semibold uppercase tracking-wider text-[#19382B]">
+            <span>IFS "Parts" Check-In (2 Non-Shaming Questions)</span>
+            <span id="ifs-suggested-badge" class="hidden rounded-full bg-[#FDF3EE] px-2 py-0.5 text-[10px] font-semibold normal-case text-[#8A3B1B]">Suggested</span>
+          </summary>
+          <div class="mt-3 space-y-2.5">
+            <div>
+              <label for="ifs-guard-fear" class="block text-xs font-semibold text-[#1C332B]">
+                1. What is the worst thing this protective part thinks will happen if it lets its guard down right now?
+              </label>
+              <input
+                id="ifs-guard-fear"
+                type="text"
+                placeholder="e.g., I'll get blindsided, taken advantage of, or look weak…"
+                class="mt-1 w-full rounded-lg border border-[#858D80] bg-[#F5F1E8]/60 px-3 py-2 text-xs text-[#1C332B] placeholder:text-[#59655D] focus:border-[#19382B] focus:bg-[#FFFCF6] focus:outline-none"
+              />
+            </div>
+            <div>
+              <label for="ifs-younger-feeling" class="block text-xs font-semibold text-[#1C332B]">
+                2. Is there a younger feeling underneath this anger/panic (like feeling unheard or alone)?
+              </label>
+              <input
+                id="ifs-younger-feeling"
+                type="text"
+                placeholder="e.g., Feeling overlooked, unappreciated, or like nobody has my back…"
+                class="mt-1 w-full rounded-lg border border-[#858D80] bg-[#F5F1E8]/60 px-3 py-2 text-xs text-[#1C332B] placeholder:text-[#59655D] focus:border-[#19382B] focus:bg-[#FFFCF6] focus:outline-none"
+              />
+            </div>
+            <div class="flex flex-wrap items-center gap-2">
+              <button
+                id="btn-save-ifs"
+                type="button"
+                class="rounded-lg bg-[#19382B] px-3.5 py-2 text-xs font-semibold text-[#FFFCF6] transition hover:bg-[#3A5A40]"
+              >
+                Save &amp; Reflect with Anchor
+              </button>
+              <button
+                id="btn-listen-ifs"
+                type="button"
+                class="hidden rounded-lg border border-[#A3B18A]/70 bg-[#F4F6F3] px-3 py-2 text-xs font-semibold text-[#1B3022] transition hover:bg-[#DFEBDD]"
+              >
+                ▶ Listen
+              </button>
+            </div>
+            <p id="ifs-ai-reply" class="hidden rounded-lg bg-[#F4F6F3] p-3 font-serif text-xs leading-relaxed text-[#1F2421]"></p>
+          </div>
+        </details>
 
         <!-- #3: Active 2-Question Reframe (CBT Evidence Testing) -->
         <details id="reframe-details" class="mt-3 rounded-xl border border-[#8FA893] bg-[#FFFCF6] p-3.5">
@@ -826,6 +912,23 @@
               </button>
             </div>
           </div>
+        </div>
+
+        <div class="mt-3 border-t border-[#D8D6CA] pt-3">
+          <p class="text-xs font-semibold text-[#1C332B]">Voice &amp; Text-to-Speech</p>
+          <p class="mt-0.5 text-[11px] text-[#59655D]">Choose how Anchor speaks reflections &amp; 45s voice notes.</p>
+          <select
+            id="settings-tts-engine"
+            class="mt-2 w-full rounded-xl border border-[#858D80] bg-[#F5F1E8] px-3 py-2 text-xs text-[#1C332B] focus:border-[#19382B] focus:bg-white focus:outline-none"
+          >
+            <option value="speechify">Speechify Simba 3.2 (Cloud · Fast · 490k/mo cap)</option>
+            <option value="kokoro">Kokoro-82M (Local Browser · Unlimited)</option>
+            <option value="browser">Device Voice (Instant Offline)</option>
+          </select>
+          <p id="tts-usage-status" class="mt-1.5 text-[11px] text-[#3A5A40]">
+            Speechify quota: Checking…
+          </p>
+          <p id="kokoro-status" class="mt-0.5 hidden text-[11px] text-[#59655D]"></p>
         </div>
       </div>
     </div>
@@ -1790,6 +1893,43 @@
             valInsightEl.classList.remove('hidden');
           } else {
             valInsightEl.classList.add('hidden');
+          }
+        }
+
+        // Reset Voice Note & IFS UI for this entry
+        const vnBox = document.getElementById('vn-script-box');
+        const vnPlayBtn = document.getElementById('btn-play-voicenote');
+        if (vnBox && vnPlayBtn) {
+          if (fb.voiceNoteScript) {
+            vnBox.textContent = fb.voiceNoteScript;
+            vnBox.classList.remove('hidden');
+            vnPlayBtn.classList.remove('hidden');
+          } else {
+            vnBox.textContent = '';
+            vnBox.classList.add('hidden');
+            vnPlayBtn.classList.add('hidden');
+          }
+        }
+        const ifsDetails = document.getElementById('ifs-details');
+        const ifsBadge = document.getElementById('ifs-suggested-badge');
+        const ifsGuard = document.getElementById('ifs-guard-fear');
+        const ifsYoung = document.getElementById('ifs-younger-feeling');
+        const ifsReply = document.getElementById('ifs-ai-reply');
+        const ifsListen = document.getElementById('btn-listen-ifs');
+        if (ifsDetails) {
+          const suggestIfs = (entry && entry.suds >= 55) || alignment === 'clashing';
+          ifsBadge?.classList.toggle('hidden', !suggestIfs);
+          ifsDetails.classList.toggle('border-[#B86B4B]/50', suggestIfs);
+          if (ifsGuard) ifsGuard.value = fb.ifsCheckIn?.guardFear || '';
+          if (ifsYoung) ifsYoung.value = fb.ifsCheckIn?.youngerFeeling || '';
+          if (fb.ifsCheckIn?.aiResponse && ifsReply) {
+            ifsReply.textContent = fb.ifsCheckIn.aiResponse;
+            ifsReply.classList.remove('hidden');
+            ifsListen?.classList.remove('hidden');
+          } else if (ifsReply) {
+            ifsReply.textContent = '';
+            ifsReply.classList.add('hidden');
+            ifsListen?.classList.add('hidden');
           }
         }
 
@@ -3174,6 +3314,333 @@
         updateStreakPill();
       syncWithD1();
     })();
-  </script>
+  
+      // ---- #5 IFS Parts Check-In, #6 45s Voice Note, & TTS (Speechify Simba 3.2 + Kokoro-82M + Device) ----
+      const TTS_ENGINE_KEY = 'anchor_tts_engine_v1';
+      let currentAudio = null;
+      let currentAudioUrl = null;
+      let activePlayBtn = null;
+      let ttsAbortController = null;
+      let kokoroInstance = null;
+      let kokoroLoadingPromise = null;
+
+      function getTtsEngine() {
+        return localStorage.getItem(TTS_ENGINE_KEY) || 'speechify';
+      }
+
+      function stopAllAudio() {
+        if (ttsAbortController) {
+          ttsAbortController.abort();
+          ttsAbortController = null;
+        }
+        if (currentAudio) {
+          try { currentAudio.pause(); } catch {}
+          currentAudio = null;
+        }
+        if (currentAudioUrl) {
+          URL.revokeObjectURL(currentAudioUrl);
+          currentAudioUrl = null;
+        }
+        if ('speechSynthesis' in window) {
+          try { window.speechSynthesis.cancel(); } catch {}
+        }
+        if (activePlayBtn) {
+          activePlayBtn.textContent = activePlayBtn.dataset.idleLabel || '▶ Listen';
+          activePlayBtn.disabled = false;
+          activePlayBtn = null;
+        }
+      }
+
+      async function refreshTtsUsage() {
+        const el = document.getElementById('tts-usage-status');
+        if (!el) return;
+        if (!getToken()) {
+          el.textContent = 'Speechify quota: Set passphrase to check cloud usage.';
+          return;
+        }
+        try {
+          const res = await apiFetch('/api/tts-usage', { method: 'GET' });
+          if (!res.ok) return;
+          const d = await res.json();
+          if (!d.configured) {
+            el.textContent = 'Speechify: Add SPEECHIFY_API_KEY secret in Cloudflare Workers.';
+          } else {
+            el.textContent = `Speechify (${d.monthKey}): ${d.charsUsed.toLocaleString()} / ${d.cap.toLocaleString()} chars used`;
+          }
+        } catch {}
+      }
+
+      async function ensureKokoroLoaded() {
+        if (kokoroInstance) return kokoroInstance;
+        if (kokoroLoadingPromise) return kokoroLoadingPromise;
+        const statusEl = document.getElementById('kokoro-status');
+        if (statusEl) {
+          statusEl.classList.remove('hidden');
+          statusEl.textContent = 'Kokoro-82M: Warming up local model (~85 MB first time)…';
+        }
+        kokoroLoadingPromise = (async () => {
+          const mod = await import('https://cdn.jsdelivr.net/npm/kokoro-js@1.2.1/+esm');
+          const hasWebGPU = typeof navigator !== 'undefined' && 'gpu' in navigator;
+          const device = hasWebGPU ? 'webgpu' : 'wasm';
+          const tts = await mod.KokoroTTS.from_pretrained('onnx-community/Kokoro-82M-v1.0-ONNX', {
+            dtype: 'q8',
+            device,
+          });
+          kokoroInstance = tts;
+          if (statusEl) {
+            statusEl.textContent = `Kokoro-82M ready (${device.toUpperCase()} · unlimited local voice)`;
+          }
+          return tts;
+        })().catch((err) => {
+          kokoroLoadingPromise = null;
+          if (statusEl) statusEl.textContent = 'Kokoro-82M unavailable on this browser; using fallback.';
+          throw err;
+        });
+        return kokoroLoadingPromise;
+      }
+
+      function splitSentencesForStreaming(text) {
+        const parts = text.match(/[^.!?]+[.!?]+|[^.!?]+$/g) || [text];
+        return parts.map((s) => s.trim()).filter(Boolean);
+      }
+
+      function speakWithBrowser(text, btn) {
+        if (!('speechSynthesis' in window)) {
+          if (typeof showToast === 'function') showToast('Speech playback not supported in this browser');
+          stopAllAudio();
+          return;
+        }
+        const utter = new SpeechSynthesisUtterance(text);
+        utter.rate = 0.96;
+        utter.onend = () => stopAllAudio();
+        utter.onerror = () => stopAllAudio();
+        if (btn) btn.textContent = '⏹ Stop';
+        window.speechSynthesis.speak(utter);
+      }
+
+      async function playTextAudio(text, btn) {
+        const clean = (text || '').trim();
+        if (!clean) return;
+        if (activePlayBtn === btn) {
+          stopAllAudio();
+          return;
+        }
+        stopAllAudio();
+        activePlayBtn = btn;
+        if (btn && !btn.dataset.idleLabel) btn.dataset.idleLabel = btn.textContent.trim();
+        const engine = getTtsEngine();
+        const controller = new AbortController();
+        ttsAbortController = controller;
+
+        if (engine === 'browser') {
+          speakWithBrowser(clean, btn);
+          return;
+        }
+
+        if (engine === 'kokoro') {
+          try {
+            if (btn) btn.textContent = kokoroInstance ? 'Generating…' : 'Loading Kokoro…';
+            const tts = await ensureKokoroLoaded();
+            if (controller.signal.aborted) return;
+            const sentences = splitSentencesForStreaming(clean);
+            let nextPromise = tts.generate(sentences[0], { voice: 'am_adam' });
+            for (let i = 0; i < sentences.length; i++) {
+              if (controller.signal.aborted) return;
+              const audioObj = await nextPromise;
+              if (controller.signal.aborted) return;
+              if (i + 1 < sentences.length) {
+                nextPromise = tts.generate(sentences[i + 1], { voice: 'am_adam' });
+              }
+              const blob = audioObj.toBlob();
+              const url = URL.createObjectURL(blob);
+              currentAudioUrl = url;
+              const audio = new Audio(url);
+              currentAudio = audio;
+              if (btn) btn.textContent = '⏹ Stop';
+              await new Promise((resolve) => {
+                audio.onended = resolve;
+                audio.onerror = resolve;
+                audio.play().catch(resolve);
+              });
+              URL.revokeObjectURL(url);
+              currentAudioUrl = null;
+            }
+            stopAllAudio();
+            return;
+          } catch {
+            if (!controller.signal.aborted) {
+              if (typeof showToast === 'function') showToast('Kokoro unavailable — using Device Voice');
+              speakWithBrowser(clean, btn);
+            }
+            return;
+          }
+        }
+
+        // Default: Speechify Simba 3.2 via Cloudflare Worker /api/tts
+        if (!getToken()) {
+          if (typeof showToast === 'function') showToast('Set passphrase for Speechify — using Device Voice');
+          speakWithBrowser(clean, btn);
+          return;
+        }
+        try {
+          if (btn) btn.textContent = 'Generating…';
+          const res = await apiFetch('/api/tts', {
+            method: 'POST',
+            body: JSON.stringify({ text: clean }),
+            signal: controller.signal,
+          });
+          if (!res.ok) {
+            const errData = await res.json().catch(() => ({}));
+            if (typeof showToast === 'function') {
+              showToast(errData.error || 'Speechify unavailable — using Device Voice');
+            }
+            speakWithBrowser(clean, btn);
+            return;
+          }
+          const blob = await res.blob();
+          if (controller.signal.aborted) return;
+          refreshTtsUsage();
+          const url = URL.createObjectURL(blob);
+          currentAudioUrl = url;
+          const audio = new Audio(url);
+          currentAudio = audio;
+          if (btn) btn.textContent = '⏹ Stop';
+          audio.onended = () => stopAllAudio();
+          audio.onerror = () => stopAllAudio();
+          await audio.play();
+        } catch {
+          if (!controller.signal.aborted) {
+            speakWithBrowser(clean, btn);
+          }
+        }
+      }
+
+      // Settings Voice Engine selector + background pre-warm for Kokoro
+      const ttsSelect = document.getElementById('settings-tts-engine');
+      if (ttsSelect) {
+        ttsSelect.value = getTtsEngine();
+        ttsSelect.addEventListener('change', () => {
+          localStorage.setItem(TTS_ENGINE_KEY, ttsSelect.value);
+          if (ttsSelect.value === 'kokoro') {
+            ensureKokoroLoaded().catch(() => {});
+          }
+          if (typeof showToast === 'function') showToast('Voice engine updated ✓');
+        });
+      }
+      refreshTtsUsage();
+      if (getTtsEngine() === 'kokoro') {
+        setTimeout(() => { ensureKokoroLoaded().catch(() => {}); }, 2500);
+      }
+
+      // Listen button on Coach's Corner reflection
+      document.getElementById('btn-listen-reflection')?.addEventListener('click', (e) => {
+        const text = document.getElementById('fb-reflection')?.textContent || '';
+        playTextAudio(text, e.currentTarget);
+      });
+
+      // 45-Second Personalized Voice Note generator & player
+      document.getElementById('btn-generate-voicenote')?.addEventListener('click', async (e) => {
+        const btn = e.currentTarget;
+        const entry = state.entries[0];
+        if (!entry) return;
+        btn.disabled = true;
+        btn.textContent = 'Writing script…';
+        try {
+          const res = await apiFetch('/api/voice-note', {
+            method: 'POST',
+            body: JSON.stringify({
+              ...entry,
+              coreValues: getCoreValues(),
+              relatedValues: entry.aiFeedback?.relatedValues || [],
+              valueAlignment: entry.aiFeedback?.valueAlignment || 'neutral',
+            }),
+          });
+          if (!res.ok) throw new Error('Voice note failed');
+          const data = await res.json();
+          const script = data.script || '';
+          if (script) {
+            entry.aiFeedback = entry.aiFeedback || {};
+            entry.aiFeedback.voiceNoteScript = script;
+            entry.updatedAt = new Date().toISOString();
+            saveLocalEntries();
+            syncWithD1();
+            const box = document.getElementById('vn-script-box');
+            const playBtn = document.getElementById('btn-play-voicenote');
+            if (box) {
+              box.textContent = script;
+              box.classList.remove('hidden');
+            }
+            if (playBtn) {
+              playBtn.classList.remove('hidden');
+              playTextAudio(script, playBtn);
+            }
+          }
+        } catch {
+          if (typeof showToast === 'function') showToast('Unable to generate voice note right now');
+        } finally {
+          btn.disabled = false;
+          btn.textContent = 'Generate & Listen';
+        }
+      });
+
+      document.getElementById('btn-play-voicenote')?.addEventListener('click', (e) => {
+        const script = document.getElementById('vn-script-box')?.textContent || '';
+        playTextAudio(script, e.currentTarget);
+      });
+
+      // Brief IFS "Parts" Check-In save & AI response
+      document.getElementById('btn-save-ifs')?.addEventListener('click', async (e) => {
+        const btn = e.currentTarget;
+        const guardFear = (document.getElementById('ifs-guard-fear')?.value || '').trim();
+        const youngerFeeling = (document.getElementById('ifs-younger-feeling')?.value || '').trim();
+        if (!guardFear && !youngerFeeling) {
+          if (typeof showToast === 'function') showToast('Answer at least one IFS question first');
+          return;
+        }
+        const entry = state.entries[0];
+        btn.disabled = true;
+        btn.textContent = 'Reflecting…';
+        try {
+          const res = await apiFetch('/api/ifs-response', {
+            method: 'POST',
+            body: JSON.stringify({
+              moodLabel: entry?.moodLabel || state.selectedMood?.label,
+              suds: entry?.suds ?? 50,
+              text: entry?.text || '',
+              guardFear,
+              youngerFeeling,
+            }),
+          });
+          const data = res.ok ? await res.json() : { response: 'Saved your IFS check-in.' };
+          const reply = data.response || '';
+          if (entry) {
+            entry.aiFeedback = entry.aiFeedback || {};
+            entry.aiFeedback.ifsCheckIn = { guardFear, youngerFeeling, aiResponse: reply };
+            entry.updatedAt = new Date().toISOString();
+            saveLocalEntries();
+            syncWithD1();
+          }
+          const replyEl = document.getElementById('ifs-ai-reply');
+          const listenBtn = document.getElementById('btn-listen-ifs');
+          if (replyEl && reply) {
+            replyEl.textContent = reply;
+            replyEl.classList.remove('hidden');
+            listenBtn?.classList.remove('hidden');
+          }
+          if (typeof showToast === 'function') showToast('IFS check-in saved ✓');
+        } catch {
+          if (typeof showToast === 'function') showToast('Unable to save IFS check-in right now');
+        } finally {
+          btn.disabled = false;
+          btn.textContent = 'Save & Reflect with Anchor';
+        }
+      });
+
+      document.getElementById('btn-listen-ifs')?.addEventListener('click', (e) => {
+        const text = document.getElementById('ifs-ai-reply')?.textContent || '';
+        playTextAudio(text, e.currentTarget);
+      });
+
+    </script>
 </body>
 </html>
