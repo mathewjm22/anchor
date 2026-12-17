@@ -533,6 +533,11 @@
 
         <div id="feedback-distortions" class="mb-4 flex flex-wrap gap-1.5"></div>
 
+        <div id="feedback-stuck-point" class="mb-4 hidden rounded-xl border border-[#B86B4B]/40 bg-[#FDF3EE] p-3.5 text-xs text-[#6B2D14]">
+          <p id="feedback-stuck-point-title" class="font-semibold uppercase tracking-wide text-[10px] text-[#8A3B1B]"></p>
+          <p id="feedback-stuck-point-note" class="mt-1 leading-relaxed"></p>
+        </div>
+
         <div class="rounded-xl bg-[#F4F6F3] p-4">
           <p id="fb-reflection" class="font-serif text-[15px] leading-relaxed text-[#1F2421]"></p>
         </div>
@@ -1765,32 +1770,13 @@
           if (res.ok) feedback = await res.json();
         } catch {}
 
+        entry.aiFeedback = feedback || null;
         if (!feedback) {
-          feedback = {
-            distortions: entry.suds >= 65 ? ['Emotional Reasoning', 'Catastrophizing'] : ['Balanced Appraisal'],
-            emergencyCheck:
-              entry.suds >= 65
-                ? 'High nervous-system activation feels urgent, but emotional intensity does not equal a real-world emergency.'
-                : 'No immediate emergency indicated; this is a manageable moment to reflect.',
-            distortionCallout:
-              entry.mode === 'quarantine'
-                ? 'High-activation drafts often lean on mind-reading or over-explaining to relieve discomfort fast.'
-                : 'Notice if your mind is treating an uncomfortable feeling as proof of a worst-case outcome.',
-            groundedNextStep:
-              entry.mode === 'quarantine'
-                ? 'Keep this draft quarantined for at least 20–60 minutes. Step away from your phone and try one round of Box Breathing.'
-                : 'Take 60 seconds for Box Breathing, drink a glass of water, and choose one low-friction task for the next 15 minutes.',
-            positivePerspective:
-              'Pausing to check in instead of reacting on autopilot is a meaningful regulation win.',
-            crisisAlert: false,
-            source: 'local-fallback',
-          };
+          showToast('Entry saved — live AI models are temporarily unavailable. Please try again in a moment.');
         }
-
-        entry.aiFeedback = feedback;
         state.entries.unshift(entry);
         saveLocalEntries();
-        renderFeedbackCard(feedback, entry);
+        if (feedback) renderFeedbackCard(feedback, entry);
 
         let cloudSynced = false;
         if (getToken()) {
@@ -1855,7 +1841,30 @@
         card.classList.remove('hidden');
         document.getElementById('crisis-banner').classList.toggle('hidden', !fb.crisisAlert);
         document.getElementById('feedback-source-badge').textContent =
-          fb.source === 'gemini' ? 'Gemini Clinical Reflection' : 'Grounded Fallback';
+          fb.source === 'gemini'
+            ? 'Gemini Clinical Reflection'
+            : fb.source === 'workers-ai'
+              ? 'Cloudflare Workers AI'
+              : fb.source === 'safety'
+                ? 'Crisis Safety Notice'
+                : 'AI Reflection';
+
+        const stuckBox = document.getElementById('feedback-stuck-point');
+        const stuckLabels = {
+          self_blame: 'Stuck Point: Self-Blame / Assimilated Belief',
+          esteem_shame: 'Stuck Point: Esteem / Shame',
+          safety: 'Stuck Point: Safety',
+          trust_intimacy: 'Stuck Point: Trust & Intimacy',
+          power_control: 'Stuck Point: Power & Control',
+        };
+        if (stuckBox && fb.stuckPointTheme && fb.stuckPointTheme !== 'none' && fb.stuckPointNote) {
+          document.getElementById('feedback-stuck-point-title').textContent =
+            stuckLabels[fb.stuckPointTheme] || 'CPT Stuck Point';
+          document.getElementById('feedback-stuck-point-note').textContent = fb.stuckPointNote;
+          stuckBox.classList.remove('hidden');
+        } else if (stuckBox) {
+          stuckBox.classList.add('hidden');
+        }
 
         const distEl = document.getElementById('feedback-distortions');
         const distTags = (fb.distortions || []).map(
