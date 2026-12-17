@@ -352,10 +352,10 @@
           </svg>
           <div class="min-w-0 flex-1">
             <p id="banner-headline" class="text-[15px] font-bold leading-snug text-[#1C332B]">
-              You've got this. A calmer, kinder you is possible.
+              Loading a fresh note…
             </p>
             <p class="mt-0.5 text-[14px] leading-snug text-[#59655D]">
-              <span id="banner-subline">Take a deep breath. You're doing better than you think.</span>
+              <span id="banner-subline">Checking in with Anchor.</span>
               <span id="pep-talk-arrow" class="ml-1 font-semibold text-[#19382B] underline decoration-[#19382B]/40 underline-offset-2">Need a Pep Talk? →</span>
             </p>
           </div>
@@ -2975,25 +2975,18 @@
 
       // ---- 4-Hour Rotating Encouragement Banner ----
       async function loadRotatingBanner() {
-        const BANNER_KEY = 'anchor_daily_banner_v1';
-        const FOUR_HOURS = 4 * 60 * 60 * 1000;
         const headEl = document.getElementById('banner-headline');
         const subEl = document.getElementById('banner-subline');
         if (!headEl || !subEl) return;
 
-        try {
-          const cached = JSON.parse(localStorage.getItem(BANNER_KEY) || 'null');
-          if (cached && cached.ts && Date.now() - cached.ts < FOUR_HOURS && cached.headline && cached.subline) {
-            headEl.textContent = cached.headline;
-            subEl.textContent = cached.subline;
-            return;
-          }
-        } catch {}
-
         const hr = new Date().getHours();
         const timeOfDay = hr < 12 ? 'morning' : hr < 17 ? 'afternoon' : 'evening';
         const token = localStorage.getItem('anchor_access_token') || '';
-        if (!token) return;
+        if (!token) {
+          headEl.textContent = 'Welcome back to Anchor.';
+          subEl.textContent = 'Unlock with your access token to load a live note.';
+          return;
+        }
 
         try {
           const res = await fetch('/api/daily-banner', {
@@ -3002,16 +2995,26 @@
               'Content-Type': 'application/json',
               'X-Anchor-Token': token,
             },
-            body: JSON.stringify({ timeOfDay, streak: computeStreak() }),
+            body: JSON.stringify({
+              timeOfDay,
+              streak: computeStreak(),
+              nonce: `${Date.now()}-${Math.random().toString(36).slice(2, 8)}`,
+            }),
           });
-          if (!res.ok) return;
+          if (!res.ok) {
+            headEl.textContent = 'Anchor is ready when you are.';
+            subEl.textContent = 'Live banner temporarily unavailable.';
+            return;
+          }
           const data = await res.json();
           if (data.headline && data.subline) {
             headEl.textContent = data.headline;
             subEl.textContent = data.subline;
-            localStorage.setItem(BANNER_KEY, JSON.stringify({ ts: Date.now(), headline: data.headline, subline: data.subline }));
           }
-        } catch {}
+        } catch {
+          headEl.textContent = 'Anchor is ready when you are.';
+          subEl.textContent = 'Live banner temporarily unavailable.';
+        }
       }
 
       // ---- #3 Active Reframe, #4 Core Values (ACT), & #5 AI Therapy-Prep Brief ----
