@@ -3397,6 +3397,10 @@
           }
           if (!mod) throw new Error(`[${step}] ${lastErr?.message || lastErr}`);
 
+          if (mod.env) {
+            mod.env.allowLocalModels = false;
+            mod.env.remoteHost = `${window.location.origin}/api/hf/`;
+          }
           const modelId = 'onnx-community/Kokoro-82M-v1.0-ONNX';
           let adapter = null;
           try {
