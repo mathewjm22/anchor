@@ -24,12 +24,24 @@ interface EntryPayload {
 }
 
 type RecommendedTool = 'pmr' | 'bodyscan' | 'breathing' | 'pmr_then_bodyscan' | 'none';
+type ValueAlignment = 'aligned' | 'clashing' | 'threatened' | 'neutral';
+
+const DEFAULT_CORE_VALUES = [
+  'Trust / Loyalty',
+  'Family',
+  'Justice / Fairness / Equality',
+  'Knowledge',
+  'Appreciation & Reciprocity',
+];
 
 interface RealityCheckResponse {
   distortions: string[];
   reflection: string;
   recommendedTool?: RecommendedTool;
   toolReason?: string;
+  relatedValues?: string[];
+  valueAlignment?: ValueAlignment;
+  valueInsight?: string;
   crisisAlert?: boolean;
   source: 'gemini' | 'fallback';
 }
@@ -184,8 +196,52 @@ export default {
           return jsonResponse({ note });
         }
 
+        if (url.pathname === '/api/values') {
+          await env.DB.prepare(
+            `CREATE TABLE IF NOT EXISTS user_settings (
+              key TEXT PRIMARY KEY,
+              value_json TEXT NOT NULL,
+              updated_at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ', 'now'))
+            )`
+          ).run();
+
+          if (request.method === 'GET') {
+            const row = await env.DB.prepare(
+              'SELECT value_json FROM user_settings WHERE key = ?'
+            )
+              .bind('core_values')
+              .first<{ value_json?: string }>();
+            const values = safeJsonParse<string[]>(row?.value_json, DEFAULT_CORE_VALUES);
+            return jsonResponse({ values: values.length ? values : DEFAULT_CORE_VALUES });
+          }
+
+          if (request.method === 'POST') {
+            const body = (await request.json().catch(() => null)) as { values?: unknown } | null;
+            const raw = Array.isArray(body?.values) ? body.values : [];
+            const cleaned = raw
+              .filter((v): v is string => typeof v === 'string')
+              .map((v) => v.trim())
+              .filter((v) => v.length > 0 && v.length <= 60)
+              .slice(0, 7);
+            if (!cleaned.length) {
+              return jsonResponse({ error: 'At least one core value is required' }, 400);
+            }
+            const now = new Date().toISOString();
+            await env.DB.prepare(
+              `INSERT INTO user_settings (key, value_json, updated_at)
+               VALUES ('core_values', ?, ?)
+               ON CONFLICT(key) DO UPDATE SET
+                 value_json = excluded.value_json,
+                 updated_at = excluded.updated_at`
+            )
+              .bind(JSON.stringify(cleaned), now)
+              .run();
+            return jsonResponse({ ok: true, values: cleaned });
+          }
+        }
+
         if (url.pathname === '/api/reality-check' && request.method === 'POST') {
-          const body = (await request.json()) as Partial<EntryPayload>;
+          const body = (await request.json()) as Partial<EntryPayload> & { coreValues?: string[] };
           const analysis = await runRealityCheckWithFallback(
             body,
             env.GEMINI_API_KEY,
@@ -338,6 +394,38 @@ function buildDeterministicFallback(
     toolReason = 'A quiet Body Scan will pull your focus out of looping thoughts and anchor you back into your body.';
   }
 
+  const coreValues = Array.isArray((entryData as { coreValues?: string[] }).coreValues) && (entryData as { coreValues?: string[] }).coreValues!.length
+    ? (entryData as { coreValues?: string[] }).coreValues!
+    : DEFAULT_CORE_VALUES;
+  const matchedValues: string[] = [];
+  if (/(trust|loyal|lie|lied|betray|honest|cheat|flake|secret)/.test(text)) {
+    const v = coreValues.find((c) => /trust|loyal/i.test(c));
+    if (v) matchedValues.push(v);
+  }
+  if (/(family|wife|partner|kid|kids|son|daughter|mom|dad|parent|home)/.test(text)) {
+    const v = coreValues.find((c) => /family/i.test(c));
+    if (v) matchedValues.push(v);
+  }
+  if (/(fair|unfair|equal|justice|double standard|wrong|respect)/.test(text)) {
+    const v = coreValues.find((c) => /justice|fair|equal/i.test(c));
+    if (v) matchedValues.push(v);
+  }
+  if (/(learn|know|understand|truth|curious|study|research|clarity)/.test(text)) {
+    const v = coreValues.find((c) => /knowledge|learn/i.test(c));
+    if (v) matchedValues.push(v);
+  }
+  if (/(appreciat|thank|unseen|taken for granted|ignored|effort|recipro)/.test(text)) {
+    const v = coreValues.find((c) => /appreciat|recipro/i.test(c));
+    if (v) matchedValues.push(v);
+  }
+  const valueAlignment: ValueAlignment = !matchedValues.length
+    ? 'neutral'
+    : (entryData.mood ?? 5) >= 8 && suds < 35
+      ? 'aligned'
+      : highSuds
+        ? 'clashing'
+        : 'threatened';
+
   return {
     distortions: highSuds ? ['Emotional Reasoning', 'Catastrophizing'] : ['Balanced Appraisal'],
     reflection: crisisAlert
@@ -345,13 +433,20 @@ function buildDeterministicFallback(
       : 'What you are feeling right now is a signal, not a verdict—often a sudden mood swing or flash of frustration is just an old protective reflex trying to force certainty when you really just want closeness and stability. Hold yourself accountable to the steadier version of you by separating what actually happened from the story your mind is spinning around it. Take a moment for a somatic reset, drop your shoulders, and pick one simple, grounded thing to do for the next 15 minutes so this moment does not steer the rest of your day.',
     recommendedTool,
     toolReason,
+    relatedValues: matchedValues.slice(0, 2),
+    valueAlignment,
+    valueInsight: matchedValues.length
+      ? valueAlignment === 'aligned'
+        ? `This moment reflects your commitment to ${matchedValues.join(' & ')}.`
+        : `This feels sharp because it touches ${matchedValues.join(' & ')}—pause before reacting so your next move honors that value instead of fighting it.`
+      : '',
     crisisAlert,
     source: 'fallback',
   };
 }
 
 async function runRealityCheckWithFallback(
-  entryData: Partial<EntryPayload>,
+  entryData: Partial<EntryPayload> & { coreValues?: string[] },
   geminiApiKey: string,
   model: string
 ): Promise<RealityCheckResponse> {
@@ -375,9 +470,23 @@ Also decide whether he would benefit from one of the app's built-in somatic tool
 - "bodyscan": Best for mild anxiety, early-stage spiraling/looping thoughts, feeling numb or disconnected, lying awake overthinking at night, or in public/social settings where tensing muscles isn't practical.
 - "pmr_then_bodyscan": Best when overwhelmed by BOTH intense physical charge AND racing thoughts (start with 2 minutes of PMR to bleed off physical charge, then switch to Body Scan).
 - "breathing": Best for a fast 4-7-8 alternate-nostril nervous-system reset when he just needs quick grounding.
-- "none": Use when he is Happy, Great, or Calm (Mood >= 8 and SUDS < 35) and does not need a somatic reset.`;
+- "none": Use when he is Happy, Great, or Calm (Mood >= 8 and SUDS < 35) and does not need a somatic reset.
+Also evaluate the entry against the user's personal Core Values (ACT values compass):
+- "relatedValues": return 0 to 2 exact strings from the user's Core Values list that are most clearly touched by this entry (empty array if none clearly apply).
+- "valueAlignment":
+  - "clashing": when this is a negative/reactive entry and his own thought pattern, urge, or self-sabotaging behavior is pulling him away from that core value.
+  - "threatened": when this is a negative entry and he feels someone else or a situation violated or neglected that core value.
+  - "aligned": when he is actively living or honoring that core value.
+  - "neutral": when no core value clearly applies.
+- "valueInsight": if relatedValues is non-empty, write 1 crisp sentence naming how this moment connects to or clashes with that value and one small value-aligned move; otherwise return "".`;
 
-  const userPrompt = `Affect: ${entryData.moodLabel} (Mood: ${entryData.mood}/10, SUDS: ${entryData.suds}/100)
+  const activeValues =
+    Array.isArray(entryData.coreValues) && entryData.coreValues.length > 0
+      ? entryData.coreValues
+      : DEFAULT_CORE_VALUES;
+
+  const userPrompt = `Core Values: ${activeValues.join(', ')}
+Affect: ${entryData.moodLabel} (Mood: ${entryData.mood}/10, SUDS: ${entryData.suds}/100)
 Triggers: ${
     entryData.triggers && entryData.triggers.length > 0
       ? entryData.triggers.join(', ')
@@ -405,8 +514,22 @@ Respond with a single, grounded, accountable paragraph in "reflection" and the 1
             enum: ['pmr', 'bodyscan', 'breathing', 'pmr_then_bodyscan', 'none'],
           },
           toolReason: { type: 'STRING' },
+          relatedValues: { type: 'ARRAY', items: { type: 'STRING' } },
+          valueAlignment: {
+            type: 'STRING',
+            enum: ['aligned', 'clashing', 'threatened', 'neutral'],
+          },
+          valueInsight: { type: 'STRING' },
         },
-        required: ['distortions', 'reflection', 'recommendedTool', 'toolReason'],
+        required: [
+          'distortions',
+          'reflection',
+          'recommendedTool',
+          'toolReason',
+          'relatedValues',
+          'valueAlignment',
+          'valueInsight',
+        ],
       },
     },
   };
