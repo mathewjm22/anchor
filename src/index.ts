@@ -1,12 +1,24 @@
 export interface Env {
   DB: D1Database;
   ASSETS: Fetcher;
+  AI?: Ai;
   GEMINI_API_KEY: string;
   ANCHOR_ACCESS_TOKEN: string;
   GEMINI_MODEL?: string;
   SPEECHIFY_API_KEY?: string;
   SPEECHIFY_VOICE_ID?: string;
 }
+
+const GEMINI_FALLBACK_MODELS = [
+  'gemini-3.5-flash-lite',
+  'gemini-3.1-flash-lite',
+  'gemini-2.5-flash-lite',
+];
+
+const WORKERS_AI_FALLBACK_MODELS = [
+  '@cf/google/gemma-4-26b-a4b-it',
+  '@cf/meta/llama-3.3-70b-instruct-fp8-fast',
+];
 
 const TTS_MONTHLY_CHAR_CAP = 490000;
 
@@ -38,6 +50,14 @@ const DEFAULT_CORE_VALUES = [
   'Appreciation & Reciprocity',
 ];
 
+type StuckPointTheme =
+  | 'none'
+  | 'self_blame'
+  | 'esteem_shame'
+  | 'safety'
+  | 'trust_intimacy'
+  | 'power_control';
+
 interface RealityCheckResponse {
   distortions: string[];
   reflection: string;
@@ -46,11 +66,14 @@ interface RealityCheckResponse {
   relatedValues?: string[];
   valueAlignment?: ValueAlignment;
   valueInsight?: string;
+  stuckPointTheme?: StuckPointTheme;
+  stuckPointNote?: string;
   ifsRelevant?: boolean;
   ifsQuestion1?: string;
   ifsQuestion2?: string;
   crisisAlert?: boolean;
-  source: 'gemini' | 'fallback';
+  source: 'gemini' | 'workers-ai' | 'safety';
+  modelUsed?: string;
 }
 
 const CRISIS_REGEX =
@@ -377,8 +400,15 @@ export default {
           const analysis = await runRealityCheckWithFallback(
             body,
             env.GEMINI_API_KEY,
-            env.GEMINI_MODEL || 'gemini-3.5-flash-lite'
+            env.GEMINI_MODEL || 'gemini-3.5-flash-lite',
+            env.AI
           );
+          if (!analysis) {
+            return jsonResponse(
+              { error: 'All live AI models are temporarily unavailable. Please try again in a moment.' },
+              503
+            );
+          }
           return jsonResponse(analysis);
         }
 
@@ -503,121 +533,97 @@ function mapRowToEntry(row: Record<string, unknown>): EntryPayload {
   };
 }
 
-function buildDeterministicFallback(
-  entryData: Partial<EntryPayload>,
-  crisisAlert: boolean
-): RealityCheckResponse {
-  const suds = entryData.suds ?? 50;
-  const highSuds = suds >= 65;
-  const text = (entryData.text || '').toLowerCase();
-  const hasAngerOrPanic = /(angry|furious|rage|jaw|clench|panic|chest tight|yell|slam|pacing|fists)/.test(text);
-  const hasMentalLoop = /(sleep|awake|overthink|spiral|loop|numb|disconnect|bed|tomorrow|worry)/.test(text);
-
-  let recommendedTool: RecommendedTool = 'none';
-  let toolReason = '';
-  if (highSuds && hasMentalLoop) {
-    recommendedTool = 'pmr_then_bodyscan';
-    toolReason = 'Start with 2 minutes of PMR to bleed off the physical charge, then transition into a Body Scan to quiet the racing thoughts.';
-  } else if (highSuds || hasAngerOrPanic) {
-    recommendedTool = 'pmr';
-    toolReason = 'Your body is carrying high physical tension right now—PMR will actively burn off the adrenaline spike.';
-  } else if (suds >= 40 || hasMentalLoop) {
-    recommendedTool = 'bodyscan';
-    toolReason = 'A quiet Body Scan will pull your focus out of looping thoughts and anchor you back into your body.';
+function extractJsonObject(raw: string): Record<string, unknown> | null {
+  const trimmed = raw.trim();
+  const fenced = trimmed.match(/```(?:json)?\s*([\s\S]*?)```/i);
+  const candidate = fenced ? fenced[1].trim() : trimmed;
+  try {
+    return JSON.parse(candidate) as Record<string, unknown>;
+  } catch {
+    const firstBrace = candidate.indexOf('{');
+    const lastBrace = candidate.lastIndexOf('}');
+    if (firstBrace !== -1 && lastBrace > firstBrace) {
+      try {
+        return JSON.parse(candidate.slice(firstBrace, lastBrace + 1)) as Record<string, unknown>;
+      } catch {
+        return null;
+      }
+    }
+    return null;
   }
-
-  const coreValues = Array.isArray((entryData as { coreValues?: string[] }).coreValues) && (entryData as { coreValues?: string[] }).coreValues!.length
-    ? (entryData as { coreValues?: string[] }).coreValues!
-    : DEFAULT_CORE_VALUES;
-  const matchedValues: string[] = [];
-  if (/(trust|loyal|lie|lied|betray|honest|cheat|flake|secret)/.test(text)) {
-    const v = coreValues.find((c) => /trust|loyal/i.test(c));
-    if (v) matchedValues.push(v);
-  }
-  if (/(family|wife|partner|kid|kids|son|daughter|mom|dad|parent|home)/.test(text)) {
-    const v = coreValues.find((c) => /family/i.test(c));
-    if (v) matchedValues.push(v);
-  }
-  if (/(fair|unfair|equal|justice|double standard|wrong|respect)/.test(text)) {
-    const v = coreValues.find((c) => /justice|fair|equal/i.test(c));
-    if (v) matchedValues.push(v);
-  }
-  if (/(learn|know|understand|truth|curious|study|research|clarity)/.test(text)) {
-    const v = coreValues.find((c) => /knowledge|learn/i.test(c));
-    if (v) matchedValues.push(v);
-  }
-  if (/(appreciat|thank|unseen|taken for granted|ignored|effort|recipro)/.test(text)) {
-    const v = coreValues.find((c) => /appreciat|recipro/i.test(c));
-    if (v) matchedValues.push(v);
-  }
-  const valueAlignment: ValueAlignment = !matchedValues.length
-    ? 'neutral'
-    : (entryData.mood ?? 5) >= 8 && suds < 35
-      ? 'aligned'
-      : highSuds
-        ? 'clashing'
-        : 'threatened';
-
-  return {
-    distortions: highSuds ? ['Emotional Reasoning', 'Catastrophizing'] : ['Balanced Appraisal'],
-    reflection: crisisAlert
-      ? 'If you are in immediate danger or having thoughts of self-harm, please call or text 988 (US) or reach out to local emergency services right now—you do not have to carry this alone.'
-      : 'What you are feeling right now is a signal, not a verdict—often a sudden mood swing or flash of frustration is just an old protective reflex trying to force certainty when you really just want closeness and stability. Hold yourself accountable to the steadier version of you by separating what actually happened from the story your mind is spinning around it. Take a moment for a somatic reset, drop your shoulders, and pick one simple, grounded thing to do for the next 15 minutes so this moment does not steer the rest of your day.',
-    recommendedTool,
-    toolReason,
-    relatedValues: matchedValues.slice(0, 2),
-    valueAlignment,
-    valueInsight: matchedValues.length
-      ? valueAlignment === 'aligned'
-        ? `This moment reflects your commitment to ${matchedValues.join(' & ')}.`
-        : `This feels sharp because it touches ${matchedValues.join(' & ')}—pause before reacting so your next move honors that value instead of fighting it.`
-      : '',
-    ifsRelevant: false,
-    ifsQuestion1: '',
-    ifsQuestion2: '',
-    crisisAlert,
-    source: 'fallback',
-  };
 }
 
 async function runRealityCheckWithFallback(
   entryData: Partial<EntryPayload> & { coreValues?: string[] },
   geminiApiKey: string,
-  model: string
-): Promise<RealityCheckResponse> {
+  primaryModel: string,
+  aiBinding?: Ai
+): Promise<RealityCheckResponse | null> {
   const crisisAlert = CRISIS_REGEX.test(entryData.text || '');
-  if (!geminiApiKey) {
-    return buildDeterministicFallback(entryData, crisisAlert);
-  }
 
-  const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`;
+  const systemInstruction = `You are Anchor, a grounded, perceptive, evidence-based CBT/ACT/DBT/CPT reflection companion who learns from what the user actually writes in the moment.
+CRITICAL RULE: Read the user's selected mood face (Mood score / label), SUDS level, and actual journal text FIRST before choosing your tone. NEVER assume the user is upset, spiraling, or having a mood swing if they are simply making a calm observation, reflecting on a pattern, or logging a neutral/positive moment.
 
-  const systemInstruction = `You are Anchor, the user's loyal personal motivational coach and hype man, grounded in the self-mastery philosophy of "The Mountain Is You" by Brianna Wiest.
-Write ONE cohesive, punchy, human paragraph (4–6 sentences). No numbered lists, no section headers, no robotic therapy-speak.
-Speak like a straight-shooting coach who genuinely has his back:
-- If he logged Happy or Great (Mood >= 9): HYPE HIM UP! Celebrate the win genuinely, tell him to lock this feeling in and own it without waiting for the other shoe to drop, and remind him that this is proof his daily reps are paying off.
-- If this is a morning check-in or he is feeling steady/calm: Fire him up for the day ahead, recognize the consistency he is building, and give him one clear, grounded intention to lead his morning.
-- If he is triggered, spiraling, angry, or overthinking: Step into his corner with strength and honesty—(1) call out why his brain is firing off right now (unmet need for closeness, frustration, or an old protective reflex), (2) hold him accountable like a great coach by separating the actual facts from the story his mind is spinning, and (3) give him one concrete play to cool down and win the next 15 minutes.
-If the entry mentions self-harm or immediate danger, clearly and warmly direct him to call or text 988 or emergency services right now.
-Also identify 1 to 3 Beck/Burns distortions for the background chart (from: Catastrophizing, Mind Reading, Emotional Reasoning, All-or-Nothing Thinking, Discounting the Positive, Should Statements, Personalization, Fortune Telling, Overgeneralization, Labeling, or Balanced Appraisal).
-Also decide whether he would benefit from one of the app's built-in somatic tools right now, and return it in "recommendedTool" with a crisp 1-sentence explanation in "toolReason":
-- "pmr": Best for high-energy anger, clenched jaw, tight fists, acute panic, intense physical tension, urge to yell/pace, or before a high-stress event.
-- "bodyscan": Best for mild anxiety, early-stage spiraling/looping thoughts, feeling numb or disconnected, lying awake overthinking at night, or in public/social settings where tensing muscles isn't practical.
-- "pmr_then_bodyscan": Best when overwhelmed by BOTH intense physical charge AND racing thoughts (start with 2 minutes of PMR to bleed off physical charge, then switch to Body Scan).
-- "breathing": Best for a fast 4-7-8 alternate-nostril nervous-system reset when he just needs quick grounding.
-- "none": Use when he is Happy, Great, or Calm (Mood >= 8 and SUDS < 35) and does not need a somatic reset.
-Also evaluate the entry against the user's personal Core Values (ACT values compass):
-- "relatedValues": return 0 to 2 exact strings from the user's Core Values list that are most clearly touched by this entry (empty array if none clearly apply).
-- "valueAlignment":
-  - "clashing": when this is a negative/reactive entry and his own thought pattern, urge, or self-sabotaging behavior is pulling him away from that core value.
-  - "threatened": when this is a negative entry and he feels someone else or a situation violated or neglected that core value.
-  - "aligned": when he is actively living or honoring that core value.
-  - "neutral": when no core value clearly applies.
-- "valueInsight": if relatedValues is non-empty, write 1 crisp sentence naming how this moment connects to or clashes with that value and one small value-aligned move; otherwise return "".
-Also decide whether a brief Internal Family Systems (IFS) protective-parts check-in is genuinely relevant to this specific entry:
-- "ifsRelevant": set to true ONLY if the entry clearly involves a strong protective reaction (e.g., anger, defensiveness, shutting down, panic, hypervigilance, or a relational wound). Set to false for calm, happy, positive, or ordinary entries.
-- "ifsQuestion1": if ifsRelevant is true, write ONE natural, conversational, grammatically smooth question tailored directly to what he just typed, asking what the protective reaction is trying to keep him safe from. Otherwise return "".
-- "ifsQuestion2": if ifsRelevant is true, write ONE natural, conversational follow-up question tailored to what he typed, gently asking if there is a softer or younger feeling underneath (like feeling unheard, overlooked, or alone). Otherwise return "".`;
+Match your tone to what is actually happening in the entry:
+1. NEUTRAL / OBSERVATIONAL / META-REFLECTION (e.g., calmly noticing black-and-white thinking, analyzing a habit, or making a matter-of-fact observation without high distress):
+   - Meet him as an intelligent, curious partner. Acknowledge the clarity of the observation, explore how the pattern works (without lecturing or telling him to "cool down"), and offer one thoughtful Socratic or CBT angle to deepen the insight.
+2. POSITIVE / STEADY / WINS (Mood >= 8 and low SUDS):
+   - Reinforce the win or steadiness genuinely without being cheesy or assuming something bad is coming. Note what helped or what value it reflects.
+3. TRIGGERED / DISTRESSED / SPIRALING / SELF-CRITICAL:
+   - Slow the thought down before trying to "fix" it. Be direct, warm, and grounded—never robotic or patronizing.
+   - Use evidence-based CBT/DBT therapist moves ONLY when they fit the entry:
+     • Spot the hooks (absolute words, labels, "either/or" traps)
+     • Map triggers & function (what happened right before, what emotion sits underneath, what the thought might be trying to protect)
+     • Trace the core belief ("If that's true, what does it mean about me?")
+     • Test reality with evidence (facts for/against, exceptions filtered out)
+     • Continuum / 0–100 scaling ("Where does this actually land on a 0–100 scale?")
+     • Swapping "but" for "and" (dialectical framing)
+     • The friend test ("If a close friend did this, how would you read it?")
+     • Defusion / naming the story ("Notice the 'all-or-nothing' headline your mind is serving up")
+     • Collaborative Socratic curiosity or a small "good enough" behavioral experiment.
+
+Write ONE cohesive, natural, human paragraph (4–6 sentences) in "reflection". No numbered lists, no section headers, no robotic therapy clichés.
+If the entry mentions self-harm or immediate danger, clearly and warmly direct him to call or text 988 (US) or local emergency services right now.
+
+COGNITIVE DISTORTIONS ("distortions"):
+Identify 1 to 3 relevant tags from Beck/Burns' cognitive model ONLY when actually present in the text (or being explicitly observed by the user):
+- "All-or-Nothing Thinking" (Dichotomous / Black-and-White / Polarized Thinking)
+- "Overgeneralization" (sweeping rules from a single event: "always", "never")
+- "Mental Filtering" (locking onto one negative detail and ignoring the rest)
+- "Discounting the Positive" (brushing off wins as flukes or saying they don't count)
+- "Mind Reading" (assuming what others think without evidence)
+- "Fortune Telling" (predicting a bad outcome as certain)
+- "Catastrophizing" (magnification & minimization: blowing mistakes up, shrinking strengths)
+- "Emotional Reasoning" (treating a feeling as hard proof: "I feel X, so I am X")
+- "Should Statements" (rigid "should" / "must" rules for self or others)
+- "Labeling" (slapping a fixed, global tag on self or others instead of describing behavior)
+- "Personalization & Blame" (taking responsibility for things outside control, or dumping all fault outward)
+If no active distortion is driving distress, use "Balanced Appraisal" or "Self-Observation".
+
+CPT TRAUMA STUCK POINTS ("stuckPointTheme" and "stuckPointNote"):
+ONLY when the entry genuinely reflects a deeper trauma-related stuck point, identify the single closest theme; otherwise set "stuckPointTheme" to "none" and "stuckPointNote" to "":
+- "self_blame": Assimilated self-blame beliefs ("I'm to blame," "I should have known," "It wasn't that bad so I shouldn't be affected")
+- "esteem_shame": Core shame/worthlessness ("I'm damaged forever," "I'm unlovable," "I'm worthless")
+- "safety": Global danger beliefs ("The world is completely unsafe," "If I let my guard down something bad will happen," "Must stay on high alert")
+- "trust_intimacy": Relational threat beliefs ("If I let people get close I'll get hurt," "People always let me down," "No one can understand")
+- "power_control": Rigid control/helplessness ("I must control everything," "I have no control over my future")
+If a stuck point is genuinely present, write 1 concise, compassionate Socratic sentence in "stuckPointNote" using A-B-C framing or developmental context (e.g., recognizing a child's limited power at the time); otherwise return "".
+
+SOMATIC TOOL ("recommendedTool" and "toolReason"):
+- "pmr": High-energy anger, clenched jaw, tight fists, acute panic, intense physical tension.
+- "bodyscan": Mild anxiety, looping thoughts, numbness/disconnection, lying awake overthinking.
+- "pmr_then_bodyscan": Both intense physical charge AND racing thoughts.
+- "breathing": Quick 4-7-8 nervous-system reset when mildly activated.
+- "none": Neutral/observational entries, calm entries, or Happy/Great entries (do NOT recommend somatic tools when he is simply making a calm observation).
+
+ACT CORE VALUES ("relatedValues", "valueAlignment", "valueInsight"):
+- "relatedValues": 0 to 2 exact strings from the user's Core Values list that clearly apply (empty array if none).
+- "valueAlignment": "aligned", "clashing", "threatened", or "neutral".
+- "valueInsight": 1 crisp sentence if relatedValues is non-empty; otherwise "".
+
+IFS PROTECTIVE PARTS ("ifsRelevant", "ifsQuestion1", "ifsQuestion2"):
+- "ifsRelevant": true ONLY if the entry clearly involves a strong protective reaction (anger, defensiveness, shutting down, panic, hypervigilance, or a relational wound). Set to false for calm, observational, positive, or ordinary entries.
+- "ifsQuestion1" / "ifsQuestion2": If ifsRelevant is true, write two natural, tailored questions (what the protective reaction is trying to protect him from, and what softer/younger feeling sits underneath). Otherwise return "".`;
 
   const activeValues =
     Array.isArray(entryData.coreValues) && entryData.coreValues.length > 0
@@ -625,7 +631,7 @@ Also decide whether a brief Internal Family Systems (IFS) protective-parts check
       : DEFAULT_CORE_VALUES;
 
   const userPrompt = `Core Values: ${activeValues.join(', ')}
-Affect: ${entryData.moodLabel} (Mood: ${entryData.mood}/10, SUDS: ${entryData.suds}/100)
+Selected Mood Face: ${entryData.moodLabel || 'Unspecified'} (Mood: ${entryData.mood ?? 'N/A'}/10, SUDS: ${entryData.suds ?? 'N/A'}/100)
 Triggers: ${
     entryData.triggers && entryData.triggers.length > 0
       ? entryData.triggers.join(', ')
@@ -636,75 +642,172 @@ User Entry:
 ${entryData.text || ''}
 """
 
-Respond with a single, grounded, accountable paragraph in "reflection" and the 1–3 background tags in "distortions".`;
+Return ONLY valid JSON matching the required schema.`;
 
-  const payload = {
-    contents: [{ parts: [{ text: userPrompt }] }],
-    systemInstruction: { parts: [{ text: systemInstruction }] },
-    generationConfig: {
-      responseMimeType: 'application/json',
-      responseSchema: {
-        type: 'OBJECT',
-        properties: {
-          distortions: { type: 'ARRAY', items: { type: 'STRING' } },
-          reflection: { type: 'STRING' },
-          recommendedTool: {
-            type: 'STRING',
-            enum: ['pmr', 'bodyscan', 'breathing', 'pmr_then_bodyscan', 'none'],
-          },
-          toolReason: { type: 'STRING' },
-          relatedValues: { type: 'ARRAY', items: { type: 'STRING' } },
-          valueAlignment: {
-            type: 'STRING',
-            enum: ['aligned', 'clashing', 'threatened', 'neutral'],
-          },
-          valueInsight: { type: 'STRING' },
-          ifsRelevant: { type: 'BOOLEAN' },
-          ifsQuestion1: { type: 'STRING' },
-          ifsQuestion2: { type: 'STRING' },
-        },
-        required: [
-          'distortions',
-          'reflection',
-          'recommendedTool',
-          'toolReason',
-          'relatedValues',
-          'valueAlignment',
-          'valueInsight',
-          'ifsRelevant',
-          'ifsQuestion1',
-          'ifsQuestion2',
-        ],
+  const responseSchema = {
+    type: 'OBJECT',
+    properties: {
+      distortions: { type: 'ARRAY', items: { type: 'STRING' } },
+      reflection: { type: 'STRING' },
+      recommendedTool: {
+        type: 'STRING',
+        enum: ['pmr', 'bodyscan', 'breathing', 'pmr_then_bodyscan', 'none'],
       },
+      toolReason: { type: 'STRING' },
+      relatedValues: { type: 'ARRAY', items: { type: 'STRING' } },
+      valueAlignment: {
+        type: 'STRING',
+        enum: ['aligned', 'clashing', 'threatened', 'neutral'],
+      },
+      valueInsight: { type: 'STRING' },
+      stuckPointTheme: {
+        type: 'STRING',
+        enum: ['none', 'self_blame', 'esteem_shame', 'safety', 'trust_intimacy', 'power_control'],
+      },
+      stuckPointNote: { type: 'STRING' },
+      ifsRelevant: { type: 'BOOLEAN' },
+      ifsQuestion1: { type: 'STRING' },
+      ifsQuestion2: { type: 'STRING' },
     },
+    required: [
+      'distortions',
+      'reflection',
+      'recommendedTool',
+      'toolReason',
+      'relatedValues',
+      'valueAlignment',
+      'valueInsight',
+      'stuckPointTheme',
+      'stuckPointNote',
+      'ifsRelevant',
+      'ifsQuestion1',
+      'ifsQuestion2',
+    ],
   };
 
-  try {
-    const res = await fetch(endpoint, {
-      method: 'POST',
-      headers: {
-        'Content-Type': 'application/json',
-        'x-goog-api-key': geminiApiKey,
+  // 1. Try Gemini primary model + Gemini free-tier fallback models
+  if (geminiApiKey) {
+    const geminiModels = Array.from(new Set([primaryModel, ...GEMINI_FALLBACK_MODELS].filter(Boolean)));
+    const payload = {
+      contents: [{ parts: [{ text: userPrompt }] }],
+      systemInstruction: { parts: [{ text: systemInstruction }] },
+      generationConfig: {
+        responseMimeType: 'application/json',
+        responseSchema,
       },
-      body: JSON.stringify(payload),
-      signal: AbortSignal.timeout(15000),
-    });
-
-    if (!res.ok) return buildDeterministicFallback(entryData, crisisAlert);
-
-    const data = (await res.json()) as any;
-    const rawJson = data?.candidates?.[0]?.content?.parts?.[0]?.text;
-    if (!rawJson) return buildDeterministicFallback(entryData, crisisAlert);
-
-    const parsed = JSON.parse(rawJson);
-    return {
-      ...parsed,
-      crisisAlert,
-      source: 'gemini',
     };
-  } catch {
-    return buildDeterministicFallback(entryData, crisisAlert);
+
+    for (const modelName of geminiModels) {
+      try {
+        const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/${modelName}:generateContent`;
+        const res = await fetch(endpoint, {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            'x-goog-api-key': geminiApiKey,
+          },
+          body: JSON.stringify(payload),
+          signal: AbortSignal.timeout(15000),
+        });
+
+        if (!res.ok) continue;
+
+        const data = (await res.json()) as any;
+        const rawJson = data?.candidates?.[0]?.content?.parts?.[0]?.text;
+        if (!rawJson) continue;
+
+        const parsed = extractJsonObject(rawJson);
+        if (parsed && typeof parsed.reflection === 'string' && parsed.reflection.trim()) {
+          return {
+            ...(parsed as unknown as RealityCheckResponse),
+            crisisAlert,
+            source: 'gemini',
+            modelUsed: modelName,
+          };
+        }
+      } catch {
+        // Try next Gemini model
+      }
+    }
   }
+
+  // 2. Fallback to Cloudflare Workers AI free-tier models
+  if (aiBinding) {
+    const workersJsonInstruction = `${systemInstruction}
+
+Return ONLY a raw JSON object (no markdown fences, no commentary) with these exact keys:
+{
+  "distortions": ["string"],
+  "reflection": "string",
+  "recommendedTool": "pmr" | "bodyscan" | "breathing" | "pmr_then_bodyscan" | "none",
+  "toolReason": "string",
+  "relatedValues": ["string"],
+  "valueAlignment": "aligned" | "clashing" | "threatened" | "neutral",
+  "valueInsight": "string",
+  "stuckPointTheme": "none" | "self_blame" | "esteem_shame" | "safety" | "trust_intimacy" | "power_control",
+  "stuckPointNote": "string",
+  "ifsRelevant": false,
+  "ifsQuestion1": "string",
+  "ifsQuestion2": "string"
+}`;
+
+    for (const cfModel of WORKERS_AI_FALLBACK_MODELS) {
+      try {
+        const aiRes = (await aiBinding.run(cfModel as any, {
+          messages: [
+            { role: 'system', content: workersJsonInstruction },
+            { role: 'user', content: userPrompt },
+          ],
+          max_tokens: 900,
+          temperature: 0.4,
+        })) as any;
+
+        const rawText =
+          typeof aiRes?.response === 'string'
+            ? aiRes.response
+            : typeof aiRes?.choices?.[0]?.message?.content === 'string'
+              ? aiRes.choices[0].message.content
+              : '';
+
+        if (!rawText) continue;
+
+        const parsed = extractJsonObject(rawText);
+        if (parsed && typeof parsed.reflection === 'string' && parsed.reflection.trim()) {
+          return {
+            ...(parsed as unknown as RealityCheckResponse),
+            crisisAlert,
+            source: 'workers-ai',
+            modelUsed: cfModel,
+          };
+        }
+      } catch {
+        // Try next Workers AI model
+      }
+    }
+  }
+
+  // 3. Safety-only guardrail if crisis language was detected while all AI providers are down
+  if (crisisAlert) {
+    return {
+      distortions: [],
+      reflection:
+        'If you are in immediate danger or having thoughts of self-harm, please call or text 988 (US) or reach out to local emergency services right now—you do not have to carry this alone.',
+      recommendedTool: 'none',
+      toolReason: '',
+      relatedValues: [],
+      valueAlignment: 'neutral',
+      valueInsight: '',
+      stuckPointTheme: 'none',
+      stuckPointNote: '',
+      ifsRelevant: false,
+      ifsQuestion1: '',
+      ifsQuestion2: '',
+      crisisAlert: true,
+      source: 'safety',
+    };
+  }
+
+  return null;
 }
 
 async function runStreakNoteWithFallback(
