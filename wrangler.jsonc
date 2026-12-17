@@ -6,6 +6,9 @@
   "vars": {
     "GEMINI_MODEL": "gemini-3.5-flash-lite"
   },
+  "ai": {
+    "binding": "AI"
+  },
   "assets": {
     "directory": "./public",
     "binding": "ASSETS",
