@@ -224,6 +224,59 @@
       .anchor-launchpad > button p:first-child { font-size: 0.82rem; overflow-wrap: anywhere; }
       .anchor-launchpad > button p + p, .anchor-launchpad #btn-quick-breathe > span { display: none; }
     }
+  
+    /* ---- Cosmic Full-Screen Success Celebration ---- */
+    #success-celebration-overlay {
+      background:
+        radial-gradient(circle at 20% 25%, rgba(99, 102, 241, 0.28) 0%, transparent 45%),
+        radial-gradient(circle at 80% 75%, rgba(16, 185, 129, 0.22) 0%, transparent 45%),
+        radial-gradient(circle at 50% 45%, rgba(30, 41, 92, 0.92) 0%, rgba(9, 13, 31, 0.98) 65%, #050814 100%);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+    }
+    @keyframes cosmicPopIn {
+      0% { opacity: 0; transform: scale(0.45); }
+      65% { opacity: 1; transform: scale(1.08); }
+      100% { opacity: 1; transform: scale(1); }
+    }
+    @keyframes cosmicCheckDraw {
+      0% { stroke-dashoffset: 90; }
+      100% { stroke-dashoffset: 0; }
+    }
+    @keyframes cosmicRingPulse {
+      0% { opacity: 0.75; transform: scale(0.85); }
+      100% { opacity: 0; transform: scale(1.85); }
+    }
+    @keyframes cosmicFadeUp {
+      0% { opacity: 0; transform: translateY(14px); }
+      100% { opacity: 1; transform: translateY(0); }
+    }
+    @keyframes cosmicTwinkle {
+      0%, 100% { opacity: 0.25; transform: scale(0.8); }
+      50% { opacity: 1; transform: scale(1.25); }
+    }
+    .cosmic-badge-pop {
+      animation: cosmicPopIn 0.55s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+    .cosmic-check-path {
+      stroke-dasharray: 90;
+      stroke-dashoffset: 90;
+      animation: cosmicCheckDraw 0.5s cubic-bezier(0.65, 0, 0.35, 1) 0.28s forwards;
+    }
+    .cosmic-ring-1 {
+      animation: cosmicRingPulse 1.6s cubic-bezier(0.2, 0.7, 0.3, 1) 0.15s infinite;
+    }
+    .cosmic-ring-2 {
+      animation: cosmicRingPulse 1.6s cubic-bezier(0.2, 0.7, 0.3, 1) 0.65s infinite;
+    }
+    .cosmic-fade-1 { opacity: 0; animation: cosmicFadeUp 0.45s ease-out 0.32s forwards; }
+    .cosmic-fade-2 { opacity: 0; animation: cosmicFadeUp 0.45s ease-out 0.44s forwards; }
+    .cosmic-fade-3 { opacity: 0; animation: cosmicFadeUp 0.45s ease-out 0.56s forwards; }
+    .cosmic-fade-4 { opacity: 0; animation: cosmicFadeUp 0.45s ease-out 0.68s forwards; }
+    .cosmic-star-twinkle {
+      animation: cosmicTwinkle 2.4s ease-in-out infinite;
+    }
+
   </style>
 </head>
 <body class="min-h-[100dvh] overflow-x-hidden bg-[#F5F1E8] text-[#1C332B] antialiased">
@@ -1156,6 +1209,77 @@
     </div>
   </div>
 
+  <!-- ================= COSMIC FULL-SCREEN SUCCESS CELEBRATION ================= -->
+  <div
+    id="success-celebration-overlay"
+    class="fixed inset-0 z-[90] hidden flex-col items-center justify-center overflow-hidden p-6 text-center text-white"
+    role="dialog"
+    aria-modal="true"
+    aria-labelledby="celebration-title"
+  >
+    <canvas id="celebration-canvas" class="pointer-events-none absolute inset-0 h-full w-full"></canvas>
+
+    <!-- Decorative twinkling stars -->
+    <div class="pointer-events-none absolute inset-0 overflow-hidden" aria-hidden="true">
+      <span class="cosmic-star-twinkle absolute left-[14%] top-[18%] text-lg text-amber-200" style="animation-delay:0.1s">✦</span>
+      <span class="cosmic-star-twinkle absolute right-[18%] top-[22%] text-sm text-cyan-200" style="animation-delay:0.7s">✦</span>
+      <span class="cosmic-star-twinkle absolute left-[22%] bottom-[24%] text-base text-violet-200" style="animation-delay:1.2s">✦</span>
+      <span class="cosmic-star-twinkle absolute right-[15%] bottom-[20%] text-xl text-emerald-200" style="animation-delay:0.4s">✦</span>
+    </div>
+
+    <div class="relative z-10 flex w-full max-w-sm flex-col items-center">
+      <!-- Animated Glowing Checkmark Badge -->
+      <div class="relative mb-6 flex h-28 w-28 items-center justify-center">
+        <span class="cosmic-ring-1 absolute inset-0 rounded-full border-2 border-emerald-400/50"></span>
+        <span class="cosmic-ring-2 absolute inset-0 rounded-full border-2 border-indigo-400/40"></span>
+        <div
+          id="celebration-badge"
+          class="cosmic-badge-pop relative flex h-24 w-24 items-center justify-center rounded-full bg-gradient-to-br from-emerald-400 via-teal-500 to-indigo-600 shadow-[0_0_45px_rgba(52,211,153,0.55)] ring-4 ring-white/20"
+        >
+          <svg class="h-12 w-12 text-white drop-shadow" viewBox="0 0 52 52" fill="none" aria-hidden="true">
+            <path
+              id="celebration-check-path"
+              class="cosmic-check-path"
+              d="M14 27.5 L22.5 36 L38.5 18"
+              stroke="currentColor"
+              stroke-width="5"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            />
+          </svg>
+        </div>
+      </div>
+
+      <h2 id="celebration-title" class="cosmic-fade-1 font-serif text-3xl font-semibold tracking-tight text-white">
+        Great job!
+      </h2>
+      <p id="celebration-subtitle" class="cosmic-fade-2 mt-2 max-w-xs text-sm leading-relaxed text-indigo-100/90">
+        Your check-in has been recorded.
+      </p>
+
+      <!-- Verification Status Pills -->
+      <div class="cosmic-fade-3 mt-5 flex flex-wrap items-center justify-center gap-2">
+        <span class="inline-flex items-center gap-1.5 rounded-full border border-emerald-400/35 bg-emerald-500/15 px-3 py-1 text-xs font-medium text-emerald-200">
+          <span>✓</span> Recorded to Timeline
+        </span>
+        <span
+          id="celebration-sync-pill"
+          class="inline-flex items-center gap-1.5 rounded-full border border-cyan-400/35 bg-cyan-500/15 px-3 py-1 text-xs font-medium text-cyan-200"
+        >
+          <span>✦</span> Synced to Cloudflare D1
+        </span>
+      </div>
+
+      <button
+        id="celebration-done-btn"
+        type="button"
+        class="cosmic-fade-4 mt-8 min-h-[48px] w-full max-w-[240px] rounded-2xl bg-white px-6 py-3 text-sm font-semibold text-[#0B1126] shadow-[0_10px_30px_rgba(255,255,255,0.2)] transition hover:bg-indigo-50 active:scale-[0.98]"
+      >
+        Back to Anchor →
+      </button>
+    </div>
+  </div>
+
   <script>
     (() => {
       const STORAGE_KEY = 'anchor_entries_v1';
@@ -1416,6 +1540,185 @@
       document.getElementById('btn-settings-modal').addEventListener('click', openSettingsModal);
       document.getElementById('settings-close-btn').addEventListener('click', closeSettingsModal);
       settingsModal.addEventListener('click', (e) => { if (e.target === settingsModal) closeSettingsModal(); });
+
+      // ---- Cosmic Full-Screen Success Celebration ----
+      let lastEntryCloudSynced = false;
+      let celebrationRaf = null;
+      let celebrationOnClose = null;
+
+      function closeSuccessCelebration() {
+        const overlay = document.getElementById('success-celebration-overlay');
+        if (!overlay || overlay.classList.contains('hidden')) return;
+        overlay.classList.add('hidden');
+        overlay.classList.remove('flex');
+        if (celebrationRaf) {
+          cancelAnimationFrame(celebrationRaf);
+          celebrationRaf = null;
+        }
+        const cb = celebrationOnClose;
+        celebrationOnClose = null;
+        if (typeof cb === 'function') cb();
+      }
+
+      function launchCosmicConfetti(canvas) {
+        if (!canvas) return;
+        const ctx = canvas.getContext('2d');
+        if (!ctx) return;
+        const dpr = Math.min(window.devicePixelRatio || 1, 2);
+        const w = window.innerWidth;
+        const h = window.innerHeight;
+        canvas.width = Math.floor(w * dpr);
+        canvas.height = Math.floor(h * dpr);
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+        const colors = ['#34D399', '#60A5FA', '#A78BFA', '#FBBF24', '#F472B6', '#FFFFFF', '#22D3EE'];
+        const stars = Array.from({ length: 70 }, () => ({
+          x: Math.random() * w,
+          y: Math.random() * h,
+          r: Math.random() * 1.8 + 0.5,
+          phase: Math.random() * Math.PI * 2,
+          speed: 0.02 + Math.random() * 0.04,
+        }));
+
+        const cx = w / 2;
+        const cy = h * 0.42;
+        const particles = Array.from({ length: 95 }, () => {
+          const angle = Math.random() * Math.PI * 2;
+          const speed = 3.5 + Math.random() * 9.5;
+          return {
+            x: cx,
+            y: cy,
+            vx: Math.cos(angle) * speed,
+            vy: Math.sin(angle) * speed - 3.2,
+            size: 4 + Math.random() * 6,
+            color: colors[Math.floor(Math.random() * colors.length)],
+            shape: Math.random() < 0.35 ? 'star' : Math.random() < 0.7 ? 'rect' : 'circle',
+            rot: Math.random() * Math.PI * 2,
+            vrot: (Math.random() - 0.5) * 0.22,
+            alpha: 1,
+            drag: 0.982,
+            gravity: 0.16,
+          };
+        });
+
+        const drawStar = (x, y, r, rot, color, alpha) => {
+          ctx.save();
+          ctx.translate(x, y);
+          ctx.rotate(rot);
+          ctx.globalAlpha = alpha;
+          ctx.fillStyle = color;
+          ctx.beginPath();
+          for (let i = 0; i < 5; i++) {
+            const a = (i * 2 * Math.PI) / 5 - Math.PI / 2;
+            const b = a + Math.PI / 5;
+            ctx.lineTo(Math.cos(a) * r, Math.sin(a) * r);
+            ctx.lineTo(Math.cos(b) * (r * 0.45), Math.sin(b) * (r * 0.45));
+          }
+          ctx.closePath();
+          ctx.fill();
+          ctx.restore();
+        };
+
+        const tick = () => {
+          ctx.clearRect(0, 0, w, h);
+          for (const s of stars) {
+            s.phase += s.speed;
+            const a = 0.25 + 0.65 * (0.5 + 0.5 * Math.sin(s.phase));
+            ctx.fillStyle = `rgba(255, 255, 255, ${a.toFixed(2)})`;
+            ctx.beginPath();
+            ctx.arc(s.x, s.y, s.r, 0, Math.PI * 2);
+            ctx.fill();
+          }
+
+          let active = 0;
+          for (const p of particles) {
+            p.vx *= p.drag;
+            p.vy = p.vy * p.drag + p.gravity;
+            p.x += p.vx;
+            p.y += p.vy;
+            p.rot += p.vrot;
+            if (p.y > h * 0.72) p.alpha -= 0.018;
+            if (p.alpha <= 0.02) continue;
+            active++;
+            if (p.shape === 'star') {
+              drawStar(p.x, p.y, p.size * 0.75, p.rot, p.color, p.alpha);
+            } else if (p.shape === 'rect') {
+              ctx.save();
+              ctx.translate(p.x, p.y);
+              ctx.rotate(p.rot);
+              ctx.globalAlpha = p.alpha;
+              ctx.fillStyle = p.color;
+              ctx.fillRect(-p.size / 2, -p.size * 0.3, p.size, p.size * 0.6);
+              ctx.restore();
+            } else {
+              ctx.save();
+              ctx.globalAlpha = p.alpha;
+              ctx.fillStyle = p.color;
+              ctx.beginPath();
+              ctx.arc(p.x, p.y, p.size * 0.42, 0, Math.PI * 2);
+              ctx.fill();
+              ctx.restore();
+            }
+          }
+
+          celebrationRaf = requestAnimationFrame(tick);
+        };
+
+        if (celebrationRaf) cancelAnimationFrame(celebrationRaf);
+        celebrationRaf = requestAnimationFrame(tick);
+      }
+
+      function showSuccessCelebration({
+        title = 'Great job!',
+        subtitle = 'Your session has been recorded.',
+        synced = Boolean(getToken()),
+        onClose = null,
+      } = {}) {
+        const overlay = document.getElementById('success-celebration-overlay');
+        if (!overlay) {
+          if (typeof onClose === 'function') onClose();
+          return;
+        }
+        const titleEl = document.getElementById('celebration-title');
+        const subEl = document.getElementById('celebration-subtitle');
+        const syncPill = document.getElementById('celebration-sync-pill');
+        const badge = document.getElementById('celebration-badge');
+        const checkPath = document.getElementById('celebration-check-path');
+        const canvas = document.getElementById('celebration-canvas');
+
+        if (titleEl) titleEl.textContent = title;
+        if (subEl) subEl.textContent = subtitle;
+        if (syncPill) {
+          syncPill.innerHTML = synced
+            ? '<span>✦</span> Synced to Cloudflare D1'
+            : '<span>✓</span> Saved Locally (Auto-Sync Ready)';
+        }
+
+        // Restart CSS animations cleanly on each open
+        if (badge) {
+          badge.classList.remove('cosmic-badge-pop');
+          void badge.offsetWidth;
+          badge.classList.add('cosmic-badge-pop');
+        }
+        if (checkPath) {
+          checkPath.classList.remove('cosmic-check-path');
+          void checkPath.offsetWidth;
+          checkPath.classList.add('cosmic-check-path');
+        }
+
+        celebrationOnClose = onClose;
+        overlay.classList.remove('hidden');
+        overlay.classList.add('flex');
+        launchCosmicConfetti(canvas);
+      }
+
+      document.getElementById('celebration-done-btn')?.addEventListener('click', closeSuccessCelebration);
+      document.getElementById('success-celebration-overlay')?.addEventListener('click', (e) => {
+        if (e.target.id === 'success-celebration-overlay') closeSuccessCelebration();
+      });
+      document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape') closeSuccessCelebration();
+      });
 
       let toastTimer = null;
       function showToast(msg) {
@@ -1756,7 +2059,12 @@
           btn.disabled = false;
           btn.textContent = 'Mood Logged ✓';
           showToast(`${entry.moodLabel.split(' / ')[0]} logged to Today's Timeline`);
-          openStreakModal(false);
+          showSuccessCelebration({
+            title: 'Check-In Recorded!',
+            subtitle: `${entry.moodLabel.split(' / ')[0]} logged to Today's Timeline.`,
+            synced: Boolean(getToken()),
+            onClose: () => openStreakModal(false),
+          });
           setTimeout(updateSubmitLabel, 1800);
           return;
         }
@@ -1779,6 +2087,7 @@
         if (feedback) renderFeedbackCard(feedback, entry);
 
         let cloudSynced = false;
+        lastEntryCloudSynced = false;
         if (getToken()) {
           try {
             const syncRes = await apiFetch('/api/entries', {
@@ -1787,6 +2096,7 @@
             });
             if (syncRes.ok) {
               cloudSynced = true;
+              lastEntryCloudSynced = true;
               setSyncStatus(`Synced with Cloudflare D1 · ${state.entries.length} records`);
               if (typeof showToast === 'function') showToast('Saved & synced to Cloudflare ✓');
             } else {
@@ -1831,7 +2141,12 @@
 
       document.getElementById('btn-feedback-continue')?.addEventListener('click', () => {
         resetCheckinForm();
-        openStreakModal(false);
+        showSuccessCelebration({
+          title: 'Great job!',
+          subtitle: 'Your journal check-in and reflection are saved to your timeline.',
+          synced: lastEntryCloudSynced || Boolean(getToken()),
+          onClose: () => openStreakModal(false),
+        });
       });
 
       function renderFeedbackCard(fb, entry) {
@@ -2913,11 +3228,16 @@
         renderBrief();
         syncWithD1();
         aLogBtn.textContent = 'Logged ✓';
-        setTimeout(() => openStreakModal(false), 750);
         setTimeout(() => {
           aLogBtn.textContent = '✓ Log Reset to Timeline';
           closeAudioModal();
-        }, 700);
+          showSuccessCelebration({
+            title: 'Somatic Reset Logged!',
+            subtitle: `${track.title} has been added to your timeline.`,
+            synced: Boolean(getToken()),
+            onClose: () => openStreakModal(false),
+          });
+        }, 300);
       });
 
       document.querySelectorAll('[data-open-breath]').forEach((btn) => btn.addEventListener('click', openBreathModal));
@@ -2964,12 +3284,17 @@
           syncWithD1();
           bLogBtn.textContent = 'Logged ✓';
           updateStreakPill();
-          setTimeout(() => openStreakModal(false), 750);
           setTimeout(() => {
             bLogBtn.textContent = '✓ Log Breathing Reset to Timeline';
             bLogBtn.classList.add('hidden');
             closeBreathModal();
-          }, 700);
+            showSuccessCelebration({
+              title: 'Breathing Reset Logged!',
+              subtitle: `Completed ${bCycles} round${bCycles === 1 ? '' : 's'} of 4-7-8 breathing.`,
+              synced: Boolean(getToken()),
+              onClose: () => openStreakModal(false),
+            });
+          }, 300);
         });
       }
 
