@@ -2680,6 +2680,14 @@
       });
 
       // ---- Session Brief Tab ----
+      const STUCK_POINT_LABELS = {
+        self_blame: 'Self-Blame / Assimilated Belief',
+        esteem_shame: 'Esteem / Shame',
+        safety: 'Safety',
+        trust_intimacy: 'Trust & Intimacy',
+        power_control: 'Power & Control',
+      };
+
       function renderBrief() {
         const realEntries = getActiveEntries(false);
         const cutoff = new Date();
@@ -2690,13 +2698,79 @@
         const meanSuds = ranged.length ? Math.round(ranged.reduce((s, e) => s + e.suds, 0) / ranged.length) : '—';
         const qCount = ranged.filter((e) => e.mode === 'quarantine').length;
 
-        const trigCounts = {}, distCounts = {};
+        const trigCounts = {}, distCounts = {}, valCounts = {}, stuckCounts = {};
         ranged.forEach((e) => {
           (e.triggers || []).forEach((t) => (trigCounts[t] = (trigCounts[t] || 0) + 1));
           (e.aiFeedback?.distortions || []).forEach((d) => (distCounts[d] = (distCounts[d] || 0) + 1));
+          (e.aiFeedback?.relatedValues || []).forEach((v) => (valCounts[v] = (valCounts[v] || 0) + 1));
+          const sp = e.aiFeedback?.stuckPointTheme;
+          if (sp && sp !== 'none') {
+            const label = STUCK_POINT_LABELS[sp] || sp;
+            stuckCounts[label] = (stuckCounts[label] || 0) + 1;
+          }
         });
-        const topTrigs = Object.entries(trigCounts).sort((a, b) => b[1] - a[1]).slice(0, 4).map(([k, v]) => `${k} (${v})`).join(', ') || 'None';
-        const topDists = Object.entries(distCounts).sort((a, b) => b[1] - a[1]).slice(0, 4).map(([k, v]) => `${k} (${v})`).join(', ') || 'None';
+        const topTrigs = Object.entries(trigCounts).sort((a, b) => b[1] - a[1]).slice(0, 6).map(([k, v]) => `${k} (${v})`).join(', ') || 'None';
+        const topDists = Object.entries(distCounts).sort((a, b) => b[1] - a[1]).slice(0, 5).map(([k, v]) => `${k} (${v})`).join(', ') || 'None';
+        const topVals = Object.entries(valCounts).sort((a, b) => b[1] - a[1]).slice(0, 5).map(([k, v]) => `${k} (${v})`).join(', ') || 'None';
+        const topStuck = Object.entries(stuckCounts).sort((a, b) => b[1] - a[1]).slice(0, 4).map(([k, v]) => `${k} (${v})`).join(', ') || 'None observed';
+
+        const formatRowPatterns = (fb) => {
+          if (!fb) return '<span class="text-[#1F2421]/45">—</span>';
+          const parts = [];
+          if (Array.isArray(fb.distortions) && fb.distortions.length) {
+            parts.push(
+              `<div class="flex flex-wrap gap-1">${fb.distortions
+                .map((d) => `<span class="rounded-md bg-[#F4F6F3] px-1.5 py-0.5 text-[10px] font-medium text-[#1B3022]">${escapeHtml(d)}</span>`)
+                .join('')}</div>`
+            );
+          }
+          if (fb.stuckPointTheme && fb.stuckPointTheme !== 'none') {
+            const spLabel = STUCK_POINT_LABELS[fb.stuckPointTheme] || fb.stuckPointTheme;
+            parts.push(
+              `<div class="mt-1 rounded-md bg-amber-50 px-1.5 py-1 text-[10px] text-amber-900"><strong>Stuck Point:</strong> ${escapeHtml(spLabel)}${
+                fb.stuckPointNote ? ` — ${escapeHtml(fb.stuckPointNote)}` : ''
+              }</div>`
+            );
+          }
+          if (Array.isArray(fb.relatedValues) && fb.relatedValues.length) {
+            const align = fb.valueAlignment && fb.valueAlignment !== 'neutral' ? ` (${fb.valueAlignment})` : '';
+            parts.push(
+              `<div class="mt-1 rounded-md bg-emerald-50/70 px-1.5 py-1 text-[10px] text-[#1B3022]"><strong>Values${escapeHtml(align)}:</strong> ${escapeHtml(
+                fb.relatedValues.join(', ')
+              )}${fb.valueInsight ? ` — ${escapeHtml(fb.valueInsight)}` : ''}</div>`
+            );
+          }
+          return parts.length ? parts.join('') : '<span class="text-[#1F2421]/45">—</span>';
+        };
+
+        const formatRowSteps = (fb) => {
+          if (!fb) return '<span class="text-[#1F2421]/45">—</span>';
+          const parts = [];
+          if (fb.reframe && (fb.reframe.facts || fb.reframe.alternative)) {
+            const rf = [fb.reframe.facts ? `Facts: ${fb.reframe.facts}` : '', fb.reframe.alternative ? `Alt: ${fb.reframe.alternative}` : '']
+              .filter(Boolean)
+              .join(' · ');
+            parts.push(`<div><strong>Reframe:</strong> ${escapeHtml(rf)}</div>`);
+          }
+          if (fb.committedAction && fb.committedAction.action) {
+            parts.push(
+              `<div class="mt-1"><strong>Action (${escapeHtml(fb.committedAction.value || 'Value')}):</strong> ${escapeHtml(fb.committedAction.action)}</div>`
+            );
+          }
+          if (fb.ifsCheckIn && (fb.ifsCheckIn.guardFear || fb.ifsCheckIn.youngerFeeling)) {
+            const ifs = [
+              fb.ifsCheckIn.guardFear ? `Guard: ${fb.ifsCheckIn.guardFear}` : '',
+              fb.ifsCheckIn.youngerFeeling ? `Underneath: ${fb.ifsCheckIn.youngerFeeling}` : '',
+            ]
+              .filter(Boolean)
+              .join(' · ');
+            parts.push(`<div class="mt-1"><strong>IFS Part:</strong> ${escapeHtml(ifs)}</div>`);
+          }
+          if (!parts.length && fb.groundedNextStep) {
+            parts.push(`<div>${escapeHtml(fb.groundedNextStep)}</div>`);
+          }
+          return parts.length ? parts.join('') : '<span class="text-[#1F2421]/45">—</span>';
+        };
 
         document.getElementById('clinician-summary').innerHTML = `
           <div class="mb-4 flex items-center justify-between border-b border-[#A3B18A]/40 pb-3">
@@ -2712,32 +2786,53 @@
             <div class="rounded-xl bg-[#F4F6F3] p-3"><p class="text-[10px] uppercase text-[#3A5A40]">Check-Ins</p><p class="text-lg font-semibold text-[#1B3022]">${ranged.length}</p></div>
             <div class="rounded-xl bg-[#F4F6F3] p-3"><p class="text-[10px] uppercase text-[#3A5A40]">Quarantined</p><p class="text-lg font-semibold text-[#1B3022]">${qCount}</p></div>
           </div>
-          <p class="text-xs text-[#1F2421]"><strong>Top Triggers:</strong> ${escapeHtml(topTrigs)}</p>
-          <p class="mt-1 text-xs text-[#1F2421]"><strong>Primary Distortions:</strong> ${escapeHtml(topDists)}</p>
+          <div class="space-y-1 text-xs text-[#1F2421]">
+            <p><strong>Top Triggers / Tags:</strong> ${escapeHtml(topTrigs)}</p>
+            <p><strong>Primary Distortions:</strong> ${escapeHtml(topDists)}</p>
+            <p><strong>Core Values at Play:</strong> ${escapeHtml(topVals)}</p>
+            <p><strong>Stuck Points Observed:</strong> ${escapeHtml(topStuck)}</p>
+          </div>
           <div class="mt-4 overflow-x-auto">
             <table class="w-full border-collapse text-left text-xs">
               <thead>
                 <tr class="border-b border-[#A3B18A]/60 text-[11px] uppercase text-[#3A5A40]">
-                  <th class="py-2 pr-2">Date / Trigger</th>
-                  <th class="py-2 pr-2">Thought / Draft</th>
-                  <th class="py-2 pr-2">Mood / SUDS</th>
-                  <th class="py-2 pr-2">Distortion</th>
-                  <th class="py-2">Balanced Step</th>
+                  <th class="py-2 pr-3">Date &amp; Tags</th>
+                  <th class="py-2 pr-3">Entry &amp; Noticed Thoughts</th>
+                  <th class="py-2 pr-3">Mood / SUDS</th>
+                  <th class="py-2 pr-3">Patterns, Stuck Points &amp; Values</th>
+                  <th class="py-2">Reframe / Action / IFS</th>
                 </tr>
               </thead>
               <tbody>
                 ${
                   ranged.length
                     ? ranged
-                        .slice(0, 15)
+                        .slice(0, 20)
                         .map(
                           (e) => `
                   <tr class="border-b border-[#A3B18A]/25 align-top">
-                    <td class="py-2 pr-2 whitespace-nowrap">${e.dateStr}<br/><span class="text-[10px] text-[#3A5A40]">${escapeHtml((e.triggers || []).join(', '))}</span></td>
-                    <td class="py-2 pr-2">${e.mode === 'quarantine' ? '🛡️ ' : ''}${escapeHtml(e.text.slice(0, 120))}</td>
-                    <td class="py-2 pr-2 whitespace-nowrap">${e.mood}/10 · ${e.suds}</td>
-                    <td class="py-2 pr-2">${escapeHtml((e.aiFeedback?.distortions || []).join(', '))}</td>
-                    <td class="py-2">${escapeHtml(e.aiFeedback?.groundedNextStep || '')}</td>
+                    <td class="py-2.5 pr-3 whitespace-nowrap">
+                      <div class="font-medium text-[#1B3022]">${e.dateStr}</div>
+                      <div class="text-[10px] text-[#3A5A40]">${escapeHtml(e.moodLabel || '')}</div>
+                      ${
+                        (e.triggers || []).length
+                          ? `<div class="mt-1 flex max-w-[140px] flex-wrap gap-1">${(e.triggers || [])
+                              .map((t) => `<span class="rounded bg-[#E9EFE6] px-1.5 py-0.5 text-[10px] text-[#1B3022]">${escapeHtml(t)}</span>`)
+                              .join('')}</div>`
+                          : ''
+                      }
+                    </td>
+                    <td class="py-2.5 pr-3 max-w-[280px]">
+                      <div class="text-[#1F2421]">${e.mode === 'quarantine' ? '🛡️ ' : ''}${escapeHtml(e.text)}</div>
+                      ${
+                        e.aiFeedback?.reflection
+                          ? `<div class="mt-1.5 border-l-2 border-[#A3B18A] pl-2 text-[11px] italic text-[#3A5A40]">${escapeHtml(e.aiFeedback.reflection)}</div>`
+                          : ''
+                      }
+                    </td>
+                    <td class="py-2.5 pr-3 whitespace-nowrap">${e.mood}/10 · ${e.suds}</td>
+                    <td class="py-2.5 pr-3 max-w-[230px]">${formatRowPatterns(e.aiFeedback)}</td>
+                    <td class="py-2.5 max-w-[200px]">${formatRowSteps(e.aiFeedback)}</td>
                   </tr>`
                         )
                         .join('')
@@ -2757,7 +2852,23 @@
         const filtered = entries.filter((e) => {
           if (filter !== 'all' && e.mode !== filter) return false;
           if (!q) return true;
-          const hay = `${e.text} ${(e.triggers || []).join(' ')} ${(e.aiFeedback?.distortions || []).join(' ')}`.toLowerCase();
+          const fb = e.aiFeedback || {};
+          const hay = [
+            e.text,
+            (e.triggers || []).join(' '),
+            (fb.distortions || []).join(' '),
+            fb.reflection || '',
+            fb.stuckPointTheme || '',
+            fb.stuckPointNote || '',
+            (fb.relatedValues || []).join(' '),
+            fb.valueInsight || '',
+            fb.reframe?.facts || '',
+            fb.reframe?.alternative || '',
+            fb.committedAction?.value || '',
+            fb.committedAction?.action || '',
+          ]
+            .join(' ')
+            .toLowerCase();
           return hay.includes(q);
         });
 
@@ -2767,26 +2878,67 @@
           return;
         }
         list.innerHTML = filtered
-          .map(
-            (e) => `
+          .map((e) => {
+            const fb = e.aiFeedback;
+            const tagsHtml = (e.triggers || []).length
+              ? `<div class="mt-2 flex flex-wrap gap-1">${e.triggers
+                  .map((t) => `<span class="rounded-full bg-white px-2 py-0.5 text-[10px] font-medium text-[#3A5A40] border border-[#A3B18A]/40">${escapeHtml(t)}</span>`)
+                  .join('')}</div>`
+              : '';
+            const fbLines = [];
+            if (fb) {
+              if (Array.isArray(fb.distortions) && fb.distortions.length) {
+                fbLines.push(`<p><strong>Noticed Patterns:</strong> ${escapeHtml(fb.distortions.join(', '))}</p>`);
+              }
+              if (fb.reflection) {
+                fbLines.push(`<p><strong>Anchor Reflection:</strong> ${escapeHtml(fb.reflection)}</p>`);
+              }
+              if (fb.stuckPointTheme && fb.stuckPointTheme !== 'none') {
+                const spLabel = STUCK_POINT_LABELS[fb.stuckPointTheme] || fb.stuckPointTheme;
+                fbLines.push(
+                  `<p><strong>Stuck Point:</strong> ${escapeHtml(spLabel)}${fb.stuckPointNote ? ` — ${escapeHtml(fb.stuckPointNote)}` : ''}</p>`
+                );
+              }
+              if (Array.isArray(fb.relatedValues) && fb.relatedValues.length) {
+                const align = fb.valueAlignment && fb.valueAlignment !== 'neutral' ? ` (${fb.valueAlignment})` : '';
+                fbLines.push(
+                  `<p><strong>Core Values${escapeHtml(align)}:</strong> ${escapeHtml(fb.relatedValues.join(', '))}${
+                    fb.valueInsight ? ` — ${escapeHtml(fb.valueInsight)}` : ''
+                  }</p>`
+                );
+              }
+              if (fb.reframe && (fb.reframe.facts || fb.reframe.alternative)) {
+                fbLines.push(
+                  `<p><strong>Reframe:</strong> ${escapeHtml([fb.reframe.facts, fb.reframe.alternative].filter(Boolean).join(' · '))}</p>`
+                );
+              }
+              if (fb.committedAction && fb.committedAction.action) {
+                fbLines.push(
+                  `<p><strong>Values Action (${escapeHtml(fb.committedAction.value || 'Value')}):</strong> ${escapeHtml(fb.committedAction.action)}</p>`
+                );
+              }
+              if (fb.ifsCheckIn && (fb.ifsCheckIn.guardFear || fb.ifsCheckIn.youngerFeeling)) {
+                fbLines.push(
+                  `<p><strong>IFS Check-In:</strong> ${escapeHtml(
+                    [fb.ifsCheckIn.guardFear, fb.ifsCheckIn.youngerFeeling].filter(Boolean).join(' · ')
+                  )}</p>`
+                );
+              }
+              if (!fbLines.length && fb.groundedNextStep) {
+                fbLines.push(`<p><strong>Next Step:</strong> ${escapeHtml(fb.groundedNextStep)}</p>`);
+              }
+            }
+            return `
           <details class="rounded-xl border border-[#A3B18A]/50 bg-[#F4F6F3] p-3 text-xs">
             <summary class="flex cursor-pointer items-center justify-between font-medium text-[#1B3022]">
               <span>${e.dateStr} · ${e.mode === 'quarantine' ? '🛡️ Quarantine' : 'Check-In'} · ${escapeHtml(e.moodLabel)} (SUDS ${e.suds})</span>
               <button data-delete-id="${escapeHtml(e.id)}" type="button" class="ml-2 rounded px-2 py-0.5 text-[11px] text-[#B55D4C] hover:bg-white">Delete</button>
             </summary>
+            ${tagsHtml}
             <p class="mt-2 text-[#1F2421]">${escapeHtml(e.text)}</p>
-            ${
-              e.aiFeedback
-                ? `<div class="mt-2 space-y-1 rounded-lg bg-white p-2.5 text-[#1F2421]/90">
-                    <p><strong>Emergency Check:</strong> ${escapeHtml(e.aiFeedback.emergencyCheck)}</p>
-                    <p><strong>Pattern:</strong> ${escapeHtml(e.aiFeedback.distortionCallout)}</p>
-                    <p><strong>Next Step:</strong> ${escapeHtml(e.aiFeedback.groundedNextStep)}</p>
-                    <p><strong>Positive:</strong> ${escapeHtml(e.aiFeedback.positivePerspective)}</p>
-                   </div>`
-                : ''
-            }
-          </details>`
-          )
+            ${fbLines.length ? `<div class="mt-2 space-y-1.5 rounded-lg bg-white p-2.5 text-[#1F2421]/90">${fbLines.join('')}</div>` : ''}
+          </details>`;
+          })
           .join('');
 
         list.querySelectorAll('[data-delete-id]').forEach((btn) => {
