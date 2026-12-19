@@ -2426,6 +2426,7 @@
         tokenModal.classList.add('hidden');
         tokenModal.classList.remove('flex');
         syncWithD1();
+        loadRotatingBanner();
       });
       document.getElementById('btn-sync-now').addEventListener('click', syncWithD1);
 
@@ -2981,7 +2982,7 @@
 
         const hr = new Date().getHours();
         const timeOfDay = hr < 12 ? 'morning' : hr < 17 ? 'afternoon' : 'evening';
-        const token = localStorage.getItem('anchor_access_token') || '';
+        const token = getToken();
         if (!token) {
           headEl.textContent = 'Welcome back to Anchor.';
           subEl.textContent = 'Unlock with your access token to load a live note.';
@@ -3010,12 +3011,16 @@
           if (data.headline && data.subline) {
             headEl.textContent = data.headline;
             subEl.textContent = data.subline;
+          } else {
+            headEl.textContent = 'Anchor is ready when you are.';
+            subEl.textContent = 'Live banner temporarily unavailable.';
           }
         } catch {
           headEl.textContent = 'Anchor is ready when you are.';
           subEl.textContent = 'Live banner temporarily unavailable.';
         }
       }
+      loadRotatingBanner();
 
       // ---- #3 Active Reframe, #4 Core Values (ACT), & #5 AI Therapy-Prep Brief ----
       const VALUES_KEY = 'anchor_core_values_v1';
