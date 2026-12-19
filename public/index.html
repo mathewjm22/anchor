@@ -276,6 +276,25 @@
     .cosmic-star-twinkle {
       animation: cosmicTwinkle 2.4s ease-in-out infinite;
     }
+    @keyframes planetFloat {
+      0%, 100% { transform: translateY(0px) rotate(-6deg); }
+      50% { transform: translateY(-10px) rotate(-2deg); }
+    }
+    @keyframes planetFloatAlt {
+      0%, 100% { transform: translateY(0px) rotate(4deg); }
+      50% { transform: translateY(9px) rotate(8deg); }
+    }
+    .cosmic-planet-1 { animation: planetFloat 6.5s ease-in-out infinite; }
+    .cosmic-planet-2 { animation: planetFloatAlt 8s ease-in-out infinite; }
+    .cosmic-planet-3 { animation: planetFloat 5.5s ease-in-out 0.8s infinite; }
+    .cosmic-moon-badge {
+      background: radial-gradient(circle at 32% 30%, #FFFDF8 0%, #F1F4FA 42%, #D3DCF0 78%, #B2C0DF 100%);
+      box-shadow:
+        0 0 42px rgba(226, 236, 255, 0.58),
+        0 0 90px rgba(147, 197, 253, 0.25),
+        inset -10px -12px 20px rgba(71, 85, 130, 0.28),
+        inset 6px 6px 14px rgba(255, 255, 255, 0.85);
+    }
 
   </style>
 </head>
@@ -1219,30 +1238,80 @@
   >
     <canvas id="celebration-canvas" class="pointer-events-none absolute inset-0 h-full w-full"></canvas>
 
-    <!-- Decorative twinkling stars -->
+    <!-- Decorative twinkling stars & floating planets -->
     <div class="pointer-events-none absolute inset-0 overflow-hidden" aria-hidden="true">
       <span class="cosmic-star-twinkle absolute left-[14%] top-[18%] text-lg text-amber-200" style="animation-delay:0.1s">✦</span>
       <span class="cosmic-star-twinkle absolute right-[18%] top-[22%] text-sm text-cyan-200" style="animation-delay:0.7s">✦</span>
       <span class="cosmic-star-twinkle absolute left-[22%] bottom-[24%] text-base text-violet-200" style="animation-delay:1.2s">✦</span>
       <span class="cosmic-star-twinkle absolute right-[15%] bottom-[20%] text-xl text-emerald-200" style="animation-delay:0.4s">✦</span>
+
+      <!-- Ringed Saturn-like planet (upper right) -->
+      <svg class="cosmic-planet-1 absolute right-[8%] top-[10%] h-24 w-32 opacity-90 drop-shadow-[0_0_18px_rgba(251,191,36,0.28)]" viewBox="0 0 140 100" fill="none">
+        <defs>
+          <radialGradient id="saturnBody" cx="35%" cy="30%" r="70%">
+            <stop offset="0%" stop-color="#FDE68A"/>
+            <stop offset="55%" stop-color="#F59E0B"/>
+            <stop offset="100%" stop-color="#9A3412"/>
+          </radialGradient>
+          <linearGradient id="saturnRing" x1="0%" y1="0%" x2="100%" y2="0%">
+            <stop offset="0%" stop-color="#FDE68A" stop-opacity="0.15"/>
+            <stop offset="50%" stop-color="#FEF3C7" stop-opacity="0.85"/>
+            <stop offset="100%" stop-color="#F59E0B" stop-opacity="0.2"/>
+          </linearGradient>
+        </defs>
+        <ellipse cx="70" cy="52" rx="58" ry="15" transform="rotate(-18 70 52)" stroke="url(#saturnRing)" stroke-width="6" fill="none"/>
+        <circle cx="70" cy="50" r="24" fill="url(#saturnBody)"/>
+        <path d="M18 69 C45 64 95 48 122 35" stroke="url(#saturnRing)" stroke-width="5.5" stroke-linecap="round" fill="none"/>
+      </svg>
+
+      <!-- Violet gas giant (lower left) -->
+      <svg class="cosmic-planet-2 absolute left-[6%] bottom-[12%] h-20 w-20 opacity-85 drop-shadow-[0_0_18px_rgba(167,139,250,0.32)]" viewBox="0 0 80 80" fill="none">
+        <defs>
+          <radialGradient id="violetPlanet" cx="30%" cy="28%" r="72%">
+            <stop offset="0%" stop-color="#DDD6FE"/>
+            <stop offset="52%" stop-color="#8B5CF6"/>
+            <stop offset="100%" stop-color="#312E81"/>
+          </radialGradient>
+        </defs>
+        <circle cx="40" cy="40" r="28" fill="url(#violetPlanet)"/>
+        <path d="M15 34 Q40 28 65 34" stroke="#EDE9FE" stroke-opacity="0.32" stroke-width="3.5" fill="none"/>
+        <path d="M14 46 Q40 52 66 45" stroke="#C4B5FD" stroke-opacity="0.26" stroke-width="2.5" fill="none"/>
+      </svg>
+
+      <!-- Distant cyan ice planet (upper left) -->
+      <svg class="cosmic-planet-3 absolute left-[10%] top-[14%] h-10 w-10 opacity-80 drop-shadow-[0_0_12px_rgba(34,211,238,0.35)]" viewBox="0 0 48 48" fill="none">
+        <defs>
+          <radialGradient id="icePlanet" cx="32%" cy="30%" r="70%">
+            <stop offset="0%" stop-color="#CFFAFE"/>
+            <stop offset="55%" stop-color="#22D3EE"/>
+            <stop offset="100%" stop-color="#155E75"/>
+          </radialGradient>
+        </defs>
+        <circle cx="24" cy="24" r="14" fill="url(#icePlanet)"/>
+      </svg>
     </div>
 
     <div class="relative z-10 flex w-full max-w-sm flex-col items-center">
-      <!-- Animated Glowing Checkmark Badge -->
-      <div class="relative mb-6 flex h-28 w-28 items-center justify-center">
-        <span class="cosmic-ring-1 absolute inset-0 rounded-full border-2 border-emerald-400/50"></span>
-        <span class="cosmic-ring-2 absolute inset-0 rounded-full border-2 border-indigo-400/40"></span>
+      <!-- Animated Glowing Moon Checkmark Badge -->
+      <div class="relative mb-6 flex h-32 w-32 items-center justify-center">
+        <span class="cosmic-ring-1 absolute inset-0 rounded-full border-2 border-blue-200/45"></span>
+        <span class="cosmic-ring-2 absolute inset-0 rounded-full border-2 border-amber-200/35"></span>
         <div
           id="celebration-badge"
-          class="cosmic-badge-pop relative flex h-24 w-24 items-center justify-center rounded-full bg-gradient-to-br from-emerald-400 via-teal-500 to-indigo-600 shadow-[0_0_45px_rgba(52,211,153,0.55)] ring-4 ring-white/20"
+          class="cosmic-badge-pop cosmic-moon-badge relative flex h-28 w-28 items-center justify-center overflow-hidden rounded-full ring-2 ring-white/40"
         >
-          <svg class="h-12 w-12 text-white drop-shadow" viewBox="0 0 52 52" fill="none" aria-hidden="true">
+          <!-- Subtle lunar craters -->
+          <span class="pointer-events-none absolute left-4 top-5 h-5 w-5 rounded-full bg-slate-400/20 shadow-inner"></span>
+          <span class="pointer-events-none absolute right-5 top-4 h-3.5 w-3.5 rounded-full bg-slate-400/20 shadow-inner"></span>
+          <span class="pointer-events-none absolute bottom-5 left-7 h-4 w-4 rounded-full bg-slate-500/18 shadow-inner"></span>
+          <span class="pointer-events-none absolute bottom-7 right-4 h-6 w-6 rounded-full bg-slate-400/18 shadow-inner"></span>
+          <svg class="relative z-10 h-13 w-13 text-[#182246] drop-shadow-[0_2px_4px_rgba(255,255,255,0.65)]" viewBox="0 0 52 52" fill="none" aria-hidden="true">
             <path
               id="celebration-check-path"
               class="cosmic-check-path"
               d="M14 27.5 L22.5 36 L38.5 18"
               stroke="currentColor"
-              stroke-width="5"
+              stroke-width="5.2"
               stroke-linecap="round"
               stroke-linejoin="round"
             />
@@ -1619,7 +1688,25 @@
           ctx.restore();
         };
 
-        const tick = () => {
+        const shootingStars = [];
+        let nextShootAt = performance.now() + 700;
+        const spawnShootingStar = () => {
+          const fromRight = Math.random() < 0.55;
+          const startX = fromRight ? w * (0.55 + Math.random() * 0.45) : w * (Math.random() * 0.45);
+          const startY = h * (0.04 + Math.random() * 0.35);
+          const speed = 10 + Math.random() * 7;
+          const angle = fromRight ? (Math.PI * 0.72 + Math.random() * 0.14) : (Math.PI * 0.14 + Math.random() * 0.14);
+          shootingStars.push({
+            x: startX,
+            y: startY,
+            vx: Math.cos(angle) * speed,
+            vy: Math.sin(angle) * speed,
+            len: 75 + Math.random() * 65,
+            alpha: 1,
+          });
+        };
+
+        const tick = (now) => {
           ctx.clearRect(0, 0, w, h);
           for (const s of stars) {
             s.phase += s.speed;
@@ -1628,6 +1715,41 @@
             ctx.beginPath();
             ctx.arc(s.x, s.y, s.r, 0, Math.PI * 2);
             ctx.fill();
+          }
+
+          if (now >= nextShootAt) {
+            spawnShootingStar();
+            nextShootAt = now + 1700 + Math.random() * 1800;
+          }
+          for (let i = shootingStars.length - 1; i >= 0; i--) {
+            const st = shootingStars[i];
+            st.x += st.vx;
+            st.y += st.vy;
+            st.alpha -= 0.018;
+            if (st.alpha <= 0 || st.x < -150 || st.x > w + 150 || st.y > h + 150) {
+              shootingStars.splice(i, 1);
+              continue;
+            }
+            const mag = Math.hypot(st.vx, st.vy) || 1;
+            const tx = st.x - (st.vx / mag) * st.len;
+            const ty = st.y - (st.vy / mag) * st.len;
+            const grad = ctx.createLinearGradient(st.x, st.y, tx, ty);
+            grad.addColorStop(0, `rgba(255, 253, 240, ${st.alpha.toFixed(2)})`);
+            grad.addColorStop(0.35, `rgba(186, 230, 253, ${(st.alpha * 0.65).toFixed(2)})`);
+            grad.addColorStop(1, 'rgba(186, 230, 253, 0)');
+            ctx.save();
+            ctx.strokeStyle = grad;
+            ctx.lineWidth = 2.4;
+            ctx.lineCap = 'round';
+            ctx.beginPath();
+            ctx.moveTo(st.x, st.y);
+            ctx.lineTo(tx, ty);
+            ctx.stroke();
+            ctx.fillStyle = `rgba(255, 255, 255, ${st.alpha.toFixed(2)})`;
+            ctx.beginPath();
+            ctx.arc(st.x, st.y, 2.2, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.restore();
           }
 
           let active = 0;
