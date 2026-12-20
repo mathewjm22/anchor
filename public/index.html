@@ -296,6 +296,11 @@
         inset 6px 6px 14px rgba(255, 255, 255, 0.85);
     }
 
+  
+    details.anchor-acc > summary { list-style: none; }
+    details.anchor-acc > summary::-webkit-details-marker { display: none; }
+    details.anchor-acc .acc-chevron { transition: transform 0.2s ease; }
+    details.anchor-acc[open] .acc-chevron { transform: rotate(90deg); }
   </style>
 </head>
 <body class="min-h-[100dvh] overflow-x-hidden bg-[#F5F1E8] text-[#1C332B] antialiased">
@@ -624,154 +629,200 @@
           </div>
         </div>
 
-        <!-- #6: Personalized 45-Second Voice Note -->
-        <div id="voicenote-card" class="mt-3 rounded-xl border border-[#A3B18A]/60 bg-[#FFFCF6] p-3.5">
-          <div class="flex flex-wrap items-center justify-between gap-2">
-            <div>
-              <p class="text-xs font-semibold text-[#1C332B]">🎙️ 45-Second Personalized Voice Note</p>
-              <p class="text-[11px] text-[#59655D]">Tailored spoken grounding for what you just logged.</p>
+        <!-- Coach's Corner Multi-Open Accordion -->
+        <div class="mt-3 space-y-2.5">
+          <!-- #6: Personalized 45-Second Voice Note -->
+          <details id="voicenote-card" class="anchor-acc rounded-xl border border-[#A3B18A]/60 bg-[#FFFCF6] transition">
+            <summary class="flex cursor-pointer select-none items-center justify-between gap-2 px-3.5 py-3">
+              <div class="flex min-w-0 items-center gap-2.5">
+                <span class="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-[#F4F6F3] text-sm">🎙️</span>
+                <span class="truncate text-xs font-semibold text-[#1C332B]">45-Second Personalized Voice Note</span>
+              </div>
+              <div class="flex shrink-0 items-center gap-2">
+                <span class="rounded-full bg-[#F4F6F3] px-2 py-0.5 text-[10px] font-semibold text-[#3A5A40]">Audio</span>
+                <svg class="acc-chevron h-4 w-4 text-[#59655D]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="9 18 15 12 9 6"></polyline></svg>
+              </div>
+            </summary>
+            <div class="border-t border-[#A3B18A]/30 px-3.5 pb-3.5 pt-3">
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <p class="text-[11px] text-[#59655D]">Tailored spoken grounding for what you just logged.</p>
+                <div class="flex items-center gap-1.5">
+                  <button
+                    id="btn-generate-voicenote"
+                    type="button"
+                    class="rounded-full bg-[#19382B] px-3 py-1.5 text-[11px] font-semibold text-[#FFFCF6] transition hover:bg-[#3A5A40]"
+                  >
+                    Generate &amp; Listen
+                  </button>
+                  <button
+                    id="btn-play-voicenote"
+                    type="button"
+                    class="hidden rounded-full border border-[#A3B18A]/70 bg-[#F4F6F3] px-3 py-1.5 text-[11px] font-semibold text-[#1B3022] transition hover:bg-[#DFEBDD]"
+                  >
+                    ▶ Replay
+                  </button>
+                </div>
+              </div>
+              <p id="vn-script-box" class="mt-2.5 hidden rounded-lg bg-[#F4F6F3] p-3 font-serif text-xs leading-relaxed text-[#1F2421]"></p>
             </div>
-            <div class="flex items-center gap-1.5">
-              <button
-                id="btn-generate-voicenote"
-                type="button"
-                class="rounded-full bg-[#19382B] px-3 py-1.5 text-[11px] font-semibold text-[#FFFCF6] transition hover:bg-[#3A5A40]"
-              >
-                Generate &amp; Listen
-              </button>
-              <button
-                id="btn-play-voicenote"
-                type="button"
-                class="hidden rounded-full border border-[#A3B18A]/70 bg-[#F4F6F3] px-3 py-1.5 text-[11px] font-semibold text-[#1B3022] transition hover:bg-[#DFEBDD]"
-              >
-                ▶ Replay
-              </button>
-            </div>
-          </div>
-          <p id="vn-script-box" class="mt-2.5 hidden rounded-lg bg-[#F4F6F3] p-3 font-serif text-xs leading-relaxed text-[#1F2421]"></p>
-        </div>
+          </details>
 
-        <div id="fb-tool-rec" class="mt-3 hidden rounded-xl border border-[#3A5A40]/40 bg-[#19382B] p-4 text-[#FFFCF6]">
-          <p class="text-[10px] font-semibold uppercase tracking-wider text-[#DFEBDD]">Recommended Somatic Reset</p>
-          <p id="fb-tool-reason" class="mt-1 text-xs leading-relaxed text-[#FFFCF6]/90"></p>
-          <div id="fb-tool-buttons" class="mt-3 flex flex-wrap gap-2"></div>
-        </div>
+          <!-- Recommended Somatic Reset -->
+          <details id="fb-tool-rec" class="anchor-acc hidden rounded-xl border border-[#3A5A40]/40 bg-[#19382B] text-[#FFFCF6] transition">
+            <summary class="flex cursor-pointer select-none items-center justify-between gap-2 px-3.5 py-3">
+              <div class="flex min-w-0 items-center gap-2.5">
+                <span class="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-[#FFFCF6]/15 text-sm">🌿</span>
+                <span class="truncate text-xs font-semibold text-[#FFFCF6]">Recommended Somatic Reset</span>
+              </div>
+              <div class="flex shrink-0 items-center gap-2">
+                <span class="rounded-full bg-[#DFEBDD]/20 px-2 py-0.5 text-[10px] font-semibold text-[#DFEBDD]">Suggested</span>
+                <svg class="acc-chevron h-4 w-4 text-[#DFEBDD]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="9 18 15 12 9 6"></polyline></svg>
+              </div>
+            </summary>
+            <div class="border-t border-[#FFFCF6]/15 px-3.5 pb-3.5 pt-3">
+              <p id="fb-tool-reason" class="text-xs leading-relaxed text-[#FFFCF6]/90"></p>
+              <div id="fb-tool-buttons" class="mt-3 flex flex-wrap gap-2"></div>
+            </div>
+          </details>
 
-        <!-- #5: Brief IFS "Parts" Check-In (shown only when relevant to entry) -->
-        <details id="ifs-details" class="mt-3 hidden rounded-xl border border-[#B86B4B]/40 bg-[#FFFCF6] p-3.5">
-          <summary class="flex cursor-pointer select-none items-center justify-between text-xs font-semibold uppercase tracking-wider text-[#19382B]">
-            <span>Protective Part Check-In (2 Questions)</span>
-            <span id="ifs-suggested-badge" class="rounded-full bg-[#FDF3EE] px-2 py-0.5 text-[10px] font-semibold normal-case text-[#8A3B1B]">Tailored to this entry</span>
-          </summary>
-          <div class="mt-3 space-y-2.5">
-            <div>
-              <label id="ifs-q1-label" for="ifs-guard-fear" class="block text-xs font-semibold text-[#1C332B]"></label>
-              <input
-                id="ifs-guard-fear"
-                type="text"
-                placeholder="Type what comes up…"
-                class="mt-1 w-full rounded-lg border border-[#858D80] bg-[#F5F1E8]/60 px-3 py-2 text-xs text-[#1C332B] placeholder:text-[#59655D] focus:border-[#19382B] focus:bg-[#FFFCF6] focus:outline-none"
-              />
+          <!-- #5: Brief IFS "Parts" Check-In (shown only when relevant to entry) -->
+          <details id="ifs-details" class="anchor-acc hidden rounded-xl border border-[#B86B4B]/40 bg-[#FFFCF6] transition">
+            <summary class="flex cursor-pointer select-none items-center justify-between gap-2 px-3.5 py-3">
+              <div class="flex min-w-0 items-center gap-2.5">
+                <span class="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-[#FDF3EE] text-sm">🛡️</span>
+                <span class="truncate text-xs font-semibold text-[#19382B]">Protective Part Check-In (2 Questions)</span>
+              </div>
+              <div class="flex shrink-0 items-center gap-2">
+                <span id="ifs-suggested-badge" class="rounded-full bg-[#FDF3EE] px-2 py-0.5 text-[10px] font-semibold text-[#8A3B1B]">Tailored</span>
+                <svg class="acc-chevron h-4 w-4 text-[#59655D]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="9 18 15 12 9 6"></polyline></svg>
+              </div>
+            </summary>
+            <div class="space-y-2.5 border-t border-[#B86B4B]/25 px-3.5 pb-3.5 pt-3">
+              <div>
+                <label id="ifs-q1-label" for="ifs-guard-fear" class="block text-xs font-semibold text-[#1C332B]"></label>
+                <input
+                  id="ifs-guard-fear"
+                  type="text"
+                  placeholder="Type what comes up…"
+                  class="mt-1 w-full rounded-lg border border-[#858D80] bg-[#F5F1E8]/60 px-3 py-2 text-xs text-[#1C332B] placeholder:text-[#59655D] focus:border-[#19382B] focus:bg-[#FFFCF6] focus:outline-none"
+                />
+              </div>
+              <div>
+                <label id="ifs-q2-label" for="ifs-younger-feeling" class="block text-xs font-semibold text-[#1C332B]"></label>
+                <input
+                  id="ifs-younger-feeling"
+                  type="text"
+                  placeholder="e.g., Feeling overlooked, unappreciated, or like nobody has my back…"
+                  class="mt-1 w-full rounded-lg border border-[#858D80] bg-[#F5F1E8]/60 px-3 py-2 text-xs text-[#1C332B] placeholder:text-[#59655D] focus:border-[#19382B] focus:bg-[#FFFCF6] focus:outline-none"
+                />
+              </div>
+              <div class="flex flex-wrap items-center gap-2">
+                <button
+                  id="btn-save-ifs"
+                  type="button"
+                  class="rounded-lg bg-[#19382B] px-3.5 py-2 text-xs font-semibold text-[#FFFCF6] transition hover:bg-[#3A5A40]"
+                >
+                  Save &amp; Reflect with Anchor
+                </button>
+                <button
+                  id="btn-listen-ifs"
+                  type="button"
+                  class="hidden rounded-lg border border-[#A3B18A]/70 bg-[#F4F6F3] px-3 py-2 text-xs font-semibold text-[#1B3022] transition hover:bg-[#DFEBDD]"
+                >
+                  ▶ Listen
+                </button>
+              </div>
+              <p id="ifs-ai-reply" class="hidden rounded-lg bg-[#F4F6F3] p-3 font-serif text-xs leading-relaxed text-[#1F2421]"></p>
             </div>
-            <div>
-              <label id="ifs-q2-label" for="ifs-younger-feeling" class="block text-xs font-semibold text-[#1C332B]"></label>
-              <input
-                id="ifs-younger-feeling"
-                type="text"
-                placeholder="e.g., Feeling overlooked, unappreciated, or like nobody has my back…"
-                class="mt-1 w-full rounded-lg border border-[#858D80] bg-[#F5F1E8]/60 px-3 py-2 text-xs text-[#1C332B] placeholder:text-[#59655D] focus:border-[#19382B] focus:bg-[#FFFCF6] focus:outline-none"
-              />
-            </div>
-            <div class="flex flex-wrap items-center gap-2">
+          </details>
+
+          <!-- #3: Active 2-Question Reframe (CBT Evidence Testing) -->
+          <details id="reframe-details" class="anchor-acc rounded-xl border border-[#8FA893] bg-[#FFFCF6] transition">
+            <summary class="flex cursor-pointer select-none items-center justify-between gap-2 px-3.5 py-3">
+              <div class="flex min-w-0 items-center gap-2.5">
+                <span class="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-[#F4F6F3] text-sm">✍️</span>
+                <span class="truncate text-xs font-semibold text-[#19382B]">Active Reality Check (2-Question Reframe)</span>
+              </div>
+              <div class="flex shrink-0 items-center gap-2">
+                <span class="rounded-full bg-[#F4F6F3] px-2 py-0.5 text-[10px] font-semibold text-[#3A5A40]">Optional</span>
+                <svg class="acc-chevron h-4 w-4 text-[#59655D]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="9 18 15 12 9 6"></polyline></svg>
+              </div>
+            </summary>
+            <div class="space-y-2.5 border-t border-[#8FA893]/35 px-3.5 pb-3.5 pt-3">
+              <div>
+                <label for="reframe-facts" class="block text-xs font-semibold text-[#1C332B]">
+                  1. Camera-only facts (what actually happened, without mind-reading?)
+                </label>
+                <input
+                  id="reframe-facts"
+                  type="text"
+                  placeholder="e.g., She hasn't replied in 2 hours and said she had back-to-back meetings."
+                  class="mt-1 w-full rounded-lg border border-[#858D80] bg-[#F5F1E8]/60 px-3 py-2 text-xs text-[#1C332B] placeholder:text-[#59655D] focus:border-[#19382B] focus:bg-[#FFFCF6] focus:outline-none"
+                />
+              </div>
+              <div>
+                <label for="reframe-alt" class="block text-xs font-semibold text-[#1C332B]">
+                  2. One realistic, non-catastrophic explanation
+                </label>
+                <input
+                  id="reframe-alt"
+                  type="text"
+                  placeholder="e.g., She's busy or tired, not pulling away from me."
+                  class="mt-1 w-full rounded-lg border border-[#858D80] bg-[#F5F1E8]/60 px-3 py-2 text-xs text-[#1C332B] placeholder:text-[#59655D] focus:border-[#19382B] focus:bg-[#FFFCF6] focus:outline-none"
+                />
+              </div>
               <button
-                id="btn-save-ifs"
+                id="btn-save-reframe"
                 type="button"
-                class="rounded-lg bg-[#19382B] px-3.5 py-2 text-xs font-semibold text-[#FFFCF6] transition hover:bg-[#3A5A40]"
+                class="rounded-lg bg-[#19382B] px-3.5 py-2 text-xs font-semibold text-[#FFFCF6] transition hover:brightness-110"
               >
-                Save &amp; Reflect with Anchor
-              </button>
-              <button
-                id="btn-listen-ifs"
-                type="button"
-                class="hidden rounded-lg border border-[#A3B18A]/70 bg-[#F4F6F3] px-3 py-2 text-xs font-semibold text-[#1B3022] transition hover:bg-[#DFEBDD]"
-              >
-                ▶ Listen
+                Save Reframe
               </button>
             </div>
-            <p id="ifs-ai-reply" class="hidden rounded-lg bg-[#F4F6F3] p-3 font-serif text-xs leading-relaxed text-[#1F2421]"></p>
-          </div>
-        </details>
+          </details>
 
-        <!-- #3: Active 2-Question Reframe (CBT Evidence Testing) -->
-        <details id="reframe-details" class="mt-3 rounded-xl border border-[#8FA893] bg-[#FFFCF6] p-3.5">
-          <summary class="cursor-pointer select-none text-xs font-semibold uppercase tracking-wider text-[#19382B]">
-            Active Reality Check (2-Question Reframe)
-          </summary>
-          <div class="mt-3 space-y-2.5">
-            <div>
-              <label for="reframe-facts" class="block text-xs font-semibold text-[#1C332B]">
-                1. Camera-only facts (what actually happened, without mind-reading?)
-              </label>
-              <input
-                id="reframe-facts"
-                type="text"
-                placeholder="e.g., She hasn't replied in 2 hours and said she had back-to-back meetings."
-                class="mt-1 w-full rounded-lg border border-[#858D80] bg-[#F5F1E8]/60 px-3 py-2 text-xs text-[#1C332B] placeholder:text-[#59655D] focus:border-[#19382B] focus:bg-[#FFFCF6] focus:outline-none"
-              />
+          <!-- #4: Values-Based Next 15 Minutes (ACT Committed Action) -->
+          <details id="values-action-card" class="anchor-acc rounded-xl border border-[#B58934]/60 bg-[#F3E8D0]/65 transition">
+            <summary class="flex cursor-pointer select-none items-center justify-between gap-2 px-3.5 py-3">
+              <div class="flex min-w-0 items-center gap-2.5">
+                <span class="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-[#FFFCF6]/80 text-sm">🧭</span>
+                <span class="truncate text-xs font-semibold text-[#19382B]">Values-Aligned Next 15 Minutes</span>
+              </div>
+              <div class="flex shrink-0 items-center gap-2">
+                <span class="rounded-full bg-[#FFFCF6]/80 px-2 py-0.5 text-[10px] font-semibold text-[#7A5B1E]">Next Step</span>
+                <svg class="acc-chevron h-4 w-4 text-[#59655D]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="9 18 15 12 9 6"></polyline></svg>
+              </div>
+            </summary>
+            <div class="border-t border-[#B58934]/30 px-3.5 pb-3.5 pt-3">
+              <p id="values-prompt-text" class="text-xs leading-relaxed text-[#1C332B]">
+                Pick a value to lead with right now, then name one 5-minute action:
+              </p>
+              <div id="values-pills-row" class="mt-2 flex flex-wrap gap-1.5"></div>
+              <div class="mt-2.5 flex gap-2">
+                <input
+                  id="values-action-input"
+                  type="text"
+                  placeholder="One 5-minute action aligned with this value..."
+                  class="w-full rounded-lg border border-[#858D80] bg-[#FFFCF6] px-3 py-2 text-xs text-[#1C332B] placeholder:text-[#59655D] focus:border-[#19382B] focus:outline-none"
+                />
+                <button
+                  id="btn-save-value-action"
+                  type="button"
+                  class="shrink-0 rounded-lg bg-[#19382B] px-3.5 py-2 text-xs font-semibold text-[#FFFCF6] transition hover:brightness-110"
+                >
+                  Lock In
+                </button>
+              </div>
             </div>
-            <div>
-              <label for="reframe-alt" class="block text-xs font-semibold text-[#1C332B]">
-                2. One realistic, non-catastrophic explanation
-              </label>
-              <input
-                id="reframe-alt"
-                type="text"
-                placeholder="e.g., She's busy or tired, not pulling away from me."
-                class="mt-1 w-full rounded-lg border border-[#858D80] bg-[#F5F1E8]/60 px-3 py-2 text-xs text-[#1C332B] placeholder:text-[#59655D] focus:border-[#19382B] focus:bg-[#FFFCF6] focus:outline-none"
-              />
-            </div>
-            <button
-              id="btn-save-reframe"
-              type="button"
-              class="rounded-lg bg-[#19382B] px-3.5 py-2 text-xs font-semibold text-[#FFFCF6] transition hover:brightness-110"
-            >
-              Save Reframe
-            </button>
-          </div>
-        </details>
-
-        <!-- #4: Values-Based Next 15 Minutes (ACT Committed Action) -->
-        <div id="values-action-card" class="mt-3 rounded-xl border border-[#B58934]/60 bg-[#F3E8D0]/65 p-3.5">
-          <p class="text-[11px] font-semibold uppercase tracking-wider text-[#19382B]">
-            Values-Aligned Next 15 Minutes
-          </p>
-          <p id="values-prompt-text" class="mt-1 text-xs leading-relaxed text-[#1C332B]">
-            Pick a value to lead with right now, then name one 5-minute action:
-          </p>
-          <div id="values-pills-row" class="mt-2 flex flex-wrap gap-1.5"></div>
-          <div class="mt-2.5 flex gap-2">
-            <input
-              id="values-action-input"
-              type="text"
-              placeholder="One 5-minute action aligned with this value..."
-              class="w-full rounded-lg border border-[#858D80] bg-[#FFFCF6] px-3 py-2 text-xs text-[#1C332B] placeholder:text-[#59655D] focus:border-[#19382B] focus:outline-none"
-            />
-            <button
-              id="btn-save-value-action"
-              type="button"
-              class="shrink-0 rounded-lg bg-[#19382B] px-3.5 py-2 text-xs font-semibold text-[#FFFCF6] transition hover:brightness-110"
-            >
-              Lock In
-            </button>
-          </div>
+          </details>
         </div>
 
         <button
           id="btn-feedback-continue"
           type="button"
-          class="mt-4 min-h-[46px] w-full rounded-xl bg-[#19382B] py-3 text-[15px] font-semibold text-[#FFFCF6] shadow-sm transition hover:brightness-110 active:scale-[0.99]"
+          class="mt-4 min-h-[46px] w-full rounded-full bg-[#19382B] py-3 font-serif text-[15px] font-semibold text-[#FFFCF6] shadow-sm transition hover:brightness-110 active:scale-[0.99]"
         >
-          Continue →
+          Finish &amp; Continue →
         </button>
       </section>
 
@@ -2149,10 +2200,9 @@
           aiFeedback: null,
         };
 
-        clearEntryInputs();
-        updateSubmitLabel();
-
         if (isQuickMoodOnly) {
+          clearEntryInputs();
+          updateSubmitLabel();
           const isPositive = entry.moodId === 5 || entry.moodId === 6;
           if (isPositive) {
             btn.textContent = 'Celebrating with Anchor…';
