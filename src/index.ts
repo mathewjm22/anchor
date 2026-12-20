@@ -705,7 +705,8 @@ async function callLiveLlmJson<T>(
   geminiApiKey: string,
   primaryModel: string,
   aiBinding?: Ai,
-  maxTokens = 900
+  maxTokens = 900,
+  temperature = 0.4
 ): Promise<{ data: T; source: 'gemini' | 'workers-ai'; modelUsed: string } | null> {
   if (geminiApiKey) {
     const geminiModels = Array.from(new Set([primaryModel, ...GEMINI_FALLBACK_MODELS].filter(Boolean)));
@@ -715,6 +716,7 @@ async function callLiveLlmJson<T>(
       generationConfig: {
         responseMimeType: 'application/json',
         responseSchema,
+        temperature,
       },
     };
 
@@ -754,7 +756,7 @@ async function callLiveLlmJson<T>(
             { role: 'user', content: userPrompt },
           ],
           max_tokens: maxTokens,
-          temperature: 0.4,
+          temperature,
         })) as any;
         const rawText =
           typeof aiRes?.response === 'string'
@@ -1066,6 +1068,25 @@ async function runPepTalkWithFallback(
   return res ? res.text : null;
 }
 
+const DAILY_BANNER_ANGLES = [
+  { show: 'The Office', vibe: 'Michael Scott accidental wisdom—heartfelt, slightly absurd confidence that somehow lands' },
+  { show: 'The Office', vibe: 'Jim Halpert dry, reassuring camera-glance perspective on an absurd day' },
+  { show: 'The Office', vibe: 'Dwight Schrute intense, overly prepared readiness applied to emotional steadiness' },
+  { show: 'The Office', vibe: 'Pam Beesly quiet courage, small honest steps, and celebrating showing up' },
+  { show: 'The Office', vibe: 'Stanley Hudson fierce boundary-setting and protecting your peace without apology' },
+  { show: 'The Office', vibe: 'Kevin Malone delightfully simple, low-pressure philosophy ("why waste time...")' },
+  { show: 'The Office', vibe: 'Darryl Philbin grounded, cool-headed practicality and calm leadership' },
+  { show: 'The Office', vibe: 'Dunder Mifflin conference-room absurdity turned into a warm nudge to check in' },
+  { show: 'Parks and Recreation', vibe: 'Leslie Knope color-coded binder enthusiasm and fierce belief in your potential' },
+  { show: 'Parks and Recreation', vibe: 'Ron Swanson deadpan, minimalist practicality and self-reliant calm' },
+  { show: 'Parks and Recreation', vibe: 'Chris Traeger literally the most encouraging, upbeat hype-man energy' },
+  { show: 'Parks and Recreation', vibe: 'Ben Wyatt calm, nerdy, grounded steadiness when everything feels chaotic' },
+  { show: 'Parks and Recreation', vibe: 'Donna Meagle & Tom Haverford "Treat Yo Self" energy—permission for real self-compassion' },
+  { show: 'Parks and Recreation', vibe: 'April Ludgate dry, begrudgingly caring deadpan support' },
+  { show: 'Parks and Recreation', vibe: 'Andy Dwyer earnest golden-retriever optimism about starting fresh' },
+  { show: 'Parks and Recreation', vibe: 'Pawnee town-hall chaos reframed as a gentle reminder to breathe and reset' },
+];
+
 async function runDailyBannerWithFallback(
   timeOfDay: string,
   streak: number,
@@ -1074,14 +1095,19 @@ async function runDailyBannerWithFallback(
   aiBinding?: Ai,
   nonce = ''
 ): Promise<{ headline: string; subline: string; source: 'gemini' | 'workers-ai'; modelUsed: string } | null> {
-  const systemInstruction = `You are Anchor, a sharp, warm, human companion greeting the user when they open the app.
-Generate a completely original, spontaneous two-part banner for this page load:
-- "headline": punchy bold line (under 13 words)
-- "subline": short complementary follow-up line (under 16 words) that flows naturally right before the link "Need a Pep Talk? →"
-Freely decide the angle yourself each time—it can be a cool motivating quote, a grounded original line, or something genuinely funny/witty with the dry, warm comedy sensibility of shows like The Office, Parks and Recreation, or Abbott Elementary.
-Never repeat generic Hallmark clichés, never preach, and no emojis.`;
+  const pick = DAILY_BANNER_ANGLES[Math.floor(Math.random() * DAILY_BANNER_ANGLES.length)];
 
-  const userPrompt = `Time of day: ${timeOfDay}. Current streak: ${streak} day(s). Random seed: ${nonce || `${Date.now()}-${Math.random()}`}. Surprise me with a fresh JSON object containing "headline" and "subline".`;
+  const systemInstruction = `You are Anchor, a sharp, warm, funny companion greeting the user when they open their CBT/ACT app.
+Generate a completely original, clever two-part banner inspired by ${pick.show}:
+- Angle for THIS load: ${pick.vibe}.
+- "headline": punchy bold line (under 13 words) with a fun, recognizable nod to ${pick.show} or that character's voice/energy.
+- "subline": short complementary follow-up line (under 16 words) that flows naturally right before the link "Need a Pep Talk? →".
+STRICT RULES:
+- Never mention coffee, caffeine, "heavy lifting", or generic morning-grind clichés.
+- Never repeat generic Hallmark platitudes, never preach, and no emojis.
+- Keep it fresh, specific to the assigned show/angle, and genuinely smile-inducing.`;
+
+  const userPrompt = `Time of day: ${timeOfDay}. Current streak: ${streak} day(s). Show: ${pick.show}. Angle: ${pick.vibe}. Nonce: ${nonce || Date.now()}. Return JSON with "headline" and "subline".`;
   const schema = {
     type: 'OBJECT',
     properties: {
@@ -1099,7 +1125,8 @@ Never repeat generic Hallmark clichés, never preach, and no emojis.`;
     geminiApiKey,
     model,
     aiBinding,
-    180
+    180,
+    0.95
   );
   if (!res || !res.data.headline || !res.data.subline) return null;
   return {
