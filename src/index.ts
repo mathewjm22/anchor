@@ -435,6 +435,180 @@ export default {
           return jsonResponse(ifs);
         }
 
+        if (url.pathname === '/api/chat') {
+          await ensureCbwAndChatTables(env.DB);
+          if (request.method === 'GET') {
+            const contextType = url.searchParams.get('contextType') === 'cbw' ? 'cbw' : 'entry';
+            const contextId = (url.searchParams.get('contextId') || '').trim();
+            if (!contextId) return jsonResponse({ error: 'Missing contextId' }, 400);
+            const { results } = await env.DB.prepare(
+              'SELECT id, role, content, created_at FROM chat_messages WHERE context_type = ? AND context_id = ? ORDER BY created_at ASC LIMIT 60'
+            ).bind(contextType, contextId).all();
+            return jsonResponse({ messages: results || [] });
+          }
+          if (request.method === 'POST') {
+            const body = (await request.json().catch(() => null)) as {
+              contextType?: 'entry' | 'cbw';
+              contextId?: string;
+              message?: string;
+              history?: Array<{ role: 'user' | 'assistant'; content: string }>;
+              contextSummary?: string;
+              moodLabel?: string;
+              suds?: number;
+            } | null;
+            const userMsg = typeof body?.message === 'string' ? body.message.trim() : '';
+            if (!userMsg || userMsg.length > 3000) {
+              return jsonResponse({ error: 'Message must be between 1 and 3000 characters' }, 400);
+            }
+            if (CRISIS_REGEX.test(userMsg)) {
+              return jsonResponse({
+                reply: 'Pause right here. If you feel like you might hurt yourself or are in immediate danger, please call or text 988 (US Suicide & Crisis Lifeline) or contact local emergency services right now. Your life and your family matter.',
+                source: 'safety',
+                crisisAlert: true,
+              });
+            }
+            const contextType = body?.contextType === 'cbw' ? 'cbw' : 'entry';
+            const contextId = (body?.contextId || crypto.randomUUID()).trim();
+            const history = Array.isArray(body?.history) ? body!.history.slice(-16) : [];
+            const replyRes = await runMissionLockedChat(
+              userMsg,
+              history,
+              String(body?.contextSummary || ''),
+              String(body?.moodLabel || ''),
+              Number(body?.suds ?? 50),
+              env.GEMINI_API_KEY,
+              env.GEMINI_MODEL || 'gemini-3.5-flash-lite',
+              env.AI
+            );
+            if (!replyRes) {
+              return jsonResponse({ error: 'All live AI models are temporarily unavailable.' }, 503);
+            }
+            const nowUser = new Date().toISOString();
+            const nowAsst = new Date(Date.now() + 1).toISOString();
+            await env.DB.batch([
+              env.DB.prepare(
+                'INSERT INTO chat_messages (id, context_type, context_id, role, content, created_at) VALUES (?, ?, ?, ?, ?, ?)'
+              ).bind(crypto.randomUUID(), contextType, contextId, 'user', userMsg, nowUser),
+              env.DB.prepare(
+                'INSERT INTO chat_messages (id, context_type, context_id, role, content, created_at) VALUES (?, ?, ?, ?, ?, ?)'
+              ).bind(crypto.randomUUID(), contextType, contextId, 'assistant', replyRes.text, nowAsst),
+            ]);
+            return jsonResponse({
+              reply: replyRes.text,
+              source: replyRes.source,
+              modelUsed: replyRes.modelUsed,
+              contextId,
+            });
+          }
+        }
+
+        if (url.pathname === '/api/cbw') {
+          await ensureCbwAndChatTables(env.DB);
+          if (request.method === 'GET') {
+            const { results } = await env.DB.prepare(
+              'SELECT * FROM cbw_worksheets ORDER BY created_at DESC LIMIT 100'
+            ).all();
+            return jsonResponse({ worksheets: (results || []).map(mapRowToCbw) });
+          }
+          if (request.method === 'POST') {
+            const w = (await request.json().catch(() => null)) as Record<string, unknown> | null;
+            if (!w || typeof w.situation !== 'string' || typeof w.stuckPoint !== 'string') {
+              return jsonResponse({ error: 'Invalid Challenging Beliefs Worksheet payload' }, 400);
+            }
+            const id = typeof w.id === 'string' && w.id.trim() ? w.id.trim() : crypto.randomUUID();
+            const now = new Date().toISOString();
+            await env.DB.prepare(
+              `INSERT INTO cbw_worksheets (
+                id, entry_id, situation, stuck_point, stuck_point_belief,
+                emotions_before_json, challenging_answers_json, problematic_patterns_json,
+                alt_thoughts_json, rerated_belief, emotions_after_json, ai_feedback_json,
+                created_at, updated_at
+              ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+              ON CONFLICT(id) DO UPDATE SET
+                situation = excluded.situation,
+                stuck_point = excluded.stuck_point,
+                stuck_point_belief = excluded.stuck_point_belief,
+                emotions_before_json = excluded.emotions_before_json,
+                challenging_answers_json = excluded.challenging_answers_json,
+                problematic_patterns_json = excluded.problematic_patterns_json,
+                alt_thoughts_json = excluded.alt_thoughts_json,
+                rerated_belief = excluded.rerated_belief,
+                emotions_after_json = excluded.emotions_after_json,
+                ai_feedback_json = excluded.ai_feedback_json,
+                updated_at = excluded.updated_at`
+            ).bind(
+              id,
+              typeof w.entryId === 'string' ? w.entryId : null,
+              w.situation.slice(0, 2000),
+              w.stuckPoint.slice(0, 2000),
+              Math.max(0, Math.min(100, Number(w.stuckPointBelief ?? 50))),
+              JSON.stringify(Array.isArray(w.emotionsBefore) ? w.emotionsBefore : []),
+              JSON.stringify(w.challengingAnswers && typeof w.challengingAnswers === 'object' ? w.challengingAnswers : {}),
+              JSON.stringify(Array.isArray(w.problematicPatterns) ? w.problematicPatterns : []),
+              JSON.stringify(Array.isArray(w.altThoughts) ? w.altThoughts : []),
+              Math.max(0, Math.min(100, Number(w.reratedBelief ?? 50))),
+              JSON.stringify(Array.isArray(w.emotionsAfter) ? w.emotionsAfter : []),
+              w.aiFeedback ? JSON.stringify(w.aiFeedback) : null,
+              typeof w.createdAt === 'string' ? w.createdAt : now,
+              now
+            ).run();
+            return jsonResponse({ ok: true, id }, 201);
+          }
+        }
+
+        if (url.pathname === '/api/cbw-feedback' && request.method === 'POST') {
+          const w = (await request.json().catch(() => null)) as Record<string, unknown> | null;
+          if (!w || typeof w.situation !== 'string' || typeof w.stuckPoint !== 'string') {
+            return jsonResponse({ error: 'Invalid worksheet data' }, 400);
+          }
+          const combined = `${w.situation} ${w.stuckPoint}`;
+          if (CRISIS_REGEX.test(combined)) {
+            return jsonResponse({
+              reply: 'If you may hurt yourself or are in immediate danger, pause this worksheet and reach out right now. In the US, call or text 988 for crisis support, or call local emergency services.',
+              source: 'safety',
+              crisisAlert: true,
+            });
+          }
+          const summary = formatCbwForLlm(w);
+          const replyRes = await runMissionLockedChat(
+            'I just completed this Challenging Beliefs Worksheet. Give me brief, grounded feedback on what shifted and ask me one focused follow-up question to help me lock in the reframe.',
+            [],
+            summary,
+            'Challenging Beliefs Worksheet',
+            Number(w.reratedBelief ?? 50),
+            env.GEMINI_API_KEY,
+            env.GEMINI_MODEL || 'gemini-3.5-flash-lite',
+            env.AI
+          );
+          if (!replyRes) {
+            return jsonResponse({ error: 'All live AI models are temporarily unavailable.' }, 503);
+          }
+          return jsonResponse({
+            reply: replyRes.text,
+            source: replyRes.source,
+            modelUsed: replyRes.modelUsed,
+          });
+        }
+
+        if (url.pathname === '/api/cbw-suggest-alt' && request.method === 'POST') {
+          const w = (await request.json().catch(() => null)) as Record<string, unknown> | null;
+          if (!w || typeof w.stuckPoint !== 'string') {
+            return jsonResponse({ error: 'Missing stuckPoint' }, 400);
+          }
+          const res = await callLiveLlmText(
+            'You are a concise CPT/CBT coach. Given a situation, stuck point, and challenging evidence, draft ONE realistic, non-toxic, balanced alternative thought (1-2 sentences max, first-person "I" statement) that protects the user\'s marriage and family with Kyra. Return ONLY the thought text, no quotes or preamble.',
+            formatCbwForLlm(w),
+            env.GEMINI_API_KEY,
+            env.GEMINI_MODEL || 'gemini-3.5-flash-lite',
+            env.AI,
+            180
+          );
+          if (!res) {
+            return jsonResponse({ error: 'All live AI models are temporarily unavailable.' }, 503);
+          }
+          return jsonResponse({ suggestion: res.text, source: res.source, modelUsed: res.modelUsed });
+        }
+
         if (url.pathname === '/api/reality-check' && request.method === 'POST') {
           const body = (await request.json()) as Partial<EntryPayload> & { coreValues?: string[] };
           const recentHistory = await fetchRecentHistoryContext(env.DB, body.id);
@@ -1416,4 +1590,126 @@ Softer or younger feeling underneath: ${input.youngerFeeling || 'Not answered'}`
     source: res.source,
     modelUsed: res.modelUsed,
   };
+}
+
+
+async function ensureCbwAndChatTables(db: D1Database): Promise<void> {
+  await db.batch([
+    db.prepare(
+      `CREATE TABLE IF NOT EXISTS cbw_worksheets (
+        id TEXT PRIMARY KEY,
+        entry_id TEXT,
+        situation TEXT NOT NULL,
+        stuck_point TEXT NOT NULL,
+        stuck_point_belief INTEGER NOT NULL DEFAULT 50,
+        emotions_before_json TEXT NOT NULL DEFAULT '[]',
+        challenging_answers_json TEXT NOT NULL DEFAULT '{}',
+        problematic_patterns_json TEXT NOT NULL DEFAULT '[]',
+        alt_thoughts_json TEXT NOT NULL DEFAULT '[]',
+        rerated_belief INTEGER NOT NULL DEFAULT 50,
+        emotions_after_json TEXT NOT NULL DEFAULT '[]',
+        ai_feedback_json TEXT,
+        created_at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ', 'now')),
+        updated_at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ', 'now'))
+      )`
+    ),
+    db.prepare(
+      `CREATE TABLE IF NOT EXISTS chat_messages (
+        id TEXT PRIMARY KEY,
+        context_type TEXT NOT NULL CHECK (context_type IN ('entry', 'cbw')),
+        context_id TEXT NOT NULL,
+        role TEXT NOT NULL CHECK (role IN ('user', 'assistant')),
+        content TEXT NOT NULL,
+        created_at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ', 'now'))
+      )`
+    ),
+  ]);
+}
+
+function mapRowToCbw(row: Record<string, unknown>) {
+  return {
+    id: String(row.id),
+    entryId: row.entry_id ? String(row.entry_id) : null,
+    situation: String(row.situation || ''),
+    stuckPoint: String(row.stuck_point || ''),
+    stuckPointBelief: Number(row.stuck_point_belief ?? 50),
+    emotionsBefore: safeJsonParse<Array<{ name: string; intensity: number }>>(row.emotions_before_json, []),
+    challengingAnswers: safeJsonParse<Record<string, string>>(row.challenging_answers_json, {}),
+    problematicPatterns: safeJsonParse<string[]>(row.problematic_patterns_json, []),
+    altThoughts: safeJsonParse<Array<{ text: string; belief: number }>>(row.alt_thoughts_json, []),
+    reratedBelief: Number(row.rerated_belief ?? 50),
+    emotionsAfter: safeJsonParse<Array<{ name: string; intensity: number }>>(row.emotions_after_json, []),
+    aiFeedback: safeJsonParse<Record<string, unknown> | null>(row.ai_feedback_json, null),
+    createdAt: String(row.created_at || ''),
+    updatedAt: String(row.updated_at || ''),
+  };
+}
+
+function formatCbwForLlm(w: Record<string, unknown>): string {
+  const before = Array.isArray(w.emotionsBefore)
+    ? w.emotionsBefore.map((e: any) => `${e.name} (${e.intensity}%)`).join(', ')
+    : 'None';
+  const after = Array.isArray(w.emotionsAfter)
+    ? w.emotionsAfter.map((e: any) => `${e.name} (${e.intensity}%)`).join(', ')
+    : 'None';
+  const patterns = Array.isArray(w.problematicPatterns) ? w.problematicPatterns.join(', ') : 'None';
+  const alts = Array.isArray(w.altThoughts)
+    ? w.altThoughts.map((a: any) => `"${a.text}" (${a.belief}%)`).join('; ')
+    : 'None';
+  const answers =
+    w.challengingAnswers && typeof w.challengingAnswers === 'object'
+      ? Object.entries(w.challengingAnswers as Record<string, string>)
+          .filter(([, v]) => typeof v === 'string' && v.trim())
+          .map(([k, v]) => `- ${k}: ${v.trim()}`)
+          .join('\n')
+      : '';
+  return [
+    `A. Situation: ${w.situation || ''}`,
+    `B. Thought / Stuck Point: ${w.stuckPoint || ''} (Initial belief: ${w.stuckPointBelief ?? 50}%)`,
+    `C. Emotions Before: ${before}`,
+    answers ? `D. Challenging Questions:\n${answers}` : '',
+    `E. Problematic Patterns: ${patterns}`,
+    `F. Alternative Thought(s): ${alts}`,
+    `G. Re-rated Old Thought Belief: ${w.reratedBelief ?? 50}%`,
+    `H. Emotions After: ${after}`,
+  ]
+    .filter(Boolean)
+    .join('\n');
+}
+
+async function runMissionLockedChat(
+  userMessage: string,
+  history: Array<{ role: 'user' | 'assistant'; content: string }>,
+  contextSummary: string,
+  moodLabel: string,
+  suds: number,
+  geminiApiKey: string,
+  primaryModel: string,
+  aiBinding?: Ai
+): Promise<{ text: string; source: 'gemini' | 'workers-ai'; modelUsed: string } | null> {
+  const systemInstruction = [
+    'You are Anchor, a calm, steady, mission-locked CBT/CPT/ACT de-escalation coach.',
+    'NON-NEGOTIABLE NORTH STAR: The user\'s highest priority is Kyra and keeping his family and marriage intact at all costs.',
+    'UNSHAKEABLE MISSION: No matter how angry, heated, raw, or unhinged the user\'s message gets, you NEVER derail, NEVER argue, NEVER lecture, NEVER scold, and NEVER match their escalation.',
+    'RESPONSE RHYTHM (Defuse -> Refocus -> Reframe):',
+    '1. DEFUSE (1 sentence): Calmly absorb and validate the raw emotion or hurt without feeding the anger.',
+    '2. REFOCUS (1 sentence): Gently anchor back to Kyra, protecting his marriage and family, and not letting a temporary spike damage what he loves most.',
+    '3. REFRAME (1 short question): Ask ONE concrete, grounded Socratic question to help him step back, separate fact from assumption, or choose a steady next move.',
+    'Keep every reply concise (2 to 4 sentences total, plain conversational tone, no bullet lists, no clinical jargon).',
+  ].join('\n');
+
+  const transcript = history
+    .map((m) => `${m.role === 'user' ? 'User' : 'Anchor'}: ${m.content}`)
+    .join('\n');
+
+  const userPrompt = [
+    moodLabel ? `Current state: ${moodLabel} (SUDS/Intensity: ${suds}/100)` : '',
+    contextSummary ? `Session context:\n${contextSummary}` : '',
+    transcript ? `Conversation so far:\n${transcript}` : '',
+    `User's latest message: ${userMessage}`,
+  ]
+    .filter(Boolean)
+    .join('\n\n');
+
+  return callLiveLlmText(systemInstruction, userPrompt, geminiApiKey, primaryModel, aiBinding, 350);
 }
