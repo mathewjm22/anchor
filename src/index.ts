@@ -160,6 +160,70 @@ export default {
       });
     }
 
+    if (url.pathname === '/api/sos-ping' && request.method === 'POST') {
+      const body = await request.json<{ minutes?: number }>().catch(() => ({}));
+      const mins = Math.min(Math.max(Number(body.minutes) || 20, 5), 60);
+      const dueAt = new Date(Date.now() + mins * 60 * 1000).toISOString();
+      await env.DB.prepare(
+        `INSERT INTO reminders (entry_id, due_at, status, message_type, mood, suds, trigger_tag)
+         VALUES (NULL, ?, 'pending', 'followup_30m', 'Angry', 9, 'SOS Pause')`
+      ).bind(dueAt).run();
+      return jsonResponse({ ok: true, due_at: dueAt, minutes: mins });
+    }
+
+    if (url.pathname === '/api/export' && request.method === 'GET') {
+      const daysParam = Number(url.searchParams.get('days') || '7');
+      const days = daysParam === 30 ? 30 : 7;
+      const sinceIso = new Date(Date.now() - days * 24 * 60 * 60 * 1000).toISOString();
+
+      const entriesRes = await env.DB.prepare(
+        `SELECT id, created_at, mood, suds, suds_after, trigger_tag, note, ai_response
+         FROM entries WHERE created_at >= ? ORDER BY created_at DESC LIMIT 200`
+      ).bind(sinceIso).all();
+
+      const cbwRes = await env.DB.prepare(
+        `SELECT id, created_at, situation, thought, thought_belief_before, emotions_before,
+                alternative_thought, alt_belief, thought_belief_after, emotions_after, ai_feedback
+         FROM cbw_worksheets WHERE created_at >= ? ORDER BY created_at DESC LIMIT 50`
+      ).bind(sinceIso).all();
+
+      const entries = (entriesRes.results || []) as any[];
+      const cbws = (cbwRes.results || []) as any[];
+
+      const moodCounts: Record<string, number> = {};
+      const triggerCounts: Record<string, number> = {};
+      let sudsBeforeSum = 0, sudsBeforeN = 0, sudsAfterSum = 0, sudsAfterN = 0;
+
+      for (const e of entries) {
+        if (e.mood) moodCounts[e.mood] = (moodCounts[e.mood] || 0) + 1;
+        if (e.trigger_tag) {
+          for (const t of String(e.trigger_tag).split(',').map((s: string) => s.trim()).filter(Boolean)) {
+            triggerCounts[t] = (triggerCounts[t] || 0) + 1;
+          }
+        }
+        if (typeof e.suds === 'number') { sudsBeforeSum += e.suds; sudsBeforeN++; }
+        if (typeof e.suds_after === 'number') { sudsAfterSum += e.suds_after; sudsAfterN++; }
+      }
+
+      const topTriggers = Object.entries(triggerCounts).sort((a, b) => b[1] - a[1]).slice(0, 6);
+
+      return jsonResponse({
+        ok: true,
+        days,
+        generated_at: new Date().toISOString(),
+        summary: {
+          total_entries: entries.length,
+          total_cbw: cbws.length,
+          avg_suds_before: sudsBeforeN ? Number((sudsBeforeSum / sudsBeforeN).toFixed(1)) : null,
+          avg_suds_after: sudsAfterN ? Number((sudsAfterSum / sudsAfterN).toFixed(1)) : null,
+          mood_counts: moodCounts,
+          top_triggers: topTriggers,
+        },
+        entries,
+        cbw_worksheets: cbws,
+      });
+    }
+
     if (url.pathname === '/api/telegram-webhook' && request.method === 'POST') {
       try {
         const update = (await request.json().catch(() => null)) as any;
