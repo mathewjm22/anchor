@@ -320,6 +320,14 @@
       </div>
       <div class="flex items-center gap-2">
         <button
+          id="btn-sos-open"
+          type="button"
+          title="Emergency Pause / SOS Mode"
+          class="flex items-center gap-1 rounded-full border border-rose-300 bg-rose-50 px-2.5 py-1.5 text-xs font-semibold text-rose-700 shadow-sm hover:bg-rose-100 active:scale-95 transition"
+        >
+          <span>🚨</span><span>SOS</span>
+        </button>
+        <button
           id="btn-streak-pill"
           type="button"
           title="View Daily Streak"
@@ -818,6 +826,27 @@
           Preview 21-Day Sample
         </button>
       </div>
+      <div class="rounded-2xl border border-[#D8D6CA] bg-white p-4 shadow-sm">
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <h3 class="text-sm font-semibold text-[#1B3022]">📄 Therapist &amp; Self-Review Export</h3>
+            <p class="text-xs text-[#556B5E]">One-click printable PDF report or Markdown summary of check-ins, SUDS trends &amp; CBW worksheets.</p>
+          </div>
+          <div class="flex flex-wrap items-center gap-2">
+            <button id="btn-export-7d" type="button" class="rounded-full bg-[#1B3022] px-3.5 py-1.5 text-xs font-semibold text-white hover:bg-[#2C4A36] active:scale-95 transition">
+              Export 7 Days
+            </button>
+            <button id="btn-export-30d" type="button" class="rounded-full border border-[#1B3022] bg-white px-3.5 py-1.5 text-xs font-semibold text-[#1B3022] hover:bg-[#F4F6F3] active:scale-95 transition">
+              Export 30 Days
+            </button>
+            <button id="btn-export-md" type="button" class="rounded-full border border-[#A3B18A] bg-[#F8F9F6] px-3 py-1.5 text-xs font-medium text-[#1B3022] hover:bg-[#EDF1EA] active:scale-95 transition">
+              Download .md
+            </button>
+          </div>
+        </div>
+        <p id="export-status" class="mt-2 hidden text-xs text-[#556B5E]"></p>
+      </div>
+
 
       <!-- 7-Day Recovery Trajectory Banner -->
       <section id="trajectory-banner" class="rounded-2xl border border-[#A3B18A]/50 bg-white p-4 shadow-sm"></section>
@@ -5312,6 +5341,263 @@
   window.AnchorFlow = { openFromCheckIn, openStandaloneCbw, closeFlow };
 })();
 </script>
+
+
+  <!-- Emergency Pause / SOS Full-Screen Overlay -->
+  <div id="sos-overlay" class="fixed inset-0 z-50 hidden flex-col items-center justify-between bg-[#14231D] px-5 py-8 text-[#F6F5EE] overflow-y-auto">
+    <div class="w-full max-w-md flex items-center justify-between">
+      <span class="inline-flex items-center gap-1.5 rounded-full bg-rose-500/20 px-3 py-1 text-xs font-semibold text-rose-200 border border-rose-400/30">
+        🚨 Emergency Pause Mode
+      </span>
+      <button id="btn-sos-close" type="button" class="rounded-full bg-white/10 px-3 py-1 text-xs font-medium text-white/80 hover:bg-white/20">
+        Close ✕
+      </button>
+    </div>
+
+    <div class="my-6 flex w-full max-w-md flex-col items-center text-center">
+      <h2 class="font-serif text-2xl font-semibold text-white">Pause. Don&rsquo;t Hit Send.</h2>
+      <p class="mt-1.5 text-sm text-white/75">
+        Protect Kyra &amp; your family first. Give your nervous system 60 seconds before doing anything else.
+      </p>
+
+      <!-- Animated Breathing Pacer -->
+      <div class="relative my-8 flex h-48 w-48 items-center justify-center">
+        <div id="sos-breath-ring" class="h-36 w-36 rounded-full bg-emerald-400/25 border-2 border-emerald-300/60 transition-transform duration-1000 ease-in-out flex items-center justify-center">
+          <div class="text-center px-3">
+            <div id="sos-breath-phase" class="text-base font-semibold text-white">Inhale deeply</div>
+            <div id="sos-breath-timer" class="mt-1 text-2xl font-bold text-emerald-200">60s</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 20-Min Cool-Down Timer -->
+      <div class="w-full rounded-2xl border border-white/15 bg-white/5 p-4 text-left">
+        <div class="flex items-center justify-between gap-2">
+          <div>
+            <div class="text-xs font-semibold uppercase tracking-wide text-amber-200">20-Minute Time-Out</div>
+            <p class="mt-0.5 text-xs text-white/75">Step away from the conversation and get a Telegram check-in in 20 min.</p>
+          </div>
+          <button id="btn-sos-20m" type="button" class="shrink-0 rounded-full bg-amber-400 px-3.5 py-2 text-xs font-bold text-[#14231D] hover:bg-amber-300 active:scale-95 transition">
+            Start 20m
+          </button>
+        </div>
+        <div id="sos-20m-status" class="mt-2 hidden text-xs font-medium text-emerald-300"></div>
+      </div>
+    </div>
+
+    <div class="w-full max-w-md flex flex-col gap-2.5">
+      <button id="btn-sos-to-checkin" type="button" class="w-full rounded-full bg-emerald-500 py-3 text-sm font-semibold text-[#14231D] hover:bg-emerald-400 active:scale-95 transition">
+        I&rsquo;m Calmer &mdash; Log a Check-In &rarr;
+      </button>
+      <button id="btn-sos-restart" type="button" class="w-full rounded-full border border-white/20 bg-white/5 py-2.5 text-xs font-medium text-white/80 hover:bg-white/10">
+        Restart 60s Breathing
+      </button>
+    </div>
+  </div>
+
+  <script>
+  (function () {
+    // --- Feature 1: Emergency Pause / SOS Mode ---
+    const sosOverlay = document.getElementById('sos-overlay');
+    const btnSosOpen = document.getElementById('btn-sos-open');
+    const btnSosClose = document.getElementById('btn-sos-close');
+    const btnSosRestart = document.getElementById('btn-sos-restart');
+    const btnSosToCheckin = document.getElementById('btn-sos-to-checkin');
+    const btnSos20m = document.getElementById('btn-sos-20m');
+    const sosRing = document.getElementById('sos-breath-ring');
+    const sosPhase = document.getElementById('sos-breath-phase');
+    const sosTimer = document.getElementById('sos-breath-timer');
+    const sos20mStatus = document.getElementById('sos-20m-status');
+
+    let sosInterval = null;
+    let sosSecondsLeft = 60;
+    let sosCycleTick = 0;
+
+    function stopSosPacer() {
+      if (sosInterval) { clearInterval(sosInterval); sosInterval = null; }
+    }
+
+    function updateSosBreathFrame() {
+      // 11-second physiological sigh cycle: 0..3 Inhale (4s), 4 Top-up (1s), 5..10 Slow exhale (6s)
+      const step = sosCycleTick % 11;
+      if (step < 4) {
+        if (sosPhase) sosPhase.textContent = 'Inhale deeply';
+        if (sosRing) sosRing.style.transform = 'scale(1.18)';
+      } else if (step === 4) {
+        if (sosPhase) sosPhase.textContent = 'Quick top-up sip';
+        if (sosRing) sosRing.style.transform = 'scale(1.28)';
+      } else {
+        if (sosPhase) sosPhase.textContent = 'Long, slow exhale';
+        if (sosRing) sosRing.style.transform = 'scale(0.86)';
+      }
+      if (sosTimer) sosTimer.textContent = sosSecondsLeft > 0 ? sosSecondsLeft + 's' : 'Done';
+    }
+
+    function startSosPacer() {
+      stopSosPacer();
+      sosSecondsLeft = 60;
+      sosCycleTick = 0;
+      updateSosBreathFrame();
+      sosInterval = setInterval(() => {
+        sosCycleTick++;
+        if (sosSecondsLeft > 0) sosSecondsLeft--;
+        updateSosBreathFrame();
+        if (sosSecondsLeft <= 0) {
+          stopSosPacer();
+          if (sosPhase) sosPhase.textContent = '60s Complete';
+          if (sosRing) sosRing.style.transform = 'scale(1.0)';
+        }
+      }, 1000);
+    }
+
+    function openSos() {
+      if (!sosOverlay) return;
+      sosOverlay.classList.remove('hidden');
+      sosOverlay.classList.add('flex');
+      startSosPacer();
+    }
+
+    function closeSos() {
+      stopSosPacer();
+      if (!sosOverlay) return;
+      sosOverlay.classList.add('hidden');
+      sosOverlay.classList.remove('flex');
+    }
+
+    if (btnSosOpen) btnSosOpen.addEventListener('click', openSos);
+    if (btnSosClose) btnSosClose.addEventListener('click', closeSos);
+    if (btnSosRestart) btnSosRestart.addEventListener('click', startSosPacer);
+    if (btnSosToCheckin) {
+      btnSosToCheckin.addEventListener('click', () => {
+        closeSos();
+        const checkinTabBtn = document.querySelector('[data-tab="checkin"]');
+        if (checkinTabBtn) checkinTabBtn.click();
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      });
+    }
+    if (btnSos20m) {
+      btnSos20m.addEventListener('click', async () => {
+        btnSos20m.disabled = true;
+        btnSos20m.textContent = 'Scheduled ✓';
+        if (sos20mStatus) {
+          sos20mStatus.classList.remove('hidden');
+          sos20mStatus.textContent = 'Scheduling 20-minute Telegram check-in...';
+        }
+        try {
+          const res = await fetch('/api/sos-ping', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ minutes: 20 })
+          });
+          if (res.ok && sos20mStatus) {
+            sos20mStatus.textContent = '✓ 20-minute Telegram check-in scheduled. Step away and breathe.';
+          } else if (sos20mStatus) {
+            sos20mStatus.textContent = '20-minute pause active — step away from your phone.';
+          }
+        } catch {
+          if (sos20mStatus) sos20mStatus.textContent = '20-minute pause active — step away from your phone.';
+        }
+      });
+    }
+
+    // --- Feature 4: One-Click Therapist / Self-Review Export ---
+    const btnExport7 = document.getElementById('btn-export-7d');
+    const btnExport30 = document.getElementById('btn-export-30d');
+    const btnExportMd = document.getElementById('btn-export-md');
+    const exportStatus = document.getElementById('export-status');
+
+    function escapeHtml(str) {
+      return String(str || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+    }
+
+    async function fetchExportData(days) {
+      if (exportStatus) {
+        exportStatus.classList.remove('hidden');
+        exportStatus.textContent = `Preparing ${days}-day summary...`;
+      }
+      const res = await fetch(`/api/export?days=${days}`);
+      if (!res.ok) throw new Error('Export request failed');
+      const data = await res.json();
+      if (exportStatus) exportStatus.classList.add('hidden');
+      return data;
+    }
+
+    function openPrintableReport(data) {
+      const s = data.summary || {};
+      const moods = Object.entries(s.mood_counts || {}).map(([k, v]) => `${k}: ${v}`).join(' · ') || 'None';
+      const triggers = (s.top_triggers || []).map(([k, v]) => `${k} (${v})`).join(', ') || 'None';
+
+      const entriesHtml = (data.entries || []).map(e => `
+        <div style="border-bottom:1px solid #e5e7eb;padding:10px 0;">
+          <div style="font-size:12px;color:#4b5563;">${escapeHtml(new Date(e.created_at).toLocaleString())} &bull; <strong>${escapeHtml(e.mood)}</strong> &bull; SUDS: ${e.suds ?? '—'}${e.suds_after != null ? ' &rarr; ' + e.suds_after : ''}${e.trigger_tag ? ' &bull; Trigger: ' + escapeHtml(e.trigger_tag) : ''}</div>
+          ${e.note ? `<div style="margin-top:4px;font-size:14px;">${escapeHtml(e.note)}</div>` : ''}
+        </div>
+      `).join('') || '<p>No entries in this period.</p>';
+
+      const cbwHtml = (data.cbw_worksheets || []).map(w => `
+        <div style="border:1px solid #d1d5db;border-radius:8px;padding:12px;margin-bottom:10px;">
+          <div style="font-size:12px;color:#4b5563;">${escapeHtml(new Date(w.created_at).toLocaleString())}</div>
+          <div style="margin-top:4px;"><strong>Situation:</strong> ${escapeHtml(w.situation)}</div>
+          <div><strong>Stuck Thought (${w.thought_belief_before ?? '—'}% &rarr; ${w.thought_belief_after ?? '—'}%):</strong> ${escapeHtml(w.thought)}</div>
+          <div><strong>Balanced Thought (${w.alt_belief ?? '—'}%):</strong> ${escapeHtml(w.alternative_thought)}</div>
+        </div>
+      `).join('') || '<p>No Challenging Beliefs Worksheets in this period.</p>';
+
+      const win = window.open('', '_blank');
+      if (!win) { alert('Please allow pop-ups to view the printable report.'); return; }
+      win.document.write(`<!doctype html><html><head><title>Anchor ${data.days}-Day Summary</title>
+        <style>body{font-family:-apple-system,BlinkMacSystemFont,sans-serif;max-width:780px;margin:24px auto;padding:0 16px;color:#111827;line-height:1.5;}
+        .no-print{margin-bottom:16px;} @media print{.no-print{display:none;}}</style></head><body>
+        <div class="no-print"><button onclick="window.print()" style="padding:8px 16px;background:#1B3022;color:#fff;border:none;border-radius:999px;cursor:pointer;font-weight:600;">Print / Save as PDF</button></div>
+        <h1 style="margin:0;">Anchor — ${data.days}-Day Clinical &amp; Self-Review Summary</h1>
+        <p style="color:#6b7280;font-size:13px;">Generated ${escapeHtml(new Date(data.generated_at).toLocaleString())}</p>
+        <div style="background:#f9fafb;border:1px solid #e5e7eb;border-radius:10px;padding:14px;margin:16px 0;">
+          <div><strong>Total Check-Ins:</strong> ${s.total_entries ?? 0} &nbsp;|&nbsp; <strong>CBW Worksheets:</strong> ${s.total_cbw ?? 0}</div>
+          <div><strong>Avg SUDS Before &rarr; After:</strong> ${s.avg_suds_before ?? '—'} &rarr; ${s.avg_suds_after ?? '—'}</div>
+          <div><strong>Moods:</strong> ${escapeHtml(moods)}</div>
+          <div><strong>Top Triggers:</strong> ${escapeHtml(triggers)}</div>
+        </div>
+        <h2>Challenging Beliefs Worksheets</h2>${cbwHtml}
+        <h2>Check-In Timeline</h2>${entriesHtml}
+        </body></html>`);
+      win.document.close();
+    }
+
+    function downloadMarkdown(data) {
+      const s = data.summary || {};
+      const lines = [
+        `# Anchor — ${data.days}-Day Summary`,
+        `Generated: ${new Date(data.generated_at).toLocaleString()}`,
+        ``,
+        `## Overview`,
+        `- **Total Check-Ins:** ${s.total_entries ?? 0}`,
+        `- **CBW Worksheets:** ${s.total_cbw ?? 0}`,
+        `- **Avg SUDS Before → After:** ${s.avg_suds_before ?? '—'} → ${s.avg_suds_after ?? '—'}`,
+        `- **Top Triggers:** ${(s.top_triggers || []).map(([k, v]) => `${k} (${v})`).join(', ') || 'None'}`,
+        ``,
+        `## Challenging Beliefs Worksheets`,
+        ...(data.cbw_worksheets || []).map(w =>
+          `### ${new Date(w.created_at).toLocaleDateString()}\n- **Situation:** ${w.situation || ''}\n- **Thought (${w.thought_belief_before ?? '—'}% → ${w.thought_belief_after ?? '—'}%):** ${w.thought || ''}\n- **Balanced Thought (${w.alt_belief ?? '—'}%):** ${w.alternative_thought || ''}\n`
+        ),
+        `## Check-In Timeline`,
+        ...(data.entries || []).map(e =>
+          `- **${new Date(e.created_at).toLocaleString()}** | ${e.mood || ''} | SUDS: ${e.suds ?? '—'}${e.suds_after != null ? ' → ' + e.suds_after : ''}${e.trigger_tag ? ' | ' + e.trigger_tag : ''}\n  ${e.note || ''}`
+        )
+      ];
+      const blob = new Blob([lines.join('\n')], { type: 'text/markdown;charset=utf-8' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `anchor-summary-${data.days}d.md`;
+      a.click();
+      URL.revokeObjectURL(url);
+    }
+
+    if (btnExport7) btnExport7.addEventListener('click', () => fetchExportData(7).then(openPrintableReport).catch(err => alert(err.message)));
+    if (btnExport30) btnExport30.addEventListener('click', () => fetchExportData(30).then(openPrintableReport).catch(err => alert(err.message)));
+    if (btnExportMd) btnExportMd.addEventListener('click', () => fetchExportData(30).then(downloadMarkdown).catch(err => alert(err.message)));
+  })();
+  </script>
 
 </body>
 </html>
