@@ -229,19 +229,38 @@ export default {
             timeOfDay?: string;
             streak?: number;
             nonce?: string;
+            lastEntry?: { moodId?: number; moodLabel?: string; suds?: number; text?: string; timestamp?: string } | null;
           };
-          const banner = await runDailyBannerWithFallback(
+          let lastEntry = body.lastEntry || null;
+          if (!lastEntry) {
+            try {
+              const row = await env.DB.prepare(
+                'SELECT mood_id, mood_label, suds, text, timestamp FROM entries WHERE deleted_at IS NULL ORDER BY timestamp DESC LIMIT 1'
+              ).first<{ mood_id?: number; mood_label?: string; suds?: number; text?: string; timestamp?: string }>();
+              if (row) {
+                lastEntry = {
+                  moodId: Number(row.mood_id ?? 3),
+                  moodLabel: String(row.mood_label || ''),
+                  suds: Number(row.suds ?? 45),
+                  text: String(row.text || '').slice(0, 160),
+                  timestamp: String(row.timestamp || ''),
+                };
+              }
+            } catch {}
+          }
+          const adaptive = await runAdaptiveDashboardBanner(
             body.timeOfDay || 'day',
             Number(body.streak || 0),
+            lastEntry,
             env.GEMINI_API_KEY,
             env.GEMINI_MODEL || 'gemini-3.5-flash-lite',
             env.AI,
             body.nonce || String(Date.now())
           );
-          if (!banner) {
+          if (!adaptive) {
             return jsonResponse({ error: 'All live AI models are temporarily unavailable.' }, 503);
           }
-          return jsonResponse(banner);
+          return jsonResponse(adaptive);
         }
 
         if (url.pathname === '/api/therapy-prep' && request.method === 'POST') {
@@ -1712,4 +1731,93 @@ async function runMissionLockedChat(
     .join('\n\n');
 
   return callLiveLlmText(systemInstruction, userPrompt, geminiApiKey, primaryModel, aiBinding, 350);
+}
+
+
+const COMEDY_CLIPS = [
+  { show: 'The Office', title: 'Dwight\'s Fire Drill Chaos', url: 'https://www.youtube.com/results?search_query=the+office+fire+drill+official+clip' },
+  { show: 'The Office', title: 'CPR Training ("Stayin\' Alive")', url: 'https://www.youtube.com/results?search_query=the+office+cpr+training+stayin+alive+clip' },
+  { show: 'The Office', title: 'Asian Jim Prank', url: 'https://www.youtube.com/results?search_query=the+office+asian+jim+prank+clip' },
+  { show: 'The Office', title: 'Parkour! Cold Open', url: 'https://www.youtube.com/results?search_query=the+office+parkour+cold+open+clip' },
+  { show: 'The Office', title: 'Prison Mike', url: 'https://www.youtube.com/results?search_query=the+office+prison+mike+clip' },
+  { show: 'The Office', title: 'Kevin\'s Famous Chili', url: 'https://www.youtube.com/results?search_query=the+office+kevin+famous+chili+clip' },
+  { show: 'Parks and Rec', title: 'Ron Swanson Throws Away His Computer', url: 'https://www.youtube.com/results?search_query=parks+and+rec+ron+swanson+throws+away+computer+clip' },
+  { show: 'Parks and Rec', title: 'Treat Yo Self', url: 'https://www.youtube.com/results?search_query=parks+and+rec+treat+yo+self+clip' },
+  { show: 'Parks and Rec', title: 'Andy Dwyer Network Connectivity', url: 'https://www.youtube.com/results?search_query=parks+and+rec+andy+dwyer+network+connectivity+clip' },
+  { show: 'Parks and Rec', title: 'Ron Swanson Swivel Chair', url: 'https://www.youtube.com/results?search_query=parks+and+rec+ron+swanson+swivel+chair+clip' },
+  { show: 'Parks and Rec', title: 'Leslie Knope & Waffles', url: 'https://www.youtube.com/results?search_query=parks+and+rec+leslie+knope+waffles+clip' },
+  { show: 'Parks and Rec', title: 'Ben Wyatt & The Cones of Dunshire', url: 'https://www.youtube.com/results?search_query=parks+and+rec+cones+of+dunshire+clip' },
+];
+
+async function runAdaptiveDashboardBanner(
+  timeOfDay: string,
+  streak: number,
+  lastEntry: { moodId?: number; moodLabel?: string; suds?: number; text?: string; timestamp?: string } | null,
+  geminiApiKey: string,
+  primaryModel: string,
+  aiBinding?: Ai,
+  nonce = ''
+) {
+  const suds = Number(lastEntry?.suds ?? 40);
+  const moodId = Number(lastEntry?.moodId ?? 3);
+  const moodLabel = String(lastEntry?.moodLabel || '');
+  const isHighSuds = Boolean(lastEntry && (suds >= 65 || moodId === 7 || moodId === 1 || moodId === 2));
+  const isPositive = Boolean(lastEntry && (moodId === 5 || moodId === 6));
+
+  const systemInstruction = [
+    'You are Anchor, a warm, steady CBT/ACT companion.',
+    'The user\'s core focus is Kyra and keeping his family and marriage intact.',
+    'Generate a fresh, non-repetitive dashboard banner tailored to how his LAST session went.',
+    isHighSuds
+      ? 'His last session was rough/heated/high-SUDS. Be genuinely caring, check if he is feeling steadier now, and include a concise 2-sentence autoPepTalk that grounds him without being preachy.'
+      : isPositive
+        ? 'His last session was positive/great. Celebrate that momentum warmly and invite him to keep it going.'
+        : 'Keep it light, warm, and grounded (occasional subtle Office / Parks & Rec warmth is welcome when calm).',
+  ].join('\n');
+
+  const userPrompt = [
+    `Time of day: ${timeOfDay} | Streak: ${streak} days | Nonce: ${nonce}`,
+    lastEntry
+      ? `Last session -> Mood: ${moodLabel} (SUDS ${suds}/100), Snippet: "${(lastEntry.text || '').slice(0, 120)}"`
+      : 'No prior sessions yet.',
+    'Return JSON with:',
+    '- headline: short punchy banner title (max 8 words)',
+    '- subline: 1 short warm sentence for the banner',
+    '- greetingQuestion: dynamic replacement for "How are you feeling today?" (max 10 words, e.g. "I hope you\'re feeling steadier—how are you now?" or "Hope you\'re still feeling fantastic—how\'s today?")',
+    '- autoPepTalk: if last session was rough/high-SUDS, a 2-sentence grounding pep talk; otherwise empty string ""',
+  ].join('\n');
+
+  const schema = {
+    type: 'OBJECT',
+    properties: {
+      headline: { type: 'STRING' },
+      subline: { type: 'STRING' },
+      greetingQuestion: { type: 'STRING' },
+      autoPepTalk: { type: 'STRING' },
+    },
+    required: ['headline', 'subline', 'greetingQuestion', 'autoPepTalk'],
+  };
+
+  const shape = '{"headline":"...","subline":"...","greetingQuestion":"...","autoPepTalk":""}';
+  const res = await callLiveLlmJson<{
+    headline: string;
+    subline: string;
+    greetingQuestion: string;
+    autoPepTalk: string;
+  }>(systemInstruction, userPrompt, schema, shape, geminiApiKey, primaryModel, aiBinding, 320, 0.7);
+
+  if (!res) return null;
+
+  const comedyClip = isHighSuds
+    ? COMEDY_CLIPS[Math.floor(Math.random() * COMEDY_CLIPS.length)]
+    : null;
+
+  return {
+    ...res.data,
+    isHighSuds,
+    comedyClip,
+    comedyClipsPool: isHighSuds ? COMEDY_CLIPS : [],
+    source: res.source,
+    modelUsed: res.modelUsed,
+  };
 }
