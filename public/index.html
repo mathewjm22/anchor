@@ -1577,18 +1577,7 @@
 
       // ---- 1-Tap Coach Pep Talk ----
       const btnPepTalk = document.getElementById('btn-pep-talk');
-      const bannerIconEl = document.getElementById('banner-dynamic-icon');
-            if (bannerIconEl) {
-              const hr = new Date().getHours();
-              if (data.isHighSuds) {
-                bannerIconEl.innerHTML = '<svg class="h-7 w-7 text-[#8A3B1B]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="5" r="3"/><line x1="12" y1="22" x2="12" y2="8"/><path d="M5 12H2a10 10 0 0 0 20 0h-3"/></svg>';
-              } else if (hr >= 18 || hr < 5) {
-                bannerIconEl.innerHTML = '<svg class="h-7 w-7 text-[#1C332B]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>';
-              } else {
-                bannerIconEl.innerHTML = '<svg class="h-7 w-7 text-[#1C332B]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="m4.93 4.93 1.41 1.41"/><path d="m17.66 17.66 1.41 1.41"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="m6.34 17.66-1.41 1.41"/><path d="m19.07 4.93-1.41 1.41"/></svg>';
-              }
-            }
-            const pepArrow = document.getElementById('pep-talk-arrow');
+      const pepArrow = document.getElementById('pep-talk-arrow');
       const pepCard = document.getElementById('pep-talk-card');
       const pepText = document.getElementById('pep-talk-text');
       const btnPepClose = document.getElementById('btn-pep-close');
@@ -3654,6 +3643,17 @@
             headEl.textContent = data.headline;
             subEl.textContent = data.subline;
           }
+          const bannerIconEl = document.getElementById('banner-dynamic-icon');
+            if (bannerIconEl) {
+              const hr = new Date().getHours();
+              if (data.isHighSuds) {
+                bannerIconEl.innerHTML = '<svg class="h-7 w-7 text-[#8A3B1B]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="5" r="3"/><line x1="12" y1="22" x2="12" y2="8"/><path d="M5 12H2a10 10 0 0 0 20 0h-3"/></svg>';
+              } else if (hr >= 18 || hr < 5) {
+                bannerIconEl.innerHTML = '<svg class="h-7 w-7 text-[#1C332B]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>';
+              } else {
+                bannerIconEl.innerHTML = '<svg class="h-7 w-7 text-[#1C332B]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="m4.93 4.93 1.41 1.41"/><path d="m17.66 17.66 1.41 1.41"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="m6.34 17.66-1.41 1.41"/><path d="m19.07 4.93-1.41 1.41"/></svg>';
+              }
+            }
           const greetEl = document.getElementById('dynamic-greeting-heading');
           if (greetEl && data.greetingQuestion) {
             greetEl.textContent = data.greetingQuestion;
