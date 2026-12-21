@@ -1741,12 +1741,40 @@ const COMEDY_CLIPS = [
   { show: 'The Office', title: 'Parkour! Cold Open', url: 'https://www.youtube.com/results?search_query=the+office+parkour+cold+open+clip' },
   { show: 'The Office', title: 'Prison Mike', url: 'https://www.youtube.com/results?search_query=the+office+prison+mike+clip' },
   { show: 'The Office', title: 'Kevin\'s Famous Chili', url: 'https://www.youtube.com/results?search_query=the+office+kevin+famous+chili+clip' },
+  { show: 'The Office', title: 'Identity Theft Is Not a Joke', url: 'https://www.youtube.com/results?search_query=the+office+identity+theft+is+not+a+joke+clip' },
+  { show: 'The Office', title: 'Bears. Beets. Battlestar Galactica.', url: 'https://www.youtube.com/results?search_query=the+office+bears+beets+battlestar+galactica+clip' },
+  { show: 'The Office', title: 'Michael Drives Into a Lake', url: 'https://www.youtube.com/results?search_query=the+office+michael+drives+into+lake+gps+clip' },
+  { show: 'The Office', title: 'Jim Puts Dwight\'s Desk in the Bathroom', url: 'https://www.youtube.com/results?search_query=the+office+dwight+desk+bathroom+prank+clip' },
+  { show: 'The Office', title: 'Dinner Party Plasma TV', url: 'https://www.youtube.com/results?search_query=the+office+dinner+party+plasma+tv+clip' },
+  { show: 'The Office', title: 'Stanley\'s Pretzel Day', url: 'https://www.youtube.com/results?search_query=the+office+stanley+pretzel+day+clip' },
+  { show: 'The Office', title: 'Creed as Regional Manager', url: 'https://www.youtube.com/results?search_query=the+office+creed+manager+boboddy+clip' },
+  { show: 'The Office', title: 'Michael Declares Bankruptcy', url: 'https://www.youtube.com/results?search_query=the+office+i+declare+bankruptcy+clip' },
+  { show: 'The Office', title: 'Dwight\'s Speech at Sales Convention', url: 'https://www.youtube.com/results?search_query=the+office+dwight+speech+sales+convention+clip' },
+  { show: 'The Office', title: 'Jim\'s Pavlov Altoid Prank', url: 'https://www.youtube.com/results?search_query=the+office+jim+altoid+pavlov+prank+clip' },
+  { show: 'The Office', title: 'DVD Logo Hits the Corner', url: 'https://www.youtube.com/results?search_query=the+office+dvd+logo+hits+corner+clip' },
+  { show: 'The Office', title: 'Dwight\'s Pumpkin Head', url: 'https://www.youtube.com/results?search_query=the+office+dwight+pumpkin+head+clip' },
+  { show: 'The Office', title: 'Michael Burns His Foot on George Foreman Grill', url: 'https://www.youtube.com/results?search_query=the+office+michael+burns+foot+george+foreman+clip' },
+  { show: 'The Office', title: 'Future Dwight Faxes', url: 'https://www.youtube.com/results?search_query=the+office+future+dwight+fax+prank+clip' },
   { show: 'Parks and Rec', title: 'Ron Swanson Throws Away His Computer', url: 'https://www.youtube.com/results?search_query=parks+and+rec+ron+swanson+throws+away+computer+clip' },
   { show: 'Parks and Rec', title: 'Treat Yo Self', url: 'https://www.youtube.com/results?search_query=parks+and+rec+treat+yo+self+clip' },
   { show: 'Parks and Rec', title: 'Andy Dwyer Network Connectivity', url: 'https://www.youtube.com/results?search_query=parks+and+rec+andy+dwyer+network+connectivity+clip' },
   { show: 'Parks and Rec', title: 'Ron Swanson Swivel Chair', url: 'https://www.youtube.com/results?search_query=parks+and+rec+ron+swanson+swivel+chair+clip' },
   { show: 'Parks and Rec', title: 'Leslie Knope & Waffles', url: 'https://www.youtube.com/results?search_query=parks+and+rec+leslie+knope+waffles+clip' },
   { show: 'Parks and Rec', title: 'Ben Wyatt & The Cones of Dunshire', url: 'https://www.youtube.com/results?search_query=parks+and+rec+cones+of+dunshire+clip' },
+  { show: 'Parks and Rec', title: 'Ron Swanson at Home Depot ("I Know More Than You")', url: 'https://www.youtube.com/results?search_query=parks+and+rec+ron+swanson+i+know+more+than+you+clip' },
+  { show: 'Parks and Rec', title: 'Burt Macklin, FBI', url: 'https://www.youtube.com/results?search_query=parks+and+rec+burt+macklin+fbi+best+moments+clip' },
+  { show: 'Parks and Rec', title: 'Jean-Ralphio "The Worst"', url: 'https://www.youtube.com/results?search_query=parks+and+rec+jean+ralphio+the+worst+clip' },
+  { show: 'Parks and Rec', title: 'Ron Swanson\'s Pyramid of Greatness', url: 'https://www.youtube.com/results?search_query=parks+and+rec+ron+swanson+pyramid+of+greatness+clip' },
+  { show: 'Parks and Rec', title: 'Snake Juice Drunk Montage', url: 'https://www.youtube.com/results?search_query=parks+and+rec+snake+juice+drunk+montage+clip' },
+  { show: 'Parks and Rec', title: 'Ben Wyatt\'s Claymation ("Requiem for a Tuesday")', url: 'https://www.youtube.com/results?search_query=parks+and+rec+ben+wyatt+claymation+clip' },
+  { show: 'Parks and Rec', title: 'Andy Dwyer\'s Comeback Story', url: 'https://www.youtube.com/results?search_query=parks+and+rec+andy+dwyer+best+bloopers+clip' },
+  { show: 'Parks and Rec', title: 'Ron Swanson Pulls His Own Tooth', url: 'https://www.youtube.com/results?search_query=parks+and+rec+ron+swanson+pulls+tooth+clip' },
+  { show: 'Parks and Rec', title: 'Chris Traeger "Literally" Compilation', url: 'https://www.youtube.com/results?search_query=parks+and+rec+chris+traeger+literally+clip' },
+  { show: 'Parks and Rec', title: 'April Ludgate\'s Job Interview', url: 'https://www.youtube.com/results?search_query=parks+and+rec+april+ludgate+best+moments+clip' },
+  { show: 'Parks and Rec', title: 'Leslie Knope\'s Filibuster (Star Wars)', url: 'https://www.youtube.com/results?search_query=parks+and+rec+patton+oswalt+star+wars+filibuster+clip' },
+  { show: 'Parks and Rec', title: 'Ron Swanson Eats a Banana', url: 'https://www.youtube.com/results?search_query=parks+and+rec+ron+swanson+eats+banana+clip' },
+  { show: 'Parks and Rec', title: 'Tom Haverford\'s Food Slang ("Chicky Chicky Parm Parm")', url: 'https://www.youtube.com/results?search_query=parks+and+rec+tom+haverford+food+names+clip' },
+  { show: 'Parks and Rec', title: 'Lil\' Sebastian Tribute', url: 'https://www.youtube.com/results?search_query=parks+and+rec+lil+sebastian+5000+candles+clip' },
 ];
 
 async function runAdaptiveDashboardBanner(
@@ -1785,6 +1813,8 @@ async function runAdaptiveDashboardBanner(
     '- subline: 1 short warm sentence for the banner',
     '- greetingQuestion: dynamic replacement for "How are you feeling today?" (max 10 words, e.g. "I hope you\'re feeling steadier—how are you now?" or "Hope you\'re still feeling fantastic—how\'s today?")',
     '- autoPepTalk: if last session was rough/high-SUDS, a 2-sentence grounding pep talk; otherwise empty string ""',
+    '- comedyShow: if high-SUDS, pick either "The Office" or "Parks and Rec" (vary every time); otherwise ""',
+    '- comedyTitle: if high-SUDS, pick a specific, genuinely funny, lesser-repeated scene from that show (avoid repeating Fire Drill; vary across all seasons and characters); otherwise ""',
   ].join('\n');
 
   const schema = {
@@ -1794,6 +1824,8 @@ async function runAdaptiveDashboardBanner(
       subline: { type: 'STRING' },
       greetingQuestion: { type: 'STRING' },
       autoPepTalk: { type: 'STRING' },
+      comedyShow: { type: 'STRING' },
+      comedyTitle: { type: 'STRING' },
     },
     required: ['headline', 'subline', 'greetingQuestion', 'autoPepTalk'],
   };
@@ -1808,9 +1840,21 @@ async function runAdaptiveDashboardBanner(
 
   if (!res) return null;
 
-  const comedyClip = isHighSuds
-    ? COMEDY_CLIPS[Math.floor(Math.random() * COMEDY_CLIPS.length)]
-    : null;
+  let comedyClip = null;
+  if (isHighSuds) {
+    const dynShow = String((res.data as any).comedyShow || '').trim();
+    const dynTitle = String((res.data as any).comedyTitle || '').trim();
+    if (dynShow && dynTitle) {
+      const q = encodeURIComponent(`${dynShow} ${dynTitle} clip`);
+      comedyClip = {
+        show: dynShow,
+        title: dynTitle,
+        url: `https://www.youtube.com/results?search_query=${q}`,
+      };
+    } else {
+      comedyClip = COMEDY_CLIPS[Math.floor(Math.random() * COMEDY_CLIPS.length)];
+    }
+  }
 
   return {
     ...res.data,
