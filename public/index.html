@@ -3686,7 +3686,132 @@
                   </button>
                 </div>`;
             }
+            extraHtml += `
+              <div id="banner-chat-wrap" class="mt-2 border-t border-[#B58934]/30 pt-2">
+                <button type="button" id="banner-chat-toggle"
+                  class="inline-flex items-center gap-1.5 rounded-full border border-[#19382B]/30 bg-white/85 px-3 py-1 text-[11px] font-semibold text-[#19382B] hover:bg-white">
+                  💬 Talk to Anchor Coach
+                </button>
+                <div id="banner-chat-box" class="mt-2 hidden space-y-2 rounded-xl border border-[#B58934]/40 bg-white/90 p-2.5">
+                  <div id="banner-chat-log" class="max-h-44 space-y-1.5 overflow-y-auto text-xs"></div>
+                  <div class="flex gap-1.5">
+                    <input id="banner-chat-input" type="text" placeholder="Reply to Anchor Coach…"
+                      class="flex-1 rounded-lg border border-[#A3B18A]/70 bg-white px-2.5 py-1.5 text-xs text-[#1F2421] focus:border-[#1B3022] focus:outline-none" />
+                    <button type="button" id="banner-chat-send"
+                      class="rounded-lg bg-[#1B3022] px-3 py-1.5 text-[11px] font-semibold text-white hover:bg-[#3A5A40]">Send</button>
+                  </div>
+                  <p id="banner-chat-saved" class="hidden text-[10px] font-medium text-[#3A5A40]">✓ Recorded to today's Calendar & Timeline</p>
+                </div>
+              </div>`;
             extrasEl.innerHTML = extraHtml;
+            const bcWrap = document.getElementById('banner-chat-wrap');
+            if (bcWrap) {
+              bcWrap.addEventListener('click', (ev) => ev.stopPropagation());
+              const bcToggle = document.getElementById('banner-chat-toggle');
+              const bcBox = document.getElementById('banner-chat-box');
+              const bcLog = document.getElementById('banner-chat-log');
+              const bcInput = document.getElementById('banner-chat-input');
+              const bcSend = document.getElementById('banner-chat-send');
+              const bcSaved = document.getElementById('banner-chat-saved');
+              let bcHistory = data.autoPepTalk ? [{ role: 'assistant', content: data.autoPepTalk }] : [];
+              let bcEntryId = null;
+
+              function renderBcLog() {
+                bcLog.innerHTML = bcHistory.map((m) => `
+                  <div class="flex ${m.role === 'user' ? 'justify-end' : 'justify-start'}">
+                    <div class="max-w-[88%] rounded-xl px-2.5 py-1.5 leading-relaxed ${
+                      m.role === 'user' ? 'bg-[#1B3022] text-white' : 'bg-[#F4F6F3] text-[#1F2421]'
+                    }">${escapeHtml(m.content)}</div>
+                  </div>
+                `).join('');
+                bcLog.scrollTop = bcLog.scrollHeight;
+              }
+
+              bcToggle.addEventListener('click', (ev) => {
+                ev.stopPropagation();
+                bcBox.classList.toggle('hidden');
+                if (!bcBox.classList.contains('hidden')) {
+                  renderBcLog();
+                  bcInput.focus();
+                }
+              });
+
+              async function sendBannerChat() {
+                const msg = bcInput.value.trim();
+                if (!msg) return;
+                bcInput.value = '';
+                bcSend.disabled = true;
+                bcSend.textContent = '…';
+                bcHistory.push({ role: 'user', content: msg });
+                renderBcLog();
+                try {
+                  const chatRes = await fetch('/api/chat', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json', 'X-Anchor-Token': token },
+                    body: JSON.stringify({
+                      contextType: 'entry',
+                      contextId: bcEntryId || `banner-${Date.now()}`,
+                      message: msg,
+                      history: bcHistory.slice(0, -1),
+                      contextSummary: `Dashboard banner follow-up (${data.headline || ''})`,
+                      moodLabel: state.selectedMood ? state.selectedMood.label : 'Banner Check-In',
+                      suds: state.selectedMood ? state.selectedMood.suds : 50,
+                    }),
+                  });
+                  const chatData = await chatRes.json();
+                  const reply = chatData.reply || 'I am right here with you—what feels heaviest right now?';
+                  bcHistory.push({ role: 'assistant', content: reply });
+                  renderBcLog();
+
+                  // Record / update this banner coaching conversation in Timeline, Calendar & D1
+                  const nowIso = new Date().toISOString();
+                  const dateStr = nowIso.slice(0, 10);
+                  const transcript = bcHistory.map((m) => `${m.role === 'user' ? 'Me' : 'Anchor'}: ${m.content}`).join('\n');
+                  if (!bcEntryId) {
+                    bcEntryId = (crypto.randomUUID && crypto.randomUUID()) || `banner-${Date.now()}`;
+                    const newEntry = {
+                      id: bcEntryId,
+                      timestamp: nowIso,
+                      dateStr,
+                      mode: 'thought',
+                      moodId: state.selectedMood ? state.selectedMood.id : 3,
+                      moodLabel: state.selectedMood ? state.selectedMood.label : 'Flat / Guarded',
+                      mood: state.selectedMood ? state.selectedMood.mood : 5.5,
+                      suds: state.selectedMood ? state.selectedMood.suds : 45,
+                      triggers: ['Banner Coaching'],
+                      text: transcript,
+                      aiFeedback: { distortions: ['Banner Coaching'], reflection: reply, source: chatData.source || 'gemini' },
+                      updatedAt: nowIso,
+                    };
+                    state.entries.unshift(newEntry);
+                  } else {
+                    const existing = state.entries.find((e) => e.id === bcEntryId);
+                    if (existing) {
+                      existing.text = transcript;
+                      existing.aiFeedback = { distortions: ['Banner Coaching'], reflection: reply, source: chatData.source || 'gemini' };
+                      existing.updatedAt = nowIso;
+                    }
+                  }
+                  if (typeof saveLocalEntries === 'function') saveLocalEntries();
+                  if (typeof renderTodaySwing === 'function') renderTodaySwing();
+                  if (typeof updateStreakPill === 'function') updateStreakPill();
+                  if (typeof renderCalendar === 'function') renderCalendar();
+                  if (typeof syncWithD1 === 'function') syncWithD1();
+                  if (bcSaved) bcSaved.classList.remove('hidden');
+                } catch {
+                  bcHistory.push({ role: 'assistant', content: 'Connection hiccup—try sending that again.' });
+                  renderBcLog();
+                } finally {
+                  bcSend.disabled = false;
+                  bcSend.textContent = 'Send';
+                }
+              }
+
+              bcSend.addEventListener('click', (ev) => { ev.stopPropagation(); sendBannerChat(); });
+              bcInput.addEventListener('keydown', (ev) => {
+                if (ev.key === 'Enter') { ev.preventDefault(); ev.stopPropagation(); sendBannerChat(); }
+              });
+            }
             const shuf = document.getElementById('anchor-comedy-shuffle');
             if (shuf && window._anchorComedyPool && window._anchorComedyPool.length > 1) {
               shuf.onclick = () => {
