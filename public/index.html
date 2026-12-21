@@ -424,9 +424,11 @@
           type="button"
           class="flex w-full items-center gap-3.5 rounded-2xl border border-[#B58934]/75 bg-[#F3E8D0] px-4 py-3.5 text-left text-[#1C332B] transition hover:brightness-[0.98] active:scale-[0.99]"
         >
-          <svg class="h-7 w-7 shrink-0 text-[#1C332B]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-            <circle cx="12" cy="12" r="4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="m4.93 4.93 1.41 1.41"/><path d="m17.66 17.66 1.41 1.41"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="m6.34 17.66-1.41 1.41"/><path d="m19.07 4.93-1.41 1.41"/>
-          </svg>
+          <span id="banner-dynamic-icon" class="shrink-0 text-[#1C332B]">
+            <svg class="h-7 w-7" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <circle cx="12" cy="5" r="3"/><line x1="12" y1="22" x2="12" y2="8"/><path d="M5 12H2a10 10 0 0 0 20 0h-3"/>
+            </svg>
+          </span>
           <div class="min-w-0 flex-1">
             <p id="banner-headline" class="text-[15px] font-bold leading-snug text-[#1C332B]">
               Loading a fresh note…
@@ -516,7 +518,7 @@
         <div>
           <h2 id="dynamic-greeting-heading" class="mb-3 text-[24px] font-bold tracking-tight text-[#1C332B]">How are you feeling today?</h2>
           <span id="selected-mood-readout" class="sr-only">Flat / Guarded</span>
-          <div id="mood-grid" class="grid grid-cols-3 sm:grid-cols-6 gap-2.5"></div>
+          <div id="mood-grid" class="grid grid-cols-7 gap-1 sm:gap-2"></div>
 
           <!-- State-Aware Inline Somatic CTA -->
           <div
@@ -1575,7 +1577,18 @@
 
       // ---- 1-Tap Coach Pep Talk ----
       const btnPepTalk = document.getElementById('btn-pep-talk');
-      const pepArrow = document.getElementById('pep-talk-arrow');
+      const bannerIconEl = document.getElementById('banner-dynamic-icon');
+            if (bannerIconEl) {
+              const hr = new Date().getHours();
+              if (data.isHighSuds) {
+                bannerIconEl.innerHTML = '<svg class="h-7 w-7 text-[#8A3B1B]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="5" r="3"/><line x1="12" y1="22" x2="12" y2="8"/><path d="M5 12H2a10 10 0 0 0 20 0h-3"/></svg>';
+              } else if (hr >= 18 || hr < 5) {
+                bannerIconEl.innerHTML = '<svg class="h-7 w-7 text-[#1C332B]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>';
+              } else {
+                bannerIconEl.innerHTML = '<svg class="h-7 w-7 text-[#1C332B]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="m4.93 4.93 1.41 1.41"/><path d="m17.66 17.66 1.41 1.41"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="m6.34 17.66-1.41 1.41"/><path d="m19.07 4.93-1.41 1.41"/></svg>';
+              }
+            }
+            const pepArrow = document.getElementById('pep-talk-arrow');
       const pepCard = document.getElementById('pep-talk-card');
       const pepText = document.getElementById('pep-talk-text');
       const btnPepClose = document.getElementById('btn-pep-close');
@@ -2026,6 +2039,7 @@
 
       // ---- Mood Selector ----
       const MOOD_SVGS = {
+        7: `<svg class="h-6 w-6 sm:h-7 sm:w-7" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"></circle><path d="M8 9.2l2.5 1.3"></path><path d="M16 9.2l-2.5 1.3"></path><circle cx="9.3" cy="11.8" r="0.7" fill="currentColor"></circle><circle cx="14.7" cy="11.8" r="0.7" fill="currentColor"></circle><path d="M8.5 16.5c1.1-1.3 2.2-1.8 3.5-1.8s2.4.5 3.5 1.8"></path></svg>`,
         1: '<svg class="h-9 w-9" viewBox="0 0 36 36" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="18" cy="18" r="14"/><circle cx="13" cy="15" r="1.2" fill="currentColor"/><circle cx="23" cy="15" r="1.2" fill="currentColor"/><path d="M12.5 23.5c1.5-2.2 9.5-2.2 11 0"/></svg>',
         2: '<svg class="h-9 w-9" viewBox="0 0 36 36" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="18" cy="18" r="14"/><circle cx="13" cy="15" r="1.2" fill="currentColor"/><circle cx="23" cy="15" r="1.2" fill="currentColor"/><path d="M13 22.5c1.5-1 8.5-1 10 0"/></svg>',
         3: '<svg class="h-9 w-9" viewBox="0 0 36 36" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="18" cy="18" r="14"/><circle cx="13" cy="15" r="1.2" fill="currentColor"/><circle cx="23" cy="15" r="1.2" fill="currentColor"/><line x1="13" y1="22" x2="23" y2="22"/></svg>',
@@ -2033,7 +2047,7 @@
         5: '<svg class="h-9 w-9" viewBox="0 0 36 36" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="18" cy="18" r="14"/><circle cx="13" cy="14.5" r="1.2" fill="currentColor"/><circle cx="23" cy="14.5" r="1.2" fill="currentColor"/><path d="M11.5 20.5c1.8 3.5 11.2 3.5 13 0Z"/></svg>',
         6: '<svg class="h-9 w-9" viewBox="0 0 36 36" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m18 5.5 3.6 7.4 8.2 1.2-5.9 5.7 1.4 8.1L18 24l-7.3 3.9 1.4-8.1-5.9-5.7 8.2-1.2L18 5.5Z"/></svg>',
       };
-      const MOOD_SHORT_LABELS = { 1: 'Low', 2: 'Tense', 3: 'Flat', 4: 'Good', 5: 'Great', 6: 'Thriving' };
+      const MOOD_SHORT_LABELS = { 7: 'Angry', 1: 'Low', 2: 'Tense', 3: 'Flat', 4: 'Good', 5: 'Great', 6: 'Thriving' };
 
       function renderMoods() {
         const grid = document.getElementById('mood-grid');
@@ -2045,12 +2059,12 @@
           btn.title = m.label;
           btn.className = 'flex flex-col items-center gap-1.5 text-center transition active:scale-95';
           btn.innerHTML = `
-            <span class="flex h-14 w-14 items-center justify-center rounded-full border transition ${
+            <span class="flex h-11 w-11 sm:h-14 sm:w-14 items-center justify-center rounded-full border transition ${
               active
                 ? 'border-[#19382B] bg-[#DFEBDD] text-[#19382B] ring-2 ring-[#19382B]/20'
                 : 'border-[#D8D6CA] bg-[#FFFCF6] text-[#1C332B] hover:border-[#858D80]'
             }">${MOOD_SVGS[m.id] || ''}</span>
-            <span class="text-[14px] font-semibold ${active ? 'text-[#19382B]' : 'text-[#1C332B]'}">${MOOD_SHORT_LABELS[m.id] || m.label}</span>
+            <span class="text-[11px] sm:text-[13px] font-semibold leading-tight ${active ? 'text-[#19382B]' : 'text-[#1C332B]'}">${MOOD_SHORT_LABELS[m.id] || m.label}</span>
           `;
           btn.addEventListener('click', () => {
             state.selectedMood = m;
@@ -3650,6 +3664,8 @@
           }
           if (extrasEl) {
             let extraHtml = '';
+            const pepArrow = document.getElementById('pep-talk-arrow');
+            if (pepArrow) pepArrow.style.display = data.autoPepTalk ? 'none' : '';
             if (data.autoPepTalk) {
               extraHtml += `<div class="rounded-lg border border-[#B86B4B]/30 bg-white/75 px-3 py-2 text-xs leading-relaxed text-[#1F2421]"><strong class="text-[#8A3B1B]">Auto Pep Talk:</strong> ${data.autoPepTalk}</div>`;
             }
@@ -3672,11 +3688,19 @@
             if (shuf && window._anchorComedyPool && window._anchorComedyPool.length > 1) {
               shuf.onclick = () => {
                 const pool = window._anchorComedyPool;
-                const pick = pool[Math.floor(Math.random() * pool.length)];
-                const link = document.getElementById('anchor-comedy-link');
-                if (link && pick) {
-                  link.href = pick.url;
-                  link.textContent = `🎬 Quick Laugh (${pick.show}): ${pick.title} ↗`;
+                let seen = [];
+                try { seen = JSON.parse(localStorage.getItem('anchor_seen_clips_v1') || '[]'); } catch {}
+                let unseen = pool.filter((c) => !seen.includes(c.title));
+                if (!unseen.length) { seen = []; unseen = pool; }
+                const pick = unseen[Math.floor(Math.random() * unseen.length)];
+                if (pick) {
+                  seen.push(pick.title);
+                  try { localStorage.setItem('anchor_seen_clips_v1', JSON.stringify(seen.slice(-30))); } catch {}
+                  const link = document.getElementById('anchor-comedy-link');
+                  if (link) {
+                    link.href = pick.url;
+                    link.textContent = `🎬 Quick Laugh (${pick.show}): ${pick.title} ↗`;
+                  }
                 }
               };
             }
