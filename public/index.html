@@ -632,40 +632,7 @@
         <!-- Coach's Corner Multi-Open Accordion -->
         <div class="mt-3 space-y-2.5">
           <!-- #6: Personalized 45-Second Voice Note -->
-          <details id="voicenote-card" class="anchor-acc rounded-xl border border-[#A3B18A]/60 bg-[#FFFCF6] transition">
-            <summary class="flex cursor-pointer select-none items-center justify-between gap-2 px-3.5 py-3">
-              <div class="flex min-w-0 items-center gap-2.5">
-                <span class="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-[#F4F6F3] text-sm">🎙️</span>
-                <span class="truncate text-xs font-semibold text-[#1C332B]">45-Second Personalized Voice Note</span>
-              </div>
-              <div class="flex shrink-0 items-center gap-2">
-                <span class="rounded-full bg-[#F4F6F3] px-2 py-0.5 text-[10px] font-semibold text-[#3A5A40]">Audio</span>
-                <svg class="acc-chevron h-4 w-4 text-[#59655D]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="9 18 15 12 9 6"></polyline></svg>
-              </div>
-            </summary>
-            <div class="border-t border-[#A3B18A]/30 px-3.5 pb-3.5 pt-3">
-              <div class="flex flex-wrap items-center justify-between gap-2">
-                <p class="text-[11px] text-[#59655D]">Tailored spoken grounding for what you just logged.</p>
-                <div class="flex items-center gap-1.5">
-                  <button
-                    id="btn-generate-voicenote"
-                    type="button"
-                    class="rounded-full bg-[#19382B] px-3 py-1.5 text-[11px] font-semibold text-[#FFFCF6] transition hover:bg-[#3A5A40]"
-                  >
-                    Generate &amp; Listen
-                  </button>
-                  <button
-                    id="btn-play-voicenote"
-                    type="button"
-                    class="hidden rounded-full border border-[#A3B18A]/70 bg-[#F4F6F3] px-3 py-1.5 text-[11px] font-semibold text-[#1B3022] transition hover:bg-[#DFEBDD]"
-                  >
-                    ▶ Replay
-                  </button>
-                </div>
-              </div>
-              <p id="vn-script-box" class="mt-2.5 hidden rounded-lg bg-[#F4F6F3] p-3 font-serif text-xs leading-relaxed text-[#1F2421]"></p>
-            </div>
-          </details>
+          <!-- 45-Second Voice Note removed in favor of unified Gemini Listen & Chat -->
 
           <!-- Recommended Somatic Reset -->
           <details id="fb-tool-rec" class="anchor-acc hidden rounded-xl border border-[#3A5A40]/40 bg-[#19382B] text-[#FFFCF6] transition">
@@ -899,7 +866,7 @@
       </div>
 
       <details class="rounded-2xl border border-[#8FA893] p-4">
-        <summary class="cursor-pointer font-semibold">Standalone Worksheets</summary>
+        <summary class="cursor-pointer font-semibold">Standalone Worksheets <button type="button" onclick="window.AnchorFlow && window.AnchorFlow.openStandaloneCbw()" class="ml-2 inline-flex items-center gap-1 rounded-full bg-[#1B3022] px-3 py-1 text-[11px] font-semibold text-white shadow-sm hover:bg-[#3A5A40]">✦ Challenging Beliefs (CPT 8.1)</button></summary>
         <div id="practice-history" class="mt-3 space-y-3"></div>
       </details>
       <!-- #5: AI Therapy-Prep Brief Card -->
@@ -1406,6 +1373,7 @@
       const TOKEN_KEY = 'anchor_access_token_v1';
 
       const MOODS = [
+        { id: 7, emoji: '😡', label: 'Angry / Heated', mood: 2.0, suds: 85 },
         { id: 1, emoji: '🌊', label: 'Spiraling / Overwhelmed', mood: 1.5, suds: 90 },
         { id: 2, emoji: '🌧️', label: 'Struggling / Tense', mood: 3.5, suds: 70 },
         { id: 3, emoji: '🌫️', label: 'Flat / Guarded', mood: 5.5, suds: 45 },
@@ -2322,6 +2290,7 @@
       });
 
       function renderFeedbackCard(fb, entry) {
+        if (window.AnchorFlow && typeof window.AnchorFlow.openFromCheckIn === 'function') { setTimeout(() => window.AnchorFlow.openFromCheckIn(entry, fb), 60); }
         feedbackEntryId = entry.id;
         configureWorksheet(fb, entry);
         const card = document.getElementById('feedback-card');
@@ -4355,5 +4324,791 @@
       });
     })();
     </script>
+
+<!-- ==================== ANCHOR FULL-PAGE TILE DECK, CHAT, EMOTION WHEEL & CBW (CPT 8.1) ==================== -->
+<style>
+  #anchor-flow-overlay {
+    position: fixed; inset: 0; z-index: 90; background: #F4F6F3;
+    display: none; flex-direction: column; overflow: hidden;
+  }
+  #anchor-flow-overlay.open { display: flex; }
+  .af-slide-in { animation: afSlideIn 0.26s cubic-bezier(0.22, 1, 0.36, 1); }
+  @keyframes afSlideIn {
+    from { opacity: 0; transform: translateX(28px); }
+    to { opacity: 1; transform: translateX(0); }
+  }
+  .af-stepper-dot {
+    width: 26px; height: 26px; border-radius: 9999px; display: flex; align-items: center;
+    justify-content: center; font-size: 12px; font-weight: 700; transition: all 0.2s;
+  }
+  .af-stepper-line { height: 2px; flex: 1; transition: background 0.2s; }
+  .af-slider { accent-color: #1B3022; width: 100%; height: 8px; }
+</style>
+
+<div id="anchor-flow-overlay" aria-modal="true" role="dialog">
+  <!-- Top Horizontal Progress Stepper -->
+  <div class="shrink-0 border-b border-[#A3B18A]/40 bg-white px-4 py-3 shadow-sm">
+    <div class="mx-auto flex max-w-lg items-center justify-between gap-2">
+      <div id="af-stepper" class="flex flex-1 items-center gap-1.5"></div>
+      <span id="af-step-counter" class="ml-2 shrink-0 text-[11px] font-semibold text-[#59655D]"></span>
+    </div>
+  </div>
+
+  <!-- Full-Page Tile Body -->
+  <div id="af-tile-body" class="flex-1 overflow-y-auto px-4 py-5">
+    <div id="af-tile-card" class="af-slide-in mx-auto max-w-lg rounded-2xl border border-[#A3B18A]/40 bg-white p-5 shadow-md"></div>
+  </div>
+
+  <!-- Bottom Navigation + Always-Available Escape Hatch -->
+  <div class="shrink-0 border-t border-[#A3B18A]/40 bg-white px-4 py-3">
+    <div class="mx-auto flex max-w-lg flex-col gap-2">
+      <div class="flex items-center justify-between gap-3">
+        <button id="af-btn-prev" type="button" class="rounded-xl border border-[#A3B18A]/60 px-4 py-2.5 text-xs font-semibold text-[#1B3022] hover:bg-[#F4F6F3]">← Back</button>
+        <button id="af-btn-next" type="button" class="flex-1 rounded-xl bg-[#1B3022] px-5 py-3 text-sm font-semibold text-white shadow-sm hover:bg-[#3A5A40]">Continue →</button>
+      </div>
+      <button id="af-btn-skip" type="button" class="w-full py-1 text-center text-[11px] font-medium text-[#59655D] underline decoration-[#A3B18A] underline-offset-2 hover:text-[#1B3022]">
+        Skip to Record Entry
+      </button>
+    </div>
+  </div>
+</div>
+
+<script>
+(function () {
+  // Complete 3-Ring Junto Institute Emotion & Feeling Wheel
+  const JUNTO_WHEEL = {
+    Anger: {
+      color: '#F48FB1', bg: '#FCE4EC', text: '#880E4F',
+      mid: {
+        Rage: ['Hate', 'Hostile'],
+        Exasperated: ['Agitated', 'Frustrated'],
+        Irritable: ['Annoyed', 'Aggravated'],
+        Envy: ['Resentful', 'Jealous'],
+        Disgust: ['Contempt', 'Revolted'],
+      },
+    },
+    Sadness: {
+      color: '#9FA8DA', bg: '#E8EAF6', text: '#1A237E',
+      mid: {
+        Suffering: ['Agony', 'Hurt'],
+        Sadness: ['Depressed', 'Sorrow'],
+        Disappointed: ['Dismayed', 'Displeased'],
+        Shameful: ['Regretful', 'Guilty'],
+        Neglected: ['Isolated', 'Lonely'],
+        Despair: ['Grief', 'Powerless'],
+      },
+    },
+    Surprise: {
+      color: '#80DEEA', bg: '#E0F7FA', text: '#006064',
+      mid: {
+        Stunned: ['Shocked', 'Dismayed'],
+        Confused: ['Disillusioned', 'Perplexed'],
+        Amazed: ['Astonished', 'Awe-struck'],
+        Overcome: ['Speechless', 'Astounded'],
+        Moved: ['Stimulated', 'Touched'],
+      },
+    },
+    Joy: {
+      color: '#A5D6A7', bg: '#E8F5E9', text: '#1B5E20',
+      mid: {
+        Content: ['Pleased', 'Satisfied'],
+        Happy: ['Amused', 'Delighted'],
+        Cheerful: ['Jovial', 'Blissful'],
+        Proud: ['Triumphant', 'Illustrious'],
+        Optimistic: ['Eager', 'Hopeful'],
+        Enthusiastic: ['Excited', 'Zeal'],
+        Elation: ['Euphoric', 'Jubilation'],
+        Enthralled: ['Enchanted', 'Rapture'],
+      },
+    },
+    Love: {
+      color: '#FFF59D', bg: '#FFFDE7', text: '#795548',
+      mid: {
+        Affectionate: ['Romantic', 'Fondness'],
+        Longing: ['Sentimental', 'Attracted'],
+        Desire: ['Passion', 'Infatuation'],
+        Tenderness: ['Caring', 'Compassionate'],
+        Peaceful: ['Relieved', 'Satisfied'],
+      },
+    },
+    Fear: {
+      color: '#FFAB91', bg: '#FBE9E7', text: '#BF360C',
+      mid: {
+        Scared: ['Frightened', 'Helpless'],
+        Terror: ['Panic', 'Hysterical'],
+        Insecure: ['Inferior', 'Inadequate'],
+        Nervous: ['Worried', 'Anxious'],
+        Horror: ['Mortified', 'Dread'],
+      },
+    },
+  };
+
+  const CBW_CHALLENGING_QUESTIONS = [
+    'Evidence for?',
+    'Evidence against?',
+    'Habit or fact?',
+    'Not including all information?',
+    'All-or-none?',
+    'Extreme or exaggerated?',
+    'Focused on just one piece?',
+    'Source dependable?',
+    'Confusing possible with likely?',
+    'Based on feelings or facts?',
+    'Focused on unrelated parts?',
+  ];
+
+  const CBW_PATTERNS = [
+    'Jumping to conclusions',
+    'Exaggerating or minimizing',
+    'Ignoring important parts',
+    'Oversimplifying',
+    'Overgeneralizing',
+    'Mind reading',
+    'Emotional reasoning',
+  ];
+
+  const overlay = document.getElementById('anchor-flow-overlay');
+  const stepperEl = document.getElementById('af-stepper');
+  const counterEl = document.getElementById('af-step-counter');
+  const cardEl = document.getElementById('af-tile-card');
+  const btnPrev = document.getElementById('af-btn-prev');
+  const btnNext = document.getElementById('af-btn-next');
+  const btnSkip = document.getElementById('af-btn-skip');
+
+  let flowState = {
+    tiles: [],
+    tileIndex: 0,
+    entry: null,
+    feedback: null,
+    chatHistory: [],
+    chatSending: false,
+    sudsAfter: 50,
+    cbwStep: 0, // 0..7 for A..H, 8 = Gemini Feedback & Chat
+    cbw: null,
+    wheelCore: 'Anger',
+    wheelMid: null,
+  };
+
+  function getAuthHeaders() {
+    const token = localStorage.getItem('anchor_access_token_v1') || '';
+    return {
+      'Content-Type': 'application/json',
+      ...(token ? { 'X-Anchor-Token': token } : {}),
+    };
+  }
+
+  function esc(str) {
+    return String(str || '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  }
+
+  function initBlankCbw(entry) {
+    return {
+      id: (crypto.randomUUID && crypto.randomUUID()) || String(Date.now()),
+      entryId: entry ? entry.id : null,
+      situation: entry ? entry.text : '',
+      stuckPoint: '',
+      stuckPointBelief: entry ? Math.min(100, Math.max(0, Number(entry.suds || 75))) : 75,
+      emotionsBefore: entry && entry.moodId === 7 ? [{ name: 'Angry', intensity: Number(entry.suds || 85) }] : [],
+      challengingAnswers: {},
+      problematicPatterns: [],
+      altThoughts: [{ text: '', belief: 60 }],
+      reratedBelief: 40,
+      emotionsAfter: [],
+      aiFeedback: null,
+      chatHistory: [],
+    };
+  }
+
+  function openFromCheckIn(entry, fb) {
+    const isHighArousal = (entry && (entry.moodId === 7 || Number(entry.suds || 0) >= 70));
+    const tiles = isHighArousal
+      ? ['somatic', 'chat', 'cbw', 'record']
+      : ['chat', 'cbw', 'somatic', 'record'];
+
+    flowState = {
+      tiles,
+      tileIndex: 0,
+      entry: entry || { id: String(Date.now()), moodLabel: 'Check-In', suds: 50, text: '' },
+      feedback: fb || {},
+      chatHistory: fb && fb.reflection ? [{ role: 'assistant', content: fb.reflection }] : [],
+      chatSending: false,
+      sudsAfter: Number((entry && entry.suds) || 50),
+      cbwStep: 0,
+      cbw: initBlankCbw(entry),
+      wheelCore: isHighArousal ? 'Anger' : 'Sadness',
+      wheelMid: null,
+    };
+    overlay.classList.add('open');
+    renderCurrentTile();
+  }
+
+  function openStandaloneCbw() {
+    flowState = {
+      tiles: ['cbw', 'record'],
+      tileIndex: 0,
+      entry: null,
+      feedback: null,
+      chatHistory: [],
+      chatSending: false,
+      sudsAfter: 40,
+      cbwStep: 0,
+      cbw: initBlankCbw(null),
+      wheelCore: 'Anger',
+      wheelMid: null,
+    };
+    overlay.classList.add('open');
+    renderCurrentTile();
+  }
+
+  function closeFlow() {
+    overlay.classList.remove('open');
+  }
+
+  function renderStepper() {
+    const labels = { somatic: 'Reset', chat: 'Coach', cbw: 'Beliefs', record: 'Done' };
+    stepperEl.innerHTML = flowState.tiles.map((t, i) => {
+      const done = i < flowState.tileIndex;
+      const active = i === flowState.tileIndex;
+      const dotClass = done
+        ? 'bg-[#3A5A40] text-white'
+        : active
+          ? 'bg-[#1B3022] text-white ring-4 ring-[#A3B18A]/40'
+          : 'border-2 border-[#A3B18A] bg-white text-[#59655D]';
+      const lineClass = done ? 'bg-[#3A5A40]' : 'bg-[#DDE3DC]';
+      return `
+        <div class="flex flex-col items-center">
+          <div class="af-stepper-dot ${dotClass}">${done ? '✓' : i + 1}</div>
+          <span class="mt-0.5 text-[10px] font-semibold ${active ? 'text-[#1B3022]' : 'text-[#59655D]'}">${labels[t] || t}</span>
+        </div>
+        ${i < flowState.tiles.length - 1 ? `<div class="af-stepper-line mb-3.5 ${lineClass}"></div>` : ''}
+      `;
+    }).join('');
+    counterEl.textContent = `Tile ${flowState.tileIndex + 1} / ${flowState.tiles.length}`;
+  }
+
+  function renderCurrentTile() {
+    renderStepper();
+    cardEl.classList.remove('af-slide-in');
+    void cardEl.offsetWidth;
+    cardEl.classList.add('af-slide-in');
+
+    const tile = flowState.tiles[flowState.tileIndex];
+    btnPrev.style.visibility = flowState.tileIndex === 0 ? 'hidden' : 'visible';
+    btnSkip.style.display = tile === 'record' ? 'none' : 'block';
+    btnNext.textContent = tile === 'record' ? 'Record & Finish ✓' : 'Continue →';
+
+    if (tile === 'somatic') renderSomaticTile();
+    else if (tile === 'chat') renderChatTile();
+    else if (tile === 'cbw') renderCbwTile();
+    else if (tile === 'record') renderRecordTile();
+  }
+
+  function renderSomaticTile() {
+    const isAngry = flowState.entry && (flowState.entry.moodId === 7 || Number(flowState.entry.suds || 0) >= 70);
+    cardEl.innerHTML = `
+      <span class="inline-block rounded-full bg-[#FDF3EE] px-2.5 py-0.5 text-[11px] font-semibold text-[#8A3B1B]">Body First · Cool Down</span>
+      <h2 class="mt-2 font-serif text-2xl text-[#1B3022]">${isAngry ? 'Bleed Off the Physical Charge' : 'Quick Nervous-System Reset'}</h2>
+      <p class="mt-1.5 text-sm leading-relaxed text-[#59655D]">
+        ${isAngry ? 'Anger spikes adrenaline and narrows focus. Take 60–90 seconds to lower your heart rate before talking it through.' : 'A short breathing or muscle reset helps your mind settle before reframing.'}
+      </p>
+      <div class="mt-4 space-y-2.5">
+        <button type="button" id="af-start-breath" class="flex w-full items-center justify-between rounded-xl border border-[#A3B18A]/50 bg-[#F4F6F3] p-4 text-left hover:bg-[#E7EFE5]">
+          <div>
+            <p class="text-sm font-semibold text-[#1B3022]">🌬️ 4-7-8 Paced Breathing</p>
+            <p class="text-xs text-[#59655D]">Longer exhale activates your vagus nerve fast</p>
+          </div>
+          <span class="rounded-full bg-[#1B3022] px-3 py-1 text-xs font-semibold text-white">Start</span>
+        </button>
+        <button type="button" id="af-start-pmr" class="flex w-full items-center justify-between rounded-xl border border-[#A3B18A]/50 bg-[#F4F6F3] p-4 text-left hover:bg-[#E7EFE5]">
+          <div>
+            <p class="text-sm font-semibold text-[#1B3022]">💪 Progressive Muscle Relaxation</p>
+            <p class="text-xs text-[#59655D]">Best for clenched jaw, tension, or acute anger</p>
+          </div>
+          <span class="rounded-full bg-[#3A5A40] px-3 py-1 text-xs font-semibold text-white">Play</span>
+        </button>
+      </div>
+      <div id="af-breath-timer" class="mt-4 hidden rounded-xl bg-[#1B3022] p-4 text-center text-white">
+        <p id="af-breath-phase" class="font-serif text-xl">Inhale slowly…</p>
+        <p id="af-breath-count" class="mt-1 text-3xl font-bold">4</p>
+        <p class="mt-1 text-[11px] text-[#A3B18A]">Stay with it — swipe Continue when your chest loosens</p>
+      </div>
+    `;
+
+    document.getElementById('af-start-breath').onclick = () => {
+      const box = document.getElementById('af-breath-timer');
+      const phaseEl = document.getElementById('af-breath-phase');
+      const countEl = document.getElementById('af-breath-count');
+      box.classList.remove('hidden');
+      const phases = [
+        { label: 'Inhale through nose…', secs: 4 },
+        { label: 'Hold gently…', secs: 7 },
+        { label: 'Exhale slowly…', secs: 8 },
+      ];
+      let p = 0, s = phases[0].secs;
+      if (window._afBreathInt) clearInterval(window._afBreathInt);
+      phaseEl.textContent = phases[0].label;
+      countEl.textContent = s;
+      window._afBreathInt = setInterval(() => {
+        s--;
+        if (s <= 0) {
+          p = (p + 1) % phases.length;
+          s = phases[p].secs;
+          phaseEl.textContent = phases[p].label;
+        }
+        countEl.textContent = s;
+      }, 1000);
+    };
+
+    document.getElementById('af-start-pmr').onclick = () => {
+      const audio = new Audio('/media/pmr.mp3');
+      audio.play().catch(() => {});
+      const btn = document.getElementById('af-start-pmr');
+      btn.querySelector('span').textContent = 'Playing…';
+    };
+  }
+
+  function renderChatTile() {
+    const msgsHtml = flowState.chatHistory.map((m) => `
+      <div class="flex ${m.role === 'user' ? 'justify-end' : 'justify-start'}">
+        <div class="max-w-[88%] rounded-2xl px-3.5 py-2.5 text-sm leading-relaxed ${
+          m.role === 'user'
+            ? 'bg-[#1B3022] text-white'
+            : 'border border-[#A3B18A]/40 bg-[#F4F6F3] text-[#1F2421]'
+        }">${esc(m.content)}</div>
+      </div>
+    `).join('');
+
+    cardEl.innerHTML = `
+      <div class="flex items-center justify-between">
+        <span class="rounded-full bg-[#E7EFE5] px-2.5 py-0.5 text-[11px] font-semibold text-[#1B3022]">Anchor Coach · Back-and-Forth</span>
+        <span class="text-[11px] font-medium text-[#59655D]">Focus: Kyra & Family</span>
+      </div>
+      <h2 class="mt-2 font-serif text-xl text-[#1B3022]">Talk It Through Until You're Steady</h2>
+      <p class="mt-1 text-xs text-[#59655D]">Push back, vent, or reply as many times as you need. Swipe Continue when you're ready.</p>
+      <div id="af-chat-log" class="mt-3 max-h-[42vh] space-y-2.5 overflow-y-auto pr-1">${msgsHtml || '<p class="text-xs text-[#59655D]">Starting conversation…</p>'}</div>
+      <form id="af-chat-form" class="mt-3 flex gap-2">
+        <input id="af-chat-input" type="text" placeholder="Reply to Anchor…" class="flex-1 rounded-xl border border-[#A3B18A]/60 bg-white px-3.5 py-2.5 text-sm focus:border-[#1B3022] focus:outline-none" />
+        <button id="af-chat-send" type="submit" class="rounded-xl bg-[#1B3022] px-4 py-2.5 text-xs font-semibold text-white hover:bg-[#3A5A40]">Send</button>
+      </form>
+    `;
+
+    const logEl = document.getElementById('af-chat-log');
+    logEl.scrollTop = logEl.scrollHeight;
+
+    document.getElementById('af-chat-form').onsubmit = async (e) => {
+      e.preventDefault();
+      if (flowState.chatSending) return;
+      const inp = document.getElementById('af-chat-input');
+      const text = inp.value.trim();
+      if (!text) return;
+      inp.value = '';
+      flowState.chatHistory.push({ role: 'user', content: text });
+      flowState.chatSending = true;
+      renderChatTile();
+      try {
+        const res = await fetch('/api/chat', {
+          method: 'POST',
+          headers: getAuthHeaders(),
+          body: JSON.stringify({
+            contextType: 'entry',
+            contextId: flowState.entry ? flowState.entry.id : String(Date.now()),
+            message: text,
+            history: flowState.chatHistory.slice(0, -1),
+            contextSummary: flowState.entry ? `Original entry: ${flowState.entry.text}` : '',
+            moodLabel: flowState.entry ? flowState.entry.moodLabel : '',
+            suds: flowState.entry ? flowState.entry.suds : 50,
+          }),
+        });
+        const data = await res.json();
+        flowState.chatHistory.push({ role: 'assistant', content: data.reply || data.error || 'I am right here with you. Take a breath—what feels heaviest right now?' });
+      } catch {
+        flowState.chatHistory.push({ role: 'assistant', content: 'Connection hiccup—take one slow exhale and try sending that again.' });
+      } finally {
+        flowState.chatSending = false;
+        renderChatTile();
+      }
+    };
+  }
+
+  function renderEmotionWheelPicker(targetKey) {
+    const selected = flowState.cbw[targetKey] || [];
+    const coreObj = JUNTO_WHEEL[flowState.wheelCore] || JUNTO_WHEEL.Anger;
+    const midNames = Object.keys(coreObj.mid);
+    const activeMid = flowState.wheelMid && coreObj.mid[flowState.wheelMid] ? flowState.wheelMid : midNames[0];
+    const outerNames = coreObj.mid[activeMid] || [];
+
+    return `
+      <div class="mt-3 space-y-3">
+        <div>
+          <p class="text-[11px] font-semibold uppercase tracking-wide text-[#59655D]">1. Core Emotion</p>
+          <div class="mt-1.5 grid grid-cols-3 gap-1.5">
+            ${Object.keys(JUNTO_WHEEL).map((c) => `
+              <button type="button" data-wheel-core="${c}" class="rounded-lg border px-2 py-1.5 text-xs font-semibold transition ${
+                flowState.wheelCore === c ? 'border-[#1B3022] bg-[#1B3022] text-white' : 'border-[#A3B18A]/50 bg-[#F4F6F3] text-[#1F2421]'
+              }">${c}</button>
+            `).join('')}
+          </div>
+        </div>
+        <div>
+          <p class="text-[11px] font-semibold uppercase tracking-wide text-[#59655D]">2. Middle Ring (${flowState.wheelCore})</p>
+          <div class="mt-1.5 flex flex-wrap gap-1.5">
+            ${midNames.map((m) => `
+              <button type="button" data-wheel-mid="${m}" class="rounded-full border px-2.5 py-1 text-xs font-medium ${
+                activeMid === m ? 'border-[#1B3022] bg-[#3A5A40] text-white' : 'border-[#A3B18A]/50 bg-white text-[#1F2421]'
+              }">${m}</button>
+            `).join('')}
+          </div>
+        </div>
+        <div>
+          <p class="text-[11px] font-semibold uppercase tracking-wide text-[#59655D]">3. Tap to Add Specific Emotion</p>
+          <div class="mt-1.5 flex flex-wrap gap-1.5">
+            ${[flowState.wheelCore, activeMid, ...outerNames].map((em) => `
+              <button type="button" data-wheel-add="${em}" class="rounded-full border border-[#3A5A40]/40 bg-[#E7EFE5] px-3 py-1 text-xs font-semibold text-[#1B3022] hover:bg-[#1B3022] hover:text-white">+ ${em}</button>
+            `).join('')}
+          </div>
+        </div>
+        <div class="space-y-2 pt-1">
+          ${selected.map((item, idx) => `
+            <div class="rounded-xl border border-[#A3B18A]/40 bg-[#F4F6F3] p-2.5">
+              <div class="flex items-center justify-between text-xs font-semibold text-[#1B3022]">
+                <span>${esc(item.name)}</span>
+                <div class="flex items-center gap-2">
+                  <span>${item.intensity}%</span>
+                  <button type="button" data-wheel-del="${idx}" class="text-[#8A3B1B]">✕</button>
+                </div>
+              </div>
+              <input type="range" min="0" max="100" step="5" value="${item.intensity}" data-wheel-slider="${idx}" class="af-slider mt-1" />
+            </div>
+          `).join('') || '<p class="text-xs italic text-[#59655D]">Tap any emotion above to add it and set its 0–100% intensity.</p>'}
+        </div>
+      </div>
+    `;
+  }
+
+  function bindWheelEvents(targetKey) {
+    cardEl.querySelectorAll('[data-wheel-core]').forEach((b) => {
+      b.onclick = () => { flowState.wheelCore = b.dataset.wheelCore; flowState.wheelMid = null; renderCbwTile(); };
+    });
+    cardEl.querySelectorAll('[data-wheel-mid]').forEach((b) => {
+      b.onclick = () => { flowState.wheelMid = b.dataset.wheelMid; renderCbwTile(); };
+    });
+    cardEl.querySelectorAll('[data-wheel-add]').forEach((b) => {
+      b.onclick = () => {
+        const name = b.dataset.wheelAdd;
+        if (!flowState.cbw[targetKey].some((x) => x.name === name)) {
+          flowState.cbw[targetKey].push({ name, intensity: 70 });
+        }
+        renderCbwTile();
+      };
+    });
+    cardEl.querySelectorAll('[data-wheel-del]').forEach((b) => {
+      b.onclick = () => { flowState.cbw[targetKey].splice(Number(b.dataset.wheelDel), 1); renderCbwTile(); };
+    });
+    cardEl.querySelectorAll('[data-wheel-slider]').forEach((s) => {
+      s.oninput = () => {
+        const idx = Number(s.dataset.wheelSlider);
+        flowState.cbw[targetKey][idx].intensity = Number(s.value);
+        s.previousElementSibling.querySelector('span:first-child').nextElementSibling.querySelector('span').textContent = `${s.value}%`;
+      };
+    });
+  }
+
+  function renderCbwTile() {
+    const s = flowState.cbwStep;
+    const c = flowState.cbw;
+    const letters = ['A', 'B', 'C', 'D', 'E', 'F', 'G', 'H', 'Coach'];
+    let inner = '';
+
+    if (s === 0) {
+      inner = `
+        <h3 class="font-serif text-xl text-[#1B3022]">A. Situation</h3>
+        <p class="mt-1 text-xs text-[#59655D]">Describe the event, thought, or belief leading to the unpleasant emotion(s).</p>
+        <textarea id="cbw-situation" rows="4" class="mt-3 w-full rounded-xl border border-[#A3B18A]/60 p-3 text-sm focus:border-[#1B3022] focus:outline-none" placeholder="What happened?">${esc(c.situation)}</textarea>
+      `;
+    } else if (s === 1) {
+      inner = `
+        <h3 class="font-serif text-xl text-[#1B3022]">B. Thought / Stuck Point</h3>
+        <p class="mt-1 text-xs text-[#59655D]">Write the automatic thought or Stuck Point, then rate how much you believe it (0–100%).</p>
+        <textarea id="cbw-stuck" rows="3" class="mt-3 w-full rounded-xl border border-[#A3B18A]/60 p-3 text-sm focus:border-[#1B3022] focus:outline-none" placeholder="e.g., She doesn't care about how hard I'm trying…">${esc(c.stuckPoint)}</textarea>
+        <div class="mt-4 rounded-xl bg-[#F4F6F3] p-3">
+          <div class="flex justify-between text-xs font-semibold text-[#1B3022]"><span>Belief in this thought</span><span id="cbw-b-val">${c.stuckPointBelief}%</span></div>
+          <input id="cbw-b-slider" type="range" min="0" max="100" step="5" value="${c.stuckPointBelief}" class="af-slider mt-2" />
+        </div>
+      `;
+    } else if (s === 2) {
+      inner = `
+        <h3 class="font-serif text-xl text-[#1B3022]">C. Emotion(s)</h3>
+        <p class="mt-1 text-xs text-[#59655D]">Pick your emotion(s) from the Junto Emotion Wheel and rate each from 0–100%.</p>
+        ${renderEmotionWheelPicker('emotionsBefore')}
+      `;
+    } else if (s === 3) {
+      inner = `
+        <h3 class="font-serif text-xl text-[#1B3022]">D. Challenging Thoughts</h3>
+        <p class="mt-1 text-xs text-[#59655D]">Answer just the 2 or 3 questions that fit best — skip the rest.</p>
+        <div class="mt-3 max-h-[38vh] space-y-2.5 overflow-y-auto pr-1">
+          ${CBW_CHALLENGING_QUESTIONS.map((q, i) => `
+            <div class="rounded-xl border border-[#A3B18A]/40 bg-[#F4F6F3] p-2.5">
+              <label class="block text-xs font-semibold text-[#1B3022]">${esc(q)}</label>
+              <input type="text" data-cbw-q="${esc(q)}" value="${esc(c.challengingAnswers[q] || '')}" placeholder="Optional short answer…" class="mt-1 w-full rounded-lg border border-[#A3B18A]/40 bg-white px-2.5 py-1.5 text-xs focus:border-[#1B3022] focus:outline-none" />
+            </div>
+          `).join('')}
+        </div>
+      `;
+    } else if (s === 4) {
+      inner = `
+        <h3 class="font-serif text-xl text-[#1B3022]">E. Problematic Patterns</h3>
+        <p class="mt-1 text-xs text-[#59655D]">Tap any thinking patterns that apply to your Stuck Point.</p>
+        <div class="mt-3 flex flex-wrap gap-2">
+          ${CBW_PATTERNS.map((p) => {
+            const on = c.problematicPatterns.includes(p);
+            return `<button type="button" data-cbw-pat="${esc(p)}" class="rounded-full border px-3 py-1.5 text-xs font-semibold transition ${
+              on ? 'border-[#1B3022] bg-[#1B3022] text-white' : 'border-[#A3B18A]/60 bg-[#F4F6F3] text-[#1F2421]'
+            }">${on ? '✓ ' : ''}${esc(p)}</button>`;
+          }).join('')}
+        </div>
+      `;
+    } else if (s === 5) {
+      const alt = c.altThoughts[0] || { text: '', belief: 60 };
+      inner = `
+        <h3 class="font-serif text-xl text-[#1B3022]">F. Alternative Thought(s)</h3>
+        <p class="mt-1 text-xs text-[#59655D]">What else can you say instead? Rate your belief in this balanced thought (0–100%).</p>
+        <textarea id="cbw-alt-text" rows="3" class="mt-3 w-full rounded-xl border border-[#A3B18A]/60 p-3 text-sm focus:border-[#1B3022] focus:outline-none" placeholder="A more balanced, factual interpretation…">${esc(alt.text)}</textarea>
+        <button id="cbw-suggest-btn" type="button" class="mt-2 inline-flex items-center gap-1 rounded-full border border-[#3A5A40]/40 bg-[#E7EFE5] px-3 py-1 text-[11px] font-semibold text-[#1B3022] hover:bg-[#D5E6D2]">✦ Help me draft a balanced thought</button>
+        <div class="mt-3 rounded-xl bg-[#F4F6F3] p-3">
+          <div class="flex justify-between text-xs font-semibold text-[#1B3022]"><span>Belief in alternative thought</span><span id="cbw-f-val">${alt.belief}%</span></div>
+          <input id="cbw-f-slider" type="range" min="0" max="100" step="5" value="${alt.belief}" class="af-slider mt-2" />
+        </div>
+      `;
+    } else if (s === 6) {
+      inner = `
+        <h3 class="font-serif text-xl text-[#1B3022]">G. Re-Rate Old Thought</h3>
+        <p class="mt-1 text-xs text-[#59655D]">How much do you believe your original Stuck Point now? (Started at <strong>${c.stuckPointBelief}%</strong>)</p>
+        <div class="mt-3 rounded-xl border border-[#A3B18A]/40 bg-[#F4F6F3] p-3 text-xs italic text-[#1F2421]">"${esc(c.stuckPoint || 'Original thought')}"</div>
+        <div class="mt-4 rounded-xl bg-[#F4F6F3] p-3">
+          <div class="flex justify-between text-xs font-semibold text-[#1B3022]"><span>New belief rating</span><span id="cbw-g-val">${c.reratedBelief}%</span></div>
+          <input id="cbw-g-slider" type="range" min="0" max="100" step="5" value="${c.reratedBelief}" class="af-slider mt-2" />
+        </div>
+      `;
+    } else if (s === 7) {
+      if (!c.emotionsAfter.length && c.emotionsBefore.length) {
+        c.emotionsAfter = c.emotionsBefore.map((e) => ({ name: e.name, intensity: Math.max(0, e.intensity - 20) }));
+      }
+      inner = `
+        <h3 class="font-serif text-xl text-[#1B3022]">H. Re-Rate Emotion(s)</h3>
+        <p class="mt-1 text-xs text-[#59655D]">Now what do you feel? Adjust the sliders or add a new emotion (like Relieved).</p>
+        ${renderEmotionWheelPicker('emotionsAfter')}
+      `;
+    } else {
+      const msgs = c.chatHistory.map((m) => `
+        <div class="flex ${m.role === 'user' ? 'justify-end' : 'justify-start'}">
+          <div class="max-w-[88%] rounded-2xl px-3.5 py-2.5 text-sm leading-relaxed ${
+            m.role === 'user' ? 'bg-[#1B3022] text-white' : 'border border-[#A3B18A]/40 bg-[#F4F6F3] text-[#1F2421]'
+          }">${esc(m.content)}</div>
+        </div>
+      `).join('');
+      inner = `
+        <h3 class="font-serif text-xl text-[#1B3022]">Worksheet Coaching & Follow-Up</h3>
+        <p class="mt-1 text-xs text-[#59655D]">Belief shifted from <strong>${c.stuckPointBelief}% → ${c.reratedBelief}%</strong>. Keep talking it through with Anchor below.</p>
+        <div id="cbw-chat-log" class="mt-3 max-h-[36vh] space-y-2.5 overflow-y-auto pr-1">${msgs || '<p class="text-xs text-[#59655D]">Getting Gemini feedback on your worksheet…</p>'}</div>
+        <form id="cbw-chat-form" class="mt-3 flex gap-2">
+          <input id="cbw-chat-input" type="text" placeholder="Reply to Anchor…" class="flex-1 rounded-xl border border-[#A3B18A]/60 bg-white px-3.5 py-2 text-sm focus:border-[#1B3022] focus:outline-none" />
+          <button type="submit" class="rounded-xl bg-[#1B3022] px-4 py-2 text-xs font-semibold text-white">Send</button>
+        </form>
+      `;
+    }
+
+    cardEl.innerHTML = `
+      <div class="mb-2 flex items-center justify-between">
+        <span class="rounded-full bg-[#E7EFE5] px-2.5 py-0.5 text-[11px] font-semibold text-[#1B3022]">Challenging Beliefs · Step ${letters[s]}</span>
+        <div class="flex gap-1">
+          ${letters.map((l, idx) => `<button type="button" data-cbw-jump="${idx}" class="h-5 w-5 rounded-full text-[10px] font-bold ${idx === s ? 'bg-[#1B3022] text-white' : idx < s ? 'bg-[#A3B18A] text-white' : 'bg-[#F4F6F3] text-[#59655D]'}">${l === 'Coach' ? '✦' : l}</button>`).join('')}
+        </div>
+      </div>
+      ${inner}
+      <div class="mt-4 flex items-center justify-between border-t border-[#A3B18A]/30 pt-3">
+        <button type="button" id="cbw-sub-prev" class="text-xs font-semibold text-[#59655D] ${s === 0 ? 'invisible' : ''}">← Previous Field</button>
+        ${s < 8 ? `<button type="button" id="cbw-sub-next" class="rounded-lg bg-[#3A5A40] px-4 py-2 text-xs font-semibold text-white hover:bg-[#1B3022]">${s === 7 ? 'Save & Get Gemini Feedback →' : 'Next Field →'}</button>` : '<span class="text-[11px] font-semibold text-[#3A5A40]">Saved to D1 ✓</span>'}
+      </div>
+    `;
+
+    cardEl.querySelectorAll('[data-cbw-jump]').forEach((b) => {
+      b.onclick = () => { captureCbwField(); flowState.cbwStep = Number(b.dataset.cbwJump); renderCbwTile(); };
+    });
+
+    if (s === 1) {
+      const sl = document.getElementById('cbw-b-slider');
+      sl.oninput = () => { c.stuckPointBelief = Number(sl.value); document.getElementById('cbw-b-val').textContent = `${sl.value}%`; };
+    } else if (s === 2) {
+      bindWheelEvents('emotionsBefore');
+    } else if (s === 4) {
+      cardEl.querySelectorAll('[data-cbw-pat]').forEach((b) => {
+        b.onclick = () => {
+          const p = b.dataset.cbwPat;
+          const idx = c.problematicPatterns.indexOf(p);
+          if (idx >= 0) c.problematicPatterns.splice(idx, 1); else c.problematicPatterns.push(p);
+          renderCbwTile();
+        };
+      });
+    } else if (s === 5) {
+      const sl = document.getElementById('cbw-f-slider');
+      sl.oninput = () => { c.altThoughts[0].belief = Number(sl.value); document.getElementById('cbw-f-val').textContent = `${sl.value}%`; };
+      document.getElementById('cbw-suggest-btn').onclick = async (e) => {
+        captureCbwField();
+        e.target.textContent = 'Drafting…';
+        try {
+          const res = await fetch('/api/cbw-suggest-alt', { method: 'POST', headers: getAuthHeaders(), body: JSON.stringify(c) });
+          const data = await res.json();
+          if (data.suggestion) {
+            c.altThoughts[0].text = data.suggestion;
+            renderCbwTile();
+          }
+        } catch {}
+      };
+    } else if (s === 6) {
+      const sl = document.getElementById('cbw-g-slider');
+      sl.oninput = () => { c.reratedBelief = Number(sl.value); document.getElementById('cbw-g-val').textContent = `${sl.value}%`; };
+    } else if (s === 7) {
+      bindWheelEvents('emotionsAfter');
+    } else if (s === 8) {
+      const form = document.getElementById('cbw-chat-form');
+      form.onsubmit = async (e) => {
+        e.preventDefault();
+        const inp = document.getElementById('cbw-chat-input');
+        const msg = inp.value.trim();
+        if (!msg) return;
+        inp.value = '';
+        c.chatHistory.push({ role: 'user', content: msg });
+        renderCbwTile();
+        try {
+          const res = await fetch('/api/chat', {
+            method: 'POST',
+            headers: getAuthHeaders(),
+            body: JSON.stringify({
+              contextType: 'cbw',
+              contextId: c.id,
+              message: msg,
+              history: c.chatHistory.slice(0, -1),
+              contextSummary: `Situation: ${c.situation} | Stuck Point: ${c.stuckPoint} (${c.stuckPointBelief}% -> ${c.reratedBelief}%)`,
+              moodLabel: 'Challenging Beliefs Worksheet',
+              suds: c.reratedBelief,
+            }),
+          });
+          const data = await res.json();
+          c.chatHistory.push({ role: 'assistant', content: data.reply || 'Stay steady—what feels most true right now?' });
+        } catch {
+          c.chatHistory.push({ role: 'assistant', content: 'Connection hiccup—try sending that again.' });
+        }
+        renderCbwTile();
+      };
+    }
+
+    const prevBtn = document.getElementById('cbw-sub-prev');
+    if (prevBtn) prevBtn.onclick = () => { captureCbwField(); flowState.cbwStep = Math.max(0, s - 1); renderCbwTile(); };
+    const nextBtn = document.getElementById('cbw-sub-next');
+    if (nextBtn) nextBtn.onclick = async () => {
+      captureCbwField();
+      if (s === 7) {
+        flowState.cbwStep = 8;
+        renderCbwTile();
+        fetch('/api/cbw', { method: 'POST', headers: getAuthHeaders(), body: JSON.stringify(c) }).catch(() => {});
+        try {
+          const res = await fetch('/api/cbw-feedback', { method: 'POST', headers: getAuthHeaders(), body: JSON.stringify(c) });
+          const data = await res.json();
+          if (data.reply) {
+            c.chatHistory.push({ role: 'assistant', content: data.reply });
+            renderCbwTile();
+          }
+        } catch {}
+      } else {
+        flowState.cbwStep = s + 1;
+        renderCbwTile();
+      }
+    };
+  }
+
+  function captureCbwField() {
+    const c = flowState.cbw;
+    if (!c) return;
+    const sit = document.getElementById('cbw-situation');
+    if (sit) c.situation = sit.value;
+    const st = document.getElementById('cbw-stuck');
+    if (st) c.stuckPoint = st.value;
+    cardEl.querySelectorAll('[data-cbw-q]').forEach((inp) => {
+      c.challengingAnswers[inp.dataset.cbwQ] = inp.value;
+    });
+    const alt = document.getElementById('cbw-alt-text');
+    if (alt) c.altThoughts[0].text = alt.value;
+  }
+
+  function renderRecordTile() {
+    const stillHigh = flowState.sudsAfter >= 70;
+    cardEl.innerHTML = `
+      <span class="inline-block rounded-full bg-[#E7EFE5] px-2.5 py-0.5 text-[11px] font-semibold text-[#1B3022]">Final Check-In</span>
+      <h2 class="mt-2 font-serif text-2xl text-[#1B3022]">Where Is Your Intensity Now?</h2>
+      <p class="mt-1 text-xs text-[#59655D]">Slide to rate how activated you feel right now (0 = calm, 100 = peak).</p>
+      <div class="mt-4 rounded-xl bg-[#F4F6F3] p-4">
+        <div class="flex justify-between text-sm font-bold text-[#1B3022]"><span>Current Intensity</span><span id="af-suds-after-val">${flowState.sudsAfter}%</span></div>
+        <input id="af-suds-after-slider" type="range" min="0" max="100" step="5" value="${flowState.sudsAfter}" class="af-slider mt-2" />
+      </div>
+      ${stillHigh ? `
+        <div class="mt-3 rounded-xl border border-[#B86B4B]/40 bg-[#FDF3EE] p-3 text-xs text-[#6B2D14]">
+          <p class="font-semibold">Still feeling heated (${flowState.sudsAfter}%).</p>
+          <p class="mt-1">You don't have to force a close. You can jump back to the Coach chat or do one more breathing round before recording.</p>
+          <div class="mt-2 flex gap-2">
+            <button type="button" id="af-back-chat" class="rounded-lg bg-[#1B3022] px-3 py-1.5 text-[11px] font-semibold text-white">Back to Coach Chat</button>
+            <button type="button" id="af-back-somatic" class="rounded-lg border border-[#1B3022] px-3 py-1.5 text-[11px] font-semibold text-[#1B3022]">60s Reset</button>
+          </div>
+        </div>
+      ` : `
+        <p class="mt-3 text-xs text-[#3A5A40]">You're steadier now. Tap <strong>Record & Finish</strong> to lock in your session.</p>
+      `}
+    `;
+    const sl = document.getElementById('af-suds-after-slider');
+    sl.oninput = () => { flowState.sudsAfter = Number(sl.value); renderRecordTile(); };
+    const bChat = document.getElementById('af-back-chat');
+    if (bChat) bChat.onclick = () => {
+      const idx = flowState.tiles.indexOf('chat');
+      if (idx >= 0) { flowState.tileIndex = idx; renderCurrentTile(); }
+    };
+    const bSom = document.getElementById('af-back-somatic');
+    if (bSom) bSom.onclick = () => {
+      const idx = flowState.tiles.indexOf('somatic');
+      if (idx >= 0) { flowState.tileIndex = idx; renderCurrentTile(); }
+    };
+  }
+
+  btnPrev.onclick = () => {
+    if (flowState.tileIndex > 0) {
+      flowState.tileIndex--;
+      renderCurrentTile();
+    }
+  };
+  btnNext.onclick = () => {
+    if (flowState.tileIndex < flowState.tiles.length - 1) {
+      flowState.tileIndex++;
+      renderCurrentTile();
+    } else {
+      closeFlow();
+    }
+  };
+  btnSkip.onclick = () => {
+    flowState.tileIndex = flowState.tiles.length - 1;
+    renderCurrentTile();
+  };
+
+  // Touch swipe support for horizontal tile navigation
+  let touchStartX = 0;
+  overlay.addEventListener('touchstart', (e) => { touchStartX = e.changedTouches[0].screenX; }, { passive: true });
+  overlay.addEventListener('touchend', (e) => {
+    const dx = e.changedTouches[0].screenX - touchStartX;
+    if (Math.abs(dx) < 70) return;
+    if (dx < 0 && flowState.tileIndex < flowState.tiles.length - 1) { flowState.tileIndex++; renderCurrentTile(); }
+    else if (dx > 0 && flowState.tileIndex > 0) { flowState.tileIndex--; renderCurrentTile(); }
+  }, { passive: true });
+
+  window.AnchorFlow = { openFromCheckIn, openStandaloneCbw, closeFlow };
+})();
+</script>
+
 </body>
 </html>
