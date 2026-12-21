@@ -2095,17 +2095,20 @@
 
         coreTriggers.forEach((t) => {
           const active = state.selectedTriggers.has(t);
-          const label = document.createElement('label');
-          label.className = 'inline-flex cursor-pointer items-center gap-2 text-[15px] text-[#1C332B] select-none';
-          label.innerHTML = `
-            <input type="checkbox" ${active ? 'checked' : ''} class="h-4 w-4 rounded border-[#858D80] accent-[#19382B]" />
-            <span>${escapeHtml(t)}</span>
-          `;
-          label.querySelector('input').addEventListener('change', (e) => {
-            if (e.target.checked) state.selectedTriggers.add(t);
-            else state.selectedTriggers.delete(t);
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = `inline-flex items-center gap-1.5 rounded-full border px-3.5 py-1.5 text-[13px] font-semibold transition active:scale-95 ${
+            active
+              ? 'border-[#19382B] bg-[#19382B] text-white shadow-sm'
+              : 'border-[#C6CFC3] bg-[#FFFCF6] text-[#1C332B] hover:border-[#858D80] hover:bg-[#EEF3EC]'
+          }`;
+          btn.innerHTML = `${active ? '<span>✓</span>' : ''}<span>${escapeHtml(t)}</span>`;
+          btn.addEventListener('click', () => {
+            if (state.selectedTriggers.has(t)) state.selectedTriggers.delete(t);
+            else state.selectedTriggers.add(t);
+            renderTriggers();
           });
-          container.appendChild(label);
+          container.appendChild(btn);
         });
 
         const otherLabel = document.createElement('label');
