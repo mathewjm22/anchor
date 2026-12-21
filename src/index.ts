@@ -7,6 +7,9 @@ export interface Env {
   GEMINI_MODEL?: string;
   SPEECHIFY_API_KEY?: string;
   SPEECHIFY_VOICE_ID?: string;
+  TELEGRAM_BOT_TOKEN?: string;
+  TELEGRAM_CHAT_ID?: string;
+  ANCHOR_APP_URL?: string;
 }
 
 const GEMINI_FALLBACK_MODELS = [
@@ -154,6 +157,81 @@ export default {
         status: upstream.status,
         headers,
       });
+    }
+
+    if (url.pathname === '/api/telegram-webhook' && request.method === 'POST') {
+      try {
+        const update = (await request.json().catch(() => null)) as any;
+        const msg = update?.message;
+        const chatId = msg?.chat?.id ? String(msg.chat.id) : '';
+        const text = typeof msg?.text === 'string' ? msg.text.trim() : '';
+
+        // Strictly restrict two-way bot replies to the owner's configured TELEGRAM_CHAT_ID
+        if (!env.TELEGRAM_BOT_TOKEN || !env.TELEGRAM_CHAT_ID || !chatId || chatId !== String(env.TELEGRAM_CHAT_ID).trim()) {
+          return jsonResponse({ ok: true, ignored: true });
+        }
+        if (!text) return jsonResponse({ ok: true });
+
+        if (CRISIS_REGEX.test(text)) {
+          await sendTelegramMessage(
+            env.TELEGRAM_BOT_TOKEN,
+            chatId,
+            'Pause right here. If you feel like you might hurt yourself or are in immediate danger, please call or text 988 (US Suicide & Crisis Lifeline) or contact local emergency services right now. Your life and your family matter.'
+          );
+          return jsonResponse({ ok: true });
+        }
+
+        await ensureCbwAndChatTables(env.DB);
+        const contextId = `telegram-${chatId}`;
+        const { results: histRows } = await env.DB.prepare(
+          'SELECT role, content FROM chat_messages WHERE context_type = ? AND context_id = ? ORDER BY created_at DESC LIMIT 12'
+        ).bind('entry', contextId).all();
+        const history = ((histRows || []) as Array<{ role: 'user' | 'assistant'; content: string }>).reverse();
+
+        let latestContext = '';
+        let latestMood = 'Telegram Check-In';
+        let latestSuds = 60;
+        try {
+          const latest = await env.DB.prepare(
+            'SELECT mood_label, suds, text FROM entries WHERE deleted_at IS NULL ORDER BY timestamp DESC LIMIT 1'
+          ).first<{ mood_label?: string; suds?: number; text?: string }>();
+          if (latest) {
+            latestMood = String(latest.mood_label || latestMood);
+            latestSuds = Number(latest.suds ?? latestSuds);
+            latestContext = `Most recent journal entry (${latestMood}, SUDS ${latestSuds}): "${String(latest.text || '').slice(0, 200)}"`;
+          }
+        } catch {}
+
+        const replyRes = await runMissionLockedChat(
+          text,
+          history,
+          latestContext,
+          latestMood,
+          latestSuds,
+          env.GEMINI_API_KEY,
+          env.GEMINI_MODEL || 'gemini-3.5-flash-lite',
+          env.AI
+        );
+        const replyText =
+          replyRes?.text ||
+          'I am right here with you. Take one slow exhale, drop your shoulders, and tell me what feels heaviest right now.';
+
+        const nowUser = new Date().toISOString();
+        const nowAsst = new Date(Date.now() + 1).toISOString();
+        await env.DB.batch([
+          env.DB.prepare(
+            'INSERT INTO chat_messages (id, context_type, context_id, role, content, created_at) VALUES (?, ?, ?, ?, ?, ?)'
+          ).bind(crypto.randomUUID(), 'entry', contextId, 'user', text, nowUser),
+          env.DB.prepare(
+            'INSERT INTO chat_messages (id, context_type, context_id, role, content, created_at) VALUES (?, ?, ?, ?, ?, ?)'
+          ).bind(crypto.randomUUID(), 'entry', contextId, 'assistant', replyText, nowAsst),
+        ]);
+
+        await sendTelegramMessage(env.TELEGRAM_BOT_TOKEN, chatId, replyText);
+        return jsonResponse({ ok: true });
+      } catch {
+        return jsonResponse({ ok: true });
+      }
     }
 
     if (url.pathname.startsWith('/api/')) {
@@ -648,6 +726,13 @@ export default {
         }
 
         if (url.pathname === '/api/entries' && request.method === 'GET') {
+          for (const e of validEntries) {
+            const ageMs = Date.now() - Date.parse(e.timestamp || '');
+            if (Number.isFinite(ageMs) && ageMs >= -60000 && ageMs <= 10 * 60 * 1000) {
+              await maybeScheduleFollowUpReminder(env.DB, e);
+            }
+          }
+
           const { results } = await env.DB.prepare(
             'SELECT * FROM entries WHERE deleted_at IS NULL ORDER BY timestamp DESC'
           ).all();
@@ -663,6 +748,7 @@ export default {
             return jsonResponse({ ok: true, skippedSample: true }, 200);
           }
           await buildUpsertStatement(env.DB, entry).run();
+          await maybeScheduleFollowUpReminder(env.DB, entry);
           return jsonResponse({ ok: true, id: entry.id }, 201);
         }
 
@@ -707,6 +793,10 @@ export default {
     }
 
     return env.ASSETS.fetch(request);
+  },
+
+  async scheduled(_controller: ScheduledController, env: Env, ctx: ExecutionContext): Promise<void> {
+    ctx.waitUntil(processDueReminders(env));
   },
 };
 
@@ -1864,4 +1954,111 @@ async function runAdaptiveDashboardBanner(
     source: res.source,
     modelUsed: res.modelUsed,
   };
+}
+
+
+async function ensureRemindersTable(db: D1Database): Promise<void> {
+  await db
+    .prepare(
+      `CREATE TABLE IF NOT EXISTS reminders (
+        id TEXT PRIMARY KEY,
+        entry_id TEXT,
+        mood_label TEXT NOT NULL,
+        suds INTEGER NOT NULL,
+        entry_snippet TEXT NOT NULL DEFAULT '',
+        send_at TEXT NOT NULL,
+        sent_at TEXT,
+        created_at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ', 'now'))
+      )`
+    )
+    .run();
+}
+
+async function maybeScheduleFollowUpReminder(db: D1Database, entry: EntryPayload): Promise<void> {
+  const isHighSuds = entry.suds >= 65 || entry.moodId === 7 || entry.moodId === 1 || entry.moodId === 2;
+  if (!isHighSuds || entry.isSample || entry.deletedAt) return;
+  try {
+    await ensureRemindersTable(db);
+    const existing = await db
+      .prepare('SELECT id FROM reminders WHERE entry_id = ? LIMIT 1')
+      .bind(entry.id)
+      .first();
+    if (existing) return;
+
+    const sendAt = new Date(Date.now() + 30 * 60 * 1000).toISOString();
+    await db
+      .prepare(
+        'INSERT INTO reminders (id, entry_id, mood_label, suds, entry_snippet, send_at) VALUES (?, ?, ?, ?, ?, ?)'
+      )
+      .bind(
+        crypto.randomUUID(),
+        entry.id,
+        entry.moodLabel || 'High Intensity',
+        Math.round(entry.suds),
+        String(entry.text || '').slice(0, 180),
+        sendAt
+      )
+      .run();
+  } catch {
+    // Non-blocking
+  }
+}
+
+async function sendTelegramMessage(botToken: string, chatId: string, text: string): Promise<boolean> {
+  try {
+    const res = await fetch(`https://api.telegram.org/bot${botToken}/sendMessage`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        chat_id: chatId,
+        text,
+        disable_web_page_preview: true,
+      }),
+      signal: AbortSignal.timeout(10000),
+    });
+    return res.ok;
+  } catch {
+    return false;
+  }
+}
+
+async function processDueReminders(env: Env): Promise<void> {
+  if (!env.TELEGRAM_BOT_TOKEN || !env.TELEGRAM_CHAT_ID) return;
+  try {
+    await ensureRemindersTable(env.DB);
+    const nowIso = new Date().toISOString();
+    const { results } = await env.DB.prepare(
+      'SELECT * FROM reminders WHERE sent_at IS NULL AND send_at <= ? ORDER BY send_at ASC LIMIT 10'
+    )
+      .bind(nowIso)
+      .all();
+
+    const due = (results || []) as Array<Record<string, unknown>>;
+    for (const r of due) {
+      const moodLabel = String(r.mood_label || 'High Intensity');
+      const suds = Number(r.suds ?? 75);
+      const snippet = String(r.entry_snippet || '');
+
+      const aiMsg = await callLiveLlmText(
+        'You are Anchor, a warm, steady CBT/ACT coach. Write a concise 30-minute follow-up Telegram check-in (2-3 short sentences max). Gently check how he is doing after a high-SUDS session, suggest a quick somatic reset (4-7-8 breathing or PMR) and another brief journal check-in in Anchor, and remind him he can reply right here in Telegram to talk it through. Keep his focus on Kyra and protecting his family warm and subtle.',
+        `30 minutes ago he logged: ${moodLabel} (SUDS ${suds}/100). Snippet: "${snippet}"`,
+        env.GEMINI_API_KEY,
+        env.GEMINI_MODEL || 'gemini-3.5-flash-lite',
+        env.AI,
+        180
+      );
+
+      const fallbackMsg = `Hey—checking in 30 minutes after your ${moodLabel} log (SUDS ${suds}). How is the intensity now? Try 2 minutes of 4-7-8 breathing or PMR, log a quick follow-up in Anchor, or just reply right here to talk it through with me.`;
+      const finalMsg = aiMsg?.text || fallbackMsg;
+
+      const sent = await sendTelegramMessage(env.TELEGRAM_BOT_TOKEN, String(env.TELEGRAM_CHAT_ID).trim(), finalMsg);
+      if (sent) {
+        await env.DB.prepare('UPDATE reminders SET sent_at = ? WHERE id = ?')
+          .bind(new Date().toISOString(), String(r.id))
+          .run();
+      }
+    }
+  } catch {
+    // Keep cron resilient
+  }
 }
