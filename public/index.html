@@ -514,7 +514,7 @@
       <section id="checkin-card" class="space-y-5 rounded-2xl border border-[#8FA893] p-5">
         <!-- Mood Selector -->
         <div>
-          <h2 class="mb-3 text-[24px] font-bold tracking-tight text-[#1C332B]">How are you feeling today?</h2>
+          <h2 id="dynamic-greeting-heading" class="mb-3 text-[24px] font-bold tracking-tight text-[#1C332B]">How are you feeling today?</h2>
           <span id="selected-mood-readout" class="sr-only">Flat / Guarded</span>
           <div id="mood-grid" class="grid grid-cols-3 sm:grid-cols-6 gap-2.5"></div>
 
@@ -3618,6 +3618,13 @@
               timeOfDay,
               streak: computeStreak(),
               nonce: `${Date.now()}-${Math.random().toString(36).slice(2, 8)}`,
+              lastEntry: (state && Array.isArray(state.entries) && state.entries[0]) ? {
+                moodId: state.entries[0].moodId,
+                moodLabel: state.entries[0].moodLabel,
+                suds: state.entries[0].suds,
+                text: String(state.entries[0].text || '').slice(0, 140),
+                timestamp: state.entries[0].timestamp,
+              } : null,
             }),
           });
           if (!res.ok) {
@@ -3629,6 +3636,50 @@
           if (data.headline && data.subline) {
             headEl.textContent = data.headline;
             subEl.textContent = data.subline;
+          }
+          const greetEl = document.getElementById('dynamic-greeting-heading');
+          if (greetEl && data.greetingQuestion) {
+            greetEl.textContent = data.greetingQuestion;
+          }
+          let extrasEl = document.getElementById('adaptive-banner-extras');
+          if (!extrasEl && subEl && subEl.parentElement) {
+            extrasEl = document.createElement('div');
+            extrasEl.id = 'adaptive-banner-extras';
+            extrasEl.className = 'mt-2 space-y-2';
+            subEl.parentElement.appendChild(extrasEl);
+          }
+          if (extrasEl) {
+            let extraHtml = '';
+            if (data.autoPepTalk) {
+              extraHtml += `<div class="rounded-lg border border-[#B86B4B]/30 bg-white/75 px-3 py-2 text-xs leading-relaxed text-[#1F2421]"><strong class="text-[#8A3B1B]">Auto Pep Talk:</strong> ${data.autoPepTalk}</div>`;
+            }
+            if (data.comedyClip) {
+              window._anchorComedyPool = data.comedyClipsPool || [data.comedyClip];
+              extraHtml += `
+                <div class="flex flex-wrap items-center gap-2 pt-0.5">
+                  <a id="anchor-comedy-link" href="${data.comedyClip.url}" target="_blank" rel="noopener noreferrer"
+                     class="inline-flex items-center gap-1.5 rounded-full bg-[#1B3022] px-3 py-1 text-[11px] font-semibold text-white shadow-sm hover:bg-[#3A5A40]">
+                    🎬 Quick Laugh (${data.comedyClip.show}): ${data.comedyClip.title} ↗
+                  </a>
+                  <button type="button" id="anchor-comedy-shuffle"
+                     class="rounded-full border border-[#1B3022]/30 bg-white/80 px-2.5 py-1 text-[11px] font-semibold text-[#1B3022] hover:bg-white">
+                    ↻ Another Clip
+                  </button>
+                </div>`;
+            }
+            extrasEl.innerHTML = extraHtml;
+            const shuf = document.getElementById('anchor-comedy-shuffle');
+            if (shuf && window._anchorComedyPool && window._anchorComedyPool.length > 1) {
+              shuf.onclick = () => {
+                const pool = window._anchorComedyPool;
+                const pick = pool[Math.floor(Math.random() * pool.length)];
+                const link = document.getElementById('anchor-comedy-link');
+                if (link && pick) {
+                  link.href = pick.url;
+                  link.textContent = `🎬 Quick Laugh (${pick.show}): ${pick.title} ↗`;
+                }
+              };
+            }
           } else {
             headEl.textContent = 'Anchor is ready when you are.';
             subEl.textContent = 'Live banner temporarily unavailable.';
