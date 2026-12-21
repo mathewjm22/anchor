@@ -7,6 +7,7 @@ export interface Env {
   GEMINI_MODEL?: string;
   SPEECHIFY_API_KEY?: string;
   SPEECHIFY_VOICE_ID?: string;
+  TELEGRAM_TOKEN?: string;
   TELEGRAM_BOT_TOKEN?: string;
   TELEGRAM_CHAT_ID?: string;
   ANCHOR_APP_URL?: string;
@@ -166,15 +167,16 @@ export default {
         const chatId = msg?.chat?.id ? String(msg.chat.id) : '';
         const text = typeof msg?.text === 'string' ? msg.text.trim() : '';
 
+        const tgToken = env.TELEGRAM_TOKEN || env.TELEGRAM_BOT_TOKEN || '';
         // Strictly restrict two-way bot replies to the owner's configured TELEGRAM_CHAT_ID
-        if (!env.TELEGRAM_BOT_TOKEN || !env.TELEGRAM_CHAT_ID || !chatId || chatId !== String(env.TELEGRAM_CHAT_ID).trim()) {
+        if (!tgToken || !env.TELEGRAM_CHAT_ID || !chatId || chatId !== String(env.TELEGRAM_CHAT_ID).trim()) {
           return jsonResponse({ ok: true, ignored: true });
         }
         if (!text) return jsonResponse({ ok: true });
 
         if (CRISIS_REGEX.test(text)) {
           await sendTelegramMessage(
-            env.TELEGRAM_BOT_TOKEN,
+            tgToken,
             chatId,
             'Pause right here. If you feel like you might hurt yourself or are in immediate danger, please call or text 988 (US Suicide & Crisis Lifeline) or contact local emergency services right now. Your life and your family matter.'
           );
@@ -227,7 +229,7 @@ export default {
           ).bind(crypto.randomUUID(), 'entry', contextId, 'assistant', replyText, nowAsst),
         ]);
 
-        await sendTelegramMessage(env.TELEGRAM_BOT_TOKEN, chatId, replyText);
+        await sendTelegramMessage(tgToken, chatId, replyText);
         return jsonResponse({ ok: true });
       } catch {
         return jsonResponse({ ok: true });
@@ -2023,7 +2025,8 @@ async function sendTelegramMessage(botToken: string, chatId: string, text: strin
 }
 
 async function processDueReminders(env: Env): Promise<void> {
-  if (!env.TELEGRAM_BOT_TOKEN || !env.TELEGRAM_CHAT_ID) return;
+  const tgToken = env.TELEGRAM_TOKEN || env.TELEGRAM_BOT_TOKEN || '';
+  if (!tgToken || !env.TELEGRAM_CHAT_ID) return;
   try {
     await ensureRemindersTable(env.DB);
     const nowIso = new Date().toISOString();
@@ -2051,7 +2054,7 @@ async function processDueReminders(env: Env): Promise<void> {
       const fallbackMsg = `Hey—checking in 30 minutes after your ${moodLabel} log (SUDS ${suds}). How is the intensity now? Try 2 minutes of 4-7-8 breathing or PMR, log a quick follow-up in Anchor, or just reply right here to talk it through with me.`;
       const finalMsg = aiMsg?.text || fallbackMsg;
 
-      const sent = await sendTelegramMessage(env.TELEGRAM_BOT_TOKEN, String(env.TELEGRAM_CHAT_ID).trim(), finalMsg);
+      const sent = await sendTelegramMessage(tgToken, String(env.TELEGRAM_CHAT_ID).trim(), finalMsg);
       if (sent) {
         await env.DB.prepare('UPDATE reminders SET sent_at = ? WHERE id = ?')
           .bind(new Date().toISOString(), String(r.id))
