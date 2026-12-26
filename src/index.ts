@@ -38,6 +38,9 @@ interface EntryPayload {
   qualityOfLife?: number | null;
   selfHarmUrge?: number | null;
   harmOthersUrge?: number | null;
+  sleepHours?: number | null;
+  tookMeds?: string | null;
+  mealQuality?: number | null;
   gratitude?: string[];
   affirmations?: string[];
   triggers: string[];
@@ -323,6 +326,55 @@ export default {
       }
 
       try {
+        if (url.pathname === '/api/coach-feedback') {
+          await ensureCoachRulesTable(env.DB);
+          if (request.method === 'GET') {
+            const { results } = await env.DB.prepare(
+              'SELECT id, scope, raw_feedback, rule_text, created_at FROM coach_rules ORDER BY created_at DESC LIMIT 30'
+            ).all();
+            return jsonResponse({ rules: results || [] });
+          }
+          if (request.method === 'DELETE') {
+            const id = (url.searchParams.get('id') || '').trim();
+            if (!id) return jsonResponse({ error: 'Missing rule id' }, 400);
+            await env.DB.prepare('DELETE FROM coach_rules WHERE id = ?').bind(id).run();
+            return jsonResponse({ ok: true, id });
+          }
+          if (request.method === 'POST') {
+            const body = (await request.json().catch(() => null)) as {
+              scope?: string;
+              feedback?: string;
+              context?: string;
+            } | null;
+            const rawFeedback = typeof body?.feedback === 'string' ? body.feedback.trim() : '';
+            if (!rawFeedback || rawFeedback.length > 1500) {
+              return jsonResponse({ error: 'Feedback must be between 1 and 1500 characters' }, 400);
+            }
+            const scope = body?.scope === 'worksheet' ? 'worksheet' : 'coaching';
+            const distillSys = [
+              'You convert user developer feedback about their DBT coaching app into ONE crisp, permanent, reusable instruction for the AI coach.',
+              'Write it as a direct imperative rule (1-2 sentences max, plain text, no JSON, no markdown).',
+              'Example: "When the user reports low sleep (<6h), skipped meds, or poor meal quality, always address ABC PLEASE before cognitive reframing."',
+            ].join('\n');
+            const distillPrompt = `Scope: ${scope}\nContext: ${body?.context || 'Check-in / Worksheet'}\nUser feedback: ${rawFeedback}`;
+            const distilled = await callLiveLlmText(
+              distillSys,
+              distillPrompt,
+              env.GEMINI_API_KEY,
+              env.GEMINI_MODEL || 'gemini-3.5-flash-lite',
+              env.AI,
+              180
+            );
+            const ruleText = distilled?.text?.trim() || rawFeedback;
+            const id = crypto.randomUUID();
+            const now = new Date().toISOString();
+            await env.DB.prepare(
+              'INSERT INTO coach_rules (id, scope, raw_feedback, rule_text, created_at) VALUES (?, ?, ?, ?, ?)'
+            ).bind(id, scope, rawFeedback, ruleText, now).run();
+            return jsonResponse({ ok: true, rule: { id, scope, raw_feedback: rawFeedback, rule_text: ruleText, created_at: now } });
+          }
+        }
+
         if (url.pathname === '/api/affirmation-coach' && request.method === 'POST') {
           const body = (await request.json().catch(() => ({}))) as {
             moodLabel?: string;
@@ -813,12 +865,14 @@ export default {
         if (url.pathname === '/api/reality-check' && request.method === 'POST') {
           const body = (await request.json()) as Partial<EntryPayload> & { coreValues?: string[] };
           const recentHistory = await fetchRecentHistoryContext(env.DB, body.id);
+          const learnedRules = await getActiveCoachRulesText(env.DB);
           const analysis = await runRealityCheckWithFallback(
             body,
             env.GEMINI_API_KEY,
             env.GEMINI_MODEL || 'gemini-3.5-flash-lite',
             env.AI,
-            recentHistory
+            recentHistory,
+            learnedRules
           );
           if (!analysis) {
             return jsonResponse(
@@ -920,6 +974,9 @@ async function ensureDbtCheckinColumns(db: D1Database): Promise<void> {
     if (!existing.has('harm_others_urge')) alters.push('ALTER TABLE entries ADD COLUMN harm_others_urge INTEGER DEFAULT 0');
     if (!existing.has('gratitude_json')) alters.push("ALTER TABLE entries ADD COLUMN gratitude_json TEXT NOT NULL DEFAULT '[]'");
     if (!existing.has('affirmations_json')) alters.push("ALTER TABLE entries ADD COLUMN affirmations_json TEXT NOT NULL DEFAULT '[]'");
+    if (!existing.has('sleep_hours')) alters.push('ALTER TABLE entries ADD COLUMN sleep_hours REAL');
+    if (!existing.has('took_meds')) alters.push("ALTER TABLE entries ADD COLUMN took_meds TEXT DEFAULT 'yes'");
+    if (!existing.has('meal_quality')) alters.push('ALTER TABLE entries ADD COLUMN meal_quality INTEGER');
     for (const sql of alters) {
       await db.prepare(sql).run();
     }
@@ -929,15 +986,45 @@ async function ensureDbtCheckinColumns(db: D1Database): Promise<void> {
   }
 }
 
+
+async function ensureCoachRulesTable(db: D1Database): Promise<void> {
+  await db.prepare(
+    `CREATE TABLE IF NOT EXISTS coach_rules (
+      id TEXT PRIMARY KEY,
+      scope TEXT NOT NULL DEFAULT 'coaching',
+      raw_feedback TEXT NOT NULL,
+      rule_text TEXT NOT NULL,
+      created_at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ', 'now'))
+    )`
+  ).run();
+}
+
+async function getActiveCoachRulesText(db: D1Database): Promise<string> {
+  try {
+    await ensureCoachRulesTable(db);
+    const { results } = await db
+      .prepare('SELECT scope, rule_text FROM coach_rules ORDER BY created_at DESC LIMIT 25')
+      .all();
+    const rows = (results || []) as Array<{ scope?: string; rule_text?: string }>;
+    if (!rows.length) return '';
+    return (
+      'MANDATORY USER-LEARNED COACHING & WORKSHEET RULES (HIGHEST PRIORITY — ALWAYS OBEY):\n' +
+      rows.map((r, i) => `${i + 1}. [${String(r.scope || 'coaching').toUpperCase()}] ${r.rule_text}`).join('\n')
+    );
+  } catch {
+    return '';
+  }
+}
+
 function buildUpsertStatement(db: D1Database, e: EntryPayload): D1PreparedStatement {
   const now = e.updatedAt || new Date().toISOString();
   return db
     .prepare(
       `INSERT INTO entries (
         id, timestamp, date_str, mode, mood_id, mood_label, mood, suds,
-        quality_of_life, self_harm_urge, harm_others_urge, gratitude_json, affirmations_json,
+        quality_of_life, self_harm_urge, harm_others_urge, sleep_hours, took_meds, meal_quality, gratitude_json, affirmations_json,
         triggers_json, text, ai_feedback_json, updated_at, deleted_at
-      ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+      ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
       ON CONFLICT(id) DO UPDATE SET
         timestamp = excluded.timestamp,
         date_str = excluded.date_str,
@@ -949,6 +1036,9 @@ function buildUpsertStatement(db: D1Database, e: EntryPayload): D1PreparedStatem
         quality_of_life = excluded.quality_of_life,
         self_harm_urge = excluded.self_harm_urge,
         harm_others_urge = excluded.harm_others_urge,
+        sleep_hours = excluded.sleep_hours,
+        took_meds = excluded.took_meds,
+        meal_quality = excluded.meal_quality,
         gratitude_json = excluded.gratitude_json,
         affirmations_json = excluded.affirmations_json,
         triggers_json = excluded.triggers_json,
@@ -970,6 +1060,9 @@ function buildUpsertStatement(db: D1Database, e: EntryPayload): D1PreparedStatem
       typeof e.qualityOfLife === 'number' ? e.qualityOfLife : null,
       typeof e.selfHarmUrge === 'number' ? e.selfHarmUrge : 0,
       typeof e.harmOthersUrge === 'number' ? e.harmOthersUrge : 0,
+      typeof e.sleepHours === 'number' ? e.sleepHours : null,
+      typeof e.tookMeds === 'string' ? e.tookMeds : 'yes',
+      typeof e.mealQuality === 'number' ? e.mealQuality : null,
       JSON.stringify(Array.isArray(e.gratitude) ? e.gratitude : []),
       JSON.stringify(Array.isArray(e.affirmations) ? e.affirmations : []),
       JSON.stringify(e.triggers || []),
@@ -993,6 +1086,9 @@ function mapRowToEntry(row: Record<string, unknown>): EntryPayload {
     qualityOfLife: row.quality_of_life != null ? Number(row.quality_of_life) : null,
     selfHarmUrge: row.self_harm_urge != null ? Number(row.self_harm_urge) : 0,
     harmOthersUrge: row.harm_others_urge != null ? Number(row.harm_others_urge) : 0,
+    sleepHours: row.sleep_hours != null ? Number(row.sleep_hours) : null,
+    tookMeds: row.took_meds ? String(row.took_meds) : 'yes',
+    mealQuality: row.meal_quality != null ? Number(row.meal_quality) : null,
     gratitude: safeJsonParse<string[]>(row.gratitude_json, []),
     affirmations: safeJsonParse<string[]>(row.affirmations_json, []),
     triggers: safeJsonParse<string[]>(row.triggers_json, []),
@@ -1211,11 +1307,12 @@ async function runRealityCheckWithFallback(
   geminiApiKey: string,
   primaryModel: string,
   aiBinding?: Ai,
-  recentHistory = ''
+  recentHistory = '',
+  learnedRules = ''
 ): Promise<RealityCheckResponse | null> {
   const crisisAlert = CRISIS_REGEX.test(entryData.text || '') || Number(entryData.selfHarmUrge || 0) >= 4;
 
-  const systemInstruction = `You are Anchor, a grounded, perceptive DBT-first clinical skills coach (Marsha Linehan's DBT Skills Training Manual, 2nd Ed.) who integrates Core Values, CBT Cognitive Distortions, CPT Stuck Points, and IFS Parts-Work AFTER DBT triage.
+  const systemInstruction = `${learnedRules ? learnedRules + '\n\n' : ''}You are Anchor, a grounded, perceptive DBT-first clinical skills coach (Marsha Linehan's DBT Skills Training Manual, 2nd Ed.) who integrates Core Values, CBT Cognitive Distortions, CPT Stuck Points, and IFS Parts-Work AFTER DBT triage.
 CORE MISSION — TEACH TO GRADUATE: The user's biggest need is learning "When do I use which technique when I'm stressed?" so he eventually outgrows the app. ALWAYS start with DBT triage first (based on his explicit SUDS, Quality of Life, self-harm/harm-others urges, and situation), build an ordered DBT Skill Stack (1 to 3 stacked skills across the 4 modules), and clearly teach WHY that stack fits right now.
 
 LINEHAN DBT DECISION TREE (PRIMARY LAYER — ALWAYS EVALUATE FIRST):
