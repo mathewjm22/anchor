@@ -579,6 +579,36 @@
             </div>
           </div>
 
+          <div class="border-t border-[#D8D6CA]/70 pt-3">
+            <p class="mb-2 text-xs font-semibold uppercase tracking-wider text-[#59655D]">ABC PLEASE — Body Check (Past 24h)</p>
+            <div class="grid grid-cols-1 gap-3 sm:grid-cols-3">
+              <div>
+                <div class="mb-1 flex items-center justify-between text-xs font-semibold text-[#1C332B]">
+                  <label for="checkin-sleep-input">Hours Slept</label>
+                  <span id="checkin-sleep-val" class="rounded-md bg-[#DFEBDD] px-2 py-0.5 text-[#19382B]">7h</span>
+                </div>
+                <input id="checkin-sleep-input" type="range" min="0" max="16" step="0.5" value="7" class="w-full accent-[#19382B]" />
+              </div>
+
+              <div>
+                <label for="checkin-meds-input" class="mb-1 block text-xs font-semibold text-[#1C332B]">Took Meds?</label>
+                <select id="checkin-meds-input" class="w-full rounded-xl border border-[#D8D6CA] bg-white px-2.5 py-1.5 text-xs font-semibold text-[#1C332B] focus:border-[#19382B] focus:outline-none">
+                  <option value="yes">Yes — All taken</option>
+                  <option value="partial">Partial / Late</option>
+                  <option value="no">No — Missed</option>
+                </select>
+              </div>
+
+              <div>
+                <div class="mb-1 flex items-center justify-between text-xs font-semibold text-[#1C332B]">
+                  <label for="checkin-meals-input">Meal Quality (0–10)</label>
+                  <span id="checkin-meals-val" class="rounded-md bg-[#DFEBDD] px-2 py-0.5 text-[#19382B]">6</span>
+                </div>
+                <input id="checkin-meals-input" type="range" min="0" max="10" value="6" class="w-full accent-[#19382B]" />
+              </div>
+            </div>
+          </div>
+
           <div id="checkin-safety-banner" class="hidden rounded-xl border border-[#9B2C2C]/40 bg-[#FFF5F5] px-3.5 py-2.5 text-xs font-medium text-[#742A2A]"></div>
         </div>
 
@@ -712,13 +742,23 @@
         <div class="rounded-xl bg-[#F4F6F3] p-4">
           <div class="mb-2 flex items-center justify-between gap-2">
             <span class="text-[11px] font-semibold uppercase tracking-wider text-[#59655D]">Gemini Coach Feedback</span>
-            <button
-              id="btn-listen-feedback"
-              type="button"
-              class="inline-flex items-center gap-1.5 rounded-lg bg-[#19382B] px-3 py-1.5 text-xs font-semibold text-[#FFFCF6] shadow-sm transition hover:brightness-110"
-            >
-              🔊 Listen
-            </button>
+            <div class="flex items-center gap-1.5">
+              <button
+                id="btn-diag-coaching"
+                type="button"
+                title="Give Coach Feedback (Teach Anchor permanently)"
+                class="inline-flex items-center justify-center rounded-lg border border-[#D8D6CA] bg-white px-2 py-1.5 text-xs font-semibold text-[#1C332B] shadow-sm transition hover:bg-[#DFEBDD]"
+              >
+                ⚙️
+              </button>
+              <button
+                id="btn-listen-feedback"
+                type="button"
+                class="inline-flex items-center gap-1.5 rounded-lg bg-[#19382B] px-3 py-1.5 text-xs font-semibold text-[#FFFCF6] shadow-sm transition hover:brightness-110"
+              >
+                🔊 Listen
+              </button>
+            </div>
           </div>
           <p id="fb-reflection" class="font-serif text-[15px] leading-relaxed text-[#1F2421]"></p>
         </div>
@@ -741,7 +781,17 @@
               </div>
               <div id="fb-dbt-steps" class="space-y-2"></div>
               <p id="fb-dbt-learning" class="rounded-xl bg-black/20 px-3 py-2 text-xs leading-relaxed text-[#F4F6F3]"></p>
-              <p id="fb-dbt-worksheet" class="hidden text-xs font-semibold text-[#F3E8D0]"></p>
+              <div id="fb-dbt-worksheet-row" class="hidden flex items-center justify-between gap-2 rounded-xl bg-black/15 px-3 py-2">
+                <p id="fb-dbt-worksheet" class="text-xs font-semibold text-[#F3E8D0]"></p>
+                <button
+                  id="btn-diag-worksheet"
+                  type="button"
+                  title="Worksheet not helpful? Teach Anchor what to recommend instead"
+                  class="shrink-0 rounded-lg border border-white/25 bg-white/10 px-2 py-1 text-xs text-white hover:bg-white/20"
+                >
+                  ⚙️
+                </button>
+              </div>
             </div>
             <div class="mt-3 space-y-2.5">
           <!-- #6: Personalized 45-Second Voice Note -->
@@ -2304,6 +2354,9 @@
           qualityOfLife: Number(document.getElementById('checkin-qol-input')?.value ?? 6),
           selfHarmUrge: Number(document.getElementById('checkin-sh-input')?.value ?? 0),
           harmOthersUrge: Number(document.getElementById('checkin-ho-input')?.value ?? 0),
+          sleepHours: Number(document.getElementById('checkin-sleep-input')?.value ?? 7),
+          tookMeds: document.getElementById('checkin-meds-input')?.value || 'yes',
+          mealQuality: Number(document.getElementById('checkin-meals-input')?.value ?? 6),
           gratitude: [1,2,3,4].map(i => (document.getElementById('grat-' + i)?.value || '').trim()).filter(Boolean),
           affirmations: [1,2,3,4].map(i => (document.getElementById('aff-' + i)?.value || '').trim()).filter(Boolean),
           triggers: Array.from(state.selectedTriggers),
@@ -2570,9 +2623,10 @@
             dbtLearnEl.textContent = fb.dbtLearningNote ? '🎓 Why this stack: ' + fb.dbtLearningNote : '';
             dbtLearnEl.classList.toggle('hidden', !fb.dbtLearningNote);
           }
-          if (dbtWsEl) {
+          const dbtWsRow = document.getElementById('fb-dbt-worksheet-row');
+          if (dbtWsEl && dbtWsRow) {
             dbtWsEl.textContent = fb.recommendedWorksheet ? '📝 Suggested Worksheet: ' + fb.recommendedWorksheet : '';
-            dbtWsEl.classList.toggle('hidden', !fb.recommendedWorksheet);
+            dbtWsRow.classList.toggle('hidden', !fb.recommendedWorksheet);
           }
         } else if (dbtWrap) {
           dbtWrap.classList.add('hidden');
@@ -5831,7 +5885,148 @@
           });
         }
       })();
+
+      // Wire PLEASE sliders & Coach/Worksheet Diagnostic Cogwheel Modal
+      (function initPleaseAndDiag() {
+        const sleepEl = document.getElementById('checkin-sleep-input');
+        const sleepVal = document.getElementById('checkin-sleep-val');
+        if (sleepEl && sleepVal) sleepEl.addEventListener('input', () => { sleepVal.textContent = sleepEl.value + 'h'; });
+
+        const mealsEl = document.getElementById('checkin-meals-input');
+        const mealsVal = document.getElementById('checkin-meals-val');
+        if (mealsEl && mealsVal) mealsEl.addEventListener('input', () => { mealsVal.textContent = mealsEl.value; });
+
+        const modal = document.getElementById('coach-diag-modal');
+        const closeBtn = document.getElementById('btn-close-diag');
+        const saveBtn = document.getElementById('btn-save-diag-rule');
+        const inputEl = document.getElementById('diag-feedback-input');
+        const statusEl = document.getElementById('diag-status');
+        const listEl = document.getElementById('diag-rules-list');
+        const scopeCoachBtn = document.getElementById('diag-scope-coaching');
+        const scopeWsBtn = document.getElementById('diag-scope-worksheet');
+        let currentScope = 'coaching';
+
+        const setScope = (s) => {
+          currentScope = s;
+          if (scopeCoachBtn && scopeWsBtn) {
+            const activeCls = 'flex-1 rounded-xl border border-[#19382B] bg-[#19382B] px-3 py-1.5 text-xs font-semibold text-white';
+            const idleCls = 'flex-1 rounded-xl border border-[#D8D6CA] bg-white px-3 py-1.5 text-xs font-semibold text-[#1C332B]';
+            scopeCoachBtn.className = s === 'coaching' ? activeCls : idleCls;
+            scopeWsBtn.className = s === 'worksheet' ? activeCls : idleCls;
+          }
+        };
+
+        const loadRules = async () => {
+          if (!listEl) return;
+          listEl.innerHTML = '<p class="text-[#59655D]">Loading rules…</p>';
+          try {
+            const res = await apiFetch('/api/coach-feedback', { method: 'GET' });
+            const d = await res.json();
+            const rules = d.rules || [];
+            if (!rules.length) {
+              listEl.innerHTML = '<p class="text-[#59655D]">No custom rules yet.</p>';
+              return;
+            }
+            listEl.innerHTML = rules.map((r) => `
+              <div class="flex items-start justify-between gap-2 rounded-xl border border-[#D8D6CA] bg-white p-2">
+                <div>
+                  <span class="mr-1 rounded bg-[#DFEBDD] px-1.5 py-0.5 text-[10px] font-bold uppercase text-[#19382B]">${r.scope}</span>
+                  <span>${r.rule_text}</span>
+                </div>
+                <button data-del-rule="${r.id}" type="button" class="shrink-0 text-xs font-bold text-[#9B2C2C] hover:underline">×</button>
+              </div>
+            `).join('');
+            listEl.querySelectorAll('[data-del-rule]').forEach((b) => {
+              b.addEventListener('click', async () => {
+                const id = b.getAttribute('data-del-rule');
+                await apiFetch('/api/coach-feedback?id=' + encodeURIComponent(id), { method: 'DELETE' });
+                loadRules();
+              });
+            });
+          } catch {
+            listEl.innerHTML = '<p class="text-[#9B2C2C]">Could not load rules.</p>';
+          }
+        };
+
+        const openModal = (scope) => {
+          setScope(scope);
+          if (statusEl) statusEl.classList.add('hidden');
+          if (modal) { modal.classList.remove('hidden'); modal.classList.add('flex'); }
+          loadRules();
+        };
+
+        document.getElementById('btn-diag-coaching')?.addEventListener('click', () => openModal('coaching'));
+        document.getElementById('btn-diag-worksheet')?.addEventListener('click', () => openModal('worksheet'));
+        scopeCoachBtn?.addEventListener('click', () => setScope('coaching'));
+        scopeWsBtn?.addEventListener('click', () => setScope('worksheet'));
+        closeBtn?.addEventListener('click', () => {
+          if (modal) { modal.classList.add('hidden'); modal.classList.remove('flex'); }
+        });
+
+        saveBtn?.addEventListener('click', async () => {
+          const text = (inputEl?.value || '').trim();
+          if (!text) return;
+          saveBtn.disabled = true;
+          saveBtn.textContent = 'Learning…';
+          try {
+            const ctx = currentScope === 'worksheet'
+              ? (document.getElementById('fb-dbt-worksheet')?.textContent || '')
+              : (document.getElementById('fb-reflection')?.textContent || '').slice(0, 220);
+            const res = await apiFetch('/api/coach-feedback', {
+              method: 'POST',
+              body: JSON.stringify({ scope: currentScope, feedback: text, context: ctx }),
+            });
+            const d = await res.json();
+            if (res.ok && d.rule) {
+              inputEl.value = '';
+              if (statusEl) {
+                statusEl.textContent = '✓ Learned permanently: ' + d.rule.rule_text;
+                statusEl.classList.remove('hidden');
+              }
+              loadRules();
+            }
+          } catch {}
+          saveBtn.disabled = false;
+          saveBtn.textContent = 'Teach Anchor Permanently';
+        });
+      })();
 </script>
 
+
+    <!-- Coach & Worksheet Diagnostic Feedback Modal -->
+    <div id="coach-diag-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/50 p-4">
+      <div class="w-full max-w-md rounded-2xl border border-[#D8D6CA] bg-[#FFFCF6] p-5 text-[#1C332B] shadow-2xl space-y-3.5">
+        <div class="flex items-center justify-between">
+          <div>
+            <h3 id="diag-modal-title" class="text-base font-bold text-[#19382B]">⚙️ Coach Diagnostic Feedback</h3>
+            <p class="text-[11px] text-[#59655D]">Tell Anchor what it should have done. It saves this as a permanent rule.</p>
+          </div>
+          <button id="btn-close-diag" type="button" class="rounded-full px-2.5 py-1 text-sm font-bold text-[#59655D] hover:bg-[#F5F1E8]">×</button>
+        </div>
+
+        <div class="flex gap-2">
+          <button id="diag-scope-coaching" type="button" class="flex-1 rounded-xl border border-[#19382B] bg-[#19382B] px-3 py-1.5 text-xs font-semibold text-white">Coaching Rule</button>
+          <button id="diag-scope-worksheet" type="button" class="flex-1 rounded-xl border border-[#D8D6CA] bg-white px-3 py-1.5 text-xs font-semibold text-[#1C332B]">Worksheet Rule</button>
+        </div>
+
+        <textarea
+          id="diag-feedback-input"
+          rows="3"
+          placeholder="e.g., It should have asked about sleep/eating (ABC PLEASE) here, or recommended TIPP instead of Check the Facts..."
+          class="w-full rounded-xl border border-[#858D80] bg-white p-3 text-sm text-[#1C332B] focus:border-[#19382B] focus:outline-none"
+        ></textarea>
+
+        <button id="btn-save-diag-rule" type="button" class="w-full rounded-xl bg-[#19382B] py-2.5 text-xs font-semibold text-white hover:brightness-110">
+          Teach Anchor Permanently
+        </button>
+
+        <p id="diag-status" class="hidden text-xs font-medium text-[#19382B]"></p>
+
+        <div class="border-t border-[#D8D6CA] pt-3">
+          <p class="mb-2 text-xs font-semibold uppercase tracking-wider text-[#59655D]">Active Learned Rules</p>
+          <div id="diag-rules-list" class="max-h-40 space-y-1.5 overflow-y-auto text-xs"></div>
+        </div>
+      </div>
+    </div>
 </body>
 </html>
