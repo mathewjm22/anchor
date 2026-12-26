@@ -2471,7 +2471,7 @@ async function runDailyThemeWithFallback(
   const systemInstruction = [
     'You are a mobile UI color designer creating a calming, therapeutic 3-piece pastel color scheme for a DBT mental-health app.',
     'STRICT READABILITY RULES:',
-    '- "bg": VERY light, soothing pastel hex (lightness 91%-96%) so black/near-black text (#181D1A) has >10:1 contrast.',
+    '- "bg": noticeably tinted, calming pastel PAGE BACKGROUND hex (lightness 82%-88%, saturation 25%-45% — NEVER white or near-white above 89% lightness) so the page backdrop clearly reflects the theme while keeping black/near-black text (#181D1A) at >10:1 contrast.',
     '- "surface": ultra-light complementary pastel hex (lightness 96%-99%) for cards/widgets so black text is effortlessly readable on mobile.',
     '- "softAccent": gentle pastel tint hex (lightness 84%-90%) for badges and pills with dark text.',
     '- "accent": deep, calm, muted complementary hex (lightness 18%-28%) for primary buttons and headers so pure white text (#FFFFFF) has >7:1 contrast.',
