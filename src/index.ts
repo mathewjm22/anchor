@@ -83,6 +83,7 @@ interface RealityCheckResponse {
   dbtSkillStack?: DbtSkillStep[];
   dbtLearningNote?: string;
   recommendedWorksheet?: string;
+  cbtWorksheetRecommended?: boolean;
   distortions: string[];
   reflection: string;
   recommendedTool?: RecommendedTool;
@@ -382,6 +383,86 @@ export default {
             ).bind(id, scope, rawFeedback, ruleText, now).run();
             return jsonResponse({ ok: true, rule: { id, scope, raw_feedback: rawFeedback, rule_text: ruleText, created_at: now } });
           }
+        }
+
+        if (url.pathname === '/api/active-tile-coach' && request.method === 'POST') {
+          const body = (await request.json().catch(() => null)) as {
+            tileType?: 'distortion' | 'reframe';
+            entryText?: string;
+            moodLabel?: string;
+            suds?: number;
+            distortions?: string[];
+            facts?: string;
+            reframeDraft?: string;
+            userMessage?: string;
+            history?: Array<{ role: 'user' | 'assistant'; content: string }>;
+          } | null;
+
+          if (!body || !body.tileType) {
+            return jsonResponse({ error: 'Missing tileType' }, 400);
+          }
+
+          const combinedCheck = [body.userMessage, body.facts, body.reframeDraft].filter(Boolean).join(' ');
+          if (CRISIS_REGEX.test(combinedCheck)) {
+            return jsonResponse({
+              reply: 'Pause right here. If you feel like you might hurt yourself or are in immediate danger, please call or text 988 (US Suicide & Crisis Lifeline) or contact local emergency services right now.',
+              source: 'safety',
+            });
+          }
+
+          const isDistortion = body.tileType === 'distortion';
+          const sysPrompt = isDistortion
+            ? [
+                'You are Anchor, an active, collaborative CBT + Linehan DBT skills coach working LIVE inside a Cognitive Distortion Detective tile.',
+                'Your job is NOT to lecture—work actively WITH the user so they learn to spot cognitive distortions themselves, see how the distortion is affecting their mood/urges, and practice DBT Checking the Facts (Emotion Regulation Worksheet 6) or Mindfulness Nonjudgmental Stance.',
+                'Rules:',
+                '- Quote or point to the specific phrase from their journal entry that shows the distortion when helpful.',
+                '- Validate their emotion first, then ask ONE crisp, concrete Socratic question to keep them actively engaged.',
+                '- Keep your reply warm, grounded, and concise (3–5 sentences max, plain text, no markdown bullets or headers).',
+              ].join('\n')
+            : [
+                'You are Anchor, an active, collaborative CBT + DBT reframe coach working LIVE inside a Reframe Negative Thoughts tile.',
+                'Your job is to work WITH the user in real time to turn their negative/distorted thought into a believable, grounded, constructive positive reframe (never cheesy toxic positivity).',
+                'Rules:',
+                '- Praise what is realistic or strong in their draft facts/reframe.',
+                '- Gently point out if any absolute language or distortion crept back in, and offer ONE concrete sharpened reframe sentence they can adopt or tweak.',
+                '- End with ONE short check-in question (e.g. "How believable does that feel on a 0–100 scale, or how would you put it in your own words?").',
+                '- Keep your reply warm, direct, and concise (3–5 sentences max, plain text, no markdown bullets or headers).',
+              ].join('\n');
+
+          const histLines = Array.isArray(body.history)
+            ? body.history.slice(-8).map((m) => `${m.role === 'user' ? 'User' : 'Anchor'}: ${m.content}`).join('\n')
+            : '';
+
+          const promptParts = [
+            `Journal Entry (Mood: ${body.moodLabel || 'Unspecified'}, SUDS: ${body.suds ?? 'N/A'}/100):`,
+            `"""${String(body.entryText || '').slice(0, 1200)}"""`,
+            Array.isArray(body.distortions) && body.distortions.length
+              ? `Detected Cognitive Distortions: ${body.distortions.join(', ')}`
+              : '',
+            body.facts ? `User's Camera-Only Facts: ${body.facts}` : '',
+            body.reframeDraft ? `User's Reframe Draft: ${body.reframeDraft}` : '',
+            histLines ? `Conversation so far in this tile:\n${histLines}` : '',
+            body.userMessage ? `User's latest message: ${body.userMessage}` : 'Start by giving active, collaborative feedback on their draft above.',
+          ].filter(Boolean).join('\n\n');
+
+          const llmRes = await callLiveLlmText(
+            sysPrompt,
+            promptParts,
+            env.GEMINI_API_KEY,
+            env.GEMINI_MODEL || 'gemini-3.5-flash-lite',
+            env.AI,
+            320
+          );
+
+          if (!llmRes?.text) {
+            return jsonResponse({ error: 'All live AI models are temporarily unavailable.' }, 503);
+          }
+
+          return jsonResponse({
+            reply: llmRes.text.trim(),
+            source: llmRes.source || 'gemini',
+          });
         }
 
         if (url.pathname === '/api/affirmation-coach' && request.method === 'POST') {
@@ -1403,7 +1484,30 @@ ACT CORE VALUES ("relatedValues", "valueAlignment", "valueInsight"):
 
 IFS PROTECTIVE PARTS ("ifsRelevant", "ifsQuestion1", "ifsQuestion2"):
 - "ifsRelevant": true ONLY if the entry clearly involves a strong protective reaction (anger, defensiveness, shutting down, panic, hypervigilance, or a relational wound). Set to false for calm, observational, positive, or ordinary entries.
-- "ifsQuestion1" / "ifsQuestion2": If ifsRelevant is true, write two natural, tailored questions (what the protective reaction is trying to protect him from, and what softer/younger feeling sits underneath). Otherwise return "".`;
+- "ifsQuestion1" / "ifsQuestion2": If ifsRelevant is true, write two natural, tailored questions (what the protective reaction is trying to protect him from, and what softer/younger feeling sits underneath). Otherwise return "".
+
+DBT WORKSHEET RECOMMENDATION ("recommendedWorksheet"):
+- ONLY recommend a worksheet when it genuinely fits the user's journal entry, mood, and SUDS. If the entry is calm, brief, or positive and does not need a worksheet, return "" (empty string).
+- When you DO recommend a worksheet, ALWAYS include the exact Linehan DBT Skills Training Handouts and Worksheets (2nd Ed.) module and worksheet number so the user can find it in their paper binder OR open it in-app. Use this exact format: "<Module> Worksheet <Number>: <Title>"
+  Examples:
+  • "Mindfulness Worksheet 4a: Observing, Describing, Participating"
+  • "Distress Tolerance Worksheet 4: The STOP Skill"
+  • "Distress Tolerance Worksheet 5: Pros and Cons"
+  • "Distress Tolerance Worksheet 6: TIP Skills"
+  • "Distress Tolerance Worksheet 8: Self-Soothe"
+  • "Distress Tolerance Worksheet 11: Radical Acceptance"
+  • "Emotion Regulation Worksheet 6: Checking the Facts"
+  • "Emotion Regulation Worksheet 9: Opposite Action"
+  • "Emotion Regulation Worksheet 10: Problem Solving"
+  • "Emotion Regulation Worksheet 14: Accumulating Positives"
+  • "Emotion Regulation Worksheet 15: ABC PLEASE"
+  • "Interpersonal Effectiveness Worksheet 5: DEAR MAN"
+  • "Interpersonal Effectiveness Worksheet 7: GIVE"
+  • "Interpersonal Effectiveness Worksheet 8: FAST"
+
+CBT WORKSHEET GATING ("cbtWorksheetRecommended"):
+- Set "cbtWorksheetRecommended" to true ONLY if the journal entry contains active cognitive distortions, a trauma stuck point, or elevated distress (SUDS >= 45) that would genuinely benefit from CBT thought-challenging / evidence testing.
+- Set "cbtWorksheetRecommended" to false for calm, positive, grateful, steady, or straightforward observational entries where a CBT worksheet is unnecessary.`;
 
   const activeValues =
     Array.isArray(entryData.coreValues) && entryData.coreValues.length > 0
@@ -1447,6 +1551,7 @@ Return ONLY valid JSON matching the required schema.`;
       },
       dbtLearningNote: { type: 'STRING' },
       recommendedWorksheet: { type: 'STRING' },
+      cbtWorksheetRecommended: { type: 'BOOLEAN' },
       distortions: { type: 'ARRAY', items: { type: 'STRING' } },
       reflection: { type: 'STRING' },
       recommendedTool: {
@@ -1483,6 +1588,7 @@ Return ONLY valid JSON matching the required schema.`;
       'dbtSkillStack',
       'dbtLearningNote',
       'recommendedWorksheet',
+      'cbtWorksheetRecommended',
       'ifsRelevant',
       'ifsQuestion1',
       'ifsQuestion2',
