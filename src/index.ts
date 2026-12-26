@@ -830,6 +830,7 @@ export default {
         }
 
         if (url.pathname === '/api/entries' && request.method === 'GET') {
+          await ensureDbtCheckinColumns(env.DB);
           for (const e of validEntries) {
             const ageMs = Date.now() - Date.parse(e.timestamp || '');
             if (Number.isFinite(ageMs) && ageMs >= -60000 && ageMs <= 10 * 60 * 1000) {
@@ -844,6 +845,7 @@ export default {
         }
 
         if (url.pathname === '/api/entries' && request.method === 'POST') {
+          await ensureDbtCheckinColumns(env.DB);
           const entry = await request.json();
           if (!validateEntry(entry)) {
             return jsonResponse({ error: 'Invalid entry payload' }, 400);
@@ -857,6 +859,7 @@ export default {
         }
 
         if (url.pathname === '/api/sync' && request.method === 'POST') {
+          await ensureDbtCheckinColumns(env.DB);
           const payload = (await request.json()) as { entries?: unknown };
           const rawEntries = Array.isArray(payload.entries) ? payload.entries : [];
           const validEntries = rawEntries.filter(
@@ -903,6 +906,28 @@ export default {
     ctx.waitUntil(processDueReminders(env));
   },
 };
+
+
+let _dbtColsEnsured = false;
+async function ensureDbtCheckinColumns(db: D1Database): Promise<void> {
+  if (_dbtColsEnsured) return;
+  try {
+    const info = await db.prepare('PRAGMA table_info(entries)').all();
+    const existing = new Set(((info.results || []) as Array<{ name?: string }>).map((r) => String(r.name || '')));
+    const alters: string[] = [];
+    if (!existing.has('quality_of_life')) alters.push('ALTER TABLE entries ADD COLUMN quality_of_life INTEGER');
+    if (!existing.has('self_harm_urge')) alters.push('ALTER TABLE entries ADD COLUMN self_harm_urge INTEGER DEFAULT 0');
+    if (!existing.has('harm_others_urge')) alters.push('ALTER TABLE entries ADD COLUMN harm_others_urge INTEGER DEFAULT 0');
+    if (!existing.has('gratitude_json')) alters.push("ALTER TABLE entries ADD COLUMN gratitude_json TEXT NOT NULL DEFAULT '[]'");
+    if (!existing.has('affirmations_json')) alters.push("ALTER TABLE entries ADD COLUMN affirmations_json TEXT NOT NULL DEFAULT '[]'");
+    for (const sql of alters) {
+      await db.prepare(sql).run();
+    }
+    _dbtColsEnsured = true;
+  } catch {
+    // Allow retry on next request if D1 is temporarily busy
+  }
+}
 
 function buildUpsertStatement(db: D1Database, e: EntryPayload): D1PreparedStatement {
   const now = e.updatedAt || new Date().toISOString();
