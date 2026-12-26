@@ -6125,15 +6125,42 @@
                   userNote: (document.getElementById('entry-text')?.value || '').trim(),
                 }),
               });
-              const data = await res.json();
-              if (res.ok && data.question) {
+              let data = null;
+              try { data = await res.json(); } catch {}
+              if (res.ok && data && data.question) {
                 lastStarter = data.starter || '';
                 document.getElementById('aff-coach-q').textContent = 'Prompt: ' + data.question;
                 document.getElementById('aff-coach-starter').textContent = 'Starter: ' + lastStarter;
                 document.getElementById('aff-coach-tip').textContent = 'Wise Mind Tip: ' + (data.tip || '');
                 coachBox.classList.remove('hidden');
+              } else {
+                throw new Error('fallback');
               }
-            } catch {}
+            } catch {
+              const localPrompts = [
+                {
+                  q: 'What is one hard thing you survived or showed up for recently, even when it felt heavy?',
+                  starter: 'Even when things feel heavy, I am capable of showing up for myself one step at a time.',
+                  tip: 'Keep it believable to Wise Mind—grounded in effort, not toxic positivity.'
+                },
+                {
+                  q: 'If a close friend felt the way you feel today, what steady truth would you remind them of?',
+                  starter: 'My feelings are real signals, not permanent verdicts on who I am.',
+                  tip: 'Pair validation with steadiness ("and" instead of "but").'
+                },
+                {
+                  q: 'What personal value do you want to protect today, even in a small way?',
+                  starter: 'I can pause, breathe, and choose my next step from Wise Mind.',
+                  tip: 'Short, present-tense phrases are easiest to recall under stress.'
+                }
+              ];
+              const pick = localPrompts[Math.floor(Math.random() * localPrompts.length)];
+              lastStarter = pick.starter;
+              document.getElementById('aff-coach-q').textContent = 'Prompt: ' + pick.q;
+              document.getElementById('aff-coach-starter').textContent = 'Starter: ' + lastStarter;
+              document.getElementById('aff-coach-tip').textContent = 'Wise Mind Tip: ' + pick.tip;
+              coachBox.classList.remove('hidden');
+            }
             helpBtn.disabled = false;
             helpBtn.textContent = 'Help Me Build One';
           });
