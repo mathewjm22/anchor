@@ -35,6 +35,11 @@ interface EntryPayload {
   moodLabel: string;
   mood: number;
   suds: number;
+  qualityOfLife?: number | null;
+  selfHarmUrge?: number | null;
+  harmOthersUrge?: number | null;
+  gratitude?: string[];
+  affirmations?: string[];
   triggers: string[];
   text: string;
   isSample?: boolean;
@@ -62,7 +67,19 @@ type StuckPointTheme =
   | 'trust_intimacy'
   | 'power_control';
 
+interface DbtSkillStep {
+  step: number;
+  module: 'Mindfulness' | 'Distress Tolerance' | 'Emotion Regulation' | 'Interpersonal Effectiveness';
+  skill: string;
+  howTo: string;
+  whyNow: string;
+}
+
 interface RealityCheckResponse {
+  dbtModules?: string[];
+  dbtSkillStack?: DbtSkillStep[];
+  dbtLearningNote?: string;
+  recommendedWorksheet?: string;
   distortions: string[];
   reflection: string;
   recommendedTool?: RecommendedTool;
@@ -306,6 +323,27 @@ export default {
       }
 
       try {
+        if (url.pathname === '/api/affirmation-coach' && request.method === 'POST') {
+          const body = (await request.json().catch(() => ({}))) as {
+            moodLabel?: string;
+            suds?: number;
+            qualityOfLife?: number;
+            coreValues?: string[];
+            existingAffirmations?: string[];
+            userNote?: string;
+          };
+          const coached = await runAffirmationCoachWithFallback(
+            body,
+            env.GEMINI_API_KEY,
+            env.GEMINI_MODEL || 'gemini-3.5-flash-lite',
+            env.AI
+          );
+          if (!coached) {
+            return jsonResponse({ error: 'All live AI models are temporarily unavailable.' }, 503);
+          }
+          return jsonResponse(coached);
+        }
+
         if (url.pathname === '/api/pep-talk' && request.method === 'POST') {
           const body = (await request.json()) as {
             streak?: number;
@@ -872,8 +910,9 @@ function buildUpsertStatement(db: D1Database, e: EntryPayload): D1PreparedStatem
     .prepare(
       `INSERT INTO entries (
         id, timestamp, date_str, mode, mood_id, mood_label, mood, suds,
+        quality_of_life, self_harm_urge, harm_others_urge, gratitude_json, affirmations_json,
         triggers_json, text, ai_feedback_json, updated_at, deleted_at
-      ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+      ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
       ON CONFLICT(id) DO UPDATE SET
         timestamp = excluded.timestamp,
         date_str = excluded.date_str,
@@ -882,6 +921,11 @@ function buildUpsertStatement(db: D1Database, e: EntryPayload): D1PreparedStatem
         mood_label = excluded.mood_label,
         mood = excluded.mood,
         suds = excluded.suds,
+        quality_of_life = excluded.quality_of_life,
+        self_harm_urge = excluded.self_harm_urge,
+        harm_others_urge = excluded.harm_others_urge,
+        gratitude_json = excluded.gratitude_json,
+        affirmations_json = excluded.affirmations_json,
         triggers_json = excluded.triggers_json,
         text = excluded.text,
         ai_feedback_json = excluded.ai_feedback_json,
@@ -898,6 +942,11 @@ function buildUpsertStatement(db: D1Database, e: EntryPayload): D1PreparedStatem
       e.moodLabel,
       e.mood,
       e.suds,
+      typeof e.qualityOfLife === 'number' ? e.qualityOfLife : null,
+      typeof e.selfHarmUrge === 'number' ? e.selfHarmUrge : 0,
+      typeof e.harmOthersUrge === 'number' ? e.harmOthersUrge : 0,
+      JSON.stringify(Array.isArray(e.gratitude) ? e.gratitude : []),
+      JSON.stringify(Array.isArray(e.affirmations) ? e.affirmations : []),
       JSON.stringify(e.triggers || []),
       e.text,
       e.aiFeedback ? JSON.stringify(e.aiFeedback) : null,
@@ -916,6 +965,11 @@ function mapRowToEntry(row: Record<string, unknown>): EntryPayload {
     moodLabel: String(row.mood_label),
     mood: Number(row.mood),
     suds: Number(row.suds),
+    qualityOfLife: row.quality_of_life != null ? Number(row.quality_of_life) : null,
+    selfHarmUrge: row.self_harm_urge != null ? Number(row.self_harm_urge) : 0,
+    harmOthersUrge: row.harm_others_urge != null ? Number(row.harm_others_urge) : 0,
+    gratitude: safeJsonParse<string[]>(row.gratitude_json, []),
+    affirmations: safeJsonParse<string[]>(row.affirmations_json, []),
     triggers: safeJsonParse<string[]>(row.triggers_json, []),
     text: String(row.text),
     aiFeedback: safeJsonParse<Record<string, unknown> | null>(row.ai_feedback_json, null),
@@ -1134,9 +1188,28 @@ async function runRealityCheckWithFallback(
   aiBinding?: Ai,
   recentHistory = ''
 ): Promise<RealityCheckResponse | null> {
-  const crisisAlert = CRISIS_REGEX.test(entryData.text || '');
+  const crisisAlert = CRISIS_REGEX.test(entryData.text || '') || Number(entryData.selfHarmUrge || 0) >= 4;
 
-  const systemInstruction = `You are Anchor, a grounded, perceptive, evidence-based CBT/ACT/DBT/CPT reflection companion who learns from what the user actually writes in the moment.
+  const systemInstruction = `You are Anchor, a grounded, perceptive DBT-first clinical skills coach (Marsha Linehan's DBT Skills Training Manual, 2nd Ed.) who integrates Core Values, CBT Cognitive Distortions, CPT Stuck Points, and IFS Parts-Work AFTER DBT triage.
+CORE MISSION — TEACH TO GRADUATE: The user's biggest need is learning "When do I use which technique when I'm stressed?" so he eventually outgrows the app. ALWAYS start with DBT triage first (based on his explicit SUDS, Quality of Life, self-harm/harm-others urges, and situation), build an ordered DBT Skill Stack (1 to 3 stacked skills across the 4 modules), and clearly teach WHY that stack fits right now.
+
+LINEHAN DBT DECISION TREE (PRIMARY LAYER — ALWAYS EVALUATE FIRST):
+1. SAFETY & SKILLS BREAKDOWN POINT (SUDS >= 70 OR selfHarmUrge >= 1 OR harmOthersUrge >= 1):
+   - Start with DISTRESS TOLERANCE first (body-first somatic regulation before cognitive work): TIPP (Tip temperature, Intense exercise, Paced breathing, Paired muscle relaxation), STOP, Pros & Cons, Wise Mind ACCEPTS, Self-Soothe (5 Senses / Body Scan), or IMPROVE.
+   - If selfHarmUrge >= 4 or crisis language is present, set crisisAlert=true and warmly direct him to call/text 988 or local emergency services immediately.
+   - If harmOthersUrge >= 1, immediately prioritize STOP + TIPP + stepping away / SOS Pause before any conversation.
+2. GROUNDING (MINDFULNESS — supports all modules):
+   - Move from Emotional Mind toward Wise Mind using "What" skills (Observe, Describe, Participate) and "How" skills (One-mindfully, Non-judgmentally, Effectively).
+3. MODERATE DISTRESS / THOUGHT & EMOTION WORK (EMOTION REGULATION — SUDS < 70 or after TIPP):
+   - Name the emotion (validate first—Linehan notes emotion regulation only works in a context of self-validation).
+   - Check the Facts (thoughts/feelings are not facts) -> bridges directly into Cognitive Distortions and CPT Stuck Points.
+   - If emotion does NOT fit the facts (or acting on it is ineffective) -> Opposite Action all the way.
+   - If emotion DOES fit the facts -> Problem Solving.
+   - If recurring/depleted -> ABC PLEASE / VITALS. If unchangeable reality -> Radical Acceptance / Turning the Mind / Half-Smile & Willing Hands.
+4. PEOPLE / CONFLICT / TEXT QUARANTINE (INTERPERSONAL EFFECTIVENESS):
+   - Clarify priorities first: Objectives (DEAR MAN), Relationship (GIVE), Self-Respect (FAST), Validation, Walking the Middle Path.
+
+CRITICAL RULE: Read the user's selected mood face (Mood score / label), explicit SUDS level, Quality of Life, urge ratings, and actual journal text FIRST before choosing your tone. NEVER assume the user is upset, spiraling, or having a mood swing if they are simply making a calm observation, reflecting on a pattern, or logging a neutral/positive moment.
 CRITICAL RULE: Read the user's selected mood face (Mood score / label), SUDS level, and actual journal text FIRST before choosing your tone. NEVER assume the user is upset, spiraling, or having a mood swing if they are simply making a calm observation, reflecting on a pattern, or logging a neutral/positive moment.
 LONGITUDINAL CONTEXT RULE: You are given a brief summary of the user's recent journal entries so you can learn his baseline, communication style, recurring themes (such as black-and-white thinking, catastrophizing, or wins), and progress over time. Use that history ONLY when it genuinely illuminates today's entry—never let past negative entries override a calm, neutral, or positive entry today.
 
@@ -1226,6 +1299,23 @@ Return ONLY valid JSON matching the required schema.`;
   const responseSchema = {
     type: 'OBJECT',
     properties: {
+      dbtModules: { type: 'ARRAY', items: { type: 'STRING' } },
+      dbtSkillStack: {
+        type: 'ARRAY',
+        items: {
+          type: 'OBJECT',
+          properties: {
+            step: { type: 'INTEGER' },
+            module: { type: 'STRING' },
+            skill: { type: 'STRING' },
+            howTo: { type: 'STRING' },
+            whyNow: { type: 'STRING' },
+          },
+          required: ['step', 'module', 'skill', 'howTo', 'whyNow'],
+        },
+      },
+      dbtLearningNote: { type: 'STRING' },
+      recommendedWorksheet: { type: 'STRING' },
       distortions: { type: 'ARRAY', items: { type: 'STRING' } },
       reflection: { type: 'STRING' },
       recommendedTool: {
@@ -1258,6 +1348,10 @@ Return ONLY valid JSON matching the required schema.`;
       'valueInsight',
       'stuckPointTheme',
       'stuckPointNote',
+      'dbtModules',
+      'dbtSkillStack',
+      'dbtLearningNote',
+      'recommendedWorksheet',
       'ifsRelevant',
       'ifsQuestion1',
       'ifsQuestion2',
@@ -1316,6 +1410,10 @@ Return ONLY valid JSON matching the required schema.`;
 
 Return ONLY a raw JSON object (no markdown fences, no commentary) with these exact keys:
 {
+  "dbtModules": ["Distress Tolerance"],
+  "dbtSkillStack": [{"step": 1, "module": "Distress Tolerance", "skill": "TIPP", "howTo": "string", "whyNow": "string"}],
+  "dbtLearningNote": "string",
+  "recommendedWorksheet": "string",
   "distortions": ["string"],
   "reflection": "string",
   "recommendedTool": "pmr" | "bodyscan" | "breathing" | "pmr_then_bodyscan" | "none",
@@ -1556,6 +1654,55 @@ ${JSON.stringify(compactEntries)}`;
 }
 
 const WORKSHEET_LESSONS: Record<string, { purpose: string; prompts: string[] }> = {
+  "DBT: STOP & TIPP Crisis Survival": {
+    "purpose": "Survive a high-SUDS spike (skills breakdown point) without making it worse by changing body chemistry first (Linehan Distress Tolerance Handouts 4 & 6).",
+    "prompts": [
+      "What happened right before your SUDS spiked, and which TIPP skill (Temperature, Intense exercise, Paced breathing, Paired muscle relaxation) will you do first?",
+      "After pausing (STOP), what is one mindful next step that protects your values?"
+    ]
+  },
+  "DBT: Pros & Cons of Crisis Urges": {
+    "purpose": "Compare short- and long-term outcomes of acting on an urge versus resisting it with DBT skills (Linehan Distress Tolerance Handout 5).",
+    "prompts": [
+      "What are the real costs of acting on this urge right now vs. the benefits of riding it out?",
+      "What will Future You (in 24 hours) be glad you did?"
+    ]
+  },
+  "DBT: Check the Facts": {
+    "purpose": "Separate observable facts from interpretations and assumptions to see whether the emotion fits the facts (Linehan Emotion Regulation Handout 8).",
+    "prompts": [
+      "What are the pure, observable facts of the prompting event—without mind-reading or catastrophizing?",
+      "Does the intensity of this emotion fit the actual facts, and what is another plausible interpretation?"
+    ]
+  },
+  "DBT: Opposite Action vs. Problem Solving": {
+    "purpose": "Decide whether to act opposite to an unjustified/ineffective emotional urge or solve the situation when the emotion fits the facts (Linehan Emotion Regulation Handouts 9-12).",
+    "prompts": [
+      "What is your exact action urge right now, and does acting on it move you toward your goals?",
+      "What is your concrete Opposite Action (all the way: posture, tone, action) OR your first Problem Solving step?"
+    ]
+  },
+  "DBT: ABC PLEASE Vulnerability Check": {
+    "purpose": "Reduce biological and lifestyle vulnerability to Emotion Mind (Linehan Emotion Regulation Handouts 14-20).",
+    "prompts": [
+      "Which PLEASE factor (Physical illness/meds, Eating, Avoiding substances, Sleep, Exercise) is making you more vulnerable today?",
+      "What is one small Accumulate Positive / Build Mastery / Cope Ahead step you can do today?"
+    ]
+  },
+  "DBT: DEAR MAN / GIVE / FAST": {
+    "purpose": "Clarify interpersonal priorities—Objectives (DEAR MAN), Relationship (GIVE), and Self-Respect (FAST)—before speaking or texting (Linehan Interpersonal Effectiveness Handouts 4-7).",
+    "prompts": [
+      "What is your #1 priority here (Objective, Relationship, or Self-Respect), and what is your 1-sentence Describe + Express + Assert script?",
+      "How will you keep GIVE (gentle, validating) and FAST (fair, sticking to values) intact?"
+    ]
+  },
+  "DBT: Radical Acceptance & Turning the Mind": {
+    "purpose": "Replace suffering (pain + non-acceptance) with ordinary pain and willingness when a reality cannot be changed right now (Linehan Distress Tolerance Handouts 11-14).",
+    "prompts": [
+      "What unchangeable reality are you fighting right now, and how is fighting it adding suffering?",
+      "What would Turning the Mind + Willing Hands / Half-Smile look like in the next 10 minutes?"
+    ]
+  },
   "Check the prediction": {
     "purpose": "Separate observations from guesses without replacing a scary guess with a comforting certainty.",
     "prompts": [
@@ -1863,7 +2010,7 @@ async function runMissionLockedChat(
   aiBinding?: Ai
 ): Promise<{ text: string; source: 'gemini' | 'workers-ai'; modelUsed: string } | null> {
   const systemInstruction = [
-    'You are Anchor, a calm, steady, mission-locked CBT/CPT/ACT companion and de-escalation coach.',
+    'You are Anchor, a calm, steady, mission-locked DBT-first companion (Marsha Linehan 4 modules: Mindfulness, Distress Tolerance, Emotion Regulation, Interpersonal Effectiveness) integrating Core Values, CBT, CPT Stuck Points, and IFS.',
     'NON-NEGOTIABLE NORTH STAR: The user\'s highest priority is Kyra and keeping his family and marriage intact at all costs.',
     'RULE 1 - ALWAYS READ AND ANSWER THE USER\'S ACTUAL LATEST MESSAGE FIRST: Never ignore what they just typed. If they just say "hello", "hey", or a casual check-in, reply naturally and warmly to their greeting and ask how they are doing right now—do NOT launch into a speech about an older journal entry unless they bring it up.',
     'RULE 2 - WHEN THEY ARE VENTING, ANGRY, OR STRUGGLING: No matter how heated, raw, or unhinged it gets, you NEVER derail, NEVER argue, NEVER lecture, and NEVER match their escalation. Follow Defuse -> Refocus -> Reframe:',
@@ -2128,4 +2275,48 @@ async function processDueReminders(env: Env): Promise<void> {
   } catch {
     // Keep cron resilient
   }
+}
+
+
+async function runAffirmationCoachWithFallback(
+  body: {
+    moodLabel?: string;
+    suds?: number;
+    qualityOfLife?: number;
+    coreValues?: string[];
+    existingAffirmations?: string[];
+    userNote?: string;
+  },
+  geminiApiKey: string,
+  primaryModel: string,
+  aiBinding?: Ai
+): Promise<{ question: string; starter: string; tip: string; source: string } | null> {
+  const values = (body.coreValues && body.coreValues.length ? body.coreValues : DEFAULT_CORE_VALUES).join(', ');
+  const systemInstruction = [
+    'You are Anchor, a DBT Wise-Mind affirmation coach.',
+    'CRITICAL RULE: Affirmations are hard for this user and generic clichés feel fake. NEVER write a finished generic affirmation for him.',
+    'Instead, help HIM build his own grounded, believable Wise Mind affirmation by returning JSON with:',
+    '  - "question": ONE short, concrete Socratic question tied to his core values, a small real effort/win, or DBT self-validation ("I am doing my best AND I can do better").',
+    '  - "starter": ONE fill-in-the-blank sentence frame he can complete in his own words (e.g., "Even though ___ feels heavy right now, I showed up for [value] by ___.").',
+    '  - "tip": ONE short Wise Mind coaching tip (max 15 words) on keeping it believable, not toxic positivity.',
+    'Return ONLY valid JSON.',
+  ].join('\n');
+
+  const userPrompt = [
+    `Current mood: ${body.moodLabel || 'Unknown'}, SUDS: ${body.suds ?? 50}/100, Quality of Life: ${body.qualityOfLife ?? 5}/10`,
+    `Core Values: ${values}`,
+    body.existingAffirmations?.filter(Boolean).length ? `Already written: ${body.existingAffirmations.filter(Boolean).join(' | ')}` : '',
+    body.userNote ? `User's rough thought/context: ${body.userNote}` : '',
+  ].filter(Boolean).join('\n');
+
+  const res = await callLiveLlmText(systemInstruction, userPrompt, geminiApiKey, primaryModel, aiBinding, 350);
+  if (!res) return null;
+  const parsed = extractJsonObject(res.text) as Record<string, unknown> | null;
+  if (!parsed) return null;
+  return {
+    question: String(parsed.question || 'What is one hard thing you handled or one value you protected today, even imperfectly?'),
+    starter: String(parsed.starter || 'Even though ___ is hard right now, I can still choose ___ because I value ___.'),
+    tip: String(parsed.tip || 'Aim for "believable and true in Wise Mind," not overly rosy.'),
+    source: res.source,
+  };
 }
