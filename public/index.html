@@ -342,6 +342,36 @@
         box-shadow: 0 24px 60px rgba(0, 0, 0, 0.32), inset 0 1px 0 rgba(255, 255, 255, 0.22);
       }
     </style>
+    <style id="anchor-dynamic-theme-css">
+      :root {
+        --anchor-bg: #EEF4EE;
+        --anchor-surface: #FAFDF9;
+        --anchor-soft: #DCEADB;
+        --anchor-accent: #234235;
+        --anchor-ink: #181D1A;
+      }
+      body {
+        background-color: var(--anchor-bg) !important;
+        color: var(--anchor-ink) !important;
+        transition: background-color 0.8s ease;
+      }
+      .bg-\[\#FFFCF6\], .bg-\[\#F5F1E8\], .bg-\[\#F4F6F3\] {
+        background-color: var(--anchor-surface) !important;
+        transition: background-color 0.8s ease;
+      }
+      .bg-\[\#DFEBDD\] {
+        background-color: var(--anchor-soft) !important;
+        color: var(--anchor-ink) !important;
+      }
+      .bg-\[\#19382B\] {
+        background-color: var(--anchor-accent) !important;
+        color: #FFFFFF !important;
+        transition: background-color 0.8s ease;
+      }
+      .text-\[\#1C332B\], .text-\[\#1F2421\] {
+        color: var(--anchor-ink) !important;
+      }
+    </style>
 </head>
 <body class="min-h-[100dvh] overflow-x-hidden bg-[#F5F1E8] text-[#1C332B] antialiased">
   <div class="safe-shell mx-auto max-w-[760px]">
@@ -6329,6 +6359,111 @@
           }
         });
       })();
+
+      // Dynamic Daily Soothing Pastel Palette (Main App) + Per-Check-In Pastel Generator (Tiles)
+      (function initDynamicPastelThemes() {
+        const DAILY_PASTELS = [
+          { name: 'Morning Sage',      bg: '#EEF4EE', card: '#FAFDF9', accent: '#DFEBDD', orb1: 'rgba(155, 196, 168, 0.35)', orb2: 'rgba(217, 232, 212, 0.45)' },
+          { name: 'Soft Lavender Mist',bg: '#F2EFF7', card: '#FCFBFE', accent: '#E6DFF2', orb1: 'rgba(186, 170, 214, 0.35)', orb2: 'rgba(220, 210, 238, 0.45)' },
+          { name: 'Coastal Sky',       bg: '#EDF4F8', card: '#FAFDFF', accent: '#D8EAF3', orb1: 'rgba(154, 198, 220, 0.35)', orb2: 'rgba(204, 229, 240, 0.45)' },
+          { name: 'Warm Sand & Peach', bg: '#F8F2EC', card: '#FFFDFB', accent: '#F2E2D2', orb1: 'rgba(228, 186, 158, 0.35)', orb2: 'rgba(242, 222, 204, 0.45)' },
+          { name: 'Blush Clay',        bg: '#F7F0F2', card: '#FFFBFD', accent: '#EFE0E5', orb1: 'rgba(218, 176, 188, 0.35)', orb2: 'rgba(238, 216, 222, 0.45)' },
+          { name: 'Eucalyptus Dew',    bg: '#ECF5F3', card: '#F9FEFD', accent: '#D7ECE7', orb1: 'rgba(146, 198, 188, 0.35)', orb2: 'rgba(204, 234, 228, 0.45)' },
+          { name: 'Cloudy Periwinkle', bg: '#EEF1F8', card: '#FBFCFF', accent: '#DDE4F4', orb1: 'rgba(166, 182, 222, 0.35)', orb2: 'rgba(212, 222, 244, 0.45)' },
+        ];
+
+        // 1. Apply today's soothing pastel palette to the main app background
+        const dayIndex = Math.floor(Date.now() / (24 * 60 * 60 * 1000)) % DAILY_PASTELS.length;
+        const todayPalette = DAILY_PASTELS[dayIndex];
+        document.documentElement.style.setProperty('--anchor-daily-bg', todayPalette.bg);
+        document.documentElement.style.setProperty('--anchor-daily-card', todayPalette.card);
+        document.documentElement.style.setProperty('--anchor-daily-accent', todayPalette.accent);
+        document.body.style.transition = 'background-color 1s ease';
+        document.body.style.backgroundColor = todayPalette.bg;
+
+        // 2. Dynamically generate a fresh soothing pastel gradient on every check-in / tile flow
+        const generatePastelTileScheme = () => {
+          const baseHue = Math.floor(Math.random() * 360);
+          const hue2 = (baseHue + 28) % 360;
+          const hue3 = (baseHue + 56) % 360;
+          return {
+            gradient: `linear-gradient(135deg, hsl(${baseHue}, 36%, 22%) 0%, hsl(${hue2}, 32%, 28%) 50%, hsl(${hue3}, 30%, 24%) 100%)`,
+            orbA: `hsla(${baseHue}, 58%, 76%, 0.32)`,
+            orbB: `hsla(${hue3}, 55%, 78%, 0.28)`,
+          };
+        };
+
+        const applyFreshPastelToSbp = () => {
+          const overlay = document.getElementById('sbp-overlay');
+          if (!overlay) return;
+          const scheme = generatePastelTileScheme();
+          overlay.style.backgroundImage = scheme.gradient;
+          const oa = document.getElementById('sbp-orb-a');
+          const ob = document.getElementById('sbp-orb-b');
+          if (oa) oa.style.backgroundColor = scheme.orbA;
+          if (ob) ob.style.backgroundColor = scheme.orbB;
+        };
+
+        // Wrap openSkillsBreakdownMode so every check-in / SOS session gets a fresh pastel palette
+        if (typeof window.openSkillsBreakdownMode === 'function') {
+          const origOpen = window.openSkillsBreakdownMode;
+          window.openSkillsBreakdownMode = (initialSuds = 75) => {
+            origOpen(initialSuds);
+            applyFreshPastelToSbp();
+          };
+        }
+
+        // Also subtly refresh the pastel atmosphere whenever advancing through tiles
+        ['sbp-stop-next', 'sbp-cold-next', 'sbp-soothe-next', 'sbp-wave-next'].forEach((id) => {
+          document.getElementById(id)?.addEventListener('click', () => {
+            applyFreshPastelToSbp();
+          });
+        });
+      })();
+
+      // Gemini Full-Site 3-Piece Daily Pastel Theme (High-Contrast Black Ink Guardrails)
+      (function initGeminiDailyTheme() {
+        const todayKey = 'anchor_gemini_theme_' + new Date().toISOString().slice(0, 10);
+        const applyTheme = (t) => {
+          if (!t || !t.bg || !t.surface || !t.accent) return;
+          const r = document.documentElement.style;
+          r.setProperty('--anchor-bg', t.bg);
+          r.setProperty('--anchor-surface', t.surface);
+          r.setProperty('--anchor-soft', t.softAccent || t.surface);
+          r.setProperty('--anchor-accent', t.accent);
+          const lbl = document.getElementById('daily-theme-label');
+          if (lbl && t.name) lbl.textContent = t.name;
+        };
+
+        const fetchTheme = async (force = false) => {
+          if (!force) {
+            try {
+              const cached = JSON.parse(localStorage.getItem(todayKey) || 'null');
+              if (cached && cached.bg) { applyTheme(cached); return; }
+            } catch {}
+          }
+          try {
+            const res = await apiFetch('/api/daily-theme', { method: 'POST' });
+            if (res.ok) {
+              const t = await res.json();
+              localStorage.setItem(todayKey, JSON.stringify(t));
+              applyTheme(t);
+            }
+          } catch {}
+        };
+
+        fetchTheme(false);
+        const btn = document.getElementById('btn-shuffle-daily-theme');
+        if (btn) {
+          btn.addEventListener('click', async () => {
+            btn.disabled = true;
+            const lbl = document.getElementById('daily-theme-label');
+            if (lbl) lbl.textContent = 'Mixing…';
+            await fetchTheme(true);
+            btn.disabled = false;
+          });
+        }
+      })();
 </script>
 
 
@@ -6510,5 +6645,14 @@
         </div>
       </div>
     </div>
+
+    <button
+      id="btn-shuffle-daily-theme"
+      type="button"
+      title="Ask Gemini for a new 3-piece pastel palette"
+      class="fixed bottom-4 left-4 z-40 rounded-full border border-black/15 bg-white/85 px-3 py-1.5 text-xs font-semibold text-[#181D1A] shadow-md backdrop-blur-md transition hover:scale-105"
+    >
+      🎨 <span id="daily-theme-label">Theme</span>
+    </button>
 </body>
 </html>
