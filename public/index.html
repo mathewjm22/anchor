@@ -5656,7 +5656,195 @@
     </div>
   </div>
 
-  <script>
+      <!-- Coach & Worksheet Diagnostic Feedback Modal -->
+    <div id="coach-diag-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/50 p-4">
+      <div class="w-full max-w-md rounded-2xl border border-[#D8D6CA] bg-[#FFFCF6] p-5 text-[#1C332B] shadow-2xl space-y-3.5">
+        <div class="flex items-center justify-between">
+          <div>
+            <h3 id="diag-modal-title" class="text-base font-bold text-[#19382B]">⚙️ Coach Diagnostic Feedback</h3>
+            <p class="text-[11px] text-[#59655D]">Tell Anchor what it should have done. It saves this as a permanent rule.</p>
+          </div>
+          <button id="btn-close-diag" type="button" class="rounded-full px-2.5 py-1 text-sm font-bold text-[#59655D] hover:bg-[#F5F1E8]">×</button>
+        </div>
+
+        <div class="flex gap-2">
+          <button id="diag-scope-coaching" type="button" class="flex-1 rounded-xl border border-[#19382B] bg-[#19382B] px-3 py-1.5 text-xs font-semibold text-white">Coaching Rule</button>
+          <button id="diag-scope-worksheet" type="button" class="flex-1 rounded-xl border border-[#D8D6CA] bg-white px-3 py-1.5 text-xs font-semibold text-[#1C332B]">Worksheet Rule</button>
+        </div>
+
+        <textarea
+          id="diag-feedback-input"
+          rows="3"
+          placeholder="e.g., It should have asked about sleep/eating (ABC PLEASE) here, or recommended TIPP instead of Check the Facts..."
+          class="w-full rounded-xl border border-[#858D80] bg-white p-3 text-sm text-[#1C332B] focus:border-[#19382B] focus:outline-none"
+        ></textarea>
+
+        <button id="btn-save-diag-rule" type="button" class="w-full rounded-xl bg-[#19382B] py-2.5 text-xs font-semibold text-white hover:brightness-110">
+          Teach Anchor Permanently
+        </button>
+
+        <p id="diag-status" class="hidden text-xs font-medium text-[#19382B]"></p>
+
+        <div class="border-t border-[#D8D6CA] pt-3">
+          <p class="mb-2 text-xs font-semibold uppercase tracking-wider text-[#59655D]">Active Learned Rules</p>
+          <div id="diag-rules-list" class="max-h-40 space-y-1.5 overflow-y-auto text-xs"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Skills Breakdown Point (Linehan Handout 23 + Handout 22 + Post-Tool Gemini Coach) -->
+    <div id="sbp-overlay" class="sbp-sans fixed inset-0 z-[60] hidden flex-col overflow-y-auto sbp-calm-bg bg-gradient-to-br from-[#0C1F1A] via-[#18352E] to-[#162C38] p-4 sm:p-6 text-[#F4F6F3]">
+      <!-- Ambient Calming Aurora Orbs -->
+      <div id="sbp-orb-a" class="sbp-orb-1 pointer-events-none fixed -left-24 -top-24 h-80 w-80 rounded-full bg-[#6FA894]/30 blur-3xl"></div>
+      <div id="sbp-orb-b" class="sbp-orb-2 pointer-events-none fixed -bottom-24 -right-24 h-96 w-96 rounded-full bg-[#7BA7C2]/25 blur-3xl"></div>
+      <!-- Subtle Animated Horizon Wave -->
+      <svg class="sbp-wave-svg pointer-events-none fixed bottom-0 left-0 w-[106%] opacity-15" viewBox="0 0 1440 160" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+        <path d="M0 96C240 144 480 48 720 96C960 144 1200 48 1440 96V160H0V96Z" fill="url(#sbpWaveGrad)"/>
+        <defs>
+          <linearGradient id="sbpWaveGrad" x1="0" y1="0" x2="1440" y2="160" gradientUnits="userSpaceOnUse">
+            <stop stop-color="#DFEBDD"/>
+            <stop offset="1" stop-color="#A8D0E6"/>
+          </linearGradient>
+        </defs>
+      </svg>
+      <div class="mx-auto flex w-full max-w-xl flex-1 flex-col justify-between gap-4 py-2">
+        <!-- Top Bar -->
+        <div class="flex items-center justify-between gap-2">
+          <div>
+            <p class="text-[11px] font-semibold uppercase tracking-[0.2em] text-[#B8D5C5]">Skills Breakdown Point · Handout 23</p>
+            <p class="text-xs text-white/70">Body first. One simple step at a time.</p>
+          </div>
+          <button id="btn-close-sbp" type="button" class="rounded-full border border-white/25 bg-white/10 px-3 py-1 text-xs font-semibold text-white hover:bg-white/20">
+            Exit
+          </button>
+        </div>
+
+        <!-- Persistent One-Tap Quick-Switch Bar -->
+        <div class="flex flex-wrap gap-1.5 rounded-2xl border border-white/15 bg-black/20 p-2">
+          <button data-sbp-tab="stop" type="button" class="sbp-tab-btn rounded-xl bg-white/15 px-3 py-2 text-xs font-semibold text-white hover:bg-white/25">🛑 STOP</button>
+          <button data-sbp-tab="cold" type="button" class="sbp-tab-btn rounded-xl bg-white/10 px-3 py-2 text-xs font-semibold text-white hover:bg-white/25">💧 Cold Water</button>
+          <button data-sbp-tab="soothe" type="button" class="sbp-tab-btn rounded-xl bg-white/10 px-3 py-2 text-xs font-semibold text-white hover:bg-white/25">✨ 5 Senses</button>
+          <button id="sbp-btn-breath" type="button" class="rounded-xl bg-white/10 px-3 py-2 text-xs font-semibold text-white hover:bg-white/25">🌿 Paced Breathing</button>
+          <button id="sbp-btn-pmr" type="button" class="rounded-xl bg-white/10 px-3 py-2 text-xs font-semibold text-white hover:bg-white/25">💪 PMR Audio</button>
+          <button id="sbp-btn-bodyscan" type="button" class="rounded-xl bg-white/10 px-3 py-2 text-xs font-semibold text-white hover:bg-white/25">🧘 Body Scan</button>
+          <button data-sbp-tab="wave" type="button" class="sbp-tab-btn rounded-xl bg-white/10 px-3 py-2 text-xs font-semibold text-white hover:bg-white/25">🌊 Ride the Wave</button>
+          <button data-sbp-tab="coach" type="button" class="sbp-tab-btn rounded-xl bg-white/10 px-3 py-2 text-xs font-semibold text-[#F3E8D0] hover:bg-white/25">💬 Talk to Coach</button>
+        </div>
+
+        <!-- Dynamic Center Tile -->
+        <div id="sbp-tile-card" class="sbp-glass-tile relative z-10 flex-1 rounded-[2rem] border border-white/20 p-7 sm:p-10 backdrop-blur-xl flex flex-col justify-center space-y-5">
+          <!-- STOP Skill (Handout 4) Panel -->
+          <div id="sbp-panel-stop" class="hidden space-y-5 text-center">
+            <p id="sbp-stop-badge" class="text-xs uppercase tracking-[0.2em] text-[#F3E8D0]">Handout 4 · The STOP Skill</p>
+            <h2 id="sbp-stop-title" class="sbp-serif text-3xl sm:text-4xl font-medium leading-snug text-white"></h2>
+            <p id="sbp-stop-sub" class="mx-auto max-w-md text-sm leading-relaxed text-white/85"></p>
+            <div class="flex items-center justify-center gap-3 pt-3">
+              <button id="sbp-stop-prev" type="button" class="rounded-xl border border-white/25 px-4 py-2 text-xs font-semibold text-white/80 hover:bg-white/10">← Previous</button>
+              <button id="sbp-stop-next" type="button" class="rounded-xl bg-[#DFEBDD] px-5 py-2.5 text-xs font-bold text-[#19382B] hover:bg-white">Next Letter →</button>
+            </div>
+          </div>
+
+          <!-- Self-Soothe with 5 Senses (Handout 8) Panel -->
+          <div id="sbp-panel-soothe" class="hidden space-y-5 text-center">
+            <p id="sbp-soothe-badge" class="text-xs uppercase tracking-[0.2em] text-[#B8D5C5]">Handout 8 · Self-Soothe (5 Senses)</p>
+            <h2 id="sbp-soothe-title" class="sbp-serif text-3xl sm:text-4xl italic font-medium leading-snug text-white"></h2>
+            <p id="sbp-soothe-sub" class="mx-auto max-w-md text-sm leading-relaxed text-white/85"></p>
+            <div class="flex items-center justify-center gap-3 pt-3">
+              <button id="sbp-soothe-prev" type="button" class="rounded-xl border border-white/25 px-4 py-2 text-xs font-semibold text-white/80 hover:bg-white/10">← Previous</button>
+              <button id="sbp-soothe-next" type="button" class="rounded-xl bg-[#DFEBDD] px-5 py-2.5 text-xs font-bold text-[#19382B] hover:bg-white">Next Sense →</button>
+            </div>
+          </div>
+
+          <!-- Cold Water (TIPP) Panel -->
+          <div id="sbp-panel-cold" class="space-y-5">
+            <p class="text-xs uppercase tracking-[0.18em] text-[#B8D5C5]">TIPP · Temperature Reset</p>
+            <h2 id="sbp-cold-headline" class="sbp-serif text-3xl sm:text-4xl font-medium leading-snug text-white">
+              Where are you right now?
+            </h2>
+            <p id="sbp-cold-sub" class="text-sm leading-relaxed text-white/85">
+              Tap where you are so I can give you the easiest cold-water step.
+            </p>
+            <div id="sbp-location-btns" class="grid grid-cols-2 gap-2.5">
+              <button data-sbp-loc="home" type="button" class="rounded-2xl border border-white/25 bg-white/10 px-4 py-3 text-sm font-semibold text-white hover:bg-white/20">🏠 At Home</button>
+              <button data-sbp-loc="public" type="button" class="rounded-2xl border border-white/25 bg-white/10 px-4 py-3 text-sm font-semibold text-white hover:bg-white/20">🏙️ In Public</button>
+              <button data-sbp-loc="car" type="button" class="rounded-2xl border border-white/25 bg-white/10 px-4 py-3 text-sm font-semibold text-white hover:bg-white/20">🚗 In a Car</button>
+              <button data-sbp-loc="work" type="button" class="rounded-2xl border border-white/25 bg-white/10 px-4 py-3 text-sm font-semibold text-white hover:bg-white/20">💼 At Work</button>
+            </div>
+            <div id="sbp-cold-nav" class="hidden flex items-center justify-between pt-2">
+              <button id="sbp-cold-prev" type="button" class="rounded-xl border border-white/25 px-4 py-2 text-xs font-semibold text-white/80 hover:bg-white/10">← Back</button>
+              <button id="sbp-cold-next" type="button" class="rounded-xl bg-[#DFEBDD] px-5 py-2.5 text-xs font-bold text-[#19382B] hover:bg-white">Next Step →</button>
+            </div>
+          </div>
+
+          <!-- Ride the Wave (Handout 22) Panel -->
+          <div id="sbp-panel-wave" class="hidden space-y-5 text-center">
+            <p class="text-xs uppercase tracking-[0.2em] text-[#B8D5C5]">Handout 22 · Mindfulness of Current Emotions</p>
+            <h2 id="sbp-wave-text" class="sbp-serif text-3xl sm:text-4xl italic font-medium leading-snug text-white"></h2>
+            <p id="sbp-wave-sub" class="mx-auto max-w-md text-sm leading-relaxed text-white/80"></p>
+            <div class="flex items-center justify-center gap-3 pt-3">
+              <button id="sbp-wave-prev" type="button" class="rounded-xl border border-white/25 px-4 py-2 text-xs font-semibold text-white/80 hover:bg-white/10">← Previous</button>
+              <button id="sbp-wave-next" type="button" class="rounded-xl bg-[#DFEBDD] px-5 py-2.5 text-xs font-bold text-[#19382B] hover:bg-white">Next Breath →</button>
+            </div>
+          </div>
+
+          <!-- Post-Tool Gemini Coach Panel -->
+          <div id="sbp-panel-coach" class="hidden space-y-4">
+            <div id="sbp-coach-locked" class="space-y-3 text-center">
+              <p class="text-xs uppercase tracking-[0.18em] text-[#F3E8D0]">Body First · Then Talk</p>
+              <h2 class="sbp-serif text-2xl sm:text-3xl font-medium text-white">
+                Use one body tool above first—even for 60 seconds.
+              </h2>
+              <p class="text-xs leading-relaxed text-white/80">
+                When arousal is at your Skills Breakdown Point, talking too soon can feel frustrating. Once you try Cold Water, Paced Breathing, PMR, Body Scan, or Ride the Wave, Anchor Coach unlocks right here.
+              </p>
+              <button id="sbp-unlock-override" type="button" class="rounded-xl border border-white/30 bg-white/10 px-4 py-2 text-xs font-semibold text-white hover:bg-white/20">
+                I already used a tool — Unlock Coach
+              </button>
+            </div>
+
+            <div id="sbp-coach-unlocked" class="hidden space-y-3">
+              <div class="flex items-center justify-between">
+                <p class="text-xs font-semibold uppercase tracking-wider text-[#DFEBDD]">Anchor Coach (Post-Reset)</p>
+                <span id="sbp-tools-used-badge" class="rounded-full bg-white/15 px-2.5 py-0.5 text-[11px] text-[#F3E8D0]"></span>
+              </div>
+              <div id="sbp-chat-log" class="max-h-56 space-y-2 overflow-y-auto rounded-2xl bg-black/25 p-3 text-xs leading-relaxed"></div>
+              <div class="flex gap-2">
+                <input
+                  id="sbp-chat-input"
+                  type="text"
+                  placeholder="Tell Anchor what you're feeling right now..."
+                  class="w-full rounded-xl border border-white/25 bg-white/10 px-3.5 py-2.5 text-sm text-white placeholder:text-white/55 focus:border-[#DFEBDD] focus:outline-none"
+                />
+                <button id="sbp-chat-send" type="button" class="shrink-0 rounded-xl bg-[#DFEBDD] px-4 py-2.5 text-xs font-bold text-[#19382B] hover:bg-white">
+                  Send
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Bottom Re-Rate SUDS Strip -->
+        <div class="rounded-2xl border border-white/15 bg-black/20 px-4 py-3 flex flex-wrap items-center justify-between gap-3 text-xs">
+          <div class="flex items-center gap-2">
+            <span class="text-white/80">SUDS Now:</span>
+            <input id="sbp-suds-now" type="range" min="0" max="100" value="75" class="w-28 accent-[#DFEBDD]" />
+            <span id="sbp-suds-now-val" class="font-bold text-[#DFEBDD]">75</span>
+          </div>
+          <span class="text-[11px] text-white/65">Under 70? You're ready for Emotion Regulation.</span>
+        </div>
+      </div>
+    </div>
+
+    <button
+      id="btn-shuffle-daily-theme"
+      type="button"
+      title="Ask Gemini for a new 3-piece pastel palette"
+      class="fixed bottom-4 left-4 z-40 rounded-full border border-black/15 bg-white/85 px-3 py-1.5 text-xs font-semibold text-[#181D1A] shadow-md backdrop-blur-md transition hover:scale-105"
+    >
+      🎨 <span id="daily-theme-label">Theme</span>
+    </button>
+
+<script>
   (function () {
     // --- Feature 1: Emergency Pause / SOS Mode ---
     const sosOverlay = document.getElementById('sos-overlay');
@@ -6379,7 +6567,6 @@
         document.documentElement.style.setProperty('--anchor-daily-card', todayPalette.card);
         document.documentElement.style.setProperty('--anchor-daily-accent', todayPalette.accent);
         document.body.style.transition = 'background-color 1s ease';
-        document.body.style.backgroundColor = todayPalette.bg;
 
         // 2. Dynamically generate a fresh soothing pastel gradient on every check-in / tile flow
         const generatePastelTileScheme = () => {
@@ -6421,9 +6608,25 @@
         });
       })();
 
-      // Gemini Full-Site 3-Piece Daily Pastel Theme (High-Contrast Black Ink Guardrails)
+
+</script>
+
+
+
+    <script>
       (function initGeminiDailyTheme() {
+        const LOCAL_PALETTES = [
+          { name: 'Morning Sage',      bg: '#EEF4EE', surface: '#FAFDF9', softAccent: '#DCEADB', accent: '#234235' },
+          { name: 'Soft Wisteria',     bg: '#F2EFF7', surface: '#FCFBFE', softAccent: '#E4DCF2', accent: '#3B2F54' },
+          { name: 'Coastal Mist',      bg: '#EDF4F8', surface: '#FAFDFF', softAccent: '#D6E8F2', accent: '#1F3F52' },
+          { name: 'Warm Apricot Sand', bg: '#F8F2EC', surface: '#FFFDFB', softAccent: '#F0DFCE', accent: '#543828' },
+          { name: 'Rosewood Cloud',    bg: '#F7F0F2', surface: '#FFFBFD', softAccent: '#EDDDE2', accent: '#522E3A' },
+          { name: 'Eucalyptus Dew',    bg: '#ECF5F3', surface: '#F9FEFD', softAccent: '#D5EBE6', accent: '#1F423C' },
+          { name: 'Cloudy Periwinkle', bg: '#EEF1F8', surface: '#FBFCFF', softAccent: '#DDE4F4', accent: '#293859' },
+        ];
+        let localIdx = Math.floor(Date.now() / 86400000) % LOCAL_PALETTES.length;
         const todayKey = 'anchor_gemini_theme_' + new Date().toISOString().slice(0, 10);
+
         const applyTheme = (t) => {
           if (!t || !t.bg || !t.surface || !t.accent) return;
           const r = document.documentElement.style;
@@ -6441,15 +6644,28 @@
               const cached = JSON.parse(localStorage.getItem(todayKey) || 'null');
               if (cached && cached.bg) { applyTheme(cached); return; }
             } catch {}
+            // Apply today's safe pastel immediately while Gemini loads
+            applyTheme(LOCAL_PALETTES[localIdx]);
           }
           try {
-            const res = await apiFetch('/api/daily-theme', { method: 'POST' });
-            if (res.ok) {
-              const t = await res.json();
-              localStorage.setItem(todayKey, JSON.stringify(t));
-              applyTheme(t);
+            if (typeof apiFetch === 'function') {
+              const res = await apiFetch('/api/daily-theme', { method: 'POST' });
+              if (res.ok) {
+                const t = await res.json();
+                if (t && t.bg) {
+                  localStorage.setItem(todayKey, JSON.stringify(t));
+                  applyTheme(t);
+                  return;
+                }
+              }
             }
           } catch {}
+          if (force) {
+            localIdx = (localIdx + 1) % LOCAL_PALETTES.length;
+            const next = LOCAL_PALETTES[localIdx];
+            localStorage.setItem(todayKey, JSON.stringify(next));
+            applyTheme(next);
+          }
         };
 
         fetchTheme(false);
@@ -6464,195 +6680,6 @@
           });
         }
       })();
-</script>
-
-
-    <!-- Coach & Worksheet Diagnostic Feedback Modal -->
-    <div id="coach-diag-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/50 p-4">
-      <div class="w-full max-w-md rounded-2xl border border-[#D8D6CA] bg-[#FFFCF6] p-5 text-[#1C332B] shadow-2xl space-y-3.5">
-        <div class="flex items-center justify-between">
-          <div>
-            <h3 id="diag-modal-title" class="text-base font-bold text-[#19382B]">⚙️ Coach Diagnostic Feedback</h3>
-            <p class="text-[11px] text-[#59655D]">Tell Anchor what it should have done. It saves this as a permanent rule.</p>
-          </div>
-          <button id="btn-close-diag" type="button" class="rounded-full px-2.5 py-1 text-sm font-bold text-[#59655D] hover:bg-[#F5F1E8]">×</button>
-        </div>
-
-        <div class="flex gap-2">
-          <button id="diag-scope-coaching" type="button" class="flex-1 rounded-xl border border-[#19382B] bg-[#19382B] px-3 py-1.5 text-xs font-semibold text-white">Coaching Rule</button>
-          <button id="diag-scope-worksheet" type="button" class="flex-1 rounded-xl border border-[#D8D6CA] bg-white px-3 py-1.5 text-xs font-semibold text-[#1C332B]">Worksheet Rule</button>
-        </div>
-
-        <textarea
-          id="diag-feedback-input"
-          rows="3"
-          placeholder="e.g., It should have asked about sleep/eating (ABC PLEASE) here, or recommended TIPP instead of Check the Facts..."
-          class="w-full rounded-xl border border-[#858D80] bg-white p-3 text-sm text-[#1C332B] focus:border-[#19382B] focus:outline-none"
-        ></textarea>
-
-        <button id="btn-save-diag-rule" type="button" class="w-full rounded-xl bg-[#19382B] py-2.5 text-xs font-semibold text-white hover:brightness-110">
-          Teach Anchor Permanently
-        </button>
-
-        <p id="diag-status" class="hidden text-xs font-medium text-[#19382B]"></p>
-
-        <div class="border-t border-[#D8D6CA] pt-3">
-          <p class="mb-2 text-xs font-semibold uppercase tracking-wider text-[#59655D]">Active Learned Rules</p>
-          <div id="diag-rules-list" class="max-h-40 space-y-1.5 overflow-y-auto text-xs"></div>
-        </div>
-      </div>
-    </div>
-
-    <!-- Skills Breakdown Point (Linehan Handout 23 + Handout 22 + Post-Tool Gemini Coach) -->
-    <div id="sbp-overlay" class="sbp-sans fixed inset-0 z-[60] hidden flex-col overflow-y-auto sbp-calm-bg bg-gradient-to-br from-[#0C1F1A] via-[#18352E] to-[#162C38] p-4 sm:p-6 text-[#F4F6F3]">
-      <!-- Ambient Calming Aurora Orbs -->
-      <div id="sbp-orb-a" class="sbp-orb-1 pointer-events-none fixed -left-24 -top-24 h-80 w-80 rounded-full bg-[#6FA894]/30 blur-3xl"></div>
-      <div id="sbp-orb-b" class="sbp-orb-2 pointer-events-none fixed -bottom-24 -right-24 h-96 w-96 rounded-full bg-[#7BA7C2]/25 blur-3xl"></div>
-      <!-- Subtle Animated Horizon Wave -->
-      <svg class="sbp-wave-svg pointer-events-none fixed bottom-0 left-0 w-[106%] opacity-15" viewBox="0 0 1440 160" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
-        <path d="M0 96C240 144 480 48 720 96C960 144 1200 48 1440 96V160H0V96Z" fill="url(#sbpWaveGrad)"/>
-        <defs>
-          <linearGradient id="sbpWaveGrad" x1="0" y1="0" x2="1440" y2="160" gradientUnits="userSpaceOnUse">
-            <stop stop-color="#DFEBDD"/>
-            <stop offset="1" stop-color="#A8D0E6"/>
-          </linearGradient>
-        </defs>
-      </svg>
-      <div class="mx-auto flex w-full max-w-xl flex-1 flex-col justify-between gap-4 py-2">
-        <!-- Top Bar -->
-        <div class="flex items-center justify-between gap-2">
-          <div>
-            <p class="text-[11px] font-semibold uppercase tracking-[0.2em] text-[#B8D5C5]">Skills Breakdown Point · Handout 23</p>
-            <p class="text-xs text-white/70">Body first. One simple step at a time.</p>
-          </div>
-          <button id="btn-close-sbp" type="button" class="rounded-full border border-white/25 bg-white/10 px-3 py-1 text-xs font-semibold text-white hover:bg-white/20">
-            Exit
-          </button>
-        </div>
-
-        <!-- Persistent One-Tap Quick-Switch Bar -->
-        <div class="flex flex-wrap gap-1.5 rounded-2xl border border-white/15 bg-black/20 p-2">
-          <button data-sbp-tab="stop" type="button" class="sbp-tab-btn rounded-xl bg-white/15 px-3 py-2 text-xs font-semibold text-white hover:bg-white/25">🛑 STOP</button>
-          <button data-sbp-tab="cold" type="button" class="sbp-tab-btn rounded-xl bg-white/10 px-3 py-2 text-xs font-semibold text-white hover:bg-white/25">💧 Cold Water</button>
-          <button data-sbp-tab="soothe" type="button" class="sbp-tab-btn rounded-xl bg-white/10 px-3 py-2 text-xs font-semibold text-white hover:bg-white/25">✨ 5 Senses</button>
-          <button id="sbp-btn-breath" type="button" class="rounded-xl bg-white/10 px-3 py-2 text-xs font-semibold text-white hover:bg-white/25">🌿 Paced Breathing</button>
-          <button id="sbp-btn-pmr" type="button" class="rounded-xl bg-white/10 px-3 py-2 text-xs font-semibold text-white hover:bg-white/25">💪 PMR Audio</button>
-          <button id="sbp-btn-bodyscan" type="button" class="rounded-xl bg-white/10 px-3 py-2 text-xs font-semibold text-white hover:bg-white/25">🧘 Body Scan</button>
-          <button data-sbp-tab="wave" type="button" class="sbp-tab-btn rounded-xl bg-white/10 px-3 py-2 text-xs font-semibold text-white hover:bg-white/25">🌊 Ride the Wave</button>
-          <button data-sbp-tab="coach" type="button" class="sbp-tab-btn rounded-xl bg-white/10 px-3 py-2 text-xs font-semibold text-[#F3E8D0] hover:bg-white/25">💬 Talk to Coach</button>
-        </div>
-
-        <!-- Dynamic Center Tile -->
-        <div id="sbp-tile-card" class="sbp-glass-tile relative z-10 flex-1 rounded-[2rem] border border-white/20 p-7 sm:p-10 backdrop-blur-xl flex flex-col justify-center space-y-5">
-          <!-- STOP Skill (Handout 4) Panel -->
-          <div id="sbp-panel-stop" class="hidden space-y-5 text-center">
-            <p id="sbp-stop-badge" class="text-xs uppercase tracking-[0.2em] text-[#F3E8D0]">Handout 4 · The STOP Skill</p>
-            <h2 id="sbp-stop-title" class="sbp-serif text-3xl sm:text-4xl font-medium leading-snug text-white"></h2>
-            <p id="sbp-stop-sub" class="mx-auto max-w-md text-sm leading-relaxed text-white/85"></p>
-            <div class="flex items-center justify-center gap-3 pt-3">
-              <button id="sbp-stop-prev" type="button" class="rounded-xl border border-white/25 px-4 py-2 text-xs font-semibold text-white/80 hover:bg-white/10">← Previous</button>
-              <button id="sbp-stop-next" type="button" class="rounded-xl bg-[#DFEBDD] px-5 py-2.5 text-xs font-bold text-[#19382B] hover:bg-white">Next Letter →</button>
-            </div>
-          </div>
-
-          <!-- Self-Soothe with 5 Senses (Handout 8) Panel -->
-          <div id="sbp-panel-soothe" class="hidden space-y-5 text-center">
-            <p id="sbp-soothe-badge" class="text-xs uppercase tracking-[0.2em] text-[#B8D5C5]">Handout 8 · Self-Soothe (5 Senses)</p>
-            <h2 id="sbp-soothe-title" class="sbp-serif text-3xl sm:text-4xl italic font-medium leading-snug text-white"></h2>
-            <p id="sbp-soothe-sub" class="mx-auto max-w-md text-sm leading-relaxed text-white/85"></p>
-            <div class="flex items-center justify-center gap-3 pt-3">
-              <button id="sbp-soothe-prev" type="button" class="rounded-xl border border-white/25 px-4 py-2 text-xs font-semibold text-white/80 hover:bg-white/10">← Previous</button>
-              <button id="sbp-soothe-next" type="button" class="rounded-xl bg-[#DFEBDD] px-5 py-2.5 text-xs font-bold text-[#19382B] hover:bg-white">Next Sense →</button>
-            </div>
-          </div>
-
-          <!-- Cold Water (TIPP) Panel -->
-          <div id="sbp-panel-cold" class="space-y-5">
-            <p class="text-xs uppercase tracking-[0.18em] text-[#B8D5C5]">TIPP · Temperature Reset</p>
-            <h2 id="sbp-cold-headline" class="sbp-serif text-3xl sm:text-4xl font-medium leading-snug text-white">
-              Where are you right now?
-            </h2>
-            <p id="sbp-cold-sub" class="text-sm leading-relaxed text-white/85">
-              Tap where you are so I can give you the easiest cold-water step.
-            </p>
-            <div id="sbp-location-btns" class="grid grid-cols-2 gap-2.5">
-              <button data-sbp-loc="home" type="button" class="rounded-2xl border border-white/25 bg-white/10 px-4 py-3 text-sm font-semibold text-white hover:bg-white/20">🏠 At Home</button>
-              <button data-sbp-loc="public" type="button" class="rounded-2xl border border-white/25 bg-white/10 px-4 py-3 text-sm font-semibold text-white hover:bg-white/20">🏙️ In Public</button>
-              <button data-sbp-loc="car" type="button" class="rounded-2xl border border-white/25 bg-white/10 px-4 py-3 text-sm font-semibold text-white hover:bg-white/20">🚗 In a Car</button>
-              <button data-sbp-loc="work" type="button" class="rounded-2xl border border-white/25 bg-white/10 px-4 py-3 text-sm font-semibold text-white hover:bg-white/20">💼 At Work</button>
-            </div>
-            <div id="sbp-cold-nav" class="hidden flex items-center justify-between pt-2">
-              <button id="sbp-cold-prev" type="button" class="rounded-xl border border-white/25 px-4 py-2 text-xs font-semibold text-white/80 hover:bg-white/10">← Back</button>
-              <button id="sbp-cold-next" type="button" class="rounded-xl bg-[#DFEBDD] px-5 py-2.5 text-xs font-bold text-[#19382B] hover:bg-white">Next Step →</button>
-            </div>
-          </div>
-
-          <!-- Ride the Wave (Handout 22) Panel -->
-          <div id="sbp-panel-wave" class="hidden space-y-5 text-center">
-            <p class="text-xs uppercase tracking-[0.2em] text-[#B8D5C5]">Handout 22 · Mindfulness of Current Emotions</p>
-            <h2 id="sbp-wave-text" class="sbp-serif text-3xl sm:text-4xl italic font-medium leading-snug text-white"></h2>
-            <p id="sbp-wave-sub" class="mx-auto max-w-md text-sm leading-relaxed text-white/80"></p>
-            <div class="flex items-center justify-center gap-3 pt-3">
-              <button id="sbp-wave-prev" type="button" class="rounded-xl border border-white/25 px-4 py-2 text-xs font-semibold text-white/80 hover:bg-white/10">← Previous</button>
-              <button id="sbp-wave-next" type="button" class="rounded-xl bg-[#DFEBDD] px-5 py-2.5 text-xs font-bold text-[#19382B] hover:bg-white">Next Breath →</button>
-            </div>
-          </div>
-
-          <!-- Post-Tool Gemini Coach Panel -->
-          <div id="sbp-panel-coach" class="hidden space-y-4">
-            <div id="sbp-coach-locked" class="space-y-3 text-center">
-              <p class="text-xs uppercase tracking-[0.18em] text-[#F3E8D0]">Body First · Then Talk</p>
-              <h2 class="sbp-serif text-2xl sm:text-3xl font-medium text-white">
-                Use one body tool above first—even for 60 seconds.
-              </h2>
-              <p class="text-xs leading-relaxed text-white/80">
-                When arousal is at your Skills Breakdown Point, talking too soon can feel frustrating. Once you try Cold Water, Paced Breathing, PMR, Body Scan, or Ride the Wave, Anchor Coach unlocks right here.
-              </p>
-              <button id="sbp-unlock-override" type="button" class="rounded-xl border border-white/30 bg-white/10 px-4 py-2 text-xs font-semibold text-white hover:bg-white/20">
-                I already used a tool — Unlock Coach
-              </button>
-            </div>
-
-            <div id="sbp-coach-unlocked" class="hidden space-y-3">
-              <div class="flex items-center justify-between">
-                <p class="text-xs font-semibold uppercase tracking-wider text-[#DFEBDD]">Anchor Coach (Post-Reset)</p>
-                <span id="sbp-tools-used-badge" class="rounded-full bg-white/15 px-2.5 py-0.5 text-[11px] text-[#F3E8D0]"></span>
-              </div>
-              <div id="sbp-chat-log" class="max-h-56 space-y-2 overflow-y-auto rounded-2xl bg-black/25 p-3 text-xs leading-relaxed"></div>
-              <div class="flex gap-2">
-                <input
-                  id="sbp-chat-input"
-                  type="text"
-                  placeholder="Tell Anchor what you're feeling right now..."
-                  class="w-full rounded-xl border border-white/25 bg-white/10 px-3.5 py-2.5 text-sm text-white placeholder:text-white/55 focus:border-[#DFEBDD] focus:outline-none"
-                />
-                <button id="sbp-chat-send" type="button" class="shrink-0 rounded-xl bg-[#DFEBDD] px-4 py-2.5 text-xs font-bold text-[#19382B] hover:bg-white">
-                  Send
-                </button>
-              </div>
-            </div>
-          </div>
-        </div>
-
-        <!-- Bottom Re-Rate SUDS Strip -->
-        <div class="rounded-2xl border border-white/15 bg-black/20 px-4 py-3 flex flex-wrap items-center justify-between gap-3 text-xs">
-          <div class="flex items-center gap-2">
-            <span class="text-white/80">SUDS Now:</span>
-            <input id="sbp-suds-now" type="range" min="0" max="100" value="75" class="w-28 accent-[#DFEBDD]" />
-            <span id="sbp-suds-now-val" class="font-bold text-[#DFEBDD]">75</span>
-          </div>
-          <span class="text-[11px] text-white/65">Under 70? You're ready for Emotion Regulation.</span>
-        </div>
-      </div>
-    </div>
-
-    <button
-      id="btn-shuffle-daily-theme"
-      type="button"
-      title="Ask Gemini for a new 3-piece pastel palette"
-      class="fixed bottom-4 left-4 z-40 rounded-full border border-black/15 bg-white/85 px-3 py-1.5 text-xs font-semibold text-[#181D1A] shadow-md backdrop-blur-md transition hover:scale-105"
-    >
-      🎨 <span id="daily-theme-label">Theme</span>
-    </button>
+    </script>
 </body>
 </html>
