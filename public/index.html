@@ -849,23 +849,35 @@
         </div>
 
         <!-- Coach's Corner Multi-Open Accordion -->
-        <div id="fb-dbt-stack-wrap" class="mt-4 hidden rounded-2xl border border-white/20 bg-white/10 p-4 text-left space-y-2.5">
+        <div id="fb-dbt-stack-wrap" class="mt-4 hidden rounded-2xl border border-[#A3B18A]/50 bg-[#F4F6F3] p-4 text-left space-y-2.5">
               <div class="flex flex-wrap items-center justify-between gap-2">
-                <p class="text-xs font-bold uppercase tracking-wider text-[#DFEBDD]">DBT Skill Stack (Learn to Graduate)</p>
+                <p class="text-xs font-bold uppercase tracking-wider text-[#1B3022]">DBT Skill Stack (Learn to Graduate)</p>
                 <div id="fb-dbt-modules" class="flex flex-wrap gap-1.5"></div>
               </div>
               <div id="fb-dbt-steps" class="space-y-2"></div>
-              <p id="fb-dbt-learning" class="rounded-xl bg-black/20 px-3 py-2 text-xs leading-relaxed text-[#F4F6F3]"></p>
-              <div id="fb-dbt-worksheet-row" class="hidden flex items-center justify-between gap-2 rounded-xl bg-black/15 px-3 py-2">
-                <p id="fb-dbt-worksheet" class="text-xs font-semibold text-[#F3E8D0]"></p>
-                <button
-                  id="btn-diag-worksheet"
-                  type="button"
-                  title="Worksheet not helpful? Teach Anchor what to recommend instead"
-                  class="shrink-0 rounded-lg border border-white/25 bg-white/10 px-2 py-1 text-xs text-white hover:bg-white/20"
-                >
-                  ⚙️
-                </button>
+              <p id="fb-dbt-learning" class="rounded-xl border border-[#A3B18A]/40 bg-[#E7EFE5] px-3 py-2.5 text-xs leading-relaxed text-[#1B3022]"></p>
+              <div id="fb-dbt-worksheet-row" class="hidden flex flex-col gap-2 rounded-xl border border-[#A3B18A]/50 bg-white p-3 sm:flex-row sm:items-center sm:justify-between">
+                <div class="min-w-0">
+                  <p class="text-[10px] font-bold uppercase tracking-wider text-[#3A5A40]">DBT Paper Binder / In-App Worksheet</p>
+                  <p id="fb-dbt-worksheet" class="mt-0.5 text-xs font-semibold text-[#1B3022]"></p>
+                </div>
+                <div class="flex shrink-0 items-center gap-1.5">
+                  <button
+                    id="btn-open-dbt-ws"
+                    type="button"
+                    class="rounded-lg bg-[#19382B] px-3 py-1.5 text-xs font-semibold text-[#FFFCF6] shadow-sm transition hover:brightness-110"
+                  >
+                    📝 Open In-App
+                  </button>
+                  <button
+                    id="btn-diag-worksheet"
+                    type="button"
+                    title="Worksheet not helpful? Teach Anchor what to recommend instead"
+                    class="shrink-0 rounded-lg border border-[#D8D6CA] bg-[#F4F6F3] px-2 py-1.5 text-xs text-[#1B3022] hover:bg-[#DFEBDD]"
+                  >
+                    ⚙️
+                  </button>
+                </div>
               </div>
             </div>
             <div class="mt-3 space-y-2.5">
@@ -941,6 +953,48 @@
             </div>
           </details>
 
+          <!-- #2.5: Active Cognitive Distortion Detective Tile (shown only when distortions are present) -->
+          <details id="distortion-coach-tile" class="anchor-acc hidden rounded-xl border border-[#B86B4B]/45 bg-[#FFFDF9] transition">
+            <summary class="flex cursor-pointer select-none items-center justify-between gap-2 px-3.5 py-3">
+              <div class="flex min-w-0 items-center gap-2.5">
+                <span class="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-[#FDF3EE] text-sm">🔍</span>
+                <span class="truncate text-xs font-semibold text-[#19382B]">Spot &amp; Work Through Distortions</span>
+              </div>
+              <div class="flex shrink-0 items-center gap-2">
+                <span class="rounded-full bg-[#FDF3EE] px-2 py-0.5 text-[10px] font-semibold text-[#8A3B1B]">Active Coach</span>
+                <svg class="acc-chevron h-4 w-4 text-[#59655D]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="9 18 15 12 9 6"></polyline></svg>
+              </div>
+            </summary>
+            <div class="space-y-3 border-t border-[#B86B4B]/25 px-3.5 pb-3.5 pt-3">
+              <div class="rounded-xl border border-[#B86B4B]/25 bg-[#FDF7F3] p-3 text-xs leading-relaxed text-[#1F2421]">
+                <p class="text-[10px] font-bold uppercase tracking-wider text-[#8A3B1B]">Patterns Spotted · DBT Checking the Facts (ER Worksheet 6)</p>
+                <div id="dist-tile-tags" class="mt-1.5 flex flex-wrap gap-1.5"></div>
+                <p class="mt-2 text-xs text-[#1F2421]">Do you see this pattern showing up in your entry, and how is it affecting your mood or urges right now? Work through it live with Gemini below:</p>
+              </div>
+              <div class="flex flex-wrap gap-1.5">
+                <button type="button" data-dist-quick="Yes, I see this distortion in my thought. Help me see how it's affecting me and check the facts." class="rounded-full border border-[#A3B18A]/70 bg-[#F4F6F3] px-2.5 py-1 text-[11px] font-semibold text-[#1B3022] hover:bg-[#DFEBDD]">Yes, I see it</button>
+                <button type="button" data-dist-quick="I'm not sure I see it yet. Can you point out where it shows up in my journal entry?" class="rounded-full border border-[#A3B18A]/70 bg-[#F4F6F3] px-2.5 py-1 text-[11px] font-semibold text-[#1B3022] hover:bg-[#DFEBDD]">Not sure — show me where</button>
+                <button type="button" data-dist-quick="Let's use DBT Checking the Facts (Emotion Regulation Worksheet 6) to work through this together." class="rounded-full border border-[#A3B18A]/70 bg-[#F4F6F3] px-2.5 py-1 text-[11px] font-semibold text-[#1B3022] hover:bg-[#DFEBDD]">Check the Facts together</button>
+              </div>
+              <div id="dist-tile-thread" class="space-y-2"></div>
+              <div class="flex items-center gap-2">
+                <input
+                  id="dist-tile-input"
+                  type="text"
+                  placeholder="Reply to Gemini to work through this…"
+                  class="min-w-0 flex-1 rounded-lg border border-[#858D80] bg-[#F5F1E8]/60 px-3 py-2 text-xs text-[#1C332B] placeholder:text-[#59655D] focus:border-[#19382B] focus:bg-[#FFFCF6] focus:outline-none"
+                />
+                <button
+                  id="btn-dist-tile-send"
+                  type="button"
+                  class="shrink-0 rounded-lg bg-[#19382B] px-3.5 py-2 text-xs font-semibold text-[#FFFCF6] transition hover:brightness-110"
+                >
+                  Work With Gemini
+                </button>
+              </div>
+            </div>
+          </details>
+
           <!-- #3: Active 2-Question Reframe (CBT Evidence Testing) -->
           <details id="reframe-details" class="anchor-acc rounded-xl border border-[#8FA893] bg-[#FFFCF6] transition">
             <summary class="flex cursor-pointer select-none items-center justify-between gap-2 px-3.5 py-3">
@@ -976,13 +1030,38 @@
                   class="mt-1 w-full rounded-lg border border-[#858D80] bg-[#F5F1E8]/60 px-3 py-2 text-xs text-[#1C332B] placeholder:text-[#59655D] focus:border-[#19382B] focus:bg-[#FFFCF6] focus:outline-none"
                 />
               </div>
-              <button
-                id="btn-save-reframe"
-                type="button"
-                class="rounded-lg bg-[#19382B] px-3.5 py-2 text-xs font-semibold text-[#FFFCF6] transition hover:brightness-110"
-              >
-                Save Reframe
-              </button>
+              <div class="flex flex-wrap items-center gap-2">
+                <button
+                  id="btn-coach-reframe"
+                  type="button"
+                  class="rounded-lg bg-[#19382B] px-3.5 py-2 text-xs font-semibold text-[#FFFCF6] shadow-sm transition hover:brightness-110"
+                >
+                  ✨ Coach My Reframe with Gemini
+                </button>
+                <button
+                  id="btn-save-reframe"
+                  type="button"
+                  class="rounded-lg border border-[#A3B18A] bg-[#F4F6F3] px-3.5 py-2 text-xs font-semibold text-[#1B3022] transition hover:bg-[#DFEBDD]"
+                >
+                  Save Reframe
+                </button>
+              </div>
+              <div id="reframe-tile-thread" class="space-y-2"></div>
+              <div id="reframe-tile-reply-row" class="hidden flex items-center gap-2 pt-1">
+                <input
+                  id="reframe-tile-input"
+                  type="text"
+                  placeholder="Try another reframe or ask Gemini…"
+                  class="min-w-0 flex-1 rounded-lg border border-[#858D80] bg-[#F5F1E8]/60 px-3 py-2 text-xs text-[#1C332B] placeholder:text-[#59655D] focus:border-[#19382B] focus:bg-[#FFFCF6] focus:outline-none"
+                />
+                <button
+                  id="btn-reframe-tile-send"
+                  type="button"
+                  class="shrink-0 rounded-lg bg-[#19382B] px-3 py-2 text-xs font-semibold text-[#FFFCF6] transition hover:brightness-110"
+                >
+                  Reply
+                </button>
+              </div>
             </div>
           </details>
 
@@ -2561,7 +2640,8 @@
       });
 
       function renderFeedbackCard(fb, entry) {
-        if (window.AnchorFlow && typeof window.AnchorFlow.openFromCheckIn === 'function') { setTimeout(() => window.AnchorFlow.openFromCheckIn(entry, fb), 60); }
+        window.__lastFeedbackEntry = entry;
+        window.__lastFeedbackData = fb;
         feedbackEntryId = entry.id;
         configureWorksheet(fb, entry);
         const card = document.getElementById('feedback-card');
@@ -2686,12 +2766,12 @@
           dbtWrap.classList.remove('hidden');
           if (dbtModsEl) {
             dbtModsEl.innerHTML = (fb.dbtModules || [])
-              .map((m) => `<span class="rounded-full bg-[#DFEBDD]/20 px-2.5 py-0.5 text-[11px] font-semibold text-[#DFEBDD]">${m}</span>`)
+              .map((m) => `<span class="rounded-full border border-[#3A5A40]/30 bg-[#DFEBDD] px-2.5 py-0.5 text-[11px] font-semibold text-[#1B3022]">${escapeHtml(m)}</span>`)
               .join('');
           }
           if (dbtStepsEl) {
             dbtStepsEl.innerHTML = fb.dbtSkillStack
-              .map((s) => `<div class="rounded-xl bg-black/15 p-2.5 text-xs text-white/95"><div class="font-semibold text-[#F3E8D0]">Step ${s.step} · ${s.module}: ${s.skill}</div><div class="mt-0.5">${s.howTo}</div><div class="mt-0.5 text-[11px] text-white/75">Why now: ${s.whyNow}</div></div>`)
+              .map((s) => `<div class="rounded-xl border border-[#A3B18A]/40 bg-white p-3 text-xs text-[#1F2421] shadow-sm"><div class="font-semibold text-[#1B3022]">Step ${s.step} · ${escapeHtml(s.module)}: ${escapeHtml(s.skill)}</div><div class="mt-1 leading-relaxed text-[#1F2421]">${escapeHtml(s.howTo)}</div><div class="mt-1 text-[11px] leading-relaxed text-[#4A554E]"><span class="font-semibold text-[#3A5A40]">Why now:</span> ${escapeHtml(s.whyNow)}</div></div>`)
               .join('');
           }
           if (dbtLearnEl) {
@@ -2700,8 +2780,11 @@
           }
           const dbtWsRow = document.getElementById('fb-dbt-worksheet-row');
           if (dbtWsEl && dbtWsRow) {
-            dbtWsEl.textContent = fb.recommendedWorksheet ? '📝 Suggested Worksheet: ' + fb.recommendedWorksheet : '';
-            dbtWsRow.classList.toggle('hidden', !fb.recommendedWorksheet);
+            const wsName = (fb.recommendedWorksheet || '').trim();
+            dbtWsEl.textContent = wsName || '';
+            dbtWsRow.classList.toggle('hidden', !wsName);
+            const openWsBtn = document.getElementById('btn-open-dbt-ws');
+            if (openWsBtn) openWsBtn.dataset.worksheetName = wsName;
           }
         } else if (dbtWrap) {
           dbtWrap.classList.add('hidden');
@@ -4253,8 +4336,18 @@
         const match = tags.map(tag => worksheetPrompts.find(([pattern]) => pattern.test(tag))).find(Boolean);
         const [, title, first, second] = match || [null, 'Balanced perspective', 'What happened that you can directly observe?', 'What is one balanced way to look at it?'];
         worksheetType = title;
-        details.hidden = Boolean(fb.crisisAlert);
-        details.open = !details.hidden && entry.suds >= 65;
+        const activeDistortions = tags.filter((t) => !/balanced appraisal|self-observation|none/i.test(String(t)));
+        const hasStuckPoint = Boolean(fb.stuckPointTheme && fb.stuckPointTheme !== 'none');
+        const needsCbt =
+          !fb.crisisAlert &&
+          (fb.cbtWorksheetRecommended === true ||
+            (fb.cbtWorksheetRecommended !== false && (Number(entry.suds || 0) >= 45 || activeDistortions.length > 0 || hasStuckPoint)));
+        details.hidden = !needsCbt;
+        details.classList.toggle('hidden', !needsCbt);
+        details.open = needsCbt && Number(entry.suds || 0) >= 65;
+        if (typeof window.__initActiveCoachingTiles === 'function') {
+          window.__initActiveCoachingTiles(fb, entry, activeDistortions);
+        }
         const summaryTitle = document.getElementById('reframe-summary-title');
         if (summaryTitle) summaryTitle.textContent = title;
         else details.querySelector('summary').textContent = `${title} · Optional worksheet`;
@@ -5019,9 +5112,19 @@
 
   function openFromCheckIn(entry, fb) {
     const isHighArousal = (entry && (entry.moodId === 7 || Number(entry.suds || 0) >= 70));
-    const tiles = isHighArousal
-      ? ['somatic', 'chat', 'cbw', 'record']
-      : ['chat', 'cbw', 'somatic', 'record'];
+    const tags = Array.isArray(fb && fb.distortions) ? fb.distortions : [];
+    const activeDist = tags.filter((t) => !/balanced appraisal|self-observation|none/i.test(String(t)));
+    const needsCbt = Boolean(
+      (fb && fb.cbtWorksheetRecommended === true) ||
+      ((!fb || fb.cbtWorksheetRecommended !== false) && (Number((entry && entry.suds) || 0) >= 45 || activeDist.length > 0))
+    );
+    const needsSomatic = isHighArousal || Boolean(fb && fb.recommendedTool && fb.recommendedTool !== 'none');
+    const tiles = [];
+    if (isHighArousal) tiles.push('somatic');
+    tiles.push('chat');
+    if (needsCbt) tiles.push('cbw');
+    if (!isHighArousal && needsSomatic) tiles.push('somatic');
+    tiles.push('record');
 
     flowState = {
       tiles,
@@ -6013,7 +6116,489 @@
         </div>
         <h2>Challenging Beliefs Worksheets</h2>${cbwHtml}
         <h2>Check-In Timeline</h2>${entriesHtml}
-        </body></html>`);
+      
+    <!-- Mobile-Native Step-by-Step In-App DBT Worksheet Modal -->
+    <div id="dbt-ws-modal" class="fixed inset-0 z-[70] hidden items-end justify-center bg-black/50 p-0 sm:items-center sm:p-4 backdrop-blur-xs">
+      <div class="flex max-h-[92vh] w-full max-w-lg flex-col rounded-t-3xl sm:rounded-3xl bg-[#FFFCF6] shadow-2xl border border-[#A3B18A]/50 overflow-hidden">
+        <div class="flex items-start justify-between gap-3 border-b border-[#D8D6CA] bg-[#F4F6F3] px-5 py-4">
+          <div class="min-w-0">
+            <p id="dbt-ws-binder-ref" class="text-[11px] font-bold uppercase tracking-wider text-[#3A5A40]">DBT Worksheet</p>
+            <h3 id="dbt-ws-title" class="mt-0.5 font-serif text-lg font-semibold leading-snug text-[#1B3022]"></h3>
+          </div>
+          <button id="dbt-ws-close" type="button" class="shrink-0 rounded-full border border-[#D8D6CA] bg-white px-3 py-1 text-xs font-semibold text-[#1B3022] hover:bg-[#DFEBDD]">✕</button>
+        </div>
+
+        <div class="px-5 pt-3">
+          <div class="flex items-center justify-between text-[11px] font-semibold text-[#59655D]">
+            <span id="dbt-ws-step-label">Step 1 of 3</span>
+            <span id="dbt-ws-saved-badge" class="hidden text-[#3A5A40]">✓ Saved</span>
+          </div>
+          <div class="mt-1.5 h-1.5 w-full overflow-hidden rounded-full bg-[#E3E8E1]">
+            <div id="dbt-ws-progress" class="h-full rounded-full bg-[#19382B] transition-all duration-300" style="width: 33%"></div>
+          </div>
+        </div>
+
+        <div id="dbt-ws-body" class="flex-1 overflow-y-auto px-5 py-4 space-y-3">
+          <p id="dbt-ws-prompt" class="text-sm font-semibold leading-snug text-[#1B3022]"></p>
+          <p id="dbt-ws-hint" class="text-xs leading-relaxed text-[#59655D]"></p>
+          <textarea
+            id="dbt-ws-input"
+            rows="5"
+            placeholder="Write in your own words…"
+            class="w-full rounded-2xl border border-[#A3B18A]/70 bg-white p-3.5 text-sm leading-relaxed text-[#1F2421] placeholder:text-[#7A847D] focus:border-[#19382B] focus:outline-none"
+          ></textarea>
+          <div id="dbt-ws-summary-wrap" class="hidden space-y-2.5"></div>
+        </div>
+
+        <div class="flex items-center justify-between gap-2 border-t border-[#D8D6CA] bg-[#F4F6F3] px-5 py-3.5">
+          <button id="dbt-ws-prev" type="button" class="rounded-xl border border-[#A3B18A] bg-white px-4 py-2.5 text-xs font-semibold text-[#1B3022] hover:bg-[#DFEBDD]">← Back</button>
+          <button id="dbt-ws-next" type="button" class="flex-1 rounded-xl bg-[#19382B] px-4 py-2.5 text-xs font-semibold text-[#FFFCF6] shadow-sm transition hover:brightness-110">Next Step →</button>
+        </div>
+      </div>
+    </div>
+
+    <script>
+      (function initMobileDbtWorksheetModal() {
+        const modal = document.getElementById('dbt-ws-modal');
+        if (!modal) return;
+
+        const DBT_TEMPLATES = [
+          {
+            match: /stop|distress tolerance worksheet 4/i,
+            binder: 'Distress Tolerance · Worksheet 4',
+            title: 'The STOP Skill',
+            steps: [
+              { prompt: 'S — Stop: What urge or reaction are you pausing right now?', hint: 'Freeze for a moment. Do not react or send anything yet.' },
+              { prompt: 'T — Take a step back & O — Observe: What are the camera-only facts inside and outside you?', hint: 'Notice your breath, body tension, and what literally happened without mind-reading.' },
+              { prompt: 'P — Proceed mindfully: What is one wise, values-aligned next step?', hint: 'Choose an action that makes things better, not worse.' },
+            ],
+          },
+          {
+            match: /pros and cons|distress tolerance worksheet 5/i,
+            binder: 'Distress Tolerance · Worksheet 5',
+            title: 'Pros and Cons',
+            steps: [
+              { prompt: 'What is the crisis urge you are deciding whether to act on?', hint: 'Name the specific impulse clearly.' },
+              { prompt: 'Pros & Cons of ACTING on the urge (short-term vs. long-term):', hint: 'Be honest about the brief relief and the real aftermath.' },
+              { prompt: 'Pros & Cons of RESISTING the urge:', hint: 'What does resisting protect (your values, relationships, self-respect)?' },
+            ],
+          },
+          {
+            match: /tip|distress tolerance worksheet 6/i,
+            binder: 'Distress Tolerance · Worksheet 6',
+            title: 'TIP Skills (Change Body Chemistry)',
+            steps: [
+              { prompt: 'Which TIP skill will you use right now? (Temperature / Intense exercise / Paced breathing / Paired muscle relaxation)', hint: 'Pick the easiest one available where you are.' },
+              { prompt: 'Before & After: What is your distress (0–100) before trying it, and after 2 minutes?', hint: 'Even a 10-point drop is a win.' },
+            ],
+          },
+          {
+            match: /self-soothe|distress tolerance worksheet 8/i,
+            binder: 'Distress Tolerance · Worksheet 8',
+            title: 'Self-Soothe with the 5 Senses',
+            steps: [
+              { prompt: 'Pick 1–2 senses (Vision, Hearing, Smell, Taste, Touch) you can soothe right now:', hint: 'Keep it simple: warm mug, cool air, calm song, soft blanket.' },
+              { prompt: 'What did you notice in your body while doing it?', hint: 'Stay present with the physical sensation for 60 seconds.' },
+            ],
+          },
+          {
+            match: /radical acceptance|distress tolerance worksheet 11/i,
+            binder: 'Distress Tolerance · Worksheet 11',
+            title: 'Radical Acceptance',
+            steps: [
+              { prompt: 'What reality or fact are you struggling to accept right now?', hint: 'Acceptance does not mean approval—it means stopping the fight with what already is.' },
+              { prompt: 'What is fighting this reality costing you right now?', hint: 'Notice how much extra suffering comes from "it shouldn't be this way."' },
+              { prompt: 'What is one small way to practice willing hands or turning the mind today?', hint: 'Unclench your hands, soften your jaw, and choose your next doable step.' },
+            ],
+          },
+          {
+            match: /check.*fact|emotion regulation worksheet 6/i,
+            binder: 'Emotion Regulation · Worksheet 6',
+            title: 'Checking the Facts',
+            steps: [
+              { prompt: '1. What emotion do you want to check, and what prompting event triggered it?', hint: 'Stick to observable facts only—who, what, when, where.' },
+              { prompt: '2. What interpretations, assumptions, or catastrophe thoughts are you adding?', hint: 'What are you assuming others think or predicting will happen?' },
+              { prompt: '3. What are other possible interpretations, and does the emotion intensity fit the actual facts?', hint: 'If the worst happened, how could you cope?' },
+            ],
+          },
+          {
+            match: /opposite action|emotion regulation worksheet 9/i,
+            binder: 'Emotion Regulation · Worksheet 9',
+            title: 'Opposite Action',
+            steps: [
+              { prompt: 'What emotion are you feeling, and what is its action urge?', hint: 'e.g., Anger → attack; Fear → avoid; Sadness → withdraw.' },
+              { prompt: 'What is the exact Opposite Action (all the way: posture, tone, behavior)?', hint: 'e.g., Gently avoid / soften hands for anger; approach for fear; get active for sadness.' },
+              { prompt: 'What happened after you tried Opposite Action for a few minutes?', hint: 'Notice even small shifts in intensity.' },
+            ],
+          },
+          {
+            match: /problem solving|emotion regulation worksheet 10/i,
+            binder: 'Emotion Regulation · Worksheet 10',
+            title: 'Problem Solving',
+            steps: [
+              { prompt: '1. Describe the exact problem and your realistic goal:', hint: 'Keep it concrete and focused on what is in your control.' },
+              { prompt: '2. Brainstorm 2–3 possible solutions (no judging yet):', hint: 'Include at least one small, low-effort option.' },
+              { prompt: '3. Pick ONE solution and write the very first 5-minute step:', hint: 'Commit to just the first step.' },
+            ],
+          },
+          {
+            match: /accumulat.*positive|emotion regulation worksheet 14/i,
+            binder: 'Emotion Regulation · Worksheet 14',
+            title: 'Accumulating Positives',
+            steps: [
+              { prompt: 'What pleasant event or values-aligned moment can you savor or schedule today?', hint: 'Focus on connection, mastery, or genuine enjoyment.' },
+              { prompt: 'How will you stay mindful during it (without worrying about when it ends)?', hint: 'Notice one sensory detail you want to remember.' },
+            ],
+          },
+          {
+            match: /abc please|please|emotion regulation worksheet 15/i,
+            binder: 'Emotion Regulation · Worksheet 15',
+            title: 'ABC PLEASE (Vulnerability Check)',
+            steps: [
+              { prompt: 'Check your body basics: Sleep, Meds, Eating, Movement, Illness—which one needs care today?', hint: 'Low sleep or skipped meals dramatically lower emotional resilience.' },
+              { prompt: 'What is ONE concrete PLEASE action you will take in the next few hours?', hint: 'Keep it small and doable (water, protein, meds, early bedtime).' },
+            ],
+          },
+          {
+            match: /dear man|interpersonal.*worksheet 5/i,
+            binder: 'Interpersonal Effectiveness · Worksheet 5',
+            title: 'DEAR MAN Script Builder',
+            steps: [
+              { prompt: 'D & E — Describe the facts & Express your feeling ("I feel… when…"):', hint: 'No blaming or mind-reading—just clear facts and your own feeling.' },
+              { prompt: 'A & R — Assert your specific ask & Reinforce why it helps both of you:', hint: 'Ask clearly for one specific thing.' },
+              { prompt: 'M, A, N — How will you stay Mindful, Appear confident, and Negotiate if needed?', hint: 'Draft the exact 2–3 sentence message you want to say.' },
+            ],
+          },
+          {
+            match: /give|interpersonal.*worksheet 7/i,
+            binder: 'Interpersonal Effectiveness · Worksheet 7',
+            title: 'GIVE (Relationship Effectiveness)',
+            steps: [
+              { prompt: 'How can you be Gentle and show Interest in this conversation?', hint: 'No attacks, no sarcasm; listen without interrupting.' },
+              { prompt: 'What can you Validate about the other person's perspective while keeping an Easy manner?', hint: 'Validation means acknowledging their feelings make sense to them—not necessarily agreeing.' },
+            ],
+          },
+          {
+            match: /fast|interpersonal.*worksheet 8/i,
+            binder: 'Interpersonal Effectiveness · Worksheet 8',
+            title: 'FAST (Self-Respect Effectiveness)',
+            steps: [
+              { prompt: 'Fair & no Apologies: What boundary or truth do you need to hold without over-apologizing?', hint: 'Be fair to both yourself and the other person.' },
+              { prompt: 'Stick to values & Truthful: Which core value are you honoring here?', hint: 'Don't sell out your integrity just to keep the peace.' },
+            ],
+          },
+          {
+            match: /observ|describ|participat|mindfulness worksheet 4|wise mind|mindfulness/i,
+            binder: 'Mindfulness · Worksheet 4a',
+            title: 'Observing, Describing & Participating',
+            steps: [
+              { prompt: 'Observe: Notice 3 things right now using your senses (without judging them):', hint: 'What do you see, hear, or feel physically?' },
+              { prompt: 'Describe: Put simple, non-judgmental words to what you notice inside:', hint: 'e.g., "I notice a warm feeling in my chest" or "I notice the thought that…"' },
+              { prompt: 'Participate: How can you throw yourself fully into the next 10 minutes?', hint: 'One-mindfully, one thing in the moment.' },
+            ],
+          },
+        ];
+
+        let activeTpl = null;
+        let stepIdx = 0;
+        let answers = [];
+
+        const binderEl = document.getElementById('dbt-ws-binder-ref');
+        const titleEl = document.getElementById('dbt-ws-title');
+        const stepLabelEl = document.getElementById('dbt-ws-step-label');
+        const progEl = document.getElementById('dbt-ws-progress');
+        const promptEl = document.getElementById('dbt-ws-prompt');
+        const hintEl = document.getElementById('dbt-ws-hint');
+        const inputEl = document.getElementById('dbt-ws-input');
+        const summaryWrap = document.getElementById('dbt-ws-summary-wrap');
+        const prevBtn = document.getElementById('dbt-ws-prev');
+        const nextBtn = document.getElementById('dbt-ws-next');
+        const savedBadge = document.getElementById('dbt-ws-saved-badge');
+
+        function resolveTemplate(wsName) {
+          const found = DBT_TEMPLATES.find((t) => t.match.test(wsName || ''));
+          if (found) {
+            return { ...found, rawName: wsName || `${found.binder}: ${found.title}` };
+          }
+          return {
+            binder: 'DBT Practice Worksheet',
+            title: wsName || 'Guided DBT Worksheet',
+            rawName: wsName || 'Guided DBT Worksheet',
+            steps: [
+              { prompt: '1. What situation or moment are you applying this skill to?', hint: 'Keep it brief and factual.' },
+              { prompt: '2. How are you practicing this skill step-by-step right now?', hint: 'Write down what you tried or plan to try.' },
+              { prompt: '3. What shifted (even slightly) in your mind, body, or next step?', hint: 'Notice what worked so you can reuse it.' },
+            ],
+          };
+        }
+
+        function renderStep() {
+          const total = activeTpl.steps.length;
+          const isReview = stepIdx >= total;
+          binderEl.textContent = activeTpl.binder;
+          titleEl.textContent = activeTpl.rawName || activeTpl.title;
+          savedBadge.classList.add('hidden');
+
+          if (!isReview) {
+            const st = activeTpl.steps[stepIdx];
+            stepLabelEl.textContent = `Step ${stepIdx + 1} of ${total}`;
+            progEl.style.width = `${Math.round(((stepIdx + 1) / total) * 100)}%`;
+            promptEl.classList.remove('hidden');
+            hintEl.classList.remove('hidden');
+            inputEl.classList.remove('hidden');
+            summaryWrap.classList.add('hidden');
+            promptEl.textContent = st.prompt;
+            hintEl.textContent = st.hint;
+            inputEl.value = answers[stepIdx] || '';
+            prevBtn.style.visibility = stepIdx === 0 ? 'hidden' : 'visible';
+            nextBtn.textContent = stepIdx === total - 1 ? 'Review & Save →' : 'Next Step →';
+            setTimeout(() => inputEl.focus(), 60);
+          } else {
+            stepLabelEl.textContent = 'Review & Save';
+            progEl.style.width = '100%';
+            promptEl.classList.add('hidden');
+            hintEl.classList.add('hidden');
+            inputEl.classList.add('hidden');
+            summaryWrap.classList.remove('hidden');
+            summaryWrap.innerHTML = activeTpl.steps
+              .map((st, idx) => `<div class="rounded-xl border border-[#A3B18A]/40 bg-white p-3"><p class="text-[11px] font-semibold text-[#3A5A40]">${st.prompt}</p><p class="mt-1 text-xs text-[#1F2421] whitespace-pre-wrap">${(answers[idx] || '—').replace(/</g, '&lt;')}</p></div>`)
+              .join('');
+            prevBtn.style.visibility = 'visible';
+            nextBtn.textContent = 'Save Worksheet ✓';
+          }
+        }
+
+        function openDbtWorksheet(wsName) {
+          activeTpl = resolveTemplate(wsName);
+          stepIdx = 0;
+          answers = activeTpl.steps.map(() => '');
+          modal.classList.remove('hidden');
+          modal.classList.add('flex');
+          renderStep();
+        }
+
+        function closeDbtWorksheet() {
+          modal.classList.add('hidden');
+          modal.classList.remove('flex');
+        }
+
+        document.getElementById('btn-open-dbt-ws')?.addEventListener('click', (e) => {
+          const name = e.currentTarget.dataset.worksheetName || document.getElementById('fb-dbt-worksheet')?.textContent || '';
+          openDbtWorksheet(name);
+        });
+
+        document.getElementById('dbt-ws-close')?.addEventListener('click', closeDbtWorksheet);
+        modal.addEventListener('click', (e) => { if (e.target === modal) closeDbtWorksheet(); });
+
+        prevBtn?.addEventListener('click', () => {
+          if (stepIdx < activeTpl.steps.length) answers[stepIdx] = inputEl.value.trim();
+          stepIdx = Math.max(0, stepIdx - 1);
+          renderStep();
+        });
+
+        nextBtn?.addEventListener('click', async () => {
+          const total = activeTpl.steps.length;
+          if (stepIdx < total) {
+            answers[stepIdx] = inputEl.value.trim();
+            stepIdx += 1;
+            renderStep();
+            return;
+          }
+          nextBtn.disabled = true;
+          nextBtn.textContent = 'Saving…';
+          const payload = {
+            id: (crypto && crypto.randomUUID) ? crypto.randomUUID() : String(Date.now()),
+            created: new Date().toISOString(),
+            title: activeTpl.rawName || activeTpl.title,
+            first: answers.slice(0, Math.ceil(answers.length / 2)).filter(Boolean).join('
+
+') || '(completed)',
+            second: answers.slice(Math.ceil(answers.length / 2)).filter(Boolean).join('
+
+') || '(completed)',
+          };
+          try {
+            const key = 'anchor_standalone_worksheets_v1';
+            const existing = JSON.parse(localStorage.getItem(key) || '[]');
+            existing.unshift(payload);
+            localStorage.setItem(key, JSON.stringify(existing.slice(0, 100)));
+          } catch {}
+          try {
+            if (typeof apiFetch === 'function') {
+              await apiFetch('/api/worksheets', { method: 'POST', body: JSON.stringify(payload) });
+            }
+          } catch {}
+          savedBadge.classList.remove('hidden');
+          if (typeof showToast === 'function') showToast('DBT Worksheet saved ✓');
+          nextBtn.disabled = false;
+          setTimeout(closeDbtWorksheet, 450);
+        });
+
+        window.openMobileDbtWorksheet = openDbtWorksheet;
+      })();
+    </script>
+
+    <script>
+      (function initActiveCoachingTiles() {
+        let distHistory = [];
+        let reframeHistory = [];
+        let activeEntry = null;
+        let activeDistortionsList = [];
+
+        const distTile = document.getElementById('distortion-coach-tile');
+        const distTagsEl = document.getElementById('dist-tile-tags');
+        const distThread = document.getElementById('dist-tile-thread');
+        const distInput = document.getElementById('dist-tile-input');
+        const distSendBtn = document.getElementById('btn-dist-tile-send');
+
+        const refCoachBtn = document.getElementById('btn-coach-reframe');
+        const refThread = document.getElementById('reframe-tile-thread');
+        const refReplyRow = document.getElementById('reframe-tile-reply-row');
+        const refInput = document.getElementById('reframe-tile-input');
+        const refSendBtn = document.getElementById('btn-reframe-tile-send');
+
+        function appendBubble(container, role, text) {
+          if (!container) return;
+          const wrap = document.createElement('div');
+          wrap.className = role === 'user'
+            ? 'ml-6 rounded-xl bg-[#19382B] px-3 py-2 text-xs leading-relaxed text-[#FFFCF6]'
+            : 'mr-2 rounded-xl border border-[#A3B18A]/50 bg-[#F4F6F3] p-3 text-xs leading-relaxed text-[#1F2421]';
+          const p = document.createElement('p');
+          p.className = role === 'assistant' ? 'font-serif text-[13px] leading-relaxed text-[#1F2421]' : '';
+          p.textContent = text;
+          wrap.appendChild(p);
+          if (role === 'assistant') {
+            const btn = document.createElement('button');
+            btn.type = 'button';
+            btn.className = 'mt-2 inline-flex items-center gap-1 rounded-lg border border-[#A3B18A]/70 bg-white px-2.5 py-1 text-[11px] font-semibold text-[#1B3022] hover:bg-[#DFEBDD]';
+            btn.textContent = '🔊 Listen';
+            btn.addEventListener('click', () => {
+              if (typeof playTextAudio === 'function') playTextAudio(text, btn);
+            });
+            wrap.appendChild(btn);
+          }
+          container.appendChild(wrap);
+        }
+
+        async function sendActiveTileMessage(tileType, userMsg) {
+          const isDist = tileType === 'distortion';
+          const thread = isDist ? distThread : refThread;
+          const history = isDist ? distHistory : reframeHistory;
+          const btn = isDist ? distSendBtn : (refReplyRow && !refReplyRow.classList.contains('hidden') ? refSendBtn : refCoachBtn);
+          const origLabel = btn ? btn.textContent : '';
+
+          if (userMsg) {
+            appendBubble(thread, 'user', userMsg);
+            history.push({ role: 'user', content: userMsg });
+          }
+
+          if (btn) {
+            btn.disabled = true;
+            btn.textContent = 'Thinking…';
+          }
+
+          try {
+            const facts = (document.getElementById('reframe-facts')?.value || '').trim();
+            const reframeDraft = (document.getElementById('reframe-alt')?.value || '').trim();
+            const res = await apiFetch('/api/active-tile-coach', {
+              method: 'POST',
+              body: JSON.stringify({
+                tileType,
+                entryText: activeEntry?.text || '',
+                moodLabel: activeEntry?.moodLabel || '',
+                suds: activeEntry?.suds ?? 50,
+                distortions: activeDistortionsList,
+                facts,
+                reframeDraft,
+                userMessage: userMsg || '',
+                history: history.slice(-8),
+              }),
+            });
+            const data = await res.json().catch(() => ({}));
+            if (res.ok && data.reply) {
+              appendBubble(thread, 'assistant', data.reply);
+              history.push({ role: 'assistant', content: data.reply });
+              if (!isDist && refReplyRow) refReplyRow.classList.remove('hidden');
+            } else {
+              appendBubble(thread, 'assistant', data.error || 'Unable to reach Gemini right now. Please try again in a moment.');
+            }
+          } catch {
+            appendBubble(thread, 'assistant', 'Network error reaching Gemini. Please try again.');
+          } finally {
+            if (btn) {
+              btn.disabled = false;
+              btn.textContent = origLabel;
+            }
+          }
+        }
+
+        window.__initActiveCoachingTiles = function (fb, entry, activeDistortions) {
+          activeEntry = entry || null;
+          activeDistortionsList = Array.isArray(activeDistortions) ? activeDistortions : [];
+          distHistory = [];
+          reframeHistory = [];
+          if (distThread) distThread.innerHTML = '';
+          if (refThread) refThread.innerHTML = '';
+          if (refReplyRow) refReplyRow.classList.add('hidden');
+          if (distInput) distInput.value = '';
+          if (refInput) refInput.value = '';
+
+          if (distTile) {
+            const showDist = !fb?.crisisAlert && activeDistortionsList.length > 0;
+            distTile.classList.toggle('hidden', !showDist);
+            distTile.open = showDist;
+            if (distTagsEl) {
+              distTagsEl.innerHTML = activeDistortionsList
+                .map((d) => `<span class="rounded-full border border-[#B86B4B]/40 bg-white px-2.5 py-0.5 text-[11px] font-semibold text-[#8A3B1B]">${String(d).replace(/</g, '&lt;')}</span>`)
+                .join('');
+            }
+          }
+        };
+
+        document.querySelectorAll('[data-dist-quick]').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            const msg = btn.getAttribute('data-dist-quick') || '';
+            if (msg) sendActiveTileMessage('distortion', msg);
+          });
+        });
+
+        distSendBtn?.addEventListener('click', () => {
+          const msg = (distInput?.value || '').trim();
+          if (!msg) return;
+          distInput.value = '';
+          sendActiveTileMessage('distortion', msg);
+        });
+        distInput?.addEventListener('keydown', (e) => {
+          if (e.key === 'Enter') {
+            e.preventDefault();
+            distSendBtn?.click();
+          }
+        });
+
+        refCoachBtn?.addEventListener('click', () => {
+          const facts = (document.getElementById('reframe-facts')?.value || '').trim();
+          const alt = (document.getElementById('reframe-alt')?.value || '').trim();
+          const msg = facts || alt
+            ? `Here is my draft — Facts: "${facts || '(none yet)'}" | Positive/Balanced Reframe: "${alt || '(none yet)'}". Help me strengthen this reframe.`
+            : 'Help me reframe the negative thought in my journal entry into a realistic, positive perspective step by step.';
+          sendActiveTileMessage('reframe', msg);
+        });
+
+        refSendBtn?.addEventListener('click', () => {
+          const msg = (refInput?.value || '').trim();
+          if (!msg) return;
+          refInput.value = '';
+          sendActiveTileMessage('reframe', msg);
+        });
+        refInput?.addEventListener('keydown', (e) => {
+          if (e.key === 'Enter') {
+            e.preventDefault();
+            refSendBtn?.click();
+          }
+        });
+      })();
+    </script>
+  </body></html>`);
       win.document.close();
     }
 
