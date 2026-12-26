@@ -326,6 +326,15 @@ export default {
       }
 
       try {
+        if (url.pathname === '/api/daily-theme' && (request.method === 'GET' || request.method === 'POST')) {
+          const theme = await runDailyThemeWithFallback(
+            env.GEMINI_API_KEY,
+            env.GEMINI_MODEL || 'gemini-3.5-flash-lite',
+            env.AI
+          );
+          return jsonResponse(theme);
+        }
+
         if (url.pathname === '/api/coach-feedback') {
           await ensureCoachRulesTable(env.DB);
           if (request.method === 'GET') {
@@ -2441,4 +2450,56 @@ async function runAffirmationCoachWithFallback(
     tip: String(parsed.tip || 'Aim for "believable and true in Wise Mind," not overly rosy.'),
     source: res.source,
   };
+}
+
+
+async function runDailyThemeWithFallback(
+  geminiApiKey: string,
+  primaryModel: string,
+  aiBinding?: Ai
+): Promise<{ name: string; bg: string; surface: string; softAccent: string; accent: string; source: string }> {
+  const SAFE_FALLBACKS = [
+    { name: 'Morning Sage',      bg: '#EEF4EE', surface: '#FAFDF9', softAccent: '#DCEADB', accent: '#234235' },
+    { name: 'Soft Wisteria',     bg: '#F2EFF7', surface: '#FCFBFE', softAccent: '#E4DCF2', accent: '#3B2F54' },
+    { name: 'Coastal Mist',      bg: '#EDF4F8', surface: '#FAFDFF', softAccent: '#D6E8F2', accent: '#1F3F52' },
+    { name: 'Warm Apricot Sand', bg: '#F8F2EC', surface: '#FFFDFB', softAccent: '#F0DFCE', accent: '#543828' },
+    { name: 'Rosewood Cloud',    bg: '#F7F0F2', surface: '#FFFBFD', softAccent: '#EDDDE2', accent: '#522E3A' },
+    { name: 'Eucalyptus Dew',    bg: '#ECF5F3', surface: '#F9FEFD', softAccent: '#D5EBE6', accent: '#1F423C' },
+  ];
+  const fallback = SAFE_FALLBACKS[Math.floor(Math.random() * SAFE_FALLBACKS.length)];
+
+  const systemInstruction = [
+    'You are a mobile UI color designer creating a calming, therapeutic 3-piece pastel color scheme for a DBT mental-health app.',
+    'STRICT READABILITY RULES:',
+    '- "bg": VERY light, soothing pastel hex (lightness 91%-96%) so black/near-black text (#181D1A) has >10:1 contrast.',
+    '- "surface": ultra-light complementary pastel hex (lightness 96%-99%) for cards/widgets so black text is effortlessly readable on mobile.',
+    '- "softAccent": gentle pastel tint hex (lightness 84%-90%) for badges and pills with dark text.',
+    '- "accent": deep, calm, muted complementary hex (lightness 18%-28%) for primary buttons and headers so pure white text (#FFFFFF) has >7:1 contrast.',
+    '- "name": poetic 2-3 word palette name (e.g., "Misty Eucalyptus").',
+    'Return ONLY valid JSON with keys: name, bg, surface, softAccent, accent.',
+  ].join('\n');
+
+  const isHex = (v: unknown): v is string => typeof v === 'string' && /^#[0-9a-fA-F]{6}$/.test(v.trim());
+  const res = await callLiveLlmText(
+    systemInstruction,
+    `Generate a fresh, calming 3-piece pastel palette for ${new Date().toISOString().slice(0, 10)} (seed ${Math.floor(Math.random() * 9999)}).`,
+    geminiApiKey,
+    primaryModel,
+    aiBinding,
+    200
+  );
+  if (res) {
+    const parsed = extractJsonObject(res.text) as Record<string, unknown> | null;
+    if (parsed && isHex(parsed.bg) && isHex(parsed.surface) && isHex(parsed.softAccent) && isHex(parsed.accent)) {
+      return {
+        name: String(parsed.name || 'Calm Pastel').slice(0, 32),
+        bg: parsed.bg.trim(),
+        surface: parsed.surface.trim(),
+        softAccent: parsed.softAccent.trim(),
+        accent: parsed.accent.trim(),
+        source: res.source,
+      };
+    }
+  }
+  return { ...fallback, source: 'fallback' };
 }
