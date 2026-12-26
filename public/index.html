@@ -302,6 +302,46 @@
     details.anchor-acc .acc-chevron { transition: transform 0.2s ease; }
     details.anchor-acc[open] .acc-chevron { transform: rotate(90deg); }
   </style>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&family=Plus+Jakarta+Sans:wght@400;500;600&display=swap" rel="stylesheet" />
+    <style>
+      .sbp-serif { font-family: 'Cormorant Garamond', Georgia, 'Times New Roman', serif; letter-spacing: 0.01em; }
+      .sbp-sans { font-family: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif; }
+      @keyframes sbpBreatheBg {
+        0%, 100% { background-position: 0% 50%; }
+        50% { background-position: 100% 50%; }
+      }
+      @keyframes sbpOrbFloat1 {
+        0%, 100% { transform: translate(0px, 0px) scale(1); opacity: 0.42; }
+        50% { transform: translate(28px, -22px) scale(1.12); opacity: 0.62; }
+      }
+      @keyframes sbpOrbFloat2 {
+        0%, 100% { transform: translate(0px, 0px) scale(1.05); opacity: 0.35; }
+        50% { transform: translate(-24px, 26px) scale(0.95); opacity: 0.55; }
+      }
+      @keyframes sbpTileIn {
+        0% { opacity: 0; transform: translateY(10px) scale(0.99); }
+        100% { opacity: 1; transform: translateY(0) scale(1); }
+      }
+      @keyframes sbpWaveDrift {
+        0%, 100% { transform: translateX(0); }
+        50% { transform: translateX(-3%); }
+      }
+      .sbp-calm-bg {
+        background-size: 240% 240%;
+        animation: sbpBreatheBg 16s ease-in-out infinite;
+        transition: background-image 1.2s ease, background-color 1.2s ease;
+      }
+      .sbp-orb-1 { animation: sbpOrbFloat1 18s ease-in-out infinite; }
+      .sbp-orb-2 { animation: sbpOrbFloat2 22s ease-in-out infinite; }
+      .sbp-tile-animate { animation: sbpTileIn 0.55s cubic-bezier(0.22, 1, 0.36, 1) both; }
+      .sbp-wave-svg { animation: sbpWaveDrift 12s ease-in-out infinite; }
+      .sbp-glass-tile {
+        background: linear-gradient(145deg, rgba(255,255,255,0.13) 0%, rgba(255,255,255,0.05) 100%);
+        box-shadow: 0 24px 60px rgba(0, 0, 0, 0.32), inset 0 1px 0 rgba(255, 255, 255, 0.22);
+      }
+    </style>
 </head>
 <body class="min-h-[100dvh] overflow-x-hidden bg-[#F5F1E8] text-[#1C332B] antialiased">
   <div class="safe-shell mx-auto max-w-[760px]">
@@ -5990,6 +6030,305 @@
           saveBtn.textContent = 'Teach Anchor Permanently';
         });
       })();
+
+      // Skills Breakdown Point (Handout 23 + Handout 22 + Unified Paced Breathing + Post-Tool Gemini Coach)
+      (function initSkillsBreakdownPoint() {
+        const overlay = document.getElementById('sbp-overlay');
+        if (!overlay) return;
+
+        const toolsUsed = new Set();
+        const sbpChatHistory = [];
+        const sbpContextId = 'sbp_' + Date.now();
+
+        const COLD_SCRIPTS = {
+          home: [
+            { h: 'Walk to the nearest sink.', s: 'Turn the faucet to cold water. Take one slow breath.' },
+            { h: 'Splash cold water on your face for 30 seconds.', s: 'Focus on your cheeks, eyes, and forehead. This triggers the dive reflex and slows your heart rate.' },
+            { h: 'Hold something cold if you prefer.', s: 'An ice pack or frozen bag wrapped in a towel over your eyes and upper cheeks works just as well.' },
+            { h: 'Notice your shoulders drop.', s: 'Your body chemistry is starting to shift. Tap Paced Breathing, PMR, or Ride the Wave next—or Talk to Coach.' },
+          ],
+          public: [
+            { h: 'Look around for cold water.', s: 'Can you find a drinking fountain, a restroom sink, or grab a cold bottle from a nearby counter?' },
+            { h: 'Press the cold against your face or wrists.', s: 'Even holding a cold drink against your cheeks and temples for 30 seconds helps lower your heart rate.' },
+            { h: 'Step slightly aside from the crowd.', s: 'You do not have to explain yourself to anyone. Give yourself 60 quiet seconds.' },
+            { h: 'Notice one thing you can feel.', s: 'Your feet on the floor. Now you can tap Paced Breathing, Ride the Wave, or Talk to Coach.' },
+          ],
+          car: [
+            { h: 'If you are driving, pull over safely first.', s: 'Put the car in park. Nothing is more urgent than your safety right now.' },
+            { h: 'Blast the cold AC onto your face.', s: 'If you have a cold water bottle, press it gently against your cheeks or forehead for 30 seconds.' },
+            { h: 'Unclench your hands from the steering wheel.', s: 'Rest your palms open on your lap (Willing Hands).' },
+            { h: 'Take one slow exhale.', s: 'When ready, tap Paced Breathing, PMR Audio, Ride the Wave, or Talk to Coach.' },
+          ],
+          work: [
+            { h: 'Step away to the restroom or breakroom.', s: 'Give yourself a 3-minute reset—you do not need to solve anything right this second.' },
+            { h: 'Run cold water over your hands and wrists.', s: 'Splash your face or press a cold damp paper towel to your cheeks for 30 seconds.' },
+            { h: 'Drop your jaw and shoulders.', s: 'Notice the tension softening even 5%.' },
+            { h: 'Choose your next step.', s: 'Tap Paced Breathing, Ride the Wave, or Talk to Coach now that your body has started to reset.' },
+          ],
+        };
+
+        const WAVE_TILES = [
+          { bg: 'from-[#0F241E] via-[#1B3A32] to-[#162C38]', t: 'Step back and just notice the emotion.', s: 'Do not fight it. Do not try to fix it yet. Just name that a wave is here.' },
+          { bg: 'from-[#132634] via-[#1D3B4A] to-[#1A2F33]', t: 'Do not block or suppress this feeling.', s: 'Trying to build a wall to keep emotions out only traps them inside. Let it move through.' },
+          { bg: 'from-[#1B2A38] via-[#283B4B] to-[#1E332B]', t: 'Do not hold on to it or amplify it.', s: 'You do not have to rehearse the story or feed the wave. Let it crest and fall on its own.' },
+          { bg: 'from-[#162B26] via-[#244239] to-[#1B2F3A]', t: 'Notice where it sits in your body.', s: 'Chest, throat, jaw, stomach? Observe the physical sensation with quiet curiosity.' },
+          { bg: 'from-[#14252C] via-[#1F3A3D] to-[#263830]', t: 'You are not your emotion.', s: 'Waves rise and waves always come back down. You are the shore—still here, still standing.' },
+        ];
+
+        let coldLoc = null;
+        let coldIdx = 0;
+        let waveIdx = 0;
+
+        const markToolUsed = (name) => {
+          toolsUsed.add(name);
+          updateCoachLock();
+        };
+
+        const updateCoachLock = () => {
+          const locked = document.getElementById('sbp-coach-locked');
+          const unlocked = document.getElementById('sbp-coach-unlocked');
+          const badge = document.getElementById('sbp-tools-used-badge');
+          const isUnlocked = toolsUsed.size > 0;
+          if (locked) locked.classList.toggle('hidden', isUnlocked);
+          if (unlocked) unlocked.classList.toggle('hidden', !isUnlocked);
+          if (badge) badge.textContent = 'Tools used: ' + Array.from(toolsUsed).join(', ');
+        };
+
+        const STOP_TILES = [
+          { badge: 'STOP · Step 1 of 4 (S)', t: 'S — Stop.', s: 'Freeze right where you are. Do not send the text, do not speak, do not react. Just pause for 10 seconds.' },
+          { badge: 'STOP · Step 2 of 4 (T)', t: 'T — Take a Step Back.', s: 'Step away physically or mentally. Take one slow breath in, and let your exhale be longer than your inhale.' },
+          { badge: 'STOP · Step 3 of 4 (O)', t: 'O — Observe.', s: 'Notice what is happening inside (body tension, emotion, urge) and outside (just the pure facts a camera would see).' },
+          { badge: 'STOP · Step 4 of 4 (P)', t: 'P — Proceed Mindfully.', s: 'Ask Wise Mind: What one small action right now will help—or at least not make this situation worse?' },
+        ];
+
+        const SOOTHE_TILES = [
+          { badge: '5 Senses · 1 of 5 (Vision)', t: 'Soothe your eyes.', s: 'Look around and rest your gaze on one gentle thing—a soft light, a tree outside, a calming color, or a favorite photo.' },
+          { badge: '5 Senses · 2 of 5 (Hearing)', t: 'Soothe your ears.', s: 'Listen for one steady, comforting sound—quiet music, a fan humming, birds outside, or the soft sound of your own breath.' },
+          { badge: '5 Senses · 3 of 5 (Smell)', t: 'Soothe with scent.', s: 'Notice one grounding smell—fresh air, coffee, soap, lotion, or step near an open window for one cool breath.' },
+          { badge: '5 Senses · 4 of 5 (Taste)', t: 'Soothe with taste.', s: 'Take one slow sip of cold water or warm tea, or focus on a mint or piece of gum—noticing only the flavor.' },
+          { badge: '5 Senses · 5 of 5 (Touch)', t: 'Soothe with touch.', s: 'Feel one comforting texture—a soft blanket, cool water on your hands, your feet planted on the floor, or open Willing Hands.' },
+        ];
+
+        let stopIdx = 0;
+        let sootheIdx = 0;
+
+        const renderStop = () => {
+          const cur = STOP_TILES[stopIdx];
+          document.getElementById('sbp-stop-badge').textContent = cur.badge;
+          document.getElementById('sbp-stop-title').textContent = cur.t;
+          document.getElementById('sbp-stop-sub').textContent = cur.s;
+          document.getElementById('sbp-stop-next').textContent = stopIdx < STOP_TILES.length - 1 ? 'Next Letter →' : 'Done · Try Cold Water →';
+        };
+
+        const renderSoothe = () => {
+          const cur = SOOTHE_TILES[sootheIdx];
+          document.getElementById('sbp-soothe-badge').textContent = cur.badge;
+          document.getElementById('sbp-soothe-title').textContent = cur.t;
+          document.getElementById('sbp-soothe-sub').textContent = cur.s;
+          document.getElementById('sbp-soothe-next').textContent = sootheIdx < SOOTHE_TILES.length - 1 ? 'Next Sense →' : 'Done · Talk to Coach →';
+        };
+
+        const SBP_THEMES = {
+          stop:   { bg: 'from-[#0C1F1A] via-[#18352E] to-[#1C3D36]', orbA: 'bg-[#6FA894]/30', orbB: 'bg-[#D9B88F]/20' },
+          cold:   { bg: 'from-[#0B1E2D] via-[#14364B] to-[#1A4558]', orbA: 'bg-[#7AC7E3]/30', orbB: 'bg-[#A6D8E8]/20' },
+          soothe: { bg: 'from-[#1E242B] via-[#2B343B] to-[#332E2A]', orbA: 'bg-[#E2B59A]/25', orbB: 'bg-[#9BB8A8]/25' },
+          wave:   { bg: 'from-[#102533] via-[#1B3A4B] to-[#173036]', orbA: 'bg-[#7EAEC4]/30', orbB: 'bg-[#8FC2B0]/25' },
+          coach:  { bg: 'from-[#12241E] via-[#1D352C] to-[#223036]', orbA: 'bg-[#9BC4A8]/25', orbB: 'bg-[#D9C7A3]/20' },
+        };
+
+        const applySbpTheme = (key) => {
+          const th = SBP_THEMES[key] || SBP_THEMES.stop;
+          overlay.className = overlay.className.replace(/from-\[[^\]]+\] via-\[[^\]]+\] to-\[[^\]]+\]/, th.bg);
+          const oa = document.getElementById('sbp-orb-a');
+          const ob = document.getElementById('sbp-orb-b');
+          if (oa) oa.className = 'sbp-orb-1 pointer-events-none fixed -left-24 -top-24 h-80 w-80 rounded-full blur-3xl ' + th.orbA;
+          if (ob) ob.className = 'sbp-orb-2 pointer-events-none fixed -bottom-24 -right-24 h-96 w-96 rounded-full blur-3xl ' + th.orbB;
+        };
+
+        const pulseTile = () => {
+          const card = document.getElementById('sbp-tile-card');
+          if (!card) return;
+          card.classList.remove('sbp-tile-animate');
+          void card.offsetWidth;
+          card.classList.add('sbp-tile-animate');
+        };
+
+        const showTab = (tab) => {
+          applySbpTheme(tab);
+          ['stop', 'cold', 'soothe', 'wave', 'coach'].forEach((t) => {
+            document.getElementById('sbp-panel-' + t)?.classList.toggle('hidden', t !== tab);
+          });
+          if (tab === 'stop') { renderStop(); pulseTile(); markToolUsed('STOP'); }
+          if (tab === 'soothe') { renderSoothe(); pulseTile(); markToolUsed('5 Senses'); }
+          if (tab === 'wave') { renderWave(); pulseTile(); markToolUsed('Ride the Wave'); }
+          if (tab === 'coach') updateCoachLock();
+          pulseTile();
+        };
+
+        const renderCold = () => {
+          if (!coldLoc) return;
+          const steps = COLD_SCRIPTS[coldLoc];
+          const cur = steps[coldIdx];
+          document.getElementById('sbp-cold-headline').textContent = cur.h;
+          document.getElementById('sbp-cold-sub').textContent = cur.s;
+          document.getElementById('sbp-location-btns').classList.add('hidden');
+          document.getElementById('sbp-cold-nav').classList.remove('hidden');
+          document.getElementById('sbp-cold-next').textContent = coldIdx < steps.length - 1 ? 'Next Step →' : 'Done · Ride the Wave →';
+        };
+
+        const renderWave = () => {
+          const cur = WAVE_TILES[waveIdx];
+          document.getElementById('sbp-wave-text').textContent = cur.t;
+          document.getElementById('sbp-wave-sub').textContent = cur.s;
+          overlay.className = overlay.className.replace(/from-\[[^\]]+\] via-\[[^\]]+\] to-\[[^\]]+\]/, cur.bg);
+        };
+
+        window.openSkillsBreakdownMode = (initialSuds = 75) => {
+          const sEl = document.getElementById('sbp-suds-now');
+          const sVal = document.getElementById('sbp-suds-now-val');
+          if (sEl && sVal) { sEl.value = String(initialSuds); sVal.textContent = String(initialSuds); }
+          coldLoc = null; coldIdx = 0; waveIdx = 0;
+          document.getElementById('sbp-cold-headline').textContent = 'Where are you right now?';
+          document.getElementById('sbp-cold-sub').textContent = 'Tap where you are so I can give you the easiest cold-water step.';
+          document.getElementById('sbp-location-btns').classList.remove('hidden');
+          document.getElementById('sbp-cold-nav').classList.add('hidden');
+          stopIdx = 0; sootheIdx = 0;
+          showTab('stop');
+          overlay.classList.remove('hidden');
+          overlay.classList.add('flex');
+        };
+
+        document.getElementById('btn-close-sbp')?.addEventListener('click', () => {
+          overlay.classList.add('hidden');
+          overlay.classList.remove('flex');
+        });
+
+        overlay.querySelectorAll('[data-sbp-tab]').forEach((b) => {
+          b.addEventListener('click', () => showTab(b.getAttribute('data-sbp-tab')));
+        });
+
+        overlay.querySelectorAll('[data-sbp-loc]').forEach((b) => {
+          b.addEventListener('click', () => {
+            coldLoc = b.getAttribute('data-sbp-loc');
+            coldIdx = 0;
+            markToolUsed('Cold Water (TIPP)');
+            renderCold(); pulseTile();
+          });
+        });
+
+        document.getElementById('sbp-cold-prev')?.addEventListener('click', () => {
+          if (coldIdx > 0) { coldIdx--; renderCold(); pulseTile(); }
+          else {
+            coldLoc = null;
+            document.getElementById('sbp-location-btns').classList.remove('hidden');
+            document.getElementById('sbp-cold-nav').classList.add('hidden');
+            document.getElementById('sbp-cold-headline').textContent = 'Where are you right now?';
+          }
+        });
+
+        document.getElementById('sbp-cold-next')?.addEventListener('click', () => {
+          if (!coldLoc) return;
+          if (coldIdx < COLD_SCRIPTS[coldLoc].length - 1) { coldIdx++; renderCold(); pulseTile(); }
+          else { showTab('wave'); }
+        });
+
+        document.getElementById('sbp-wave-prev')?.addEventListener('click', () => {
+          waveIdx = (waveIdx - 1 + WAVE_TILES.length) % WAVE_TILES.length;
+          renderWave(); pulseTile();
+        });
+        document.getElementById('sbp-wave-next')?.addEventListener('click', () => {
+          waveIdx = (waveIdx + 1) % WAVE_TILES.length;
+          renderWave(); pulseTile();
+        });
+        document.getElementById('sbp-stop-prev')?.addEventListener('click', () => {
+          stopIdx = (stopIdx - 1 + STOP_TILES.length) % STOP_TILES.length;
+          renderStop(); pulseTile();
+        });
+        document.getElementById('sbp-stop-next')?.addEventListener('click', () => {
+          if (stopIdx < STOP_TILES.length - 1) { stopIdx++; renderStop(); pulseTile(); }
+          else { showTab('cold'); }
+        });
+        document.getElementById('sbp-soothe-prev')?.addEventListener('click', () => {
+          sootheIdx = (sootheIdx - 1 + SOOTHE_TILES.length) % SOOTHE_TILES.length;
+          renderSoothe(); pulseTile();
+        });
+        document.getElementById('sbp-soothe-next')?.addEventListener('click', () => {
+          if (sootheIdx < SOOTHE_TILES.length - 1) { sootheIdx++; renderSoothe(); pulseTile(); }
+          else { showTab('coach'); }
+        });
+
+        // Unified Paced Breathing (uses the EXACT main-page [data-open-breath] engine!)
+        document.getElementById('sbp-btn-breath')?.addEventListener('click', () => {
+          markToolUsed('Paced Breathing');
+          document.querySelector('[data-open-breath]')?.click();
+        });
+        document.getElementById('sbp-btn-pmr')?.addEventListener('click', () => {
+          markToolUsed('PMR Audio');
+          if (typeof window.openAudioModal === 'function') window.openAudioModal('pmr');
+        });
+        document.getElementById('sbp-btn-bodyscan')?.addEventListener('click', () => {
+          markToolUsed('Body Scan');
+          if (typeof window.openAudioModal === 'function') window.openAudioModal('bodyscan');
+        });
+
+        document.getElementById('sbp-unlock-override')?.addEventListener('click', () => {
+          markToolUsed('Offline Reset');
+        });
+
+        const sNow = document.getElementById('sbp-suds-now');
+        const sNowVal = document.getElementById('sbp-suds-now-val');
+        if (sNow && sNowVal) sNow.addEventListener('input', () => { sNowVal.textContent = sNow.value; });
+
+        // Post-Tool Gemini Coach Chat
+        const sendSbpChat = async () => {
+          const inp = document.getElementById('sbp-chat-input');
+          const log = document.getElementById('sbp-chat-log');
+          const sendBtn = document.getElementById('sbp-chat-send');
+          const msg = (inp?.value || '').trim();
+          if (!msg || !log) return;
+          inp.value = '';
+          sbpChatHistory.push({ role: 'user', content: msg });
+          log.innerHTML += `<div class="rounded-xl bg-white/15 p-2.5 text-white"><strong>You:</strong> ${msg}</div>`;
+          log.scrollTop = log.scrollHeight;
+          sendBtn.disabled = true;
+          try {
+            const res = await apiFetch('/api/chat', {
+              method: 'POST',
+              body: JSON.stringify({
+                contextType: 'entry',
+                contextId: sbpContextId,
+                message: msg,
+                history: sbpChatHistory.slice(-10),
+                contextSummary: 'User just hit Skills Breakdown Point (Handout 23) and completed body tools: ' + Array.from(toolsUsed).join(', '),
+                moodLabel: state.selectedMood?.label || 'High Distress',
+                suds: Number(document.getElementById('sbp-suds-now')?.value || 70),
+              }),
+            });
+            const d = await res.json();
+            const reply = d.reply || 'I am right here with you. Take one slow exhale and tell me what feels heaviest now.';
+            sbpChatHistory.push({ role: 'assistant', content: reply });
+            log.innerHTML += `<div class="rounded-xl bg-[#DFEBDD]/20 p-2.5 text-[#F4F6F3]"><strong>Anchor:</strong> ${reply}</div>`;
+            log.scrollTop = log.scrollHeight;
+          } catch {}
+          sendBtn.disabled = false;
+        };
+        document.getElementById('sbp-chat-send')?.addEventListener('click', sendSbpChat);
+        document.getElementById('sbp-chat-input')?.addEventListener('keydown', (e) => {
+          if (e.key === 'Enter') sendSbpChat();
+        });
+
+        // Auto-detect Skills Breakdown Point on Check-In Submit
+        const overloadRe = /(can't think|cannot think|overwhelmed|shutting down|spiraling|freaking out|panic|losing it)/i;
+        document.getElementById('btn-submit-entry')?.addEventListener('click', () => {
+          const suds = Number(document.getElementById('checkin-suds-input')?.value || 50);
+          const sh = Number(document.getElementById('checkin-sh-input')?.value || 0);
+          const ho = Number(document.getElementById('checkin-ho-input')?.value || 0);
+          const txt = (document.getElementById('entry-text')?.value || '').trim();
+          if (suds >= 70 || sh >= 1 || ho >= 1 || overloadRe.test(txt)) {
+            setTimeout(() => window.openSkillsBreakdownMode(suds), 350);
+          }
+        });
+      })();
 </script>
 
 
@@ -6025,6 +6364,149 @@
         <div class="border-t border-[#D8D6CA] pt-3">
           <p class="mb-2 text-xs font-semibold uppercase tracking-wider text-[#59655D]">Active Learned Rules</p>
           <div id="diag-rules-list" class="max-h-40 space-y-1.5 overflow-y-auto text-xs"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Skills Breakdown Point (Linehan Handout 23 + Handout 22 + Post-Tool Gemini Coach) -->
+    <div id="sbp-overlay" class="sbp-sans fixed inset-0 z-[60] hidden flex-col overflow-y-auto sbp-calm-bg bg-gradient-to-br from-[#0C1F1A] via-[#18352E] to-[#162C38] p-4 sm:p-6 text-[#F4F6F3]">
+      <!-- Ambient Calming Aurora Orbs -->
+      <div id="sbp-orb-a" class="sbp-orb-1 pointer-events-none fixed -left-24 -top-24 h-80 w-80 rounded-full bg-[#6FA894]/30 blur-3xl"></div>
+      <div id="sbp-orb-b" class="sbp-orb-2 pointer-events-none fixed -bottom-24 -right-24 h-96 w-96 rounded-full bg-[#7BA7C2]/25 blur-3xl"></div>
+      <!-- Subtle Animated Horizon Wave -->
+      <svg class="sbp-wave-svg pointer-events-none fixed bottom-0 left-0 w-[106%] opacity-15" viewBox="0 0 1440 160" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+        <path d="M0 96C240 144 480 48 720 96C960 144 1200 48 1440 96V160H0V96Z" fill="url(#sbpWaveGrad)"/>
+        <defs>
+          <linearGradient id="sbpWaveGrad" x1="0" y1="0" x2="1440" y2="160" gradientUnits="userSpaceOnUse">
+            <stop stop-color="#DFEBDD"/>
+            <stop offset="1" stop-color="#A8D0E6"/>
+          </linearGradient>
+        </defs>
+      </svg>
+      <div class="mx-auto flex w-full max-w-xl flex-1 flex-col justify-between gap-4 py-2">
+        <!-- Top Bar -->
+        <div class="flex items-center justify-between gap-2">
+          <div>
+            <p class="text-[11px] font-semibold uppercase tracking-[0.2em] text-[#B8D5C5]">Skills Breakdown Point · Handout 23</p>
+            <p class="text-xs text-white/70">Body first. One simple step at a time.</p>
+          </div>
+          <button id="btn-close-sbp" type="button" class="rounded-full border border-white/25 bg-white/10 px-3 py-1 text-xs font-semibold text-white hover:bg-white/20">
+            Exit
+          </button>
+        </div>
+
+        <!-- Persistent One-Tap Quick-Switch Bar -->
+        <div class="flex flex-wrap gap-1.5 rounded-2xl border border-white/15 bg-black/20 p-2">
+          <button data-sbp-tab="stop" type="button" class="sbp-tab-btn rounded-xl bg-white/15 px-3 py-2 text-xs font-semibold text-white hover:bg-white/25">🛑 STOP</button>
+          <button data-sbp-tab="cold" type="button" class="sbp-tab-btn rounded-xl bg-white/10 px-3 py-2 text-xs font-semibold text-white hover:bg-white/25">💧 Cold Water</button>
+          <button data-sbp-tab="soothe" type="button" class="sbp-tab-btn rounded-xl bg-white/10 px-3 py-2 text-xs font-semibold text-white hover:bg-white/25">✨ 5 Senses</button>
+          <button id="sbp-btn-breath" type="button" class="rounded-xl bg-white/10 px-3 py-2 text-xs font-semibold text-white hover:bg-white/25">🌿 Paced Breathing</button>
+          <button id="sbp-btn-pmr" type="button" class="rounded-xl bg-white/10 px-3 py-2 text-xs font-semibold text-white hover:bg-white/25">💪 PMR Audio</button>
+          <button id="sbp-btn-bodyscan" type="button" class="rounded-xl bg-white/10 px-3 py-2 text-xs font-semibold text-white hover:bg-white/25">🧘 Body Scan</button>
+          <button data-sbp-tab="wave" type="button" class="sbp-tab-btn rounded-xl bg-white/10 px-3 py-2 text-xs font-semibold text-white hover:bg-white/25">🌊 Ride the Wave</button>
+          <button data-sbp-tab="coach" type="button" class="sbp-tab-btn rounded-xl bg-white/10 px-3 py-2 text-xs font-semibold text-[#F3E8D0] hover:bg-white/25">💬 Talk to Coach</button>
+        </div>
+
+        <!-- Dynamic Center Tile -->
+        <div id="sbp-tile-card" class="sbp-glass-tile relative z-10 flex-1 rounded-[2rem] border border-white/20 p-7 sm:p-10 backdrop-blur-xl flex flex-col justify-center space-y-5">
+          <!-- STOP Skill (Handout 4) Panel -->
+          <div id="sbp-panel-stop" class="hidden space-y-5 text-center">
+            <p id="sbp-stop-badge" class="text-xs uppercase tracking-[0.2em] text-[#F3E8D0]">Handout 4 · The STOP Skill</p>
+            <h2 id="sbp-stop-title" class="sbp-serif text-3xl sm:text-4xl font-medium leading-snug text-white"></h2>
+            <p id="sbp-stop-sub" class="mx-auto max-w-md text-sm leading-relaxed text-white/85"></p>
+            <div class="flex items-center justify-center gap-3 pt-3">
+              <button id="sbp-stop-prev" type="button" class="rounded-xl border border-white/25 px-4 py-2 text-xs font-semibold text-white/80 hover:bg-white/10">← Previous</button>
+              <button id="sbp-stop-next" type="button" class="rounded-xl bg-[#DFEBDD] px-5 py-2.5 text-xs font-bold text-[#19382B] hover:bg-white">Next Letter →</button>
+            </div>
+          </div>
+
+          <!-- Self-Soothe with 5 Senses (Handout 8) Panel -->
+          <div id="sbp-panel-soothe" class="hidden space-y-5 text-center">
+            <p id="sbp-soothe-badge" class="text-xs uppercase tracking-[0.2em] text-[#B8D5C5]">Handout 8 · Self-Soothe (5 Senses)</p>
+            <h2 id="sbp-soothe-title" class="sbp-serif text-3xl sm:text-4xl italic font-medium leading-snug text-white"></h2>
+            <p id="sbp-soothe-sub" class="mx-auto max-w-md text-sm leading-relaxed text-white/85"></p>
+            <div class="flex items-center justify-center gap-3 pt-3">
+              <button id="sbp-soothe-prev" type="button" class="rounded-xl border border-white/25 px-4 py-2 text-xs font-semibold text-white/80 hover:bg-white/10">← Previous</button>
+              <button id="sbp-soothe-next" type="button" class="rounded-xl bg-[#DFEBDD] px-5 py-2.5 text-xs font-bold text-[#19382B] hover:bg-white">Next Sense →</button>
+            </div>
+          </div>
+
+          <!-- Cold Water (TIPP) Panel -->
+          <div id="sbp-panel-cold" class="space-y-5">
+            <p class="text-xs uppercase tracking-[0.18em] text-[#B8D5C5]">TIPP · Temperature Reset</p>
+            <h2 id="sbp-cold-headline" class="sbp-serif text-3xl sm:text-4xl font-medium leading-snug text-white">
+              Where are you right now?
+            </h2>
+            <p id="sbp-cold-sub" class="text-sm leading-relaxed text-white/85">
+              Tap where you are so I can give you the easiest cold-water step.
+            </p>
+            <div id="sbp-location-btns" class="grid grid-cols-2 gap-2.5">
+              <button data-sbp-loc="home" type="button" class="rounded-2xl border border-white/25 bg-white/10 px-4 py-3 text-sm font-semibold text-white hover:bg-white/20">🏠 At Home</button>
+              <button data-sbp-loc="public" type="button" class="rounded-2xl border border-white/25 bg-white/10 px-4 py-3 text-sm font-semibold text-white hover:bg-white/20">🏙️ In Public</button>
+              <button data-sbp-loc="car" type="button" class="rounded-2xl border border-white/25 bg-white/10 px-4 py-3 text-sm font-semibold text-white hover:bg-white/20">🚗 In a Car</button>
+              <button data-sbp-loc="work" type="button" class="rounded-2xl border border-white/25 bg-white/10 px-4 py-3 text-sm font-semibold text-white hover:bg-white/20">💼 At Work</button>
+            </div>
+            <div id="sbp-cold-nav" class="hidden flex items-center justify-between pt-2">
+              <button id="sbp-cold-prev" type="button" class="rounded-xl border border-white/25 px-4 py-2 text-xs font-semibold text-white/80 hover:bg-white/10">← Back</button>
+              <button id="sbp-cold-next" type="button" class="rounded-xl bg-[#DFEBDD] px-5 py-2.5 text-xs font-bold text-[#19382B] hover:bg-white">Next Step →</button>
+            </div>
+          </div>
+
+          <!-- Ride the Wave (Handout 22) Panel -->
+          <div id="sbp-panel-wave" class="hidden space-y-5 text-center">
+            <p class="text-xs uppercase tracking-[0.2em] text-[#B8D5C5]">Handout 22 · Mindfulness of Current Emotions</p>
+            <h2 id="sbp-wave-text" class="sbp-serif text-3xl sm:text-4xl italic font-medium leading-snug text-white"></h2>
+            <p id="sbp-wave-sub" class="mx-auto max-w-md text-sm leading-relaxed text-white/80"></p>
+            <div class="flex items-center justify-center gap-3 pt-3">
+              <button id="sbp-wave-prev" type="button" class="rounded-xl border border-white/25 px-4 py-2 text-xs font-semibold text-white/80 hover:bg-white/10">← Previous</button>
+              <button id="sbp-wave-next" type="button" class="rounded-xl bg-[#DFEBDD] px-5 py-2.5 text-xs font-bold text-[#19382B] hover:bg-white">Next Breath →</button>
+            </div>
+          </div>
+
+          <!-- Post-Tool Gemini Coach Panel -->
+          <div id="sbp-panel-coach" class="hidden space-y-4">
+            <div id="sbp-coach-locked" class="space-y-3 text-center">
+              <p class="text-xs uppercase tracking-[0.18em] text-[#F3E8D0]">Body First · Then Talk</p>
+              <h2 class="sbp-serif text-2xl sm:text-3xl font-medium text-white">
+                Use one body tool above first—even for 60 seconds.
+              </h2>
+              <p class="text-xs leading-relaxed text-white/80">
+                When arousal is at your Skills Breakdown Point, talking too soon can feel frustrating. Once you try Cold Water, Paced Breathing, PMR, Body Scan, or Ride the Wave, Anchor Coach unlocks right here.
+              </p>
+              <button id="sbp-unlock-override" type="button" class="rounded-xl border border-white/30 bg-white/10 px-4 py-2 text-xs font-semibold text-white hover:bg-white/20">
+                I already used a tool — Unlock Coach
+              </button>
+            </div>
+
+            <div id="sbp-coach-unlocked" class="hidden space-y-3">
+              <div class="flex items-center justify-between">
+                <p class="text-xs font-semibold uppercase tracking-wider text-[#DFEBDD]">Anchor Coach (Post-Reset)</p>
+                <span id="sbp-tools-used-badge" class="rounded-full bg-white/15 px-2.5 py-0.5 text-[11px] text-[#F3E8D0]"></span>
+              </div>
+              <div id="sbp-chat-log" class="max-h-56 space-y-2 overflow-y-auto rounded-2xl bg-black/25 p-3 text-xs leading-relaxed"></div>
+              <div class="flex gap-2">
+                <input
+                  id="sbp-chat-input"
+                  type="text"
+                  placeholder="Tell Anchor what you're feeling right now..."
+                  class="w-full rounded-xl border border-white/25 bg-white/10 px-3.5 py-2.5 text-sm text-white placeholder:text-white/55 focus:border-[#DFEBDD] focus:outline-none"
+                />
+                <button id="sbp-chat-send" type="button" class="shrink-0 rounded-xl bg-[#DFEBDD] px-4 py-2.5 text-xs font-bold text-[#19382B] hover:bg-white">
+                  Send
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Bottom Re-Rate SUDS Strip -->
+        <div class="rounded-2xl border border-white/15 bg-black/20 px-4 py-3 flex flex-wrap items-center justify-between gap-3 text-xs">
+          <div class="flex items-center gap-2">
+            <span class="text-white/80">SUDS Now:</span>
+            <input id="sbp-suds-now" type="range" min="0" max="100" value="75" class="w-28 accent-[#DFEBDD]" />
+            <span id="sbp-suds-now-val" class="font-bold text-[#DFEBDD]">75</span>
+          </div>
+          <span class="text-[11px] text-white/65">Under 70? You're ready for Emotion Regulation.</span>
         </div>
       </div>
     </div>
