@@ -44,6 +44,7 @@ interface EntryPayload {
   gratitude?: string[];
   affirmations?: string[];
   triggers: string[];
+  emotions?: string[];
   text: string;
   isSample?: boolean;
   aiFeedback?: Record<string, unknown> | null;
@@ -1519,6 +1520,11 @@ Recent History Context:
 ${recentHistory || 'No prior entries yet.'}
 
 Selected Mood Face: ${entryData.moodLabel || 'Unspecified'} (Mood: ${entryData.mood ?? 'N/A'}/10, SUDS: ${entryData.suds ?? 'N/A'}/100)
+Selected Feelings Wheel Emotions: ${
+    Array.isArray(entryData.emotions) && entryData.emotions.length > 0
+      ? entryData.emotions.join(', ')
+      : 'None selected'
+  }
 Triggers: ${
     entryData.triggers && entryData.triggers.length > 0
       ? entryData.triggers.join(', ')
