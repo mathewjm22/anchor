@@ -7631,7 +7631,7 @@
           container.appendChild(wrap);
         }
 
-        async function sendActiveTileMessage(tileType, userMsg) {
+        async function sendActiveTileMessage(tileType, userMsg, isRetry = false) {
           const isDist = tileType === 'distortion';
           const thread = isDist ? distThread : refThread;
           const history = isDist ? distHistory : reframeHistory;
@@ -7639,7 +7639,7 @@
           const origLabel = btn ? btn.textContent : '';
 
           if (userMsg) {
-            appendBubble(thread, 'user', userMsg);
+            if (!isRetry) appendBubble(thread, 'user', userMsg);
             history.push({ role: 'user', content: userMsg });
           }
 
@@ -7648,39 +7648,62 @@
             btn.textContent = 'Thinking…';
           }
 
+          const retryThis = () => {
+            if (history.length && history[history.length - 1].role === 'user') history.pop();
+            sendActiveTileMessage(tileType, userMsg, true);
+          };
+
           try {
             const facts = (document.getElementById('reframe-facts')?.value || '').trim();
             const reframeDraft = (document.getElementById('reframe-alt')?.value || '').trim();
-            const res = await apiFetch('/api/active-tile-coach', {
-              method: 'POST',
-              body: JSON.stringify({
-                tileType,
-                entryText: activeEntry?.text || '',
-                moodLabel: activeEntry?.moodLabel || '',
-                suds: activeEntry?.suds ?? 50,
-                distortions: activeDistortionsList,
-                facts,
-                reframeDraft,
-                userMessage: userMsg || '',
-                history: history.slice(-8),
-              }),
+            const payloadJson = JSON.stringify({
+              tileType,
+              entryText: activeEntry?.text || '',
+              moodLabel: activeEntry?.moodLabel || '',
+              suds: activeEntry?.suds ?? 50,
+              distortions: activeDistortionsList,
+              facts,
+              reframeDraft,
+              userMessage: userMsg || '',
+              history: history.slice(-8),
             });
+            let res;
+            for (let attempt = 0; attempt < 2; attempt++) {
+              const ctrl = new AbortController();
+              const timer = setTimeout(() => ctrl.abort(), 40000);
+              try {
+                res = await apiFetch('/api/active-tile-coach', {
+                  method: 'POST',
+                  body: payloadJson,
+                  signal: ctrl.signal,
+                });
+                break;
+              } catch (netErr) {
+                if (attempt === 1) throw netErr;
+                await new Promise((r) => setTimeout(r, 800));
+              } finally {
+                clearTimeout(timer);
+              }
+            }
+            if (res.status === 401) {
+              appendErrorBubble(thread, 'Passphrase rejected (401). Tap the key icon to update it, then retry.', retryThis);
+              return;
+            }
             const data = await res.json().catch(() => ({}));
             if (res.ok && data.reply) {
               appendBubble(thread, 'assistant', data.reply);
               history.push({ role: 'assistant', content: data.reply });
               if (!isDist && refReplyRow) refReplyRow.classList.remove('hidden');
             } else {
-              appendErrorBubble(thread, data.error || 'Unable to reach Gemini right now.', () => {
-                if (history.length && history[history.length - 1].role === 'user') history.pop();
-                sendCoachMessage(kind, userText);
-              });
+              appendErrorBubble(thread, data.error || 'Unable to reach Gemini right now.', retryThis);
             }
-          } catch {
-            appendErrorBubble(thread, 'Network error reaching Gemini.', () => {
-              if (history.length && history[history.length - 1].role === 'user') history.pop();
-              sendCoachMessage(kind, userText);
-            });
+          } catch (err) {
+            const timedOut = err && err.name === 'AbortError';
+            appendErrorBubble(
+              thread,
+              timedOut ? 'The coach took too long to answer. Tap Retry.' : 'Network error reaching the coach. Tap Retry.',
+              retryThis
+            );
           } finally {
             if (btn) {
               btn.disabled = false;
