@@ -443,6 +443,40 @@
         background: var(--clay-surface) !important;
       }
       #btn-theme-cycle, #theme-pill, [data-legacy-theme-pill] { display: none !important; }
+
+      /* Signature Warm-Matte Wellness Aesthetic (inspired by reference) */
+      body, h1, h2, h3, .font-serif {
+        font-family: 'Plus Jakarta Sans', 'Inter', system-ui, -apple-system, sans-serif !important;
+        letter-spacing: -0.015em;
+      }
+      main > section,
+      section.rounded-2xl,
+      #feedback-card {
+        padding: 1.5rem !important;
+        border-radius: 28px !important;
+      }
+      /* Hero Sage-to-Blush Atmospheric Gradient on Somatic Reset / Breathe Tile */
+      #btn-quick-breathe {
+        background: linear-gradient(165deg, #7FA6A0 0%, #B4ADA6 52%, #EAB5A7 100%) !important;
+        color: #FFFFFF !important;
+        border: none !important;
+      }
+      #btn-quick-breathe p,
+      #btn-quick-breathe span,
+      #btn-quick-breathe svg {
+        color: #FFFFFF !important;
+        stroke: #FFFFFF !important;
+      }
+      /* Circular Ring Gauge styling */
+      .calm-ring-outer {
+        background: conic-gradient(from 180deg, #E8B8A4 0%, #8BAEA9 55%, #E8B8A4 100%);
+        padding: 5px;
+        border-radius: 999px;
+      }
+      .calm-ring-inner {
+        background: var(--clay-surface, #FCF9F4);
+        border-radius: 999px;
+      }
     </style>
 </head>
 <body class="min-h-[100dvh] overflow-x-hidden bg-[#F5F1E8] text-[#1C332B] antialiased">
@@ -615,6 +649,33 @@
 
     <!-- ================= TAB 1: CHECK-IN ================= -->
     <main id="tab-checkin" class="space-y-4">
+      <section id="calm-ring-panel" class="no-print mb-5 rounded-[28px] p-5" style="background: var(--clay-surface, #FCF9F4); box-shadow: var(--clay-shadow-card);">
+        <div class="flex items-center justify-between mb-3">
+          <span class="text-xs font-semibold tracking-wide opacity-70">Daily Balance</span>
+          <span id="calm-ring-date" class="text-[11px] font-medium opacity-60">Today</span>
+        </div>
+        <div class="grid grid-cols-2 gap-4 items-center justify-items-center">
+          <div class="flex flex-col items-center gap-1.5">
+            <div class="calm-ring-outer h-24 w-24 flex items-center justify-center shadow-sm">
+              <div class="calm-ring-inner h-full w-full flex flex-col items-center justify-center">
+                <span id="calm-ring-mood" class="text-base font-bold" style="color: var(--clay-ink, #2C302E);">Calm</span>
+                <span class="text-[10px] opacity-60">State</span>
+              </div>
+            </div>
+            <span class="text-xs font-medium opacity-75">Balanced</span>
+          </div>
+          <div class="flex flex-col items-center gap-1.5">
+            <div class="calm-ring-outer h-24 w-24 flex items-center justify-center shadow-sm">
+              <div class="calm-ring-inner h-full w-full flex flex-col items-center justify-center">
+                <span id="calm-ring-streak" class="text-xl font-bold" style="color: var(--clay-ink, #2C302E);">0</span>
+                <span class="text-[10px] opacity-60">Days</span>
+              </div>
+            </div>
+            <span class="text-xs font-medium opacity-75">Daily Streak</span>
+          </div>
+        </div>
+      </section>
+
       <!-- Three-Action Launchpad -->
       <section class="anchor-launchpad grid grid-cols-3 gap-2 sm:gap-3">
         <button
@@ -9531,6 +9592,30 @@
 
         const g = GUIDES.find((x) => x.match(k));
           if (!g) return '';
+          const SLUG_MAP = [
+            [(s) => s.includes('stop'), 'stop'],
+            [(s) => s.includes('tip'), 'tipp'],
+            [(s) => s.includes('pros'), 'pros-cons'],
+            [(s) => s.includes('accepts'), 'accepts'],
+            [(s) => s.includes('sooth'), 'self-soothe'],
+            [(s) => s.includes('improve'), 'improve'],
+            [(s) => s.includes('radical') || s.includes('accept'), 'radical-acceptance'],
+            [(s) => s.includes('fact'), 'check-facts'],
+            [(s) => s.includes('opposite'), 'opposite-action'],
+            [(s) => s.includes('problem'), 'problem-solving'],
+            [(s) => s.includes('please') || s.includes('abc'), 'abc-please'],
+            [(s) => s.includes('observing emotion') || s.includes('emotion'), 'observing-emotions'],
+            [(s) => s.includes('priorit'), 'priorities'],
+            [(s) => s.includes('dear') || s.includes('give') || s.includes('fast'), 'dear-man'],
+            [(s) => s.includes('observe') || s.includes('describe'), 'observe-describe'],
+            [(s) => s.includes('wise'), 'wise-mind'],
+            [(s) => s.includes('nonjudg'), 'nonjudgmentally'],
+            [(s) => s.includes('chain'), 'chain-analysis'],
+          ];
+          const slugMatch = SLUG_MAP.find(([fn]) => fn(k));
+          const imgBtn = slugMatch
+            ? `<button type="button" onclick="window.openManualHandoutLightbox('/handouts/${slugMatch[1]}.jpg', '${g.ref}')" class="mt-2.5 inline-flex items-center gap-1.5 rounded-full border border-[#D8D6CA] bg-white px-3 py-1.5 text-[11px] font-semibold transition hover:opacity-85" style="color: var(--clay-ink, #1C332B);">📄 View Original Manual Handout</button>`
+            : '';
           return `
             <details open class="rounded-2xl border border-[#D8D6CA] p-3.5" style="background: var(--clay-surface-soft, #FAF3EC);">
               <summary class="cursor-pointer select-none flex items-center justify-between gap-2 text-xs font-bold" style="color: var(--clay-ink, #1C332B);">
@@ -9541,8 +9626,35 @@
               <ul class="mt-2 space-y-1 text-xs leading-relaxed text-[#3A4741]">
                 ${g.bullets.map((b) => `<li>• ${b}</li>`).join('')}
               </ul>
+              ${imgBtn}
             </details>`;
         }
+
+        window.openManualHandoutLightbox = function (src, title) {
+          let lb = document.getElementById('manual-handout-lightbox');
+          if (!lb) {
+            lb = document.createElement('div');
+            lb.id = 'manual-handout-lightbox';
+            lb.className = 'fixed inset-0 z-[110] hidden flex-col items-center justify-center bg-black/80 p-3 backdrop-blur-xs';
+            lb.innerHTML = `
+              <div class="w-full max-w-2xl flex items-center justify-between text-white mb-2 px-1">
+                <span id="mhl-title" class="text-xs font-bold"></span>
+                <button id="mhl-close" type="button" class="rounded-full bg-white/20 px-3 py-1 text-xs font-bold text-white">✕ Close</button>
+              </div>
+              <div class="w-full max-w-2xl max-h-[85vh] overflow-auto rounded-2xl bg-white p-2 shadow-2xl">
+                <img id="mhl-img" src="" alt="DBT Manual Handout" class="w-full h-auto rounded-xl" />
+              </div>
+            `;
+            document.body.appendChild(lb);
+            const hide = () => { lb.classList.add('hidden'); lb.classList.remove('flex'); };
+            lb.querySelector('#mhl-close').addEventListener('click', hide);
+            lb.addEventListener('click', (e) => { if (e.target === lb) hide(); });
+          }
+          lb.querySelector('#mhl-title').textContent = title || 'Original DBT Manual Handout';
+          lb.querySelector('#mhl-img').src = src;
+          lb.classList.remove('hidden');
+          lb.classList.add('flex');
+        };
 
         window.openMobileDbtWorksheet = function (key) {
           clearActiveTimer();
@@ -9567,7 +9679,28 @@
         };
       })();
     </script>
+  
+    <script>
+      (function syncCalmRings() {
+        const streakSrc = document.getElementById('header-streak-count');
+        const streakDst = document.getElementById('calm-ring-streak');
+        const dateEl = document.getElementById('calm-ring-date');
+        if (dateEl) {
+          dateEl.textContent = new Date().toLocaleDateString(undefined, { weekday: 'short', month: 'short', day: 'numeric' });
+        }
+        const update = () => {
+          if (streakSrc && streakDst) {
+            streakDst.textContent = (streakSrc.textContent || '0').replace(/d$/i, '');
+          }
+        };
+        update();
+        if (streakSrc) {
+          new MutationObserver(update).observe(streakSrc, { childList: true, characterData: true, subtree: true });
+        }
+      })();
+    </script>
   </body>
+
 
 
 
