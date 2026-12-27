@@ -8627,7 +8627,7 @@
           {
             name: 'Mindfulness',
             items: [
-              { title: 'Wise Mind Practice', ref: 'Mindfulness Worksheet 3 · Manual p. 84', key: 'Wise Mind' },
+              { title: 'Wise Mind Practice', ref: 'Mindfulness Worksheet 3 · Manual p. 83', key: 'Wise Mind' },
               { title: 'Observing, Describing, Participating (5 Senses)', ref: 'Mindfulness Worksheet 4a · Manual p. 85', key: 'Observe & Describe' },
               { title: 'Nonjudgmentally, One-Mindfully, Effectively', ref: 'Mindfulness Worksheet 5a · Manual p. 89', key: 'Nonjudgmentally' },
             ],
@@ -8635,35 +8635,37 @@
           {
             name: 'Distress Tolerance',
             items: [
-              { title: 'STOP Skill', ref: 'DT Worksheet 2 · Manual p. 377', key: 'STOP' },
-              { title: 'Pros & Cons of Acting on Urges', ref: 'DT Worksheet 3 · Manual p. 378', key: 'Pros and Cons' },
-              { title: 'TIPP Skills (Body Reset)', ref: 'DT Worksheet 4 · Manual p. 380', key: 'TIPP' },
-              { title: 'Distract (ACCEPTS) & Self-Soothe', ref: 'DT Worksheets 5–6 · Manual pp. 382–384', key: 'ACCEPTS' },
-              { title: 'Radical Acceptance & Willingness', ref: 'DT Worksheets 9–11 · Manual pp. 390–394', key: 'Radical Acceptance' },
+              { title: 'STOP Skill', ref: 'DT Worksheet 2 · Manual p. 372', key: 'STOP' },
+              { title: 'Pros & Cons of Acting on Crisis Urges', ref: 'DT Worksheet 3 · Manual p. 374', key: 'Pros and Cons' },
+              { title: 'TIP / TIPP Skills (Body Chemistry Reset)', ref: 'DT Worksheet 4 · Manual p. 376', key: 'TIPP' },
+              { title: 'Distract with Wise Mind ACCEPTS', ref: 'DT Worksheet 5 · Manual p. 379', key: 'ACCEPTS' },
+              { title: 'Self-Soothing (5 Senses)', ref: 'DT Worksheet 6 · Manual p. 382', key: 'Self-Soothing' },
+              { title: 'IMPROVE the Moment', ref: 'DT Worksheet 7 · Manual p. 386', key: 'IMPROVE' },
+              { title: 'Radical Acceptance & Willingness', ref: 'DT Worksheets 9–11 · Manual pp. 394–397', key: 'Radical Acceptance' },
             ],
           },
           {
             name: 'Emotion Regulation',
             items: [
-              { title: 'Observing & Describing Emotions', ref: 'ER Worksheet 4 · Manual p. 270', key: 'Observing Emotions' },
-              { title: 'Check the Facts', ref: 'ER Worksheet 6 · Manual p. 274', key: 'Check the Facts' },
-              { title: 'Opposite Action to Change Emotions', ref: 'ER Worksheet 7 · Manual p. 276', key: 'Opposite Action' },
-              { title: 'Problem Solving', ref: 'ER Worksheet 8 · Manual p. 278', key: 'Problem Solving' },
-              { title: 'ABC PLEASE (Mastery & Cope Ahead)', ref: 'ER Worksheets 11–14 · Manual pp. 283–288', key: 'ABC PLEASE' },
+              { title: 'Observing & Describing Emotions', ref: 'ER Worksheet 4 · Manual p. 281', key: 'Observing Emotions' },
+              { title: 'Check the Facts', ref: 'ER Worksheet 5 · Manual p. 285', key: 'Check the Facts' },
+              { title: 'Opposite Action to Change Emotions', ref: 'ER Worksheet 7 · Manual p. 288', key: 'Opposite Action' },
+              { title: 'Problem Solving to Change Emotions', ref: 'ER Worksheet 8 · Manual p. 289', key: 'Problem Solving' },
+              { title: 'ABC PLEASE (Mastery, Cope Ahead & Body Care)', ref: 'ER Worksheets 11–14 · Manual pp. 296–303', key: 'ABC PLEASE' },
             ],
           },
           {
             name: 'Interpersonal Effectiveness',
             items: [
-              { title: 'Clarifying Priorities', ref: 'IE Worksheet 4 · Manual p. 173', key: 'Clarifying Priorities' },
-              { title: 'DEAR MAN · GIVE · FAST', ref: 'IE Worksheet 5 · Manual p. 174', key: 'DEAR MAN' },
+              { title: 'Clarifying Priorities', ref: 'IE Worksheet 3 · Manual p. 173', key: 'Clarifying Priorities' },
+              { title: 'DEAR MAN · GIVE · FAST Script Builder', ref: 'IE Worksheets 4–5 · Manual pp. 174–175', key: 'DEAR MAN' },
               { title: 'Five Secrets of Effective Communication (EAR)', ref: 'Feeling Great Supplement · pp. 138–142', key: '5 Secrets' },
             ],
           },
           {
             name: 'General & Behavior Analysis',
             items: [
-              { title: 'Chain Analysis of Problem Behavior', ref: 'General Worksheet 2 · Manual p. 27', key: 'Chain Analysis' },
+              { title: 'Chain Analysis of Problem Behavior', ref: 'General Worksheet 2 · Manual pp. 31–34', key: 'Chain Analysis' },
             ],
           },
         ];
@@ -8701,7 +8703,603 @@
         });
       })();
     </script>
+  
+    <script>
+      (function initRichDbtWorksheetEngine() {
+        let timerInterval = null;
+        function clearActiveTimer() {
+          if (timerInterval) {
+            clearInterval(timerInterval);
+            timerInterval = null;
+          }
+        }
+
+        function ensureModal() {
+          let modal = document.getElementById('rich-dbt-ws-modal');
+          if (modal) return modal;
+          modal = document.createElement('div');
+          modal.id = 'rich-dbt-ws-modal';
+          modal.className = 'fixed inset-0 z-[95] hidden flex items-end sm:items-center justify-center bg-black/45 p-0 sm:p-4 backdrop-blur-xs';
+          modal.innerHTML = `
+            <div class="w-full max-w-xl max-h-[92vh] overflow-y-auto rounded-t-3xl sm:rounded-3xl bg-[#FFFDF9] p-5 shadow-2xl border border-white/80">
+              <div class="flex items-start justify-between gap-3 border-b border-[#E5E3D8] pb-3">
+                <div>
+                  <p id="rws-badge" class="text-[10px] font-bold uppercase tracking-wider text-[#3A5A40]"></p>
+                  <h3 id="rws-title" class="font-serif text-xl font-bold text-[#1C332B]"></h3>
+                </div>
+                <button id="rws-close" type="button" class="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-[#EFECE4] text-sm font-bold text-[#1C332B]">✕</button>
+              </div>
+              <div id="rws-body" class="mt-4 space-y-4"></div>
+              <div class="mt-5 flex items-center justify-between gap-2 border-t border-[#E5E3D8] pt-3">
+                <button id="rws-cancel" type="button" class="rounded-full border border-[#D8D6CA] bg-white px-4 py-2 text-xs font-semibold text-[#1C332B]">Close</button>
+                <button id="rws-save" type="button" class="rounded-full px-5 py-2 text-xs font-semibold text-white transition hover:opacity-90" style="background: var(--clay-ink, #5B5056);">Save to Skill Log ✓</button>
+              </div>
+            </div>
+          `;
+          document.body.appendChild(modal);
+          const closeFn = () => {
+            clearActiveTimer();
+            modal.classList.add('hidden');
+          };
+          modal.querySelector('#rws-close').addEventListener('click', closeFn);
+          modal.querySelector('#rws-cancel').addEventListener('click', closeFn);
+          modal.addEventListener('click', (e) => {
+            if (e.target === modal) closeFn();
+          });
+          return modal;
+        }
+
+        function sliderHtml(id, label, val, min = 0, max = 100) {
+          return `
+            <div class="rounded-xl border border-[#E5E3D8] bg-white p-3">
+              <div class="flex items-center justify-between text-xs font-semibold text-[#1C332B]">
+                <span>${label}</span>
+                <span id="${id}-val" class="rounded-full bg-[#FAF3EC] px-2.5 py-0.5 font-bold">${val}</span>
+              </div>
+              <input id="${id}" type="range" min="${min}" max="${max}" value="${val}" class="mt-2 w-full accent-[#5B5056]" oninput="document.getElementById('${id}-val').textContent=this.value" />
+            </div>`;
+        }
+
+        function effectivenessHtml(id) {
+          return `
+            <div class="rounded-xl border border-[#E5E3D8] bg-white p-3">
+              <p class="text-xs font-semibold text-[#1C332B] mb-2">Effectiveness (1 = couldn't stand it · 5 = tolerated distress & resisted urges)</p>
+              <div class="flex gap-1.5" data-eff-group="${id}">
+                ${[1, 2, 3, 4, 5]
+                  .map(
+                    (n) =>
+                      `<button type="button" data-eff-val="${n}" class="flex-1 rounded-full border border-[#D8D6CA] bg-white py-1.5 text-xs font-bold text-[#1C332B] transition">${n}</button>`
+                  )
+                  .join('')}
+              </div>
+            </div>`;
+        }
+
+        function wireEffectiveness(root) {
+          root.querySelectorAll('[data-eff-group]').forEach((grp) => {
+            grp.querySelectorAll('[data-eff-val]').forEach((b) => {
+              b.addEventListener('click', () => {
+                grp.querySelectorAll('[data-eff-val]').forEach((x) => {
+                  x.style.background = '#FFFFFF';
+                  x.style.color = '#1C332B';
+                });
+                b.style.background = 'var(--clay-ink, #5B5056)';
+                b.style.color = '#FFFFFF';
+                grp.setAttribute('data-selected', b.getAttribute('data-eff-val'));
+              });
+            });
+          });
+        }
+
+        function chipChecklistHtml(title, items) {
+          return `
+            <div class="rounded-xl border border-[#E5E3D8] bg-white p-3 space-y-2">
+              <p class="text-xs font-semibold text-[#1C332B]">${title}</p>
+              <div class="flex flex-wrap gap-1.5">
+                ${items
+                  .map(
+                    (it, idx) =>
+                      `<button type="button" data-chip-idx="${idx}" class="rws-chip rounded-full border border-[#D8D6CA] bg-white px-3 py-1.5 text-xs font-semibold text-[#1C332B] transition">${it}</button>`
+                  )
+                  .join('')}
+              </div>
+              <textarea data-chip-notes rows="2" placeholder="Briefly describe what you actually did for the checked items..." class="w-full rounded-xl border border-[#D8D6CA] bg-[#FAF9F6] p-2.5 text-xs text-[#1C332B]"></textarea>
+            </div>`;
+        }
+
+        function wireChips(root) {
+          root.querySelectorAll('.rws-chip').forEach((c) => {
+            c.addEventListener('click', () => {
+              const on = c.getAttribute('data-on') === '1';
+              c.setAttribute('data-on', on ? '0' : '1');
+              c.style.background = on ? '#FFFFFF' : 'var(--clay-ink, #5B5056)';
+              c.style.color = on ? '#1C332B' : '#FFFFFF';
+            });
+          });
+        }
+
+        function renderWorksheet(key) {
+          const k = String(key || '').toLowerCase();
+          if (k.includes('stop')) {
+            return {
+              badge: 'DISTRESS TOLERANCE · WORKSHEET 2 · MANUAL P. 372',
+              title: 'STOP Skill',
+              html: `
+                ${sliderHtml('rws-before', 'Distress Before (0–100)', 70)}
+                <input id="rws-beh" type="text" placeholder="Behavior or urge I am trying to stop..." class="w-full rounded-xl border border-[#D8D6CA] bg-white p-2.5 text-xs text-[#1C332B]" />
+                <div class="space-y-2">
+                  <div class="rounded-xl border border-[#E5E3D8] bg-white p-3">
+                    <label class="flex items-center gap-2 text-xs font-bold text-[#1C332B]"><input type="checkbox" class="accent-[#5B5056]" /> S — Stop (Freeze! Do not move a muscle.)</label>
+                  </div>
+                  <div class="rounded-xl border border-[#E5E3D8] bg-white p-3 space-y-2">
+                    <div class="flex items-center justify-between gap-2">
+                      <label class="flex items-center gap-2 text-xs font-bold text-[#1C332B]"><input type="checkbox" class="accent-[#5B5056]" /> T — Take a step back & breathe</label>
+                      <button id="btn-stop-timer" type="button" class="rounded-full px-3 py-1 text-[11px] font-semibold text-white" style="background: var(--clay-ink, #5B5056);">Start 10s Pause</button>
+                    </div>
+                    <p id="stop-timer-status" class="text-[11px] text-[#59655D]">Tap to take one slow breath before reacting.</p>
+                  </div>
+                  <div class="rounded-xl border border-[#E5E3D8] bg-white p-3 space-y-1.5">
+                    <label class="flex items-center gap-2 text-xs font-bold text-[#1C332B]"><input type="checkbox" class="accent-[#5B5056]" /> O — Observe (inside & outside)</label>
+                    <input type="text" placeholder="What thoughts, feelings, and facts are happening?" class="w-full rounded-lg border border-[#D8D6CA] bg-[#FAF9F6] p-2 text-xs" />
+                  </div>
+                  <div class="rounded-xl border border-[#E5E3D8] bg-white p-3 space-y-1.5">
+                    <label class="flex items-center gap-2 text-xs font-bold text-[#1C332B]"><input type="checkbox" class="accent-[#5B5056]" /> P — Proceed mindfully</label>
+                    <input type="text" placeholder="What action aligns with Wise Mind & my goals?" class="w-full rounded-lg border border-[#D8D6CA] bg-[#FAF9F6] p-2 text-xs" />
+                  </div>
+                </div>
+                ${sliderHtml('rws-after', 'Distress After (0–100)', 45)}
+                ${effectivenessHtml('stop-eff')}
+              `,
+              wire: (root) => {
+                wireEffectiveness(root);
+                root.querySelector('#btn-stop-timer')?.addEventListener('click', (e) => {
+                  clearActiveTimer();
+                  let left = 10;
+                  const st = root.querySelector('#stop-timer-status');
+                  e.target.textContent = left + 's…';
+                  st.textContent = 'Inhale slowly… drop your shoulders… do not act yet.';
+                  timerInterval = setInterval(() => {
+                    left--;
+                    if (left <= 0) {
+                      clearActiveTimer();
+                      e.target.textContent = 'Done ✓';
+                      st.textContent = 'Pause complete. Notice your body before proceeding.';
+                    } else {
+                      e.target.textContent = left + 's…';
+                    }
+                  }, 1000);
+                });
+              },
+            };
+          }
+
+          if (k.includes('tip')) {
+            return {
+              badge: 'DISTRESS TOLERANCE · WORKSHEET 4 · MANUAL P. 376',
+              title: 'TIP / TIPP Skills (Body Chemistry Reset)',
+              html: `
+                <div class="flex flex-wrap gap-1.5" id="tipp-tabs">
+                  <button type="button" data-tipp="temp" class="rounded-full px-3 py-1.5 text-xs font-semibold text-white" style="background: var(--clay-ink, #5B5056);">T · Cold Water (30s)</button>
+                  <button type="button" data-tipp="ex" class="rounded-full border border-[#D8D6CA] bg-white px-3 py-1.5 text-xs font-semibold text-[#1C332B]">I · Intense Exercise (60s)</button>
+                  <button type="button" data-tipp="breath" class="rounded-full border border-[#D8D6CA] bg-white px-3 py-1.5 text-xs font-semibold text-[#1C332B]">P · Paced Breathing (4/6)</button>
+                  <button type="button" data-tipp="pmr" class="rounded-full border border-[#D8D6CA] bg-white px-3 py-1.5 text-xs font-semibold text-[#1C332B]">P · Paired Muscle Relax</button>
+                </div>
+                <div class="rounded-2xl border border-[#E5E3D8] bg-[#FAF3EC] p-4 text-center space-y-2">
+                  <p id="tipp-guide" class="text-xs font-semibold text-[#1C332B]">Splash cold water or hold an ice pack over eyes/cheeks while leaning forward for 30 seconds.</p>
+                  <p id="tipp-clock" class="font-serif text-3xl font-bold text-[#1C332B]">0:30</p>
+                  <button id="btn-tipp-start" type="button" class="rounded-full px-5 py-2 text-xs font-semibold text-white" style="background: var(--clay-ink, #5B5056);">Start Timer</button>
+                </div>
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                  ${sliderHtml('rws-ar-b', 'Arousal Before (0–100)', 80)}
+                  ${sliderHtml('rws-ar-a', 'Arousal After (0–100)', 50)}
+                  ${sliderHtml('rws-dt-b', 'Distress Tolerance Before', 30)}
+                  ${sliderHtml('rws-dt-a', 'Distress Tolerance After', 70)}
+                </div>
+                <textarea rows="2" placeholder="What I actually did..." class="w-full rounded-xl border border-[#D8D6CA] bg-white p-2.5 text-xs text-[#1C332B]"></textarea>
+              `,
+              wire: (root) => {
+                let mode = 'temp';
+                const guides = {
+                  temp: { sec: 30, text: 'Splash cold water or hold an ice pack over eyes/cheeks while leaning forward for 30 seconds.' },
+                  ex: { sec: 60, text: 'Do 60 seconds of brisk movement (jumping jacks, stairs, fast walk) to burn off adrenaline.' },
+                  breath: { sec: 60, text: 'Paced Breathing: Inhale 4s · Exhale 6s (longer exhale activates your parasympathetic brake).' },
+                  pmr: { sec: 45, text: 'Tense shoulders/hands while inhaling 5s, then say "Relax" and release completely on exhale.' },
+                };
+                const clock = root.querySelector('#tipp-clock');
+                const guide = root.querySelector('#tipp-guide');
+                const startBtn = root.querySelector('#btn-tipp-start');
+                root.querySelectorAll('[data-tipp]').forEach((b) => {
+                  b.addEventListener('click', () => {
+                    clearActiveTimer();
+                    mode = b.getAttribute('data-tipp');
+                    root.querySelectorAll('[data-tipp]').forEach((x) => {
+                      x.style.background = '#FFFFFF';
+                      x.style.color = '#1C332B';
+                    });
+                    b.style.background = 'var(--clay-ink, #5B5056)';
+                    b.style.color = '#FFFFFF';
+                    guide.textContent = guides[mode].text;
+                    clock.textContent = '0:' + String(guides[mode].sec).padStart(2, '0');
+                    startBtn.textContent = 'Start Timer';
+                  });
+                });
+                startBtn?.addEventListener('click', () => {
+                  clearActiveTimer();
+                  let left = guides[mode].sec;
+                  startBtn.textContent = 'Running…';
+                  timerInterval = setInterval(() => {
+                    left--;
+                    if (mode === 'breath') {
+                      const phase = (guides[mode].sec - left) % 10;
+                      guide.textContent = phase < 4 ? 'Inhale slowly (4s)…' : 'Exhale gently (6s)…';
+                    }
+                    clock.textContent = '0:' + String(Math.max(0, left)).padStart(2, '0');
+                    if (left <= 0) {
+                      clearActiveTimer();
+                      startBtn.textContent = 'Complete ✓';
+                    }
+                  }, 1000);
+                });
+              },
+            };
+          }
+
+          if (k.includes('pros')) {
+            return {
+              badge: 'DISTRESS TOLERANCE · WORKSHEET 3 · MANUAL P. 374',
+              title: 'Pros & Cons of Acting on Crisis Urges',
+              html: `
+                <input type="text" placeholder="Crisis urge / problem behavior I am weighing..." class="w-full rounded-xl border border-[#D8D6CA] bg-white p-2.5 text-xs text-[#1C332B]" />
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                  <div class="rounded-xl border border-[#E5E3D8] bg-white p-3">
+                    <p class="text-[11px] font-bold text-[#1C332B] mb-1">PROS of Acting on Urge</p>
+                    <textarea rows="3" placeholder="Short-term relief? (tag ST / LT)" class="w-full rounded-lg border border-[#D8D6CA] bg-[#FAF9F6] p-2 text-xs"></textarea>
+                  </div>
+                  <div class="rounded-xl border border-[#E5E3D8] bg-white p-3">
+                    <p class="text-[11px] font-bold text-[#7A3E36] mb-1">CONS of Acting on Urge</p>
+                    <textarea rows="3" placeholder="Long-term fallout? (tag ST / LT)" class="w-full rounded-lg border border-[#D8D6CA] bg-[#FAF9F6] p-2 text-xs"></textarea>
+                  </div>
+                  <div class="rounded-xl border border-[#E5E3D8] bg-white p-3">
+                    <p class="text-[11px] font-bold text-[#3A5A40] mb-1">PROS of Resisting Urge</p>
+                    <textarea rows="3" placeholder="Self-respect, long-term goals? (tag ST / LT)" class="w-full rounded-lg border border-[#D8D6CA] bg-[#FAF9F6] p-2 text-xs"></textarea>
+                  </div>
+                  <div class="rounded-xl border border-[#E5E3D8] bg-white p-3">
+                    <p class="text-[11px] font-bold text-[#59655D] mb-1">CONS of Resisting Urge</p>
+                    <textarea rows="3" placeholder="Short-term discomfort? (tag ST / LT)" class="w-full rounded-lg border border-[#D8D6CA] bg-[#FAF9F6] p-2 text-xs"></textarea>
+                  </div>
+                </div>
+                <div class="rounded-xl bg-[#FAF3EC] p-3">
+                  <p class="text-xs font-bold text-[#1C332B]">Wise Mind Check: Would you rather have a good day or a good life?</p>
+                  <input type="text" placeholder="My mindful choice right now..." class="mt-1.5 w-full rounded-lg border border-[#D8D6CA] bg-white p-2 text-xs" />
+                </div>
+              `,
+              wire: () => {},
+            };
+          }
+
+          if (k.includes('accepts')) {
+            return {
+              badge: 'DISTRESS TOLERANCE · WORKSHEET 5 · MANUAL P. 379',
+              title: 'Distract with Wise Mind ACCEPTS',
+              html: `
+                ${sliderHtml('rws-before', 'Distress Before (0–100)', 70)}
+                ${chipChecklistHtml('Tap the ACCEPTS skills you used:', ['A · Activities', 'C · Contributing', 'C · Comparisons', 'E · Emotions', 'P · Pushing Away', 'T · Thoughts', 'S · Sensations'])}
+                ${sliderHtml('rws-after', 'Distress After (0–100)', 45)}
+                ${effectivenessHtml('acc-eff')}
+              `,
+              wire: (root) => { wireChips(root); wireEffectiveness(root); },
+            };
+          }
+
+          if (k.includes('sooth')) {
+            return {
+              badge: 'DISTRESS TOLERANCE · WORKSHEET 6 · MANUAL P. 382',
+              title: 'Self-Soothing (5 Senses)',
+              html: `
+                ${sliderHtml('rws-before', 'Distress Before (0–100)', 65)}
+                ${chipChecklistHtml('Tap the 5 Senses you used to self-soothe:', ['Vision', 'Hearing', 'Smell', 'Taste', 'Touch'])}
+                ${sliderHtml('rws-after', 'Distress After (0–100)', 40)}
+                ${effectivenessHtml('soothe-eff')}
+              `,
+              wire: (root) => { wireChips(root); wireEffectiveness(root); },
+            };
+          }
+
+          if (k.includes('improve')) {
+            return {
+              badge: 'DISTRESS TOLERANCE · WORKSHEET 7 · MANUAL P. 386',
+              title: 'IMPROVE the Moment',
+              html: `
+                ${sliderHtml('rws-before', 'Distress Before (0–100)', 65)}
+                ${chipChecklistHtml('Tap the IMPROVE skills you used:', ['I · Imagery', 'M · Meaning', 'P · Prayer', 'R · Relaxation', 'O · One Thing', 'V · Vacation', 'E · Encouragement'])}
+                ${sliderHtml('rws-after', 'Distress After (0–100)', 40)}
+                ${effectivenessHtml('imp-eff')}
+              `,
+              wire: (root) => { wireChips(root); wireEffectiveness(root); },
+            };
+          }
+
+          if (k.includes('fact')) {
+            return {
+              badge: 'EMOTION REGULATION · WORKSHEET 5 · MANUAL P. 285',
+              title: 'Check the Facts',
+              html: `
+                <input type="text" placeholder="Emotion I want to change..." class="w-full rounded-xl border border-[#D8D6CA] bg-white p-2.5 text-xs" />
+                ${sliderHtml('rws-before', 'Emotion Intensity Before (0–100)', 75)}
+                <textarea rows="2" placeholder="Prompting Event (FACTS ONLY — what a video camera would see)..." class="w-full rounded-xl border border-[#D8D6CA] bg-white p-2.5 text-xs"></textarea>
+                <textarea rows="2" placeholder="My interpretations, assumptions, or mind-reading..." class="w-full rounded-xl border border-[#D8D6CA] bg-white p-2.5 text-xs"></textarea>
+                <textarea rows="2" placeholder="Worst-case catastrophe + how I would cope if it happened..." class="w-full rounded-xl border border-[#D8D6CA] bg-white p-2.5 text-xs"></textarea>
+                <div class="rounded-xl bg-[#FAF3EC] p-3 space-y-2">
+                  <p class="text-xs font-bold text-[#1C332B]">Does my emotion/intensity fit the actual facts?</p>
+                  <div class="flex gap-2">
+                    <button id="btn-ctf-no" type="button" class="flex-1 rounded-full border border-[#D8D6CA] bg-white py-2 text-xs font-semibold text-[#1C332B]">No → Open Opposite Action</button>
+                    <button id="btn-ctf-yes" type="button" class="flex-1 rounded-full border border-[#D8D6CA] bg-white py-2 text-xs font-semibold text-[#1C332B]">Yes → Open Problem Solving</button>
+                  </div>
+                </div>
+                ${sliderHtml('rws-after', 'Emotion Intensity After (0–100)', 45)}
+              `,
+              wire: (root) => {
+                root.querySelector('#btn-ctf-no')?.addEventListener('click', () => window.openMobileDbtWorksheet('Opposite Action'));
+                root.querySelector('#btn-ctf-yes')?.addEventListener('click', () => window.openMobileDbtWorksheet('Problem Solving'));
+              },
+            };
+          }
+
+          if (k.includes('opposite')) {
+            return {
+              badge: 'EMOTION REGULATION · WORKSHEET 7 · MANUAL P. 288',
+              title: 'Opposite Action to Change Emotions',
+              html: `
+                ${sliderHtml('rws-before', 'Emotion Intensity Before (0–100)', 75)}
+                <input type="text" placeholder="Action urge (e.g., avoid, attack, isolate)..." class="w-full rounded-xl border border-[#D8D6CA] bg-white p-2.5 text-xs" />
+                ${chipChecklistHtml('Do Opposite Action ALL THE WAY:', ['Approach / Engage', 'Soften Facial Expression', 'Open Body Posture', 'Calm Voice Tone', 'Gentle Words'])}
+                ${sliderHtml('rws-after', 'Emotion Intensity After (0–100)', 40)}
+              `,
+              wire: (root) => wireChips(root),
+            };
+          }
+
+          if (k.includes('problem')) {
+            return {
+              badge: 'EMOTION REGULATION · WORKSHEET 8 · MANUAL P. 289',
+              title: 'Problem Solving to Change Emotions',
+              html: `
+                <input type="text" placeholder="1. Facts of the problem..." class="w-full rounded-xl border border-[#D8D6CA] bg-white p-2.5 text-xs" />
+                <input type="text" placeholder="2. My specific, realistic goal..." class="w-full rounded-xl border border-[#D8D6CA] bg-white p-2.5 text-xs" />
+                <textarea rows="2" placeholder="3. Brainstorm 2–3 possible solutions..." class="w-full rounded-xl border border-[#D8D6CA] bg-white p-2.5 text-xs"></textarea>
+                <input type="text" placeholder="4. First concrete step I will take..." class="w-full rounded-xl border border-[#D8D6CA] bg-white p-2.5 text-xs" />
+              `,
+              wire: () => {},
+            };
+          }
+
+          if (k.includes('dear') || k.includes('give') || k.includes('fast') || k.includes('secret')) {
+            const isEar = k.includes('secret');
+            const fields = isEar
+              ? [
+                  ['D', 'Disarming Technique (find the grain of truth)'],
+                  ['E', 'Empathy (thought & feeling empathy)'],
+                  ['I', 'Inquiry (gentle curiosity question)'],
+                  ['F', 'I Feel statement (calm, non-blaming)'],
+                  ['R', 'Respect / Stroking (affirm care or value)'],
+                ]
+              : [
+                  ['D', 'Describe the facts objectively'],
+                  ['E', 'Express your feelings ("I feel…")'],
+                  ['A', 'Assert your clear ask or boundary'],
+                  ['R', 'Reinforce why this helps both of you'],
+                ];
+            return {
+              badge: isEar ? 'FEELING GREAT SUPPLEMENT · PP. 138–142' : 'INTERPERSONAL EFFECTIVENESS · WORKSHEETS 4–5 · PP. 174–175',
+              title: isEar ? 'Five Secrets (EAR) Script Builder' : 'DEAR MAN / GIVE / FAST Script Builder',
+              html: `
+                <div class="space-y-2">
+                  ${fields
+                    .map(
+                      ([ltr, ph]) =>
+                        `<div class="flex items-center gap-2"><span class="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-[#FAF3EC] text-xs font-bold text-[#1C332B]">${ltr}</span><input data-script-part type="text" placeholder="${ph}" class="w-full rounded-xl border border-[#D8D6CA] bg-white p-2 text-xs" /></div>`
+                    )
+                    .join('')}
+                </div>
+                <div class="rounded-xl bg-[#FAF3EC] p-3 space-y-2">
+                  <div class="flex items-center justify-between">
+                    <p class="text-[11px] font-bold uppercase tracking-wider text-[#3A5A40]">Live Assembled Script</p>
+                    <button id="btn-copy-assembled" type="button" class="rounded-full bg-white border border-[#D8D6CA] px-3 py-1 text-[11px] font-semibold text-[#1C332B]">Copy</button>
+                  </div>
+                  <p id="assembled-script-out" class="text-xs leading-relaxed text-[#1C332B] italic">Type above to assemble your ready-to-send script…</p>
+                </div>
+              `,
+              wire: (root) => {
+                const inputs = Array.from(root.querySelectorAll('[data-script-part]'));
+                const out = root.querySelector('#assembled-script-out');
+                const update = () => {
+                  const joined = inputs.map((i) => i.value.trim()).filter(Boolean).join(' ');
+                  out.textContent = joined || 'Type above to assemble your ready-to-send script…';
+                };
+                inputs.forEach((i) => i.addEventListener('input', update));
+                root.querySelector('#btn-copy-assembled')?.addEventListener('click', (e) => {
+                  navigator.clipboard?.writeText(out.textContent);
+                  e.target.textContent = 'Copied ✓';
+                  setTimeout(() => (e.target.textContent = 'Copy'), 1500);
+                });
+              },
+            };
+          }
+
+          if (k.includes('observe') || k.includes('describe')) {
+            return {
+              badge: 'MINDFULNESS · WORKSHEET 4A · MANUAL P. 85',
+              title: 'Observing, Describing, Participating (5 Senses)',
+              html: `
+                ${chipChecklistHtml('Observe using your 5 Senses (without judging):', ['1 · Vision', '2 · Hearing', '3 · Smell', '4 · Taste', '5 · Touch'])}
+                <textarea rows="2" placeholder="Describe (put words on the facts only, no labels)..." class="w-full rounded-xl border border-[#D8D6CA] bg-white p-2.5 text-xs"></textarea>
+                <input type="text" placeholder="Participate (one thing I will throw myself into right now)..." class="w-full rounded-xl border border-[#D8D6CA] bg-white p-2.5 text-xs" />
+              `,
+              wire: (root) => wireChips(root),
+            };
+          }
+
+          if (k.includes('please') || k.includes('abc')) {
+            return {
+              badge: 'EMOTION REGULATION · WORKSHEETS 11–14 · PP. 296–303',
+              title: 'ABC PLEASE (Body Care & Mastery)',
+              html: `
+                ${chipChecklistHtml('PLEASE Body-Care Check:', ['PL · Treat Physical Illness', 'E · Balanced Eating', 'A · Avoid Mood-Altering Substances', 'S · Balanced Sleep', 'E · Exercise'])}
+                <input type="text" placeholder="Build Mastery: One doable thing that makes me feel competent today..." class="w-full rounded-xl border border-[#D8D6CA] bg-white p-2.5 text-xs" />
+                <input type="text" placeholder="Cope Ahead: Upcoming trigger + exact skill I will use..." class="w-full rounded-xl border border-[#D8D6CA] bg-white p-2.5 text-xs" />
+              `,
+              wire: (root) => wireChips(root),
+            };
+          }
+
+          if (k.includes('priorit')) {
+            return {
+              badge: 'INTERPERSONAL EFFECTIVENESS · WORKSHEET 3 · MANUAL P. 173',
+              title: 'Clarifying Priorities',
+              html: `
+                <div class="space-y-2.5">
+                  ${sliderHtml('rws-p-obj', 'Objective (Getting what I want / saying no)', 7, 1, 10)}
+                  ${sliderHtml('rws-p-rel', 'Relationship (Keeping/improving the relationship)', 6, 1, 10)}
+                  ${sliderHtml('rws-p-sr', 'Self-Respect (Sticking to my values & integrity)', 8, 1, 10)}
+                </div>
+                <div class="rounded-xl bg-[#FAF3EC] p-3.5 space-y-2">
+                  <p class="text-[10px] font-bold uppercase tracking-wider text-[#3A5A40]">Recommended Lead Skill</p>
+                  <p id="rws-p-rec" class="text-sm font-bold text-[#1C332B]">Lead with FAST (Self-Respect)</p>
+                  <button id="btn-p-launch" type="button" class="rounded-full px-4 py-2 text-xs font-semibold text-white" style="background: var(--clay-ink, #5B5056);">Open Script Builder →</button>
+                </div>
+              `,
+              wire: (root) => {
+                const sObj = root.querySelector('#rws-p-obj');
+                const sRel = root.querySelector('#rws-p-rel');
+                const sSr = root.querySelector('#rws-p-sr');
+                const rec = root.querySelector('#rws-p-rec');
+                let topSkill = 'FAST';
+                const update = () => {
+                  const o = Number(sObj.value), r = Number(sRel.value), s = Number(sSr.value);
+                  if (o >= r && o >= s) { topSkill = 'DEAR MAN'; rec.textContent = 'Lead with DEAR MAN (Objective Effectiveness)'; }
+                  else if (r >= o && r >= s) { topSkill = 'GIVE'; rec.textContent = 'Lead with GIVE (Relationship Effectiveness)'; }
+                  else { topSkill = 'FAST'; rec.textContent = 'Lead with FAST (Self-Respect Effectiveness)'; }
+                };
+                [sObj, sRel, sSr].forEach((el) => el?.addEventListener('input', update));
+                update();
+                root.querySelector('#btn-p-launch')?.addEventListener('click', () => window.openMobileDbtWorksheet(topSkill));
+              },
+            };
+          }
+
+          if (k.includes('radical') || k.includes('accept')) {
+            return {
+              badge: 'DISTRESS TOLERANCE · WORKSHEETS 9–11 · MANUAL PP. 394–397',
+              title: 'Radical Acceptance & Willingness',
+              html: `
+                ${sliderHtml('rws-acc-b', 'Acceptance Before (0 = none · 5 = at peace)', 1, 0, 5)}
+                <textarea rows="2" placeholder="The reality I am fighting or struggling to accept right now..." class="w-full rounded-xl border border-[#D8D6CA] bg-white p-2.5 text-xs"></textarea>
+                ${chipChecklistHtml('Factors Interfering with Acceptance (tap any that fit):', ["It's not fair", 'Accepting means I approve', 'If I accept it, I will give up', 'The pain feels too big', 'I keep replaying "what if"'])}
+                <div class="rounded-xl border border-[#E5E3D8] bg-[#FAF3EC] p-3 space-y-1.5">
+                  <p class="text-xs font-bold text-[#1C332B]">Body Practice (DT Wk 11 · p. 397)</p>
+                  <label class="flex items-center gap-2 text-xs text-[#1C332B]"><input type="checkbox" class="accent-[#5B5056]" /> Relax jaw &amp; try a gentle Half-Smile</label>
+                  <label class="flex items-center gap-2 text-xs text-[#1C332B]"><input type="checkbox" class="accent-[#5B5056]" /> Unclench fists → open palms up (Willing Hands)</label>
+                </div>
+                ${sliderHtml('rws-acc-a', 'Acceptance After (0 = none · 5 = at peace)', 3, 0, 5)}
+              `,
+              wire: (root) => wireChips(root),
+            };
+          }
+
+          if (k.includes('chain')) {
+            return {
+              badge: 'GENERAL · WORKSHEET 2 · MANUAL PP. 31–34',
+              title: 'Chain Analysis of Problem Behavior',
+              html: `
+                <div class="space-y-2.5">
+                  <input type="text" placeholder="1. Vulnerability Factors (poor sleep, stress, hunger, prior conflict)..." class="w-full rounded-xl border border-[#D8D6CA] bg-white p-2.5 text-xs" />
+                  <input type="text" placeholder="2. Prompting Event (what kicked off the chain?)..." class="w-full rounded-xl border border-[#D8D6CA] bg-white p-2.5 text-xs" />
+                  <div class="rounded-xl border border-[#E5E3D8] bg-[#FAF3EC] p-3 space-y-2">
+                    <div class="flex items-center justify-between">
+                      <p class="text-[11px] font-bold uppercase tracking-wider text-[#3A5A40]">3. Chain of Links (Thoughts · Feelings · Body · Actions)</p>
+                      <button id="btn-add-chain-link" type="button" class="rounded-full bg-white border border-[#D8D6CA] px-2.5 py-1 text-[11px] font-semibold text-[#1C332B]">+ Add Link</button>
+                    </div>
+                    <div id="chain-links-wrap" class="space-y-1.5">
+                      <input type="text" placeholder="Link 1 (e.g., Thought: 'They are ignoring me')..." class="w-full rounded-lg border border-[#D8D6CA] bg-white p-2 text-xs" />
+                      <input type="text" placeholder="Link 2 (e.g., Body: tight chest → Emotion: panic)..." class="w-full rounded-lg border border-[#D8D6CA] bg-white p-2 text-xs" />
+                    </div>
+                  </div>
+                  <input type="text" placeholder="4. Problem Behavior (what actually happened?)..." class="w-full rounded-xl border border-[#D8D6CA] bg-white p-2.5 text-xs" />
+                  <input type="text" placeholder="5. Consequences (short-term & long-term)..." class="w-full rounded-xl border border-[#D8D6CA] bg-white p-2.5 text-xs" />
+                  <input type="text" placeholder="6. Skill Repair (which DBT skill breaks the chain next time?)..." class="w-full rounded-xl border border-[#3A5A40]/40 bg-white p-2.5 text-xs font-semibold" />
+                </div>
+              `,
+              wire: (root) => {
+                let count = 2;
+                root.querySelector('#btn-add-chain-link')?.addEventListener('click', () => {
+                  count++;
+                  const inp = document.createElement('input');
+                  inp.type = 'text';
+                  inp.placeholder = `Link ${count} (thought, feeling, sensation, or action)...`;
+                  inp.className = 'w-full rounded-lg border border-[#D8D6CA] bg-white p-2 text-xs';
+                  root.querySelector('#chain-links-wrap')?.appendChild(inp);
+                });
+              },
+            };
+          }
+
+          if (k.includes('observing emotion') || k.includes('emotion')) {
+            return {
+              badge: 'EMOTION REGULATION · WORKSHEET 4 · MANUAL P. 281',
+              title: 'Observing & Describing Emotions',
+              html: `
+                <input type="text" placeholder="Emotion Name (e.g., Anxiety, Shame, Anger, Sadness)..." class="w-full rounded-xl border border-[#D8D6CA] bg-white p-2.5 text-xs" />
+                ${sliderHtml('rws-em-b', 'Emotion Intensity Before (0–100)', 70)}
+                <input type="text" placeholder="Prompting Event (what happened right before?)..." class="w-full rounded-xl border border-[#D8D6CA] bg-white p-2.5 text-xs" />
+                ${chipChecklistHtml('Body Sensations (tap what you notice):', ['Tight chest', 'Racing heart', 'Stomach knot', 'Clenched jaw', 'Hot face', 'Heavy limbs', 'Restless energy'])}
+                <input type="text" placeholder="Action Urge (what did the emotion want me to do?)..." class="w-full rounded-xl border border-[#D8D6CA] bg-white p-2.5 text-xs" />
+                <input type="text" placeholder="Aftereffects (how did it affect my thoughts/mood afterward?)..." class="w-full rounded-xl border border-[#D8D6CA] bg-white p-2.5 text-xs" />
+                ${sliderHtml('rws-em-a', 'Emotion Intensity After Naming It (0–100)', 50)}
+              `,
+              wire: (root) => wireChips(root),
+            };
+          }
+
+          // Fallback tailored interactive worksheet for Wise Mind, Nonjudgmentally, Radical Acceptance, Priorities, Chain Analysis, Observing Emotions
+          return {
+            badge: 'DBT SKILLS MANUAL · INTERACTIVE WORKSHEET',
+            title: key || 'DBT Skill Practice',
+            html: `
+              ${sliderHtml('rws-before', 'Distress / Intensity Before (0–100)', 65)}
+              <textarea rows="2" placeholder="1. Prompting event or situation (facts only)..." class="w-full rounded-xl border border-[#D8D6CA] bg-white p-2.5 text-xs"></textarea>
+              <textarea rows="2" placeholder="2. How I practiced ${key} step by step..." class="w-full rounded-xl border border-[#D8D6CA] bg-white p-2.5 text-xs"></textarea>
+              ${sliderHtml('rws-after', 'Distress / Intensity After (0–100)', 40)}
+              ${effectivenessHtml('gen-eff')}
+            `,
+            wire: (root) => wireEffectiveness(root),
+          };
+        }
+
+        window.openMobileDbtWorksheet = function (key) {
+          clearActiveTimer();
+          const modal = ensureModal();
+          const cfg = renderWorksheet(key);
+          modal.querySelector('#rws-badge').textContent = cfg.badge;
+          modal.querySelector('#rws-title').textContent = cfg.title;
+          const body = modal.querySelector('#rws-body');
+          body.innerHTML = cfg.html;
+          cfg.wire(body);
+
+          const saveBtn = modal.querySelector('#rws-save');
+          saveBtn.onclick = () => {
+            clearActiveTimer();
+            saveBtn.textContent = 'Saved ✓';
+            setTimeout(() => {
+              saveBtn.textContent = 'Save to Skill Log ✓';
+              modal.classList.add('hidden');
+            }, 600);
+          };
+          modal.classList.remove('hidden');
+        };
+      })();
+    </script>
   </body>
+
 
 
 </html>
