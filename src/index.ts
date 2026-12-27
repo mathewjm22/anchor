@@ -85,6 +85,9 @@ interface RealityCheckResponse {
   dbtLearningNote?: string;
   recommendedWorksheet?: string;
   cbtWorksheetRecommended?: boolean;
+  checkFactsRecommended?: boolean;
+  interpersonalRecommended?: boolean;
+  chainAnalysisRecommended?: boolean;
   distortions: string[];
   reflection: string;
   recommendedTool?: RecommendedTool;
@@ -388,7 +391,9 @@ export default {
 
         if (url.pathname === '/api/active-tile-coach' && request.method === 'POST') {
           const body = (await request.json().catch(() => null)) as {
-            tileType?: 'distortion' | 'reframe';
+            tileType?: 'distortion' | 'reframe' | 'check_facts_opposite' | 'check_facts_problem' | 'dear_man' | 'chain_analysis';
+            goal?: string;
+            chainData?: Record<string, string>;
             entryText?: string;
             moodLabel?: string;
             suds?: number;
@@ -411,25 +416,35 @@ export default {
             });
           }
 
-          const isDistortion = body.tileType === 'distortion';
-          const sysPrompt = isDistortion
-            ? [
-                'You are Anchor, an active, collaborative CBT + Linehan DBT skills coach working LIVE inside a Cognitive Distortion Detective tile.',
-                'Your job is NOT to lecture—work actively WITH the user so they learn to spot cognitive distortions themselves, see how the distortion is affecting their mood/urges, and practice DBT Checking the Facts (Emotion Regulation Worksheet 6) or Mindfulness Nonjudgmental Stance.',
-                'Rules:',
-                '- Quote or point to the specific phrase from their journal entry that shows the distortion when helpful.',
-                '- Validate their emotion first, then ask ONE crisp, concrete Socratic question to keep them actively engaged.',
-                '- Keep your reply warm, grounded, and concise (3–5 sentences max, plain text, no markdown bullets or headers).',
-              ].join('\n')
-            : [
-                'You are Anchor, an active, collaborative CBT + DBT reframe coach working LIVE inside a Reframe Negative Thoughts tile.',
-                'Your job is to work WITH the user in real time to turn their negative/distorted thought into a believable, grounded, constructive positive reframe (never cheesy toxic positivity).',
-                'Rules:',
-                '- Praise what is realistic or strong in their draft facts/reframe.',
-                '- Gently point out if any absolute language or distortion crept back in, and offer ONE concrete sharpened reframe sentence they can adopt or tweak.',
-                '- End with ONE short check-in question (e.g. "How believable does that feel on a 0–100 scale, or how would you put it in your own words?").',
-                '- Keep your reply warm, direct, and concise (3–5 sentences max, plain text, no markdown bullets or headers).',
-              ].join('\n');
+          const sysPrompts: Record<string, string> = {
+            distortion: [
+              'You are Anchor, an active CBT + Linehan DBT coach inside the Spot & Work Through Distortions tile.',
+              'Work actively WITH the user so they learn to spot cognitive distortions themselves, see how the distortion affects their mood/urges, and apply DBT Checking the Facts (ER Worksheet 5, p. 285).',
+              'Quote the specific phrase from their entry when helpful, validate first, and ask ONE crisp Socratic question. Keep it 3–5 sentences, plain text.',
+            ].join('\n'),
+            reframe: [
+              'You are Anchor, an active CBT Positive Reframing coach using David Burns methods (Examine the Evidence, Double-Standard / Friend Test, Thinking in Shades of Gray, Semantic Method).',
+              'Work WITH the user live to turn their negative thought into a believable, grounded, constructive POSITIVE reframe (never fake toxic positivity).',
+              'Praise what is strong in their draft, offer ONE sharpened positive reframe sentence they can adopt, and ask how believable it feels (0–100). Keep it 3–5 sentences, plain text.',
+            ].join('\n'),
+            check_facts_opposite: [
+              'You are Anchor, a Linehan DBT coach for Opposite Action (Emotion Regulation Worksheet 7, p. 288).',
+              'The user checked the facts and realized their emotion/intensity does NOT fully fit the facts. Name the emotion action urge and coach ONE concrete Opposite Action (posture, tone, and behavior all the way) they can try in the next 5 minutes. Keep it 3–5 sentences, plain text.',
+            ].join('\n'),
+            check_facts_problem: [
+              'You are Anchor, a Linehan DBT coach for Problem Solving (Emotion Regulation Worksheet 8, p. 289).',
+              'The user checked the facts and confirmed their emotion DOES fit the facts. Validate that, help them define the solvable piece, suggest 2 realistic options, and ask which 5-minute first step they want to take. Keep it 3–5 sentences, plain text.',
+            ].join('\n'),
+            dear_man: [
+              'You are Anchor, a Linehan DBT Interpersonal Effectiveness coach for DEAR MAN (Objectives), GIVE (Relationships), and FAST (Self-Respect).',
+              'Coach the user live to craft a calm, clear, non-blaming message or conversation script matching their chosen goal. Provide a ready-to-send 2–4 sentence script they can copy, plus 1 brief coaching note on why it works. Plain text, no markdown.',
+            ].join('\n'),
+            chain_analysis: [
+              'You are Anchor, a Linehan DBT coach for Chain Analysis & Missing-Links Analysis (General Worksheets 2 & 3, pp. 31–38).',
+              'Review the user chain (PLEASE vulnerabilities, prompting event, links, behavior, repair). Validate without judgment, pinpoint the single easiest "missing link" where a DBT skill could break the chain next time, and ask if that feels doable. Keep it 3–5 sentences, plain text.',
+            ].join('\n'),
+          };
+          const sysPrompt = sysPrompts[body.tileType] || sysPrompts.reframe;
 
           const histLines = Array.isArray(body.history)
             ? body.history.slice(-8).map((m) => `${m.role === 'user' ? 'User' : 'Anchor'}: ${m.content}`).join('\n')
@@ -443,6 +458,8 @@ export default {
               : '',
             body.facts ? `User's Camera-Only Facts: ${body.facts}` : '',
             body.reframeDraft ? `User's Reframe Draft: ${body.reframeDraft}` : '',
+            body.goal ? `Chosen DBT Interpersonal Goal: ${body.goal}` : '',
+            body.chainData ? `Chain Analysis Inputs: ${JSON.stringify(body.chainData)}` : '',
             histLines ? `Conversation so far in this tile:\n${histLines}` : '',
             body.userMessage ? `User's latest message: ${body.userMessage}` : 'Start by giving active, collaborative feedback on their draft above.',
           ].filter(Boolean).join('\n\n');
@@ -1448,18 +1465,19 @@ Write ONE cohesive, natural, human paragraph (4–6 sentences) in "reflection". 
 If the entry mentions self-harm or immediate danger, clearly and warmly direct him to call or text 988 (US) or local emergency services right now.
 
 COGNITIVE DISTORTIONS ("distortions"):
-Identify 1 to 3 relevant tags from Beck/Burns' cognitive model ONLY when actually present in the text (or being explicitly observed by the user):
-- "All-or-Nothing Thinking" (Dichotomous / Black-and-White / Polarized Thinking)
-- "Overgeneralization" (sweeping rules from a single event: "always", "never")
-- "Mental Filtering" (locking onto one negative detail and ignoring the rest)
-- "Discounting the Positive" (brushing off wins as flukes or saying they don't count)
-- "Mind Reading" (assuming what others think without evidence)
-- "Fortune Telling" (predicting a bad outcome as certain)
-- "Catastrophizing" (magnification & minimization: blowing mistakes up, shrinking strengths)
-- "Emotional Reasoning" (treating a feeling as hard proof: "I feel X, so I am X")
-- "Should Statements" (rigid "should" / "must" rules for self or others)
-- "Labeling" (slapping a fixed, global tag on self or others instead of describing behavior)
-- "Personalization & Blame" (taking responsibility for things outside control, or dumping all fault outward)
+Identify 1 to 3 relevant tags from the TherapistAid Cognitive Distortions list ONLY when actually present in the text (or being explicitly observed by the user):
+- "Magnification and Minimization"
+- "Catastrophizing"
+- "Overgeneralization"
+- "Magical Thinking"
+- "Personalization"
+- "Jumping to Conclusions"
+- "Mind Reading"
+- "Fortune Telling"
+- "Emotional Reasoning"
+- "Disqualifying the Positive"
+- "\"Should\" Statements"
+- "All-or-Nothing Thinking"
 If no active distortion is driving distress, use "Balanced Appraisal" or "Self-Observation".
 
 CPT TRAUMA STUCK POINTS ("stuckPointTheme" and "stuckPointNote"):
@@ -1490,25 +1508,25 @@ IFS PROTECTIVE PARTS ("ifsRelevant", "ifsQuestion1", "ifsQuestion2"):
 DBT WORKSHEET RECOMMENDATION ("recommendedWorksheet"):
 - ONLY recommend a worksheet when it genuinely fits the user's journal entry, mood, and SUDS. If the entry is calm, brief, or positive and does not need a worksheet, return "" (empty string).
 - When you DO recommend a worksheet, ALWAYS include the exact Linehan DBT Skills Training Handouts and Worksheets (2nd Ed.) module and worksheet number so the user can find it in their paper binder OR open it in-app. Use this exact format: "<Module> Worksheet <Number>: <Title>"
-  Examples:
-  • "Mindfulness Worksheet 4a: Observing, Describing, Participating"
-  • "Distress Tolerance Worksheet 4: The STOP Skill"
-  • "Distress Tolerance Worksheet 5: Pros and Cons"
-  • "Distress Tolerance Worksheet 6: TIP Skills"
-  • "Distress Tolerance Worksheet 8: Self-Soothe"
-  • "Distress Tolerance Worksheet 11: Radical Acceptance"
-  • "Emotion Regulation Worksheet 6: Checking the Facts"
-  • "Emotion Regulation Worksheet 9: Opposite Action"
-  • "Emotion Regulation Worksheet 10: Problem Solving"
-  • "Emotion Regulation Worksheet 14: Accumulating Positives"
-  • "Emotion Regulation Worksheet 15: ABC PLEASE"
-  • "Interpersonal Effectiveness Worksheet 5: DEAR MAN"
-  • "Interpersonal Effectiveness Worksheet 7: GIVE"
-  • "Interpersonal Effectiveness Worksheet 8: FAST"
+  ALWAYS include the exact Linehan 2nd Ed. page number using format "<Module> Worksheet <Number>: <Title> · p. <Page>":
+  • "Mindfulness Worksheet 4a: Observing, Describing, Participating · p. 85"
+  • "Distress Tolerance Worksheet 2: Practicing the STOP Skill · p. 372"
+  • "Distress Tolerance Worksheet 3: Pros and Cons of Crisis Urges · p. 374"
+  • "Distress Tolerance Worksheet 4: Changing Body Chemistry with TIP Skills · p. 376"
+  • "Distress Tolerance Worksheet 6: Self-Soothing · p. 382"
+  • "Emotion Regulation Worksheet 5: Check the Facts · p. 285"
+  • "Emotion Regulation Worksheet 7: Opposite Action · p. 288"
+  • "Emotion Regulation Worksheet 8: Problem Solving · p. 289"
+  • "Emotion Regulation Worksheet 10: Pleasant Events Diary · p. 295"
+  • "Emotion Regulation Worksheet 14: Practicing PLEASE Skills · p. 303"
+  • "Interpersonal Effectiveness Worksheet 5: DEAR MAN · p. 174"
+  • "General Worksheet 2: Chain Analysis of Problem Behavior · p. 31"
 
-CBT WORKSHEET GATING ("cbtWorksheetRecommended"):
-- Set "cbtWorksheetRecommended" to true ONLY if the journal entry contains active cognitive distortions, a trauma stuck point, or elevated distress (SUDS >= 45) that would genuinely benefit from CBT thought-challenging / evidence testing.
-- Set "cbtWorksheetRecommended" to false for calm, positive, grateful, steady, or straightforward observational entries where a CBT worksheet is unnecessary.`;
+ACTIVE TILE GATING FLAGS:
+- "cbtWorksheetRecommended": true ONLY if the entry has active cognitive distortions, a stuck point, or distress (SUDS >= 45) that benefits from negative-to-positive reframing; false for calm/positive entries.
+- "checkFactsRecommended": true ONLY if the entry expresses a painful/unwanted emotion or SUDS >= 40 where Linehan's Check the Facts -> Opposite Action / Problem Solving fork helps; false for calm/positive entries.
+- "interpersonalRecommended": true ONLY if the entry involves another person, relationship tension, a boundary, or a hard conversation where DEAR MAN / GIVE / FAST applies; false otherwise.
+- "chainAnalysisRecommended": true ONLY if SUDS >= 65 or the user describes an intense spike, urge, or reaction they want to unpack step-by-step; false otherwise.`;
 
   const activeValues =
     Array.isArray(entryData.coreValues) && entryData.coreValues.length > 0
@@ -1558,6 +1576,9 @@ Return ONLY valid JSON matching the required schema.`;
       dbtLearningNote: { type: 'STRING' },
       recommendedWorksheet: { type: 'STRING' },
       cbtWorksheetRecommended: { type: 'BOOLEAN' },
+      checkFactsRecommended: { type: 'BOOLEAN' },
+      interpersonalRecommended: { type: 'BOOLEAN' },
+      chainAnalysisRecommended: { type: 'BOOLEAN' },
       distortions: { type: 'ARRAY', items: { type: 'STRING' } },
       reflection: { type: 'STRING' },
       recommendedTool: {
@@ -1595,6 +1616,9 @@ Return ONLY valid JSON matching the required schema.`;
       'dbtLearningNote',
       'recommendedWorksheet',
       'cbtWorksheetRecommended',
+      'checkFactsRecommended',
+      'interpersonalRecommended',
+      'chainAnalysisRecommended',
       'ifsRelevant',
       'ifsQuestion1',
       'ifsQuestion2',
