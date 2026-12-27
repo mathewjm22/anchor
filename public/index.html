@@ -372,6 +372,148 @@
         color: var(--anchor-ink) !important;
       }
     </style>
+
+    <style id="soft-clay-3d-theme">
+      :root {
+        --clay-bg: #F4ECE4;
+        --clay-surface: #FFFBF7;
+        --clay-surface-soft: #FAF3EC;
+        --clay-blue: #6F9EC2;
+        --clay-blue-deep: #4A789C;
+        --clay-peach: #EFA990;
+        --clay-peach-soft: #FCECE5;
+        --clay-ink: #2B333A;
+        --clay-muted: #5F6B75;
+        --clay-shadow-card: 0 16px 34px rgba(128, 98, 84, 0.11), 0 4px 10px rgba(128, 98, 84, 0.06), inset 0 2px 3px rgba(255, 255, 255, 0.92), inset 0 -2px 5px rgba(196, 168, 152, 0.16);
+        --clay-shadow-tile: 0 10px 24px rgba(128, 98, 84, 0.09), inset 0 2px 2px rgba(255, 255, 255, 0.9), inset 0 -2px 4px rgba(196, 168, 152, 0.14);
+        --clay-shadow-btn: 0 8px 18px rgba(74, 120, 156, 0.22), inset 0 2px 2px rgba(255, 255, 255, 0.35), inset 0 -2px 4px rgba(35, 62, 84, 0.22);
+        --clay-shadow-inset: inset 0 3px 7px rgba(130, 105, 92, 0.12), inset 0 -2px 3px rgba(255, 255, 255, 0.85);
+      }
+
+      /* Warm Cream & Soft Wave Canvas */
+      body {
+        background:
+          radial-gradient(circle at 12% 8%, rgba(239, 169, 144, 0.24) 0%, transparent 42%),
+          radial-gradient(circle at 88% 14%, rgba(127, 168, 201, 0.25) 0%, transparent 46%),
+          radial-gradient(circle at 50% 92%, rgba(239, 169, 144, 0.18) 0%, transparent 50%),
+          var(--clay-bg) !important;
+        color: var(--clay-ink);
+      }
+
+      /* Pillowy 3D Clay Cards & Sections */
+      section.rounded-2xl,
+      #feedback-card,
+      #willcox-wheel-card,
+      #dbt-skills-log-card,
+      #today-swing-card {
+        background: linear-gradient(165deg, #FFFDFB 0%, #FAF3EC 100%) !important;
+        border: 1px solid rgba(255, 255, 255, 0.85) !important;
+        border-radius: 26px !important;
+        box-shadow: var(--clay-shadow-card) !important;
+      }
+
+      /* 3D Clay Post-Check-In Accordion Tiles */
+      details.anchor-acc {
+        background: linear-gradient(165deg, #FFFFFF 0%, #FBF5EF 100%) !important;
+        border: 1px solid rgba(255, 255, 255, 0.9) !important;
+        border-radius: 22px !important;
+        box-shadow: var(--clay-shadow-tile) !important;
+        transition: transform 0.18s ease, box-shadow 0.18s ease !important;
+      }
+      details.anchor-acc[open] {
+        box-shadow: 0 14px 30px rgba(111, 158, 194, 0.14), inset 0 2px 3px rgba(255, 255, 255, 0.95) !important;
+      }
+
+      /* Soft Coastal Blue Accent for Primary Actions */
+      #btn-feedback-continue,
+      #btn-open-dearman-ondemand,
+      #btn-open-dbt-ws,
+      #btn-listen-feedback,
+      #btn-coach-reframe,
+      #btn-dist-tile-send,
+      #btn-dm-coach,
+      #btn-ca-analyze {
+        background: linear-gradient(145deg, #7BA8CC 0%, #5685AA 100%) !important;
+        color: #FFFFFF !important;
+        border: none !important;
+        box-shadow: var(--clay-shadow-btn) !important;
+        transition: transform 0.14s ease, box-shadow 0.14s ease !important;
+      }
+      #btn-feedback-continue:active,
+      #btn-open-dearman-ondemand:active,
+      #btn-open-dbt-ws:active,
+      #btn-listen-feedback:active,
+      #btn-coach-reframe:active {
+        transform: translateY(1px) scale(0.99);
+        box-shadow: 0 3px 8px rgba(74, 120, 156, 0.2), inset 0 2px 4px rgba(35, 62, 84, 0.22) !important;
+      }
+
+      /* Recessed Tactile Inputs & Textareas */
+      textarea,
+      input[type="text"] {
+        background: #F7F1EB !important;
+        border: 1px solid rgba(255, 255, 255, 0.8) !important;
+        border-radius: 16px !important;
+        box-shadow: var(--clay-shadow-inset) !important;
+        color: var(--clay-ink) !important;
+      }
+      textarea:focus,
+      input[type="text"]:focus {
+        background: #FFFDFB !important;
+        box-shadow: 0 0 0 3px rgba(111, 158, 194, 0.28), var(--clay-shadow-inset) !important;
+      }
+
+      /* Tactile 3D Clay Range Sliders (Recessed Track + Raised White Orb) */
+      input[type="range"] {
+        -webkit-appearance: none;
+        appearance: none;
+        height: 10px;
+        border-radius: 999px;
+        background: linear-gradient(90deg, #DDE9F2 0%, #F5DDD3 100%);
+        box-shadow: inset 0 2px 4px rgba(110, 90, 80, 0.16);
+      }
+      input[type="range"]::-webkit-slider-thumb {
+        -webkit-appearance: none;
+        appearance: none;
+        width: 24px;
+        height: 24px;
+        border-radius: 50%;
+        background: radial-gradient(circle at 35% 30%, #FFFFFF 0%, #F2EAE3 75%, #DFD3C8 100%);
+        border: 2px solid #FFFFFF;
+        box-shadow: 0 4px 10px rgba(95, 76, 66, 0.24), inset 0 1px 2px rgba(255, 255, 255, 0.95);
+        cursor: pointer;
+      }
+      input[type="range"]::-moz-range-thumb {
+        width: 24px;
+        height: 24px;
+        border-radius: 50%;
+        background: radial-gradient(circle at 35% 30%, #FFFFFF 0%, #F2EAE3 75%, #DFD3C8 100%);
+        border: 2px solid #FFFFFF;
+        box-shadow: 0 4px 10px rgba(95, 76, 66, 0.24);
+        cursor: pointer;
+      }
+
+      /* 3D Raised Feelings Wheel Presentation */
+      #ww-svg-wheel {
+        filter: drop-shadow(0 12px 20px rgba(122, 95, 82, 0.18));
+        border-radius: 50%;
+        background: radial-gradient(circle at 30% 25%, #FFFFFF 0%, #F5EDE5 100%);
+        padding: 6px;
+        box-shadow: var(--clay-shadow-tile);
+      }
+
+      /* Soft Peach Highlight for Values Tile */
+      #values-action-card {
+        background: linear-gradient(155deg, #FFF7F2 0%, #FCECE4 100%) !important;
+      }
+
+      /* Soft Coastal Blue Highlight for DBT Skill Stack */
+      #fb-dbt-stack-wrap {
+        background: linear-gradient(160deg, #F6FAFD 0%, #ECF3F8 100%) !important;
+        border: 1px solid rgba(255, 255, 255, 0.9) !important;
+        box-shadow: var(--clay-shadow-tile) !important;
+      }
+    </style>
 </head>
 <body class="min-h-[100dvh] overflow-x-hidden bg-[#F5F1E8] text-[#1C332B] antialiased">
   <div class="safe-shell mx-auto max-w-[760px]">
