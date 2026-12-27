@@ -3069,6 +3069,9 @@
         window.__lastFeedbackEntry = entry;
         window.__lastFeedbackData = fb;
         feedbackEntryId = entry.id;
+        try {
+          if (window.AnchorSession && entry && entry.mode !== 'quarantine') window.AnchorSession.open(entry, fb);
+        } catch (e) { console.warn('Guided session unavailable', e); }
         configureWorksheet(fb, entry);
         const card = document.getElementById('feedback-card');
         card.classList.remove('hidden');
@@ -9734,7 +9737,538 @@
         btns.forEach((b) => b.addEventListener('click', () => setSelected(b)));
       })();
     </script>
-  </body>
+  
+<!-- ===== Anchor Guided Session (full-screen post-check-in flow) ===== -->
+<style>
+  #as-overlay{position:fixed;inset:0;z-index:45;display:none;flex-direction:column;height:100vh;height:100dvh;background:#F4F1EA;color:#1F2421;font-family:Inter,system-ui,sans-serif}
+  #as-overlay.open{display:flex}
+  #as-overlay *{box-sizing:border-box}
+  #as-head{padding:calc(env(safe-area-inset-top,0px) + 10px) 14px 8px;background:#19382B;color:#F6F5EE;flex:none}
+  #as-head .row{display:flex;align-items:center;justify-content:space-between;gap:8px}
+  #as-bar{height:5px;border-radius:99px;background:rgba(255,255,255,.18);margin-top:8px;overflow:hidden}
+  #as-bar i{display:block;height:100%;background:#A3B18A;transition:width .25s}
+  #as-body{flex:1;overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;padding:16px 16px 24px}
+  #as-foot{flex:none;display:flex;gap:10px;padding:10px 14px calc(env(safe-area-inset-bottom,0px) + 12px);background:#FFFCF6;border-top:1px solid #D8D6CA}
+  .as-btn{min-height:48px;border-radius:14px;padding:0 16px;font-weight:600;font-size:15px;border:1px solid #19382B;background:#fff;color:#19382B}
+  .as-btn.pri{background:#19382B;color:#fff}
+  .as-btn.calm{background:#B55D4C;border-color:#B55D4C;color:#fff;min-height:40px;font-size:13px;padding:0 12px}
+  .as-btn[disabled]{opacity:.5}
+  .as-card{background:#fff;border:1px solid #D8D6CA;border-radius:16px;padding:14px;margin-bottom:12px}
+  .as-card h3{font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:#59655D;font-weight:700;margin:0 0 6px}
+  .as-card p,.as-card li{font-size:15px;line-height:1.5;margin:0 0 6px}
+  .as-card ol{padding-left:20px;margin:0}
+  .as-title{font-family:Newsreader,Georgia,serif;font-size:26px;line-height:1.2;margin:0 0 4px;color:#19382B}
+  .as-sub{font-size:14px;color:#59655D;margin:0 0 14px}
+  .as-ta{width:100%;min-height:110px;border:1px solid #BFC6B8;border-radius:12px;padding:12px;font-size:16px;line-height:1.45;font-family:inherit;background:#FFFCF6}
+  .as-range{width:100%;height:36px}
+  .as-pill{display:inline-block;border-radius:99px;background:#DFEBDD;color:#19382B;font-size:12px;font-weight:600;padding:4px 10px;margin:0 6px 6px 0}
+  .as-img{width:100%;border-radius:12px;border:1px solid #D8D6CA;background:#fff}
+  .as-err{background:#FDF1EE;border:1px solid #E7B9AE;color:#7A2E1F;border-radius:12px;padding:10px;font-size:14px;margin-top:8px}
+  .as-modal{position:fixed;inset:0;z-index:60;background:rgba(20,35,29,.78);display:none;align-items:center;justify-content:center;padding:20px}
+  .as-modal.open{display:flex}
+  .as-modal .box{background:#FFFCF6;border-radius:20px;padding:20px;max-width:380px;width:100%}
+  #as-history{position:fixed;inset:0;z-index:46;display:none;flex-direction:column;height:100vh;height:100dvh;background:#F4F1EA}
+  #as-history.open{display:flex}
+</style>
+
+<div id="as-overlay" role="dialog" aria-modal="true" aria-label="Guided session">
+  <div id="as-head">
+    <div class="row">
+      <button type="button" id="as-exit" class="as-btn" style="min-height:36px;background:rgba(255,255,255,.12);color:#fff;border-color:rgba(255,255,255,.3);font-size:13px">Exit</button>
+      <span id="as-count" style="font-size:12px;opacity:.85"></span>
+      <button type="button" id="as-calm" class="as-btn calm">I need to calm down</button>
+    </div>
+    <div id="as-bar"><i style="width:0%"></i></div>
+  </div>
+  <div id="as-body"></div>
+  <div id="as-foot">
+    <button type="button" id="as-back" class="as-btn" style="flex:0 0 38%">Back</button>
+    <button type="button" id="as-next" class="as-btn pri" style="flex:1">Next</button>
+  </div>
+</div>
+
+<div id="as-ready" class="as-modal">
+  <div class="box">
+    <h2 class="as-title" style="font-size:22px">Ready to continue?</h2>
+    <p class="as-sub">Take as long as you need. Your place in the session is saved.</p>
+    <button type="button" id="as-ready-yes" class="as-btn pri" style="width:100%;margin-bottom:8px">Yes, continue where I left off</button>
+    <button type="button" id="as-ready-no" class="as-btn" style="width:100%">Not yet, back to calming</button>
+  </div>
+</div>
+
+<div id="as-history">
+  <div style="padding:calc(env(safe-area-inset-top,0px) + 10px) 14px 10px;background:#19382B;color:#fff;display:flex;justify-content:space-between;align-items:center">
+    <strong style="font-size:16px">Skill History</strong>
+    <button type="button" id="as-hist-close" class="as-btn" style="min-height:36px;font-size:13px">Close</button>
+  </div>
+  <div id="as-hist-body" style="flex:1;overflow-y:auto;-webkit-overflow-scrolling:touch;padding:14px"></div>
+  <div style="padding:10px 14px calc(env(safe-area-inset-bottom,0px) + 12px);background:#FFFCF6;border-top:1px solid #D8D6CA">
+    <button type="button" id="as-hist-copy" class="as-btn pri" style="width:100%">Copy summary for my therapist</button>
+  </div>
+</div>
+
+<script>
+(function AnchorGuidedSession() {
+  const LOCAL_KEY = 'anchor_skill_results_v1';
+  const OLD_LOG_KEY = 'anchor_dbt_skills_log_v1';
+
+  const SKILLS = [
+    { key: 'wise-mind', re: /wise\s*mind/i, name: 'Wise Mind', img: 'wise-mind.jpg',
+      ref: 'Mindfulness Handout 3 \u00b7 p. 50 (Worksheet 3, p. 83)',
+      what: 'Wise Mind is the place where your emotional side and your logical side work together. It is the calm inner knowing that sees both.',
+      when: 'Use it when you feel pulled between what your feelings say and what the facts say, or before a big decision.',
+      steps: ['Breathe slowly and let your body settle.', 'Notice what your Emotion Mind wants right now.', 'Notice what your Reasonable Mind says.', 'Ask: what does the part of me that sees both sides know?'] },
+    { key: 'stop', re: /\bstop\b/i, name: 'STOP', img: 'stop.jpg',
+      ref: 'Distress Tolerance Handout 4 \u00b7 p. 327 (Worksheets 2, 2a, pp. 372\u2013373)',
+      what: 'STOP is a four-step pause: Stop, Take a step back, Observe, Proceed mindfully. It keeps you from acting on a strong urge in the heat of the moment.',
+      when: 'Use it the second you feel an urge to react, such as sending a text, snapping, or storming out.',
+      steps: ['Stop. Freeze. Do not move or react.', 'Take a step back. Take a deep breath.', 'Observe what is happening inside you and around you.', 'Proceed mindfully. Ask Wise Mind which action makes things better, not worse.'] },
+    { key: 'tipp', re: /\btipp?\b|temperature|cold water|paced breathing/i, name: 'TIP (body chemistry)', img: 'tipp.jpg',
+      ref: 'Distress Tolerance Handout 6 \u00b7 p. 329 (Worksheet 4, p. 376)',
+      what: 'TIP skills change your body chemistry to bring extreme emotion down fast: cold water on your face, intense exercise, slowed breathing, and paired muscle relaxation.',
+      when: 'Use it when distress is very high. Thinking skills will not work well until your body calms down first. Check with your doctor first if you have a heart or medical condition, take a beta-blocker, or have an eating disorder.',
+      steps: ['Hold your breath and put your face in cold water (above 50\u00b0F) for about 30 seconds, or hold a cold pack on your eyes and cheeks.', 'Or do a short burst of intense exercise.', 'Breathe deeply into your belly, slower out than in (for example 5 seconds in, 7 out).', 'Tense your muscles as you breathe in, then say "relax" and let go as you breathe out.'] },
+    { key: 'self-soothe', re: /self[-\s]*sooth/i, name: 'Self-Soothe (5 senses)', img: 'self-soothe.jpg',
+      ref: 'Distress Tolerance Handout 8 \u00b7 p. 334 (Worksheets 6\u20136b, pp. 382\u2013384)',
+      what: 'Self-soothing means comforting yourself through your five senses: sight, hearing, smell, taste and touch.',
+      when: 'Use it when you are hurting and need to be kind to yourself while the feeling passes.',
+      steps: ['Pick one sense.', 'Choose one small comforting thing for it (a soft blanket, a favorite song, a warm drink).', 'Give it your full attention for a few minutes.'] },
+    { key: 'radical-acceptance', re: /radical\s*accept/i, name: 'Radical Acceptance', img: 'radical-acceptance.jpg',
+      ref: 'Distress Tolerance Handout 11 \u00b7 p. 342 (Worksheets 8\u20139a, pp. 391\u2013395)',
+      what: 'Radical acceptance means fully accepting reality as it is, in your mind, heart and body, even when you do not like it. It does not mean you approve of it.',
+      when: 'Use it when something painful has happened that you cannot change and fighting it keeps you stuck.',
+      steps: ['Name the facts of what happened, without judging them.', 'Say: this is what is, and I can not change it right now.', 'Notice where your body is resisting and let it soften.', 'Choose what to do next from acceptance instead of from fighting.'] },
+    { key: 'problem-solving', re: /problem[-\s]*solv/i, name: 'Problem Solving', img: 'problem-solving.jpg',
+      ref: 'Emotion Regulation Handout 12 \u00b7 p. 241 (Worksheet 8, pp. 289\u2013290)',
+      what: 'A step-by-step way to deal with a real problem: describe it, check the facts, set a goal, brainstorm, choose, act, then evaluate.',
+      when: 'Use it after you have checked the facts and your emotion fits the situation, and there is something you can actually do.',
+      steps: ['Describe the problem.', 'Check all the facts.', 'Name a simple, realistic goal.', 'Brainstorm lots of solutions without judging them.', 'Choose one that fits your goal.', 'Try it, then evaluate how it went.'] },
+    { key: 'pros-cons', re: /pros\s*(and|&)?\s*cons/i, name: 'Pros and Cons', img: 'pros-cons.jpg',
+      ref: 'Distress Tolerance Handout 5 \u00b7 p. 328 (Worksheets 3, 3a, pp. 374\u2013375)',
+      what: 'List the pros and cons of acting on a crisis urge, and of resisting it, so you can see the real cost of each choice.',
+      when: 'Use it when an urge is very strong and acting on it would likely make things worse long term.',
+      steps: ['Write pros and cons of acting on the urge.', 'Write pros and cons of resisting it.', 'Read your list when the urge hits.'] },
+    { key: 'opposite-action', re: /opposite\s*action/i, name: 'Opposite Action', img: 'opposite-action.jpg',
+      ref: 'Emotion Regulation Handout 10 \u00b7 p. 231 (Worksheet 7, p. 288)',
+      what: 'Every emotion has an action urge. Opposite action means doing the opposite of that urge, all the way, to change the emotion.',
+      when: 'Use it when your emotion does not fit the facts, or acting on it would not help. Example: fear says avoid, so you approach.',
+      steps: ['Name the emotion.', 'Check the facts: does the emotion fit?', 'Name your action urge.', 'Ask Wise Mind: is acting on it effective?', 'If not, pick the opposite action and do it all the way.', 'Repeat until the emotion shifts.'] },
+    { key: 'check-the-facts', re: /check(ing)?\s*(the)?\s*facts/i, name: 'Check the Facts', img: 'check-facts.jpg',
+      ref: 'Emotion Regulation Handout 8 \u00b7 p. 228 (Worksheet 5, p. 285)',
+      what: 'Many emotions come from the story we tell about an event, not the event itself. Checking the facts means separating what you actually observed from what you assumed.',
+      when: 'Use it when a feeling seems bigger than the situation, or you are sure you know what someone else thinks.',
+      steps: ['Name the emotion you want to change.', 'Describe only what you observed with your senses.', 'List your interpretations and think of other possible ones.', 'Ask: am I assuming a threat? What is the actual chance?', 'Ask: does my emotion and its intensity fit the facts?'] },
+    { key: 'describe-emotions', re: /describ(e|ing)\s*emotion|observ(e|ing).*emotion|name.*emotion/i, name: 'Describing Emotions', img: 'observing-emotions.jpg',
+      ref: 'Emotion Regulation Handout 5 \u00b7 p. 213 (Worksheets 4, 4a, pp. 281\u2013282)',
+      what: 'A model that shows how an emotion builds: the trigger, how you read it, the body changes, the urges, and what you say and do.',
+      when: 'Use it when you cannot tell what you are feeling or why it got so big.',
+      steps: ['What was the prompting event?', 'What did you tell yourself about it?', 'What did your body feel?', 'What was the urge, and what did you say or do?'] },
+    { key: 'clarify-goals', re: /clarif|priorit|objectives?\s*effective|relationship\s*effective|self-?respect/i, name: 'Clarifying Your Goals', img: 'priorities.jpg',
+      ref: 'Interpersonal Effectiveness Handout 4 \u00b7 p. 124 (Worksheet 3, p. 173)',
+      what: 'Before a hard conversation, decide what matters most: getting what you want, keeping the relationship, or keeping your self-respect.',
+      when: 'Use it before you talk to someone about something that matters.',
+      steps: ['What result do I want from this conversation?', 'How do I want the other person to feel about me afterward?', 'How do I want to feel about myself afterward?'] },
+    { key: 'how-skills', re: /non-?judg|one-?mindful|how.*skills|effectively/i, name: 'Mindfulness "How" Skills', img: 'nonjudgmentally.jpg',
+      ref: 'Mindfulness Handout 5 \u00b7 p. 60 (Worksheets 2\u20132c, 5\u20135c, pp. 79\u201382, 88\u201393)',
+      what: 'Three ways to practice mindfulness: without judging, one thing at a time, and doing what works.',
+      when: 'Use it when you catch yourself judging, multitasking, or stuck on what is fair instead of what is effective.',
+      steps: ['Describe the facts without calling them good or bad.', 'Do one thing at a time with your full attention.', 'Do what works in this situation.'] },
+    { key: 'improve', re: /improv(e|ing)\s*the\s*moment|\bimprove\b/i, name: 'IMPROVE the Moment', img: 'improve.jpg',
+      ref: 'Distress Tolerance Handout 9 \u00b7 p. 336 (Worksheets 7\u20137b, pp. 386\u2013388)',
+      what: 'IMPROVE stands for Imagery, Meaning, Prayer, Relaxing actions, One thing in the moment, brief Vacation, and self-Encouragement.',
+      when: 'Use it to get through a painful moment you cannot fix right now.',
+      steps: ['Pick one IMPROVE idea.', 'Do it for a few minutes.', 'Tell yourself something encouraging, like "this too shall pass."'] },
+    { key: 'what-skills', re: /observe|describe|participate|what.*skills/i, name: 'Mindfulness "What" Skills', img: 'observe-describe.jpg',
+      ref: 'Mindfulness Handout 4 \u00b7 p. 53 (Worksheets 2\u20132c, 4\u20134b, pp. 78\u201382, 84\u201387)',
+      what: 'Observe (just notice), Describe (put words on it), and Participate (throw yourself into the moment).',
+      when: 'Use it to step out of the story in your head and back into what is actually happening.',
+      steps: ['Observe: notice what you see, hear, feel in your body.', 'Describe: say it in words, such as "I notice a thought that I can\'t do this."', 'Participate: put your full attention into what you are doing now.'] },
+    { key: 'dear-man', re: /dear\s*man|\bgive\b|\bfast\b|interpersonal/i, name: 'DEAR MAN', img: 'dear-man.jpg',
+      ref: 'Interpersonal Effectiveness Handout 5 \u00b7 p. 125 (Worksheets 4, 5, pp. 174\u2013175)',
+      what: 'DEAR MAN is a script for asking for what you want or saying no: Describe, Express, Assert, Reinforce, stay Mindful, Appear confident, Negotiate.',
+      when: 'Use it when you need something from another person, or need to set a boundary.',
+      steps: ['Describe the situation using only facts.', 'Express how you feel with "I" statements.', 'Assert: ask clearly for what you want, or say no.', 'Reinforce: say what is good for them if they agree.', 'Stay mindful of your goal, appear confident, and be willing to negotiate.'] },
+    { key: 'chain-analysis', re: /chain\s*analys|missing[-\s]*link/i, name: 'Chain Analysis', img: 'chain-analysis.jpg',
+      ref: 'General Handout 7 \u00b7 p. 20 (Worksheets 2, 2a, pp. 31, 35)',
+      what: 'A step-by-step map of what led to a problem behavior: what made you vulnerable, the trigger, each link, and the consequences.',
+      when: 'Use it after a spike or a behavior you want to change, to find the link where a skill could have helped.',
+      steps: ['Describe the problem behavior.', 'Describe the prompting event.', 'List what made you vulnerable that day.', 'Walk through each link in detail.', 'Describe the consequences, then pick a skill to replace one link.'] },
+    { key: 'please', re: /\bplease\b|abc/i, name: 'PLEASE (care for your body)', img: 'abc-please.jpg',
+      ref: 'Emotion Regulation Handout 20 \u00b7 p. 257 (Worksheets 9, 14, pp. 293\u2013294, 303)',
+      what: 'Taking care of your body makes your emotions less intense: treat physical illness, balance eating, avoid mood-altering substances, balance sleep, and get exercise.',
+      when: 'Use it when you slept badly, skipped meals or meds, or feel run down.',
+      steps: ['Take care of any physical illness and take prescribed medication.', 'Eat regularly, not too much or too little.', 'Avoid mood-altering substances.', 'Aim for 7\u20139 hours of sleep.', 'Move your body for a few minutes.'] },
+    { key: 'accepts', re: /accepts|distract/i, name: 'Distracting (ACCEPTS)', img: 'accepts.jpg',
+      ref: 'Distress Tolerance Handout 7 \u00b7 p. 333 (Worksheets 5\u20135b, pp. 379\u2013381)',
+      what: 'ACCEPTS is a list of ways to take your mind off pain for a while: Activities, Contributing, Comparisons, different Emotions, Pushing away, other Thoughts, other Sensations.',
+      when: 'Use it when the feeling is too big to work on right now and you need a break.',
+      steps: ['Pick one idea from the list.', 'Do it for 10\u201320 minutes.', 'Then check your distress again.'] },
+  ];
+  const GENERIC = { key: 'skill', name: 'DBT Skill', img: '', ref: '', what: 'A skill from your DBT manual.', when: '', steps: [] };
+
+  function findSkill(text) {
+    const t = String(text || '');
+    return SKILLS.find((s) => s.re.test(t)) || null;
+  }
+  function esc(v) {
+    return String(v == null ? '' : v).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  }
+  function authHeaders() {
+    const token = localStorage.getItem('anchor_access_token_v1') || '';
+    return Object.assign({ 'Content-Type': 'application/json' }, token ? { 'X-Anchor-Token': token } : {});
+  }
+  async function api(path, opts) {
+    const ctrl = new AbortController();
+    const timer = setTimeout(() => ctrl.abort(), (opts && opts.timeout) || 35000);
+    try {
+      return await fetch(path, Object.assign({}, opts, { headers: authHeaders(), signal: ctrl.signal }));
+    } finally { clearTimeout(timer); }
+  }
+
+  function readLocal() { try { return JSON.parse(localStorage.getItem(LOCAL_KEY) || '[]'); } catch { return []; } }
+  function writeLocal(list) { try { localStorage.setItem(LOCAL_KEY, JSON.stringify(list.slice(0, 400))); } catch {} }
+
+  async function pushOne(rec) {
+    try {
+      const res = await api('/api/skill-results', { method: 'POST', body: JSON.stringify(rec) });
+      return res.ok;
+    } catch { return false; }
+  }
+  async function flushQueue() {
+    if (!localStorage.getItem('anchor_access_token_v1')) return;
+    const list = readLocal();
+    let changed = false;
+    for (const r of list) {
+      if (!r.synced && (await pushOne(r))) { r.synced = true; changed = true; }
+    }
+    if (changed) writeLocal(list);
+  }
+  async function saveResult(rec) {
+    const full = Object.assign({
+      id: 'sr_' + Date.now() + '_' + Math.random().toString(36).slice(2, 8),
+      createdAt: new Date().toISOString(), source: 'checkin', synced: false,
+    }, rec);
+    const list = readLocal().filter((r) => r.id !== full.id);
+    list.unshift(full);
+    writeLocal(list);
+    try {
+      const old = JSON.parse(localStorage.getItem(OLD_LOG_KEY) || '[]');
+      old.unshift({ id: full.id, dateStr: full.createdAt.slice(0, 10), timestamp: full.createdAt, skillName: full.skillName, worksheetRef: full.worksheetRef, summary: String((full.data && (full.data.notes || full.data.takeaway)) || '').slice(0, 600) });
+      localStorage.setItem(OLD_LOG_KEY, JSON.stringify(old.slice(0, 200)));
+    } catch {}
+    if (await pushOne(full)) {
+      const l2 = readLocal(); const hit = l2.find((r) => r.id === full.id);
+      if (hit) { hit.synced = true; writeLocal(l2); }
+    }
+    return full;
+  }
+
+  const $ = (id) => document.getElementById(id);
+  const overlay = $('as-overlay');
+  const bodyEl = $('as-body');
+  let S = null;
+
+  function buildStack(entry, fb) {
+    const stack = Array.isArray(fb && fb.dbtSkillStack) ? fb.dbtSkillStack : [];
+    const out = [];
+    const seen = new Set();
+    stack.forEach((st) => {
+      const sk = findSkill((st.skill || '') + ' ' + (st.module || '')) || Object.assign({}, GENERIC, { name: st.skill || 'DBT Skill' });
+      if (seen.has(sk.key + sk.name)) return;
+      seen.add(sk.key + sk.name);
+      out.push({ skill: sk, whyNow: st.whyNow || '', howTo: st.howTo || '', module: st.module || '' });
+    });
+    if (!out.length) {
+      const suds = Number(entry && entry.suds) || 0;
+      const pick = suds >= 70 ? ['stop', 'tipp'] : suds >= 40 ? ['check-the-facts'] : [];
+      pick.forEach((k) => {
+        const sk = SKILLS.find((x) => x.key === k);
+        if (sk) out.push({ skill: sk, whyNow: suds >= 70 ? 'Your distress is high, so we start with your body before any thinking.' : 'A mid-level feeling is a good time to check whether the facts fit it.', howTo: '', module: '' });
+      });
+    }
+    return out.slice(0, 4);
+  }
+
+  function steps() {
+    const arr = [{ type: 'land' }, { type: 'plan' }];
+    S.stack.forEach((s, i) => arr.push({ type: 'skill', idx: i }));
+    arr.push({ type: 'close' });
+    return arr;
+  }
+
+  function render() {
+    const list = steps();
+    const cur = list[S.i];
+    const pct = Math.round(((S.i + 1) / list.length) * 100);
+    overlay.querySelector('#as-bar i').style.width = pct + '%';
+    $('as-count').textContent = 'Step ' + (S.i + 1) + ' of ' + list.length;
+    $('as-back').style.visibility = S.i === 0 ? 'hidden' : 'visible';
+    $('as-next').textContent = cur.type === 'close' ? 'Save & finish' : cur.type === 'skill' ? 'Done with this skill' : 'Next';
+    if (cur.type === 'land') renderLand();
+    else if (cur.type === 'plan') renderPlan();
+    else if (cur.type === 'skill') renderSkill(cur.idx);
+    else renderClose();
+    bodyEl.scrollTop = 0;
+  }
+
+  function emotionChips() {
+    const em = Array.isArray(S.entry.emotions) ? S.entry.emotions : [];
+    return em.map((e) => '<span class="as-pill">' + esc(typeof e === 'string' ? e : (e.name || e.label || '')) + '</span>').join('');
+  }
+
+  function renderLand() {
+    const fb = S.fb || {};
+    const crisis = fb.crisisAlert ? '<div class="as-err" style="margin:0 0 12px"><strong>You are not alone.</strong> If you might hurt yourself or are in danger, call or text 988 (US) or local emergency services now.</div>' : '';
+    bodyEl.innerHTML = crisis +
+      '<h1 class="as-title">Let\u2019s slow down together</h1>' +
+      '<p class="as-sub">You did the hard part by checking in. Here is what I heard.</p>' +
+      '<div class="as-card"><h3>What you shared</h3><p>' + esc(String(S.entry.text || '').slice(0, 600)) + '</p>' +
+      (S.entry.moodLabel ? '<span class="as-pill">' + esc(S.entry.moodLabel) + '</span>' : '') + emotionChips() + '</div>' +
+      (fb.reflection ? '<div class="as-card"><h3>Reflection</h3><p>' + esc(fb.reflection) + '</p></div>' : '') +
+      '<div class="as-card"><h3>How intense is it right now?</h3><p style="font-size:13px;color:#59655D">SUDS means Subjective Units of Distress: 0 is completely calm, 100 is the worst you can imagine.</p>' +
+      '<div style="display:flex;align-items:center;gap:12px"><input id="as-suds" class="as-range" type="range" min="0" max="100" value="' + S.sudsStart + '"><strong id="as-suds-v" style="min-width:34px;text-align:right;font-size:18px">' + S.sudsStart + '</strong></div></div>';
+    $('as-suds').addEventListener('input', (e) => { S.sudsStart = Number(e.target.value); $('as-suds-v').textContent = e.target.value; });
+  }
+
+  function renderPlan() {
+    let html = '<h1 class="as-title">Your plan for right now</h1><p class="as-sub">These skills are in order on purpose. Each one prepares you for the next.</p>';
+    if (!S.stack.length) {
+      html += '<div class="as-card"><p>Nothing needs fixing right now. Noticing how you feel is already a skill. You can finish here, or open the Worksheets area any time to practice.</p></div>';
+    }
+    S.stack.forEach((st, i) => {
+      html += '<div class="as-card"><h3>Step ' + (i + 1) + (st.module ? ' \u00b7 ' + esc(st.module) : '') + '</h3>' +
+        '<p><strong>' + esc(st.skill.name) + '</strong></p>' +
+        (st.skill.ref ? '<p style="font-size:13px;color:#59655D">' + esc(st.skill.ref) + '</p>' : '') +
+        (st.whyNow ? '<p>' + esc(st.whyNow) + '</p>' : '') + '</div>';
+    });
+    bodyEl.innerHTML = html;
+  }
+
+  function coachBlock(i) {
+    return '<div class="as-card"><h3>Want help with this skill?</h3><p style="font-size:14px;color:#59655D">The coach can walk you through it using what you wrote.</p>' +
+      '<button type="button" class="as-btn" id="as-ask-' + i + '" style="width:100%">Ask the coach to walk me through it</button><div id="as-coach-out-' + i + '"></div></div>';
+  }
+
+  function failsafeHtml(sk, st) {
+    const steps = (sk.steps && sk.steps.length ? sk.steps : []).map((x) => '<li>' + esc(x) + '</li>').join('');
+    return '<div class="as-card" style="border-color:#A3B18A"><h3>Failsafe (works offline)</h3>' +
+      (st.howTo ? '<p>' + esc(st.howTo) + '</p>' : '') + (steps ? '<ol>' + steps + '</ol>' : '<p>Use the handout above, step by step.</p>') + '</div>';
+  }
+
+  function renderSkill(i) {
+    const st = S.stack[i];
+    const sk = st.skill;
+    const saved = S.notes[i] || '';
+    bodyEl.innerHTML =
+      '<h1 class="as-title">' + esc(sk.name) + '</h1>' +
+      (sk.ref ? '<p class="as-sub">' + esc(sk.ref) + '. You can also do this on paper using those pages.</p>' : '') +
+      '<div class="as-card"><h3>What this skill is</h3><p>' + esc(sk.what) + '</p></div>' +
+      (sk.when ? '<div class="as-card"><h3>When to use it</h3><p>' + esc(sk.when) + '</p></div>' : '') +
+      (st.whyNow ? '<div class="as-card" style="border-color:#A3B18A"><h3>Why it fits you right now</h3><p>' + esc(st.whyNow) + '</p></div>' : '') +
+      (st.howTo ? '<div class="as-card"><h3>How to do it now</h3><p>' + esc(st.howTo) + '</p></div>' : '') +
+      (sk.steps && sk.steps.length ? '<div class="as-card"><h3>Steps</h3><ol>' + sk.steps.map((x) => '<li>' + esc(x) + '</li>').join('') + '</ol></div>' : '') +
+      (sk.img ? '<div class="as-card"><h3>Original handout</h3><img class="as-img" src="/handouts/' + sk.img + '" alt="' + esc(sk.name) + ' handout" loading="lazy"></div>' : '') +
+      coachBlock(i) +
+      '<div class="as-card"><h3>Your notes</h3><p style="font-size:13px;color:#59655D">What did you try, and what did you notice? A few words is fine.</p><textarea id="as-notes" class="as-ta" placeholder="Type here...">' + esc(saved) + '</textarea></div>' +
+      '<button type="button" id="as-skip" class="as-btn" style="width:100%">Skip this skill</button>';
+    $('as-notes').addEventListener('input', (e) => { S.notes[i] = e.target.value; });
+    $('as-skip').addEventListener('click', () => { S.skipped[i] = true; goNext(true); });
+    $('as-ask-' + i).addEventListener('click', () => askCoach(i));
+  }
+
+  async function askCoach(i, attempt) {
+    const st = S.stack[i];
+    const out = $('as-coach-out-' + i);
+    const btn = $('as-ask-' + i);
+    S.fails[i] = S.fails[i] || 0;
+    btn.disabled = true; btn.textContent = 'Thinking\u2026';
+    const msg = 'I am new to DBT. Please walk me through ' + st.skill.name + ' in simple steps, using what I wrote. Keep it short.';
+    try {
+      const res = await api('/api/chat', { method: 'POST', body: JSON.stringify({
+        contextType: 'entry', contextId: S.entry.id, message: msg, history: [],
+        contextSummary: String(S.entry.text || '').slice(0, 600), moodLabel: S.entry.moodLabel || '', suds: S.sudsStart,
+      }) });
+      if (res.status === 401) { throw new Error('auth'); }
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok || !data.reply) throw new Error(data.error || 'no reply');
+      out.innerHTML = '<div class="as-card" style="margin-top:10px;border-color:#A3B18A"><p>' + esc(data.reply) + '</p></div>';
+      S.fails[i] = 0;
+      btn.textContent = 'Ask again';
+    } catch (err) {
+      S.fails[i]++;
+      const msgTxt = err && err.message === 'auth' ? 'Your passphrase was rejected. Tap the key icon on the home screen to update it.' : (err && err.name === 'AbortError' ? 'The coach took too long to answer.' : 'The coach could not be reached.');
+      let html = '<div class="as-err">' + esc(msgTxt) + ' (try ' + S.fails[i] + ')</div>';
+      html += '<button type="button" class="as-btn" id="as-retry-' + i + '" style="width:100%;margin-top:8px">Retry</button>';
+      if (S.fails[i] >= 3) {
+        html += '<button type="button" class="as-btn pri" id="as-failsafe-' + i + '" style="width:100%;margin-top:8px">Failsafe: use the built-in steps</button>';
+      }
+      out.innerHTML = html;
+      $('as-retry-' + i).addEventListener('click', () => askCoach(i));
+      const fs = $('as-failsafe-' + i);
+      if (fs) fs.addEventListener('click', () => { out.innerHTML = failsafeHtml(st.skill, st); });
+      btn.textContent = 'Ask the coach to walk me through it';
+    } finally { btn.disabled = false; }
+  }
+
+  function renderClose() {
+    bodyEl.innerHTML =
+      '<h1 class="as-title">How do you feel now?</h1><p class="as-sub">Checking again shows you whether the skills helped. Either answer is okay.</p>' +
+      '<div class="as-card"><h3>Distress now (0\u2013100)</h3><div style="display:flex;align-items:center;gap:12px"><input id="as-suds2" class="as-range" type="range" min="0" max="100" value="' + S.sudsEnd + '"><strong id="as-suds2-v" style="min-width:34px;text-align:right;font-size:18px">' + S.sudsEnd + '</strong></div>' +
+      '<p style="font-size:13px;color:#59655D">You started at ' + S.sudsStart + '.</p></div>' +
+      '<div class="as-card"><h3>One thing to remember</h3><textarea id="as-take" class="as-ta" placeholder="What is one thing you learned or want to remember?">' + esc(S.takeaway) + '</textarea></div>' +
+      '<div class="as-card"><h3>One small 5-minute next step</h3><textarea id="as-next5" class="as-ta" style="min-height:80px" placeholder="What is one small thing you can do next?">' + esc(S.nextStep) + '</textarea></div>';
+    $('as-suds2').addEventListener('input', (e) => { S.sudsEnd = Number(e.target.value); $('as-suds2-v').textContent = e.target.value; });
+    $('as-take').addEventListener('input', (e) => { S.takeaway = e.target.value; });
+    $('as-next5').addEventListener('input', (e) => { S.nextStep = e.target.value; });
+  }
+
+  async function finish() {
+    const btn = $('as-next');
+    btn.disabled = true; btn.textContent = 'Saving\u2026';
+    try {
+      for (let i = 0; i < S.stack.length; i++) {
+        if (S.skipped[i]) continue;
+        const st = S.stack[i];
+        await saveResult({
+          entryId: S.entry.id, skillKey: st.skill.key, skillName: st.skill.name, worksheetRef: st.skill.ref,
+          sudsBefore: S.sudsStart, sudsAfter: S.sudsEnd,
+          data: { notes: S.notes[i] || '', whyNow: st.whyNow || '', stage: 'guided-session-v1' },
+        });
+      }
+      await saveResult({
+        entryId: S.entry.id, skillKey: 'checkin-session', skillName: 'Check-In Session', worksheetRef: '',
+        sudsBefore: S.sudsStart, sudsAfter: S.sudsEnd,
+        data: { takeaway: S.takeaway, nextStep: S.nextStep, skills: S.stack.map((s) => s.skill.name), emotions: S.entry.emotions || [], entryText: String(S.entry.text || '').slice(0, 1000) },
+      });
+    } catch {}
+    btn.disabled = false;
+    closeSession();
+    const cont = $('btn-feedback-continue');
+    if (cont) cont.click();
+  }
+
+  function goNext(skipSave) {
+    const list = steps();
+    if (list[S.i].type === 'close') { finish(); return; }
+    S.i = Math.min(S.i + 1, list.length - 1);
+    render();
+  }
+
+  function openSession(entry, fb) {
+    S = {
+      entry: entry || { id: String(Date.now()), text: '', suds: 50 }, fb: fb || {}, i: 0,
+      stack: buildStack(entry, fb), notes: {}, skipped: {}, fails: {},
+      sudsStart: Math.max(0, Math.min(100, Number(entry && entry.suds) || 50)),
+      sudsEnd: Math.max(0, Math.min(100, Number(entry && entry.suds) || 50)),
+      takeaway: '', nextStep: '', sosPending: false,
+    };
+    overlay.classList.add('open');
+    document.body.style.overflow = 'hidden';
+    flushQueue();
+    render();
+  }
+  function closeSession() {
+    overlay.classList.remove('open');
+    document.body.style.overflow = '';
+  }
+
+  $('as-next').addEventListener('click', () => goNext());
+  $('as-back').addEventListener('click', () => { if (S && S.i > 0) { S.i--; render(); } });
+  $('as-exit').addEventListener('click', () => { if (confirm('Leave this session? Your check-in is already saved.')) closeSession(); });
+
+  $('as-calm').addEventListener('click', () => {
+    if (!S) return;
+    S.sosPending = true;
+    const open = $('btn-sos-open');
+    if (open) open.click();
+  });
+  const sos = $('sos-overlay');
+  if (sos) {
+    new MutationObserver(() => {
+      if (S && S.sosPending && overlay.classList.contains('open') && sos.classList.contains('hidden')) {
+        S.sosPending = false;
+        $('as-ready').classList.add('open');
+      }
+    }).observe(sos, { attributes: true, attributeFilter: ['class'] });
+  }
+  $('as-ready-yes').addEventListener('click', () => $('as-ready').classList.remove('open'));
+  $('as-ready-no').addEventListener('click', () => {
+    $('as-ready').classList.remove('open');
+    if (S) S.sosPending = true;
+    const open = $('btn-sos-open'); if (open) open.click();
+  });
+
+  async function loadHistory() {
+    let rows = readLocal().map((r) => Object.assign({}, r));
+    if (localStorage.getItem('anchor_access_token_v1')) {
+      try {
+        const res = await api('/api/skill-results?days=365', { method: 'GET' });
+        if (res.ok) {
+          const data = await res.json();
+          const map = new Map();
+          (data.results || []).forEach((r) => map.set(r.id, r));
+          rows.forEach((r) => { if (!map.has(r.id)) map.set(r.id, r); });
+          rows = Array.from(map.values());
+        }
+      } catch {}
+    }
+    rows.sort((a, b) => String(b.createdAt).localeCompare(String(a.createdAt)));
+    return rows;
+  }
+  function historyMarkdown(rows) {
+    const out = ['# Anchor skill history', ''];
+    rows.forEach((r) => {
+      const d = new Date(r.createdAt).toLocaleString();
+      out.push('## ' + r.skillName + ' (' + d + ')');
+      if (r.worksheetRef) out.push(r.worksheetRef);
+      if (r.sudsBefore != null || r.sudsAfter != null) out.push('Distress: ' + (r.sudsBefore != null ? r.sudsBefore : '?') + ' to ' + (r.sudsAfter != null ? r.sudsAfter : '?'));
+      const dt = r.data || {};
+      if (dt.notes) out.push('Notes: ' + dt.notes);
+      if (dt.takeaway) out.push('Takeaway: ' + dt.takeaway);
+      if (dt.nextStep) out.push('Next step: ' + dt.nextStep);
+      out.push('');
+    });
+    return out.join('\n');
+  }
+  let histRows = [];
+  async function openHistory() {
+    $('as-history').classList.add('open');
+    $('as-hist-body').innerHTML = '<p>Loading\u2026</p>';
+    histRows = await loadHistory();
+    if (!histRows.length) { $('as-hist-body').innerHTML = '<div class="as-card"><p>No skills saved yet. Finish a check-in session and your skills will show up here.</p></div>'; return; }
+    $('as-hist-body').innerHTML = histRows.map((r) => {
+      const dt = r.data || {};
+      return '<div class="as-card"><h3>' + esc(new Date(r.createdAt).toLocaleString()) + (r.synced === false ? ' \u00b7 not yet synced' : '') + '</h3><p><strong>' + esc(r.skillName) + '</strong></p>' +
+        (r.worksheetRef ? '<p style="font-size:13px;color:#59655D">' + esc(r.worksheetRef) + '</p>' : '') +
+        (r.sudsBefore != null || r.sudsAfter != null ? '<p>Distress: ' + esc(r.sudsBefore != null ? r.sudsBefore : '?') + ' \u2192 ' + esc(r.sudsAfter != null ? r.sudsAfter : '?') + '</p>' : '') +
+        (dt.notes ? '<p>' + esc(dt.notes) + '</p>' : '') + (dt.takeaway ? '<p>Takeaway: ' + esc(dt.takeaway) + '</p>' : '') + (dt.nextStep ? '<p>Next step: ' + esc(dt.nextStep) + '</p>' : '') + '</div>';
+    }).join('');
+  }
+  $('as-hist-close').addEventListener('click', () => $('as-history').classList.remove('open'));
+  $('as-hist-copy').addEventListener('click', async () => {
+    const md = historyMarkdown(histRows);
+    try { await navigator.clipboard.writeText(md); $('as-hist-copy').textContent = 'Copied \u2713'; }
+    catch { window.prompt('Copy this summary:', md); }
+    setTimeout(() => { $('as-hist-copy').textContent = 'Copy summary for my therapist'; }, 2000);
+  });
+
+  function injectHistoryButton() {
+    const card = $('dbt-skills-log-card');
+    if (!card || card.querySelector('#as-hist-open')) return;
+    const b = document.createElement('button');
+    b.type = 'button'; b.id = 'as-hist-open'; b.className = 'as-btn pri'; b.style.cssText = 'width:100%;margin-top:10px';
+    b.textContent = 'Open full skill history';
+    b.addEventListener('click', openHistory);
+    card.appendChild(b);
+  }
+  injectHistoryButton();
+  window.addEventListener('load', () => { injectHistoryButton(); flushQueue(); });
+
+  window.AnchorSession = { open: openSession, close: closeSession, openHistory: openHistory, saveResult: saveResult };
+})();
+</script>
+
+</body>
 
 
 
