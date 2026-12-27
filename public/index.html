@@ -1022,7 +1022,8 @@
               <div class="flex flex-wrap gap-1.5">
                 <button type="button" data-dist-quick="Yes, I see this distortion in my thought. Help me see how it's affecting me and check the facts." class="rounded-full border border-[#A3B18A]/70 bg-[#F4F6F3] px-2.5 py-1 text-[11px] font-semibold text-[#1B3022] hover:bg-[#DFEBDD]">Yes, I see it</button>
                 <button type="button" data-dist-quick="I'm not sure I see it yet. Can you point out where it shows up in my journal entry?" class="rounded-full border border-[#A3B18A]/70 bg-[#F4F6F3] px-2.5 py-1 text-[11px] font-semibold text-[#1B3022] hover:bg-[#DFEBDD]">Not sure — show me where</button>
-                <button type="button" data-dist-quick="Let's use DBT Checking the Facts (Emotion Regulation Worksheet 6) to work through this together." class="rounded-full border border-[#A3B18A]/70 bg-[#F4F6F3] px-2.5 py-1 text-[11px] font-semibold text-[#1B3022] hover:bg-[#DFEBDD]">Check the Facts together</button>
+                <button type="button" data-dist-quick="Let's use DBT Checking the Facts (Emotion Regulation Worksheet 5) to work through this together." class="rounded-full border border-[#A3B18A]/70 bg-[#F4F6F3] px-2.5 py-1 text-[11px] font-semibold text-[#1B3022] hover:bg-[#DFEBDD]">Check the Facts together</button>
+                <button type="button" data-dist-quick="Use Dr. Burns' Downward Arrow Technique with me: if this thought were true, what deeper Self-Defeating Belief is underneath it?" class="rounded-full border border-[#B86B4B]/50 bg-[#FDF3EE] px-2.5 py-1 text-[11px] font-semibold text-[#8A3B1B] hover:bg-[#F9E4D8]">⬇️ Downward Arrow</button>
               </div>
               <div id="dist-tile-thread" class="space-y-2"></div>
               <div class="flex items-center gap-2">
@@ -1078,13 +1079,37 @@
                   class="mt-1 w-full rounded-lg border border-[#858D80] bg-[#F5F1E8]/60 px-3 py-2 text-xs text-[#1C332B] placeholder:text-[#59655D] focus:border-[#19382B] focus:bg-[#FFFCF6] focus:outline-none"
                 />
               </div>
+              <!-- Feeling Great Daily MoJo: Belief Before % -> After % Re-Rating -->
+              <div class="grid grid-cols-1 gap-2 rounded-xl border border-[#A3B18A]/40 bg-[#F4F6F3] p-3 sm:grid-cols-2">
+                <div>
+                  <div class="flex items-center justify-between text-[11px] font-semibold text-[#1C332B]">
+                    <label for="reframe-belief-before">Belief in negative thought BEFORE</label>
+                    <span id="reframe-belief-before-val" class="rounded bg-white px-1.5 py-0.5 text-[#8A3B1B]">75%</span>
+                  </div>
+                  <input id="reframe-belief-before" type="range" min="0" max="100" step="5" value="75" class="mt-1 w-full accent-[#8A3B1B]" />
+                </div>
+                <div>
+                  <div class="flex items-center justify-between text-[11px] font-semibold text-[#1C332B]">
+                    <label for="reframe-belief-after">Belief AFTER Positive Reframe</label>
+                    <span id="reframe-belief-after-val" class="rounded bg-white px-1.5 py-0.5 text-[#19382B]">30%</span>
+                  </div>
+                  <input id="reframe-belief-after" type="range" min="0" max="100" step="5" value="30" class="mt-1 w-full accent-[#19382B]" />
+                </div>
+              </div>
               <div class="flex flex-wrap items-center gap-2">
                 <button
                   id="btn-coach-reframe"
                   type="button"
                   class="rounded-lg bg-[#19382B] px-3.5 py-2 text-xs font-semibold text-[#FFFCF6] shadow-sm transition hover:brightness-110"
                 >
-                  ✨ Coach My Reframe with Gemini
+                  ✨ Coach Positive Reframe
+                </button>
+                <button
+                  id="btn-magic-button"
+                  type="button"
+                  class="rounded-lg border border-[#B58934]/60 bg-[#F3E8D0]/80 px-3 py-2 text-xs font-semibold text-[#1C332B] transition hover:bg-[#EDE0C2]"
+                >
+                  🪄 Hidden Benefits / Magic Button
                 </button>
                 <button
                   id="btn-save-reframe"
@@ -1162,6 +1187,7 @@
                 <button type="button" data-dm-goal="DEAR MAN (Get what I want / Set a boundary)" class="dm-goal-btn rounded-full border border-[#19382B] bg-[#19382B] px-3 py-1 text-[11px] font-semibold text-[#FFFCF6]">DEAR MAN · Ask/Boundary</button>
                 <button type="button" data-dm-goal="GIVE (Keep the relationship warm)" class="dm-goal-btn rounded-full border border-[#A3B18A] bg-white px-3 py-1 text-[11px] font-semibold text-[#1B3022]">GIVE · Relationship</button>
                 <button type="button" data-dm-goal="FAST (Keep my self-respect)" class="dm-goal-btn rounded-full border border-[#A3B18A] bg-white px-3 py-1 text-[11px] font-semibold text-[#1B3022]">FAST · Self-Respect</button>
+                <button type="button" data-dm-goal="5 Secrets of Effective Communication (EAR: Disarming Technique, Empathy, Inquiry, I Feel, Respect)" class="dm-goal-btn rounded-full border border-[#A3B18A] bg-white px-3 py-1 text-[11px] font-semibold text-[#1B3022]">5 Secrets (EAR) · Defuse</button>
               </div>
               <textarea id="dm-draft-input" rows="3" placeholder="Paste a draft text you haven't sent, or describe the conversation you need to have…" class="w-full rounded-xl border border-[#858D80] bg-white p-3 text-xs text-[#1C332B] placeholder:text-[#59655D] focus:border-[#19382B] focus:outline-none"></textarea>
               <div class="flex flex-wrap items-center gap-2">
@@ -4530,9 +4556,11 @@
         const facts = (document.getElementById('reframe-facts')?.value || '').trim();
         const alternative = (document.getElementById('reframe-alt')?.value || '').trim();
         if (!facts && !alternative) return;
+        const beliefBefore = Number(document.getElementById('reframe-belief-before')?.value ?? 75);
+        const beliefAfter = Number(document.getElementById('reframe-belief-after')?.value ?? 30);
         await persistLatestEntryUpdate((entry) => {
-          entry.aiFeedback = { ...(entry.aiFeedback || {}), reframe: { worksheet: worksheetType, facts, alternative } };
-        }, 'Reframe saved & synced ✓');
+          entry.aiFeedback = { ...(entry.aiFeedback || {}), reframe: { worksheet: worksheetType, facts, alternative, beliefBefore, beliefAfter } };
+        }, `Reframe saved (${beliefBefore}% → ${beliefAfter}%) ✓`);
       });
 
       document.getElementById('btn-save-value-action')?.addEventListener('click', async () => {
@@ -7386,6 +7414,39 @@
           if (tDm) tDm.classList.toggle('hidden', !showDm);
           if (tCa) tCa.classList.toggle('hidden', !showCa);
         };
+      })();
+    </script>
+
+    <script>
+      (function initFeelingGreatUpgrades() {
+        const bBefore = document.getElementById('reframe-belief-before');
+        const bBeforeVal = document.getElementById('reframe-belief-before-val');
+        const bAfter = document.getElementById('reframe-belief-after');
+        const bAfterVal = document.getElementById('reframe-belief-after-val');
+        if (bBefore && bBeforeVal) {
+          bBefore.addEventListener('input', () => { bBeforeVal.textContent = bBefore.value + '%'; });
+        }
+        if (bAfter && bAfterVal) {
+          bAfter.addEventListener('input', () => { bAfterVal.textContent = bAfter.value + '%'; });
+        }
+
+        document.getElementById('btn-magic-button')?.addEventListener('click', () => {
+          const refInput = document.getElementById('reframe-tile-input');
+          const refSend = document.getElementById('btn-reframe-tile-send');
+          const refCoach = document.getElementById('btn-coach-reframe');
+          const refReplyRow = document.getElementById('reframe-tile-reply-row');
+          const prompt = "Use Dr. Burns' Positive Reframing & Magic Button test with me: what do these painful feelings show that is positive about me and my core values, and why might part of me hesitate to press the Magic Button to erase them?";
+          if (refReplyRow && !refReplyRow.classList.contains('hidden') && refInput && refSend) {
+            refInput.value = prompt;
+            refSend.click();
+          } else if (refCoach) {
+            const altEl = document.getElementById('reframe-alt');
+            const prevAlt = altEl ? altEl.value : '';
+            if (altEl && !prevAlt) altEl.value = prompt;
+            refCoach.click();
+            if (altEl && !prevAlt) altEl.value = '';
+          }
+        });
       })();
     </script>
   </body></html>`);
