@@ -452,11 +452,18 @@
       /* Top Nav Tabs & Mood Face Buttons -> 3D Raised Clay Pebbles */
       nav button,
       #mood-grid button {
-        background: linear-gradient(150deg, var(--clay-surface) 0%, var(--clay-surface-soft) 100%) !important;
-        border: 1.5px solid rgba(255, 255, 255, 0.92) !important;
-        border-radius: 20px !important;
-        box-shadow: var(--clay-shadow-pill) !important;
-        transition: transform 0.14s ease, box-shadow 0.14s ease !important;
+        background: var(--clay-surface) !important;
+        border: 1px solid rgba(72, 54, 48, 0.14) !important;
+        border-radius: 999px !important;
+        box-shadow: 0 2px 6px rgba(72, 54, 48, 0.06) !important;
+        transition: opacity 0.14s ease, background-color 0.14s ease !important;
+      }
+      nav button[aria-selected="true"],
+      nav button.active-tab {
+        background: var(--clay-ink) !important;
+        color: #FFFFFF !important;
+        border-color: var(--clay-ink) !important;
+        box-shadow: 0 3px 8px rgba(72, 54, 48, 0.14) !important;
       }
       #mood-grid button[aria-pressed="true"],
       nav button.bg-\[\#19382B\] {
@@ -684,11 +691,21 @@
         </button>
         <button id="btn-worksheets" type="button" aria-controls="practice-panel" aria-pressed="false" class="flex items-start gap-2 rounded-2xl border border-[#D8D6CA] bg-[#FFFCF6] p-4 text-left text-[#1C332B] transition hover:bg-[#DFEBDD]/40">
           <svg class="h-6 w-6 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="3" width="14" height="18" rx="2"/><path d="M9 8h6m-6 4h6m-6 4h4"/></svg>
-          <div><p class="text-[19px] font-bold leading-tight">Worksheets</p><p class="mt-1 text-[13px] leading-snug text-[#59655D]">Practice a two-question reframe.</p></div>
+          <div><p class="text-[19px] font-bold leading-tight">Worksheets</p><p class="mt-1 text-[13px] leading-snug text-[#59655D]">All DBT worksheets · Paper page #s &amp; in-app versions.</p></div>
         </button>
       </section>
 
-      <section id="practice-panel" hidden class="rounded-2xl border border-[#8FA893] p-4">
+      <section id="practice-panel" hidden class="rounded-2xl border border-[#8FA893] p-4 space-y-4">
+        <div id="dbt-worksheets-library" class="space-y-3">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <p class="text-[11px] font-bold uppercase tracking-wider text-[#3A5A40]">DBT Skills Manual Library</p>
+              <h3 class="text-lg font-bold text-[#1C332B]">All DBT Worksheets</h3>
+              <p class="text-xs text-[#59655D]">Do on paper using the manual page # or tap <strong>Open In-App</strong> to complete step by step.</p>
+            </div>
+          </div>
+          <div id="dbt-library-list" class="space-y-3"></div>
+        </div>
         <details id="practice-sheet">
           <summary class="sr-only">Practice a Worksheet</summary>
           <div class="mt-3 space-y-3">
@@ -3166,7 +3183,7 @@
           }
           if (dbtStepsEl) {
             dbtStepsEl.innerHTML = fb.dbtSkillStack
-              .map((s) => `<div class="rounded-xl border border-[#A3B18A]/40 bg-white p-3 text-xs text-[#1F2421] shadow-sm"><div class="font-semibold text-[#1B3022]">Step ${s.step} · ${escapeHtml(s.module)}: ${escapeHtml(s.skill)}</div><div class="mt-1 leading-relaxed text-[#1F2421]">${escapeHtml(s.howTo)}</div><div class="mt-1 text-[11px] leading-relaxed text-[#4A554E]"><span class="font-semibold text-[#3A5A40]">Why now:</span> ${escapeHtml(s.whyNow)}</div></div>`)
+              .map((s) => `<div class="rounded-xl border border-[#A3B18A]/40 bg-white p-3 text-xs text-[#1F2421] shadow-sm"><div class="font-semibold text-[#1B3022]">Step ${s.step} · ${escapeHtml(s.module)}: ${escapeHtml(s.skill)}</div><div class="mt-1 leading-relaxed text-[#1F2421]">${escapeHtml(s.howTo)}</div><div class="mt-3 rounded-xl px-3 py-2.5 text-xs leading-relaxed" style="background: var(--clay-bg, #FAF3EC); border-left: 3px solid var(--clay-ink, #5B5056); color: var(--clay-ink, #3A5A40);"><span class="block text-[10px] font-bold uppercase tracking-wider mb-0.5">Why now</span>${escapeHtml(s.whyNow)}</div></div>`)
               .join('');
           }
           if (dbtLearnEl) {
@@ -7395,7 +7412,7 @@
             binder: 'Mindfulness · Worksheet 4a',
             title: 'Observing, Describing & Participating',
             steps: [
-              { prompt: 'Observe: Notice 3 things right now using your senses (without judging them):', hint: 'What do you see, hear, or feel physically?' },
+              { prompt: 'Observe: Notice 5 things right now using your 5 senses (without judging them):', hint: 'What do you see, hear, feel physically, smell, or taste?' },
               { prompt: 'Describe: Put simple, non-judgmental words to what you notice inside:', hint: 'e.g., "I notice a warm feeling in my chest" or "I notice the thought that…"' },
               { prompt: 'Participate: How can you throw yourself fully into the next 10 minutes?', hint: 'One-mindfully, one thing in the moment.' },
             ],
@@ -7556,6 +7573,22 @@
         const refInput = document.getElementById('reframe-tile-input');
         const refSendBtn = document.getElementById('btn-reframe-tile-send');
 
+        function appendErrorBubble(threadEl, errText, onRetry) {
+          if (!threadEl) return;
+          const wrap = document.createElement('div');
+          wrap.className = 'flex justify-start';
+          const bubble = document.createElement('div');
+          bubble.className = 'max-w-[92%] rounded-xl border border-[#C67A6E]/50 bg-[#FDF3F2] px-3 py-2 text-xs leading-relaxed text-[#7A3E36]';
+          bubble.innerHTML = `<p>${errText}</p><button type="button" class="mt-2 inline-flex items-center gap-1.5 rounded-full border border-[#C67A6E]/50 bg-white px-3 py-1 text-[11px] font-semibold text-[#7A3E36] shadow-xs transition hover:bg-[#FDF3F2]">↻ Retry</button>`;
+          bubble.querySelector('button')?.addEventListener('click', () => {
+            wrap.remove();
+            if (typeof onRetry === 'function') onRetry();
+          });
+          wrap.appendChild(bubble);
+          threadEl.appendChild(wrap);
+          threadEl.scrollTop = threadEl.scrollHeight;
+        }
+
         function appendBubble(container, role, text) {
           if (!container) return;
           const wrap = document.createElement('div');
@@ -7619,10 +7652,16 @@
               history.push({ role: 'assistant', content: data.reply });
               if (!isDist && refReplyRow) refReplyRow.classList.remove('hidden');
             } else {
-              appendBubble(thread, 'assistant', data.error || 'Unable to reach Gemini right now. Please try again in a moment.');
+              appendErrorBubble(thread, data.error || 'Unable to reach Gemini right now.', () => {
+                if (history.length && history[history.length - 1].role === 'user') history.pop();
+                sendCoachMessage(kind, userText);
+              });
             }
           } catch {
-            appendBubble(thread, 'assistant', 'Network error reaching Gemini. Please try again.');
+            appendErrorBubble(thread, 'Network error reaching Gemini.', () => {
+              if (history.length && history[history.length - 1].role === 'user') history.pop();
+              sendCoachMessage(kind, userText);
+            });
           } finally {
             if (btn) {
               btn.disabled = false;
@@ -8457,5 +8496,212 @@
       })();
     </script>
 
-</body>
+
+    <script>
+      (function initFocusedTileDeck() {
+        const fbCard = document.getElementById('feedback-card');
+        if (!fbCard) return;
+
+        // Create Tile Stepper header + Navigation footer inside #feedback-card
+        const navTop = document.createElement('div');
+        navTop.id = 'fb-tile-stepper';
+        navTop.className = 'mb-4 flex flex-wrap items-center justify-between gap-2 rounded-2xl border border-white/80 bg-[#FAF3EC] px-3.5 py-2.5 shadow-sm';
+        navTop.innerHTML = '<div id="fb-tile-dots" class="flex flex-wrap gap-1.5"></div><span id="fb-tile-counter" class="text-xs font-bold text-[#5B5056]"></span>';
+
+        const navBot = document.createElement('div');
+        navBot.id = 'fb-tile-nav';
+        navBot.className = 'mt-4 flex items-center justify-between gap-2';
+        navBot.innerHTML = `
+          <button id="btn-tile-prev" type="button" class="rounded-full border border-[#D8D6CA] bg-white px-4 py-2.5 text-xs font-semibold text-[#1C332B] shadow-xs transition hover:bg-[#F4F6F3]">← Previous Tile</button>
+          <button id="btn-tile-next" type="button" class="flex-1 rounded-full bg-[#5B5056] px-5 py-2.5 text-xs font-semibold text-white shadow-sm transition hover:opacity-90">Next Tile →</button>
+        `;
+
+        const continueBtn = document.getElementById('btn-feedback-continue');
+        if (continueBtn) {
+          continueBtn.insertAdjacentElement('beforebegin', navBot);
+        }
+        const firstChild = fbCard.firstElementChild;
+        if (firstChild) firstChild.insertAdjacentElement('afterend', navTop);
+
+        let activeTiles = [];
+        let currentIdx = 0;
+
+        function getCandidateTiles() {
+          const geminiBox = document.getElementById('fb-reflection')?.closest('div.rounded-xl');
+          return [
+            { el: document.getElementById('fb-tool-rec'), label: 'Body Reset' },
+            { el: document.getElementById('ifs-details'), label: 'Protective Part' },
+            { el: geminiBox, label: 'Gemini Coach' },
+            { el: document.getElementById('distortion-coach-tile'), label: 'Distortions' },
+            { el: document.getElementById('reframe-details'), label: 'Positive Reframe' },
+            { el: document.getElementById('fb-dbt-stack-wrap'), label: 'DBT Stack' },
+            { el: document.getElementById('tile-check-facts'), label: 'Check Facts' },
+            { el: document.getElementById('tile-dear-man'), label: 'DEAR MAN' },
+            { el: document.getElementById('tile-chain-analysis'), label: 'Chain Analysis' },
+            { el: document.getElementById('values-action-card'), label: 'Core Values' },
+          ];
+        }
+
+        function renderDeck() {
+          const dotsEl = document.getElementById('fb-tile-dots');
+          const counterEl = document.getElementById('fb-tile-counter');
+          const prevBtn = document.getElementById('btn-tile-prev');
+          const nextBtn = document.getElementById('btn-tile-next');
+
+          activeTiles.forEach((t, i) => {
+            if (!t.el) return;
+            const isCur = i === currentIdx;
+            t.el.style.display = isCur ? '' : 'none';
+            if (isCur && t.el.tagName === 'DETAILS') t.el.open = true;
+          });
+
+          if (counterEl) {
+            counterEl.textContent = activeTiles.length ? `Tile ${currentIdx + 1} of ${activeTiles.length}` : '';
+          }
+          if (dotsEl) {
+            dotsEl.innerHTML = activeTiles
+              .map((t, i) => {
+                const active = i === currentIdx;
+                return `<button type="button" data-deck-idx="${i}" class="rounded-full px-2.5 py-1 text-[11px] font-semibold transition ${
+                  active ? 'bg-[#5B5056] text-white shadow-xs' : 'bg-white text-[#5B5056] border border-[#D8D6CA]'
+                }">${i + 1}. ${t.label}</button>`;
+              })
+              .join('');
+            dotsEl.querySelectorAll('[data-deck-idx]').forEach((b) => {
+              b.addEventListener('click', () => {
+                currentIdx = Number(b.getAttribute('data-deck-idx'));
+                renderDeck();
+              });
+            });
+          }
+
+          if (prevBtn) prevBtn.style.visibility = currentIdx === 0 ? 'hidden' : 'visible';
+          const isLast = currentIdx >= activeTiles.length - 1;
+          if (nextBtn) nextBtn.style.display = isLast ? 'none' : '';
+          if (continueBtn) continueBtn.style.display = isLast ? '' : 'none';
+        }
+
+        document.getElementById('btn-tile-prev')?.addEventListener('click', () => {
+          currentIdx = Math.max(0, currentIdx - 1);
+          renderDeck();
+          fbCard.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        });
+        document.getElementById('btn-tile-next')?.addEventListener('click', () => {
+          currentIdx = Math.min(activeTiles.length - 1, currentIdx + 1);
+          renderDeck();
+          fbCard.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        });
+
+        window.refreshFeedbackTileDeck = function (jumpToId) {
+          const all = getCandidateTiles();
+          // Reset display so we can see which ones are truly hidden by gating vs deck
+          activeTiles = all.filter((t) => t.el && !t.el.classList.contains('hidden') && !t.el.hidden);
+          currentIdx = 0;
+          if (jumpToId) {
+            const idx = activeTiles.findIndex((t) => t.el && t.el.id === jumpToId);
+            if (idx !== -1) currentIdx = idx;
+          }
+          renderDeck();
+        };
+
+        // Hook into __initActiveCoachingTiles so deck builds automatically after every check-in
+        const origInit = window.__initActiveCoachingTiles;
+        window.__initActiveCoachingTiles = function (fb, entry, activeDistortions) {
+          if (typeof origInit === 'function') origInit(fb, entry, activeDistortions);
+          setTimeout(() => window.refreshFeedbackTileDeck(), 20);
+        };
+
+        // Also jump straight to DEAR MAN tile when on-demand button is clicked
+        document.getElementById('btn-open-dearman-ondemand')?.addEventListener('click', () => {
+          setTimeout(() => window.refreshFeedbackTileDeck('tile-dear-man'), 30);
+        });
+      })();
+    </script>
+  
+    <script>
+      (function initDbtWorksheetsLibrary() {
+        const listEl = document.getElementById('dbt-library-list');
+        if (!listEl) return;
+
+        const MODULES = [
+          {
+            name: 'Mindfulness',
+            items: [
+              { title: 'Wise Mind Practice', ref: 'Mindfulness Worksheet 3 · Manual p. 84', key: 'Wise Mind' },
+              { title: 'Observing, Describing, Participating (5 Senses)', ref: 'Mindfulness Worksheet 4a · Manual p. 85', key: 'Observe & Describe' },
+              { title: 'Nonjudgmentally, One-Mindfully, Effectively', ref: 'Mindfulness Worksheet 5a · Manual p. 89', key: 'Nonjudgmentally' },
+            ],
+          },
+          {
+            name: 'Distress Tolerance',
+            items: [
+              { title: 'STOP Skill', ref: 'DT Worksheet 2 · Manual p. 377', key: 'STOP' },
+              { title: 'Pros & Cons of Acting on Urges', ref: 'DT Worksheet 3 · Manual p. 378', key: 'Pros and Cons' },
+              { title: 'TIPP Skills (Body Reset)', ref: 'DT Worksheet 4 · Manual p. 380', key: 'TIPP' },
+              { title: 'Distract (ACCEPTS) & Self-Soothe', ref: 'DT Worksheets 5–6 · Manual pp. 382–384', key: 'ACCEPTS' },
+              { title: 'Radical Acceptance & Willingness', ref: 'DT Worksheets 9–11 · Manual pp. 390–394', key: 'Radical Acceptance' },
+            ],
+          },
+          {
+            name: 'Emotion Regulation',
+            items: [
+              { title: 'Observing & Describing Emotions', ref: 'ER Worksheet 4 · Manual p. 270', key: 'Observing Emotions' },
+              { title: 'Check the Facts', ref: 'ER Worksheet 6 · Manual p. 274', key: 'Check the Facts' },
+              { title: 'Opposite Action to Change Emotions', ref: 'ER Worksheet 7 · Manual p. 276', key: 'Opposite Action' },
+              { title: 'Problem Solving', ref: 'ER Worksheet 8 · Manual p. 278', key: 'Problem Solving' },
+              { title: 'ABC PLEASE (Mastery & Cope Ahead)', ref: 'ER Worksheets 11–14 · Manual pp. 283–288', key: 'ABC PLEASE' },
+            ],
+          },
+          {
+            name: 'Interpersonal Effectiveness',
+            items: [
+              { title: 'Clarifying Priorities', ref: 'IE Worksheet 4 · Manual p. 173', key: 'Clarifying Priorities' },
+              { title: 'DEAR MAN · GIVE · FAST', ref: 'IE Worksheet 5 · Manual p. 174', key: 'DEAR MAN' },
+              { title: 'Five Secrets of Effective Communication (EAR)', ref: 'Feeling Great Supplement · pp. 138–142', key: '5 Secrets' },
+            ],
+          },
+          {
+            name: 'General & Behavior Analysis',
+            items: [
+              { title: 'Chain Analysis of Problem Behavior', ref: 'General Worksheet 2 · Manual p. 27', key: 'Chain Analysis' },
+            ],
+          },
+        ];
+
+        listEl.innerHTML = MODULES.map(
+          (mod) => `
+            <div class="rounded-xl border border-[#D8D6CA] bg-white/80 p-3">
+              <p class="mb-2 text-[11px] font-bold uppercase tracking-wider text-[#3A5A40]">${mod.name}</p>
+              <div class="space-y-2">
+                ${mod.items
+                  .map(
+                    (it) => `
+                  <div class="flex flex-col gap-2 rounded-xl border border-[#E5E3D8] bg-white p-2.5 sm:flex-row sm:items-center sm:justify-between">
+                    <div class="min-w-0">
+                      <p class="text-sm font-semibold text-[#1C332B]">${it.title}</p>
+                      <p class="text-[11px] text-[#59655D]">${it.ref}</p>
+                    </div>
+                    <button type="button" data-open-ws="${it.key}" class="shrink-0 rounded-full px-3.5 py-1.5 text-xs font-semibold text-white transition hover:opacity-90" style="background: var(--clay-ink, #5B5056);">
+                      Open In-App →
+                    </button>
+                  </div>`
+                  )
+                  .join('')}
+              </div>
+            </div>`
+        ).join('');
+
+        listEl.querySelectorAll('[data-open-ws]').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            const key = btn.getAttribute('data-open-ws') || 'Check the Facts';
+            if (typeof window.openMobileDbtWorksheet === 'function') {
+              window.openMobileDbtWorksheet(key);
+            }
+          });
+        });
+      })();
+    </script>
+  </body>
+
+
 </html>
