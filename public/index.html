@@ -641,6 +641,21 @@
           <div id="ww-view-all" class="hidden grid grid-cols-1 gap-3 md:grid-cols-2 lg:grid-cols-3"></div>
         </section>
 
+        <!-- On-Demand Interpersonal Effectiveness Coach (Replaces Text Quarantine) -->
+        <div class="flex flex-wrap items-center justify-between gap-2 rounded-2xl border border-[#A3B18A]/50 bg-[#F4F6F3] px-4 py-3">
+          <div class="min-w-0">
+            <p class="text-xs font-bold text-[#1C332B]">💬 Need to handle a tough text or conversation?</p>
+            <p class="text-[11px] text-[#59655D]">Draft &amp; practice with DEAR MAN, GIVE, or FAST + 1-tap Copy</p>
+          </div>
+          <button
+            id="btn-open-dearman-ondemand"
+            type="button"
+            class="shrink-0 rounded-full bg-[#19382B] px-3.5 py-1.5 text-xs font-semibold text-[#FFFCF6] shadow-xs transition hover:brightness-110"
+          >
+            Open Coach →
+          </button>
+        </div>
+
         <!-- Explicit DBT Check-In Metrics (SUDS, Quality of Life, Urge Safety) -->
         <div class="rounded-2xl border border-[#D8D6CA] bg-[#FFFCF6] p-4 space-y-3.5">
           <div class="flex items-center justify-between">
@@ -840,7 +855,7 @@
           <span id="feedback-source-badge" class="rounded-full bg-[#F4F6F3] px-2.5 py-0.5 text-[11px] font-medium text-[#3A5A40]"></span>
         </div>
 
-        <div id="feedback-distortions" class="mb-4 flex flex-wrap gap-1.5"></div>
+        <div id="feedback-distortions" class="hidden"></div>
 
         <div id="feedback-stuck-point" class="mb-4 hidden rounded-xl border border-[#B86B4B]/40 bg-[#FDF3EE] p-3.5 text-xs text-[#6B2D14]">
           <p id="feedback-stuck-point-title" class="font-semibold uppercase tracking-wide text-[10px] text-[#8A3B1B]"></p>
@@ -1098,12 +1113,94 @@
             </div>
           </details>
 
+          <!-- TILE 6A: Interactive Check the Facts -> Opposite Action vs Problem Solving (ER Worksheets 5, 7, 8) -->
+          <details id="tile-check-facts" class="anchor-acc hidden rounded-xl border border-[#5A8EC0]/45 bg-[#F7FBFF] transition">
+            <summary class="flex cursor-pointer select-none items-center justify-between gap-2 px-3.5 py-3">
+              <div class="flex min-w-0 items-center gap-2.5">
+                <span class="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-[#E6F0FA] text-sm">⚖️</span>
+                <span class="truncate text-xs font-semibold text-[#19382B]">Check the Facts → Opposite Action / Problem Solving</span>
+              </div>
+              <div class="flex shrink-0 items-center gap-2">
+                <span class="rounded-full bg-[#E6F0FA] px-2 py-0.5 text-[10px] font-semibold text-[#1C4366]">ER Wks 5–8</span>
+                <svg class="acc-chevron h-4 w-4 text-[#59655D]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="9 18 15 12 9 6"></polyline></svg>
+              </div>
+            </summary>
+            <div class="space-y-3 border-t border-[#5A8EC0]/25 px-3.5 pb-3.5 pt-3">
+              <p class="text-xs leading-relaxed text-[#1F2421]">
+                <strong>Step 1 · Check the Facts (p. 285):</strong> Does your emotion or its intensity fully fit the actual, observable facts of this situation?
+              </p>
+              <div class="grid grid-cols-1 gap-2 sm:grid-cols-2">
+                <button id="btn-cf-no" type="button" class="rounded-xl border border-[#5A8EC0]/50 bg-white px-3 py-2.5 text-left text-xs font-semibold text-[#1C4366] shadow-xs transition hover:bg-[#E6F0FA]">
+                  ❌ Does NOT fit facts → Opposite Action (p. 288)
+                </button>
+                <button id="btn-cf-yes" type="button" class="rounded-xl border border-[#3A5A40]/50 bg-white px-3 py-2.5 text-left text-xs font-semibold text-[#19382B] shadow-xs transition hover:bg-[#DFEBDD]">
+                  ✅ YES, fits facts → Problem Solving (p. 289)
+                </button>
+              </div>
+              <div id="cf-thread" class="space-y-2"></div>
+              <div id="cf-reply-row" class="hidden flex items-center gap-2">
+                <input id="cf-input" type="text" placeholder="Reply to Gemini to practice this skill…" class="min-w-0 flex-1 rounded-lg border border-[#858D80] bg-white px-3 py-2 text-xs text-[#1C332B] focus:border-[#19382B] focus:outline-none" />
+                <button id="btn-cf-send" type="button" class="shrink-0 rounded-lg bg-[#19382B] px-3 py-2 text-xs font-semibold text-[#FFFCF6]">Reply</button>
+              </div>
+            </div>
+          </details>
+
+          <!-- TILE 6B: Active DEAR MAN / GIVE / FAST Coach (IE Worksheets 5–7) -->
+          <details id="tile-dear-man" class="anchor-acc hidden rounded-xl border border-[#3A5A40]/45 bg-[#F4F8F5] transition">
+            <summary class="flex cursor-pointer select-none items-center justify-between gap-2 px-3.5 py-3">
+              <div class="flex min-w-0 items-center gap-2.5">
+                <span class="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-[#DFEBDD] text-sm">💬</span>
+                <span class="truncate text-xs font-semibold text-[#19382B]">Practice DEAR MAN / GIVE / FAST</span>
+              </div>
+              <div class="flex shrink-0 items-center gap-2">
+                <span class="rounded-full bg-[#DFEBDD] px-2 py-0.5 text-[10px] font-semibold text-[#1B3022]">IE Wks 5–7</span>
+                <svg class="acc-chevron h-4 w-4 text-[#59655D]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="9 18 15 12 9 6"></polyline></svg>
+              </div>
+            </summary>
+            <div class="space-y-3 border-t border-[#3A5A40]/25 px-3.5 pb-3.5 pt-3">
+              <div class="flex flex-wrap gap-1.5">
+                <button type="button" data-dm-goal="DEAR MAN (Get what I want / Set a boundary)" class="dm-goal-btn rounded-full border border-[#19382B] bg-[#19382B] px-3 py-1 text-[11px] font-semibold text-[#FFFCF6]">DEAR MAN · Ask/Boundary</button>
+                <button type="button" data-dm-goal="GIVE (Keep the relationship warm)" class="dm-goal-btn rounded-full border border-[#A3B18A] bg-white px-3 py-1 text-[11px] font-semibold text-[#1B3022]">GIVE · Relationship</button>
+                <button type="button" data-dm-goal="FAST (Keep my self-respect)" class="dm-goal-btn rounded-full border border-[#A3B18A] bg-white px-3 py-1 text-[11px] font-semibold text-[#1B3022]">FAST · Self-Respect</button>
+              </div>
+              <textarea id="dm-draft-input" rows="3" placeholder="Paste a draft text you haven't sent, or describe the conversation you need to have…" class="w-full rounded-xl border border-[#858D80] bg-white p-3 text-xs text-[#1C332B] placeholder:text-[#59655D] focus:border-[#19382B] focus:outline-none"></textarea>
+              <div class="flex flex-wrap items-center gap-2">
+                <button id="btn-dm-coach" type="button" class="rounded-lg bg-[#19382B] px-3.5 py-2 text-xs font-semibold text-[#FFFCF6] shadow-xs transition hover:brightness-110">✨ Coach Script with Gemini</button>
+                <button id="btn-dm-copy" type="button" class="hidden rounded-lg border border-[#A3B18A] bg-white px-3 py-2 text-xs font-semibold text-[#1B3022] hover:bg-[#DFEBDD]">📋 Copy Script</button>
+              </div>
+              <div id="dm-thread" class="space-y-2"></div>
+            </div>
+          </details>
+
+          <!-- TILE 6C: Guided Chain Analysis & Missing-Links (General Worksheets 2–3, pp. 31–38) -->
+          <details id="tile-chain-analysis" class="anchor-acc hidden rounded-xl border border-[#9C72C2]/45 bg-[#FAF7FC] transition">
+            <summary class="flex cursor-pointer select-none items-center justify-between gap-2 px-3.5 py-3">
+              <div class="flex min-w-0 items-center gap-2.5">
+                <span class="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-[#EFE6F7] text-sm">🔗</span>
+                <span class="truncate text-xs font-semibold text-[#19382B]">Guided Chain Analysis &amp; Missing-Links</span>
+              </div>
+              <div class="flex shrink-0 items-center gap-2">
+                <span class="rounded-full bg-[#EFE6F7] px-2 py-0.5 text-[10px] font-semibold text-[#462666]">Gen Wks 2–3 · p. 31</span>
+                <svg class="acc-chevron h-4 w-4 text-[#59655D]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="9 18 15 12 9 6"></polyline></svg>
+              </div>
+            </summary>
+            <div class="space-y-2.5 border-t border-[#9C72C2]/25 px-3.5 pb-3.5 pt-3">
+              <input id="ca-vuln" type="text" placeholder="1. PLEASE Vulnerabilities (sleep, food, stress before it happened)…" class="w-full rounded-lg border border-[#D8D6CA] bg-white px-3 py-2 text-xs text-[#1C332B]" />
+              <input id="ca-prompt" type="text" placeholder="2. Prompting Event (exact moment it started)…" class="w-full rounded-lg border border-[#D8D6CA] bg-white px-3 py-2 text-xs text-[#1C332B]" />
+              <input id="ca-links" type="text" placeholder="3. Thought / Feeling / Body Links in the chain…" class="w-full rounded-lg border border-[#D8D6CA] bg-white px-3 py-2 text-xs text-[#1C332B]" />
+              <input id="ca-behavior" type="text" placeholder="4. What happened / urge acted on…" class="w-full rounded-lg border border-[#D8D6CA] bg-white px-3 py-2 text-xs text-[#1C332B]" />
+              <input id="ca-repair" type="text" placeholder="5. Skill that could break the chain next time…" class="w-full rounded-lg border border-[#D8D6CA] bg-white px-3 py-2 text-xs text-[#1C332B]" />
+              <button id="btn-ca-analyze" type="button" class="rounded-lg bg-[#19382B] px-3.5 py-2 text-xs font-semibold text-[#FFFCF6] shadow-xs transition hover:brightness-110">✨ Find Missing Link with Gemini</button>
+              <div id="ca-thread" class="space-y-2"></div>
+            </div>
+          </details>
+
           <!-- #4: Values-Based Next 15 Minutes (ACT Committed Action) -->
           <details id="values-action-card" class="anchor-acc rounded-xl border border-[#B58934]/60 bg-[#F3E8D0]/65 transition">
             <summary class="flex cursor-pointer select-none items-center justify-between gap-2 px-3.5 py-3">
               <div class="flex min-w-0 items-center gap-2.5">
                 <span class="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-[#FFFCF6]/80 text-sm">🧭</span>
-                <span class="truncate text-xs font-semibold text-[#19382B]">Values-Aligned Next 15 Minutes</span>
+                <span class="truncate text-xs font-semibold text-[#19382B]">Core Values &amp; Next 15 Minutes</span>
               </div>
               <div class="flex shrink-0 items-center gap-2">
                 <span class="rounded-full bg-[#FFFCF6]/80 px-2 py-0.5 text-[10px] font-semibold text-[#7A5B1E]">Next Step</span>
@@ -1111,6 +1208,7 @@
               </div>
             </summary>
             <div class="border-t border-[#B58934]/30 px-3.5 pb-3.5 pt-3">
+              <div id="values-tile-pills" class="hidden flex flex-wrap gap-1.5 pb-1"></div>
               <p id="values-prompt-text" class="text-xs leading-relaxed text-[#1C332B]">
                 Pick a value to lead with right now, then name one 5-minute action:
               </p>
@@ -1156,6 +1254,18 @@
 
     <!-- ================= TAB 2: CBT CALENDAR ================= -->
     <main id="tab-calendar" class="hidden space-y-5">
+      <!-- DBT Skills Log (Grouped by Skill & Date) -->
+      <section id="dbt-skills-log-card" class="rounded-2xl border border-[#A3B18A]/50 bg-white p-4 shadow-sm space-y-3">
+        <div class="flex items-center justify-between gap-2">
+          <div>
+            <h3 class="font-serif text-base font-semibold text-[#1B3022]">📘 DBT Skills &amp; Worksheets Log</h3>
+            <p class="text-[11px] text-[#59655D]">Every in-app DBT worksheet and active skill saved by skill &amp; date</p>
+          </div>
+          <span id="dbt-skills-log-count" class="rounded-full bg-[#DFEBDD] px-2.5 py-0.5 text-[11px] font-semibold text-[#1B3022]">0 saved</span>
+        </div>
+        <div id="dbt-skills-log-list" class="space-y-2.5 text-xs text-[#59655D]">No DBT skills logged yet. Complete any in-app worksheet or active DBT tile to track your reps here.</div>
+      </section>
+
       <div class="flex flex-wrap items-center justify-between gap-2">
         <h2 class="font-serif text-xl text-[#1B3022]">Longitudinal Recovery View</h2>
         <button
@@ -2730,7 +2840,12 @@
           const compassSvg = `<svg class="h-3.5 w-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"></circle><polygon points="16.24 7.76 14.12 14.12 7.76 16.24 9.88 9.88 16.24 7.76"></polygon></svg>`;
           return `<span class="${cls}">${compassSvg}${escapeHtml(prefix + v)}</span>`;
         });
-        distEl.innerHTML = [...valueTags, ...distTags].join('');
+        distEl.innerHTML = '';
+        const valPillsEl = document.getElementById('values-tile-pills');
+        if (valPillsEl) {
+          valPillsEl.innerHTML = valueTags.join('');
+          valPillsEl.classList.toggle('hidden', valueTags.length === 0);
+        }
 
         const valInsightEl = document.getElementById('fb-value-insight');
         const valInsightText = document.getElementById('fb-value-insight-text');
@@ -6959,6 +7074,318 @@
 
         renderSvgWheel();
         renderWedge();
+      })();
+    </script>
+
+    <script>
+      (function initFinalSevenTileFlow() {
+        const DBT_LOG_KEY = 'anchor_dbt_skills_log_v1';
+
+        function readDbtLog() {
+          try { return JSON.parse(localStorage.getItem(DBT_LOG_KEY) || '[]'); } catch { return []; }
+        }
+
+        function saveDbtSkillRecord(skillName, worksheetRef, summaryText) {
+          const log = readDbtLog();
+          const now = new Date();
+          const rec = {
+            id: (crypto && crypto.randomUUID) ? crypto.randomUUID() : String(Date.now()),
+            dateStr: now.toISOString().slice(0, 10),
+            timestamp: now.toISOString(),
+            skillName: skillName || 'DBT Practice',
+            worksheetRef: worksheetRef || '',
+            summary: String(summaryText || '').slice(0, 600),
+          };
+          log.unshift(rec);
+          try { localStorage.setItem(DBT_LOG_KEY, JSON.stringify(log.slice(0, 200))); } catch {}
+          renderDbtSkillsLog();
+        }
+
+        function renderDbtSkillsLog() {
+          const listEl = document.getElementById('dbt-skills-log-list');
+          const countEl = document.getElementById('dbt-skills-log-count');
+          if (!listEl) return;
+          const log = readDbtLog();
+          if (countEl) countEl.textContent = `${log.length} saved`;
+          if (!log.length) {
+            listEl.innerHTML = 'No DBT skills logged yet. Complete any in-app worksheet or active DBT tile to track your reps here.';
+            return;
+          }
+          const grouped = {};
+          for (const item of log) {
+            const k = item.skillName || 'DBT Practice';
+            if (!grouped[k]) grouped[k] = [];
+            grouped[k].push(item);
+          }
+          listEl.innerHTML = Object.entries(grouped)
+            .map(([skill, items]) => `
+              <details class="rounded-xl border border-[#A3B18A]/40 bg-[#F4F6F3] p-3">
+                <summary class="flex cursor-pointer items-center justify-between text-xs font-semibold text-[#1B3022]">
+                  <span>${skill.replace(/</g, '&lt;')}</span>
+                  <span class="rounded-full bg-white px-2 py-0.5 text-[10px] font-semibold text-[#3A5A40]">${items.length} rep${items.length === 1 ? '' : 's'}</span>
+                </summary>
+                <div class="mt-2 space-y-1.5 border-t border-[#A3B18A]/30 pt-2">
+                  ${items.slice(0, 10).map((it) => `
+                    <div class="rounded-lg bg-white p-2 text-[11px] text-[#1F2421]">
+                      <div class="flex items-center justify-between font-semibold text-[#3A5A40]">
+                        <span>${it.dateStr}</span>
+                        <span>${(it.worksheetRef || '').replace(/</g, '&lt;')}</span>
+                      </div>
+                      <p class="mt-0.5 whitespace-pre-wrap text-[#1F2421]">${(it.summary || '').replace(/</g, '&lt;')}</p>
+                    </div>
+                  `).join('')}
+                </div>
+              </details>
+            `)
+            .join('');
+        }
+
+        window.saveDbtSkillRecord = saveDbtSkillRecord;
+        renderDbtSkillsLog();
+
+        // Enforce exact 7-Tile visual order inside #feedback-card on load:
+        // 1. Safety + Somatic Reset -> 2. IFS -> 3. Gemini Feedback -> 4. Distortions -> 5. Positive Reframe -> 6. DBT Stack + 6A/6B/6C -> 7. Core Values
+        const fbCard = document.getElementById('feedback-card');
+        if (fbCard) {
+          const crisisEl = document.getElementById('crisis-banner');
+          const somaticEl = document.getElementById('fb-tool-rec');
+          const ifsEl = document.getElementById('ifs-details');
+          const valInsight = document.getElementById('fb-value-insight');
+          const valCard = document.getElementById('values-action-card');
+          const dbtStack = document.getElementById('fb-dbt-stack-wrap');
+          const tileCf = document.getElementById('tile-check-facts');
+          const tileDm = document.getElementById('tile-dear-man');
+          const tileCa = document.getElementById('tile-chain-analysis');
+          const distTile = document.getElementById('distortion-coach-tile');
+          const refTile = document.getElementById('reframe-details');
+          const geminiBox = document.getElementById('fb-reflection')?.closest('div.rounded-xl');
+
+          if (crisisEl && somaticEl && ifsEl && geminiBox) {
+            crisisEl.insertAdjacentElement('afterend', somaticEl);
+            somaticEl.insertAdjacentElement('afterend', ifsEl);
+            ifsEl.insertAdjacentElement('afterend', geminiBox);
+            if (distTile) geminiBox.insertAdjacentElement('afterend', distTile);
+            if (refTile && distTile) distTile.insertAdjacentElement('afterend', refTile);
+            if (dbtStack && refTile) refTile.insertAdjacentElement('afterend', dbtStack);
+            if (tileCf && dbtStack) dbtStack.insertAdjacentElement('afterend', tileCf);
+            if (tileDm && tileCf) tileCf.insertAdjacentElement('afterend', tileDm);
+            if (tileCa && tileDm) tileDm.insertAdjacentElement('afterend', tileCa);
+            if (valInsight && valCard) {
+              const pills = document.getElementById('values-tile-pills');
+              if (pills) pills.insertAdjacentElement('afterend', valInsight);
+            }
+          }
+        }
+
+        // Helper for live Gemini tile bubbles
+        function addTileBubble(container, role, text) {
+          if (!container) return;
+          const wrap = document.createElement('div');
+          wrap.className = role === 'user'
+            ? 'ml-6 rounded-xl bg-[#19382B] px-3 py-2 text-xs leading-relaxed text-[#FFFCF6]'
+            : 'mr-2 rounded-xl border border-[#A3B18A]/50 bg-white p-3 text-xs leading-relaxed text-[#1F2421]';
+          const p = document.createElement('p');
+          p.className = role === 'assistant' ? 'font-serif text-[13px] leading-relaxed text-[#1F2421]' : '';
+          p.textContent = text;
+          wrap.appendChild(p);
+          if (role === 'assistant') {
+            const btn = document.createElement('button');
+            btn.type = 'button';
+            btn.className = 'mt-2 inline-flex items-center gap-1 rounded-lg border border-[#A3B18A]/70 bg-[#F4F6F3] px-2.5 py-1 text-[11px] font-semibold text-[#1B3022] hover:bg-[#DFEBDD]';
+            btn.textContent = '🔊 Listen';
+            btn.addEventListener('click', () => { if (typeof playTextAudio === 'function') playTextAudio(text, btn); });
+            wrap.appendChild(btn);
+          }
+          container.appendChild(wrap);
+        }
+
+        // Tile 6A: Check the Facts -> Opposite Action / Problem Solving
+        let cfMode = 'check_facts_opposite';
+        let cfHist = [];
+        const cfThread = document.getElementById('cf-thread');
+        const cfReplyRow = document.getElementById('cf-reply-row');
+        const cfInput = document.getElementById('cf-input');
+        const cfSend = document.getElementById('btn-cf-send');
+
+        async function runCfCoach(mode, msg) {
+          cfMode = mode;
+          if (msg) {
+            addTileBubble(cfThread, 'user', msg);
+            cfHist.push({ role: 'user', content: msg });
+          }
+          try {
+            const entry = window.__lastFeedbackEntry || {};
+            const res = await apiFetch('/api/active-tile-coach', {
+              method: 'POST',
+              body: JSON.stringify({
+                tileType: cfMode,
+                entryText: entry.text || '',
+                moodLabel: entry.moodLabel || '',
+                suds: entry.suds ?? 50,
+                userMessage: msg,
+                history: cfHist.slice(-6),
+              }),
+            });
+            const d = await res.json().catch(() => ({}));
+            if (res.ok && d.reply) {
+              addTileBubble(cfThread, 'assistant', d.reply);
+              cfHist.push({ role: 'assistant', content: d.reply });
+              cfReplyRow?.classList.remove('hidden');
+              saveDbtSkillRecord(
+                cfMode === 'check_facts_opposite' ? 'Opposite Action' : 'Problem Solving',
+                cfMode === 'check_facts_opposite' ? 'ER Worksheet 7 · p. 288' : 'ER Worksheet 8 · p. 289',
+                d.reply
+              );
+            }
+          } catch {}
+        }
+
+        document.getElementById('btn-cf-no')?.addEventListener('click', () => {
+          runCfCoach('check_facts_opposite', 'I checked the facts and my emotion/intensity does not fully fit. Coach me through Opposite Action.');
+        });
+        document.getElementById('btn-cf-yes')?.addEventListener('click', () => {
+          runCfCoach('check_facts_problem', 'I checked the facts and my emotion does fit. Coach me through Problem Solving.');
+        });
+        cfSend?.addEventListener('click', () => {
+          const v = (cfInput?.value || '').trim();
+          if (!v) return;
+          cfInput.value = '';
+          runCfCoach(cfMode, v);
+        });
+
+        // Tile 6B: DEAR MAN / GIVE / FAST Coach
+        let dmGoal = 'DEAR MAN (Get what I want / Set a boundary)';
+        let dmHist = [];
+        let lastDmScript = '';
+        const dmThread = document.getElementById('dm-thread');
+        const dmInput = document.getElementById('dm-draft-input');
+        const dmCopyBtn = document.getElementById('btn-dm-copy');
+
+        document.querySelectorAll('.dm-goal-btn').forEach((b) => {
+          b.addEventListener('click', () => {
+            dmGoal = b.getAttribute('data-dm-goal') || dmGoal;
+            document.querySelectorAll('.dm-goal-btn').forEach((x) => {
+              x.className = 'dm-goal-btn rounded-full border border-[#A3B18A] bg-white px-3 py-1 text-[11px] font-semibold text-[#1B3022]';
+            });
+            b.className = 'dm-goal-btn rounded-full border border-[#19382B] bg-[#19382B] px-3 py-1 text-[11px] font-semibold text-[#FFFCF6]';
+          });
+        });
+
+        document.getElementById('btn-dm-coach')?.addEventListener('click', async (e) => {
+          const btn = e.currentTarget;
+          const draft = (dmInput?.value || '').trim();
+          const msg = draft || 'Help me craft a clear, calm script for the interpersonal situation in my journal entry.';
+          addTileBubble(dmThread, 'user', `[${dmGoal.split(' ')[0]}] ${msg}`);
+          dmHist.push({ role: 'user', content: msg });
+          btn.disabled = true;
+          btn.textContent = 'Coaching…';
+          try {
+            const entry = window.__lastFeedbackEntry || {};
+            const res = await apiFetch('/api/active-tile-coach', {
+              method: 'POST',
+              body: JSON.stringify({
+                tileType: 'dear_man',
+                goal: dmGoal,
+                entryText: entry.text || '',
+                moodLabel: entry.moodLabel || '',
+                suds: entry.suds ?? 50,
+                userMessage: msg,
+                history: dmHist.slice(-6),
+              }),
+            });
+            const d = await res.json().catch(() => ({}));
+            if (res.ok && d.reply) {
+              lastDmScript = d.reply;
+              addTileBubble(dmThread, 'assistant', d.reply);
+              dmHist.push({ role: 'assistant', content: d.reply });
+              dmCopyBtn?.classList.remove('hidden');
+              saveDbtSkillRecord('DEAR MAN / GIVE / FAST', 'IE Worksheets 5–7', d.reply);
+            }
+          } catch {}
+          btn.disabled = false;
+          btn.textContent = '✨ Coach Script with Gemini';
+        });
+
+        dmCopyBtn?.addEventListener('click', async () => {
+          if (!lastDmScript) return;
+          try {
+            await navigator.clipboard.writeText(lastDmScript);
+            if (typeof showToast === 'function') showToast('Script copied for Messages ✓');
+          } catch {}
+        });
+
+        // On-demand DEAR MAN button in Check-In screen
+        document.getElementById('btn-open-dearman-ondemand')?.addEventListener('click', () => {
+          const fb = document.getElementById('feedback-card');
+          const dm = document.getElementById('tile-dear-man');
+          if (fb && dm) {
+            fb.classList.remove('hidden');
+            dm.classList.remove('hidden');
+            dm.open = true;
+            dm.scrollIntoView({ behavior: 'smooth', block: 'center' });
+          }
+        });
+
+        // Tile 6C: Guided Chain Analysis & Missing-Links
+        const caThread = document.getElementById('ca-thread');
+        document.getElementById('btn-ca-analyze')?.addEventListener('click', async (e) => {
+          const btn = e.currentTarget;
+          const chainData = {
+            vulnerabilities: (document.getElementById('ca-vuln')?.value || '').trim(),
+            promptingEvent: (document.getElementById('ca-prompt')?.value || '').trim(),
+            links: (document.getElementById('ca-links')?.value || '').trim(),
+            behavior: (document.getElementById('ca-behavior')?.value || '').trim(),
+            repairSkill: (document.getElementById('ca-repair')?.value || '').trim(),
+          };
+          btn.disabled = true;
+          btn.textContent = 'Analyzing chain…';
+          try {
+            const entry = window.__lastFeedbackEntry || {};
+            const res = await apiFetch('/api/active-tile-coach', {
+              method: 'POST',
+              body: JSON.stringify({
+                tileType: 'chain_analysis',
+                entryText: entry.text || '',
+                moodLabel: entry.moodLabel || '',
+                suds: entry.suds ?? 65,
+                chainData,
+                userMessage: 'Help me spot the single easiest missing link where a DBT skill could break this chain next time.',
+              }),
+            });
+            const d = await res.json().catch(() => ({}));
+            if (res.ok && d.reply) {
+              addTileBubble(caThread, 'assistant', d.reply);
+              saveDbtSkillRecord('Chain Analysis & Missing-Links', 'General Worksheets 2–3 · p. 31', d.reply);
+            }
+          } catch {}
+          btn.disabled = false;
+          btn.textContent = '✨ Find Missing Link with Gemini';
+        });
+
+        // Hook into __initActiveCoachingTiles to gate Tiles 6A, 6B, 6C per entry
+        const prevInit = window.__initActiveCoachingTiles;
+        window.__initActiveCoachingTiles = function (fb, entry, activeDistortions) {
+          if (typeof prevInit === 'function') prevInit(fb, entry, activeDistortions);
+          cfHist = [];
+          dmHist = [];
+          if (cfThread) cfThread.innerHTML = '';
+          if (dmThread) dmThread.innerHTML = '';
+          if (caThread) caThread.innerHTML = '';
+          cfReplyRow?.classList.add('hidden');
+          dmCopyBtn?.classList.add('hidden');
+
+          const suds = Number(entry?.suds || 0);
+          const showCf = !fb?.crisisAlert && (fb?.checkFactsRecommended === true || (fb?.checkFactsRecommended !== false && suds >= 40));
+          const showDm = !fb?.crisisAlert && fb?.interpersonalRecommended === true;
+          const showCa = !fb?.crisisAlert && (fb?.chainAnalysisRecommended === true || suds >= 65);
+
+          const tCf = document.getElementById('tile-check-facts');
+          const tDm = document.getElementById('tile-dear-man');
+          const tCa = document.getElementById('tile-chain-analysis');
+          if (tCf) tCf.classList.toggle('hidden', !showCf);
+          if (tDm) tDm.classList.toggle('hidden', !showDm);
+          if (tCa) tCa.classList.toggle('hidden', !showCa);
+        };
       })();
     </script>
   </body></html>`);
