@@ -550,6 +550,99 @@ export default {
           return jsonResponse(coached);
         }
 
+        if (url.pathname === '/api/skill-results') {
+          await ensureSkillResultsTable(env.DB);
+
+          if (request.method === 'GET') {
+            const skill = (url.searchParams.get('skill') || '').trim();
+            const daysParam = Number(url.searchParams.get('days') || 0);
+            const clauses: string[] = [];
+            const binds: unknown[] = [];
+            if (skill) {
+              clauses.push('skill_key = ?');
+              binds.push(skill);
+            }
+            if (Number.isFinite(daysParam) && daysParam > 0) {
+              clauses.push('created_at >= ?');
+              binds.push(new Date(Date.now() - Math.min(daysParam, 730) * 86400000).toISOString());
+            }
+            const where = clauses.length ? `WHERE ${clauses.join(' AND ')}` : '';
+            const { results } = await env.DB.prepare(
+              `SELECT * FROM skill_results ${where} ORDER BY created_at DESC LIMIT 500`
+            )
+              .bind(...binds)
+              .all();
+            const rows = (results as Array<Record<string, unknown>>).map((r) => ({
+              id: String(r.id),
+              entryId: r.entry_id ? String(r.entry_id) : null,
+              skillKey: String(r.skill_key),
+              skillName: String(r.skill_name),
+              worksheetRef: String(r.worksheet_ref || ''),
+              source: String(r.source || 'checkin'),
+              sudsBefore: r.suds_before === null || r.suds_before === undefined ? null : Number(r.suds_before),
+              sudsAfter: r.suds_after === null || r.suds_after === undefined ? null : Number(r.suds_after),
+              data: safeJsonParse<Record<string, unknown>>(r.data_json, {}),
+              createdAt: String(r.created_at),
+              updatedAt: String(r.updated_at),
+            }));
+            return jsonResponse({ results: rows });
+          }
+
+          if (request.method === 'POST') {
+            const b = (await request.json().catch(() => null)) as Record<string, unknown> | null;
+            const id = typeof b?.id === 'string' ? b.id.trim() : '';
+            const skillKey = typeof b?.skillKey === 'string' ? b.skillKey.trim().slice(0, 60) : '';
+            const skillName = typeof b?.skillName === 'string' ? b.skillName.trim().slice(0, 120) : '';
+            if (!b || !/^[A-Za-z0-9_-]{6,80}$/.test(id) || !skillKey || !skillName) {
+              return jsonResponse({ error: 'Invalid skill result' }, 400);
+            }
+            const dataJson = JSON.stringify(b.data && typeof b.data === 'object' ? b.data : {});
+            if (dataJson.length > 40000) {
+              return jsonResponse({ error: 'Skill result too large' }, 413);
+            }
+            const createdAt =
+              typeof b.createdAt === 'string' && Number.isFinite(Date.parse(b.createdAt))
+                ? b.createdAt
+                : new Date().toISOString();
+            const now = new Date().toISOString();
+            await env.DB.prepare(
+              `INSERT INTO skill_results (id, entry_id, skill_key, skill_name, worksheet_ref, source, suds_before, suds_after, data_json, created_at, updated_at)
+               VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+               ON CONFLICT(id) DO UPDATE SET
+                 skill_name = excluded.skill_name,
+                 worksheet_ref = excluded.worksheet_ref,
+                 suds_before = excluded.suds_before,
+                 suds_after = excluded.suds_after,
+                 data_json = excluded.data_json,
+                 updated_at = excluded.updated_at`
+            )
+              .bind(
+                id,
+                typeof b.entryId === 'string' ? b.entryId.slice(0, 80) : null,
+                skillKey,
+                skillName,
+                typeof b.worksheetRef === 'string' ? b.worksheetRef.slice(0, 200) : '',
+                b.source === 'standalone' ? 'standalone' : 'checkin',
+                clampSuds(b.sudsBefore),
+                clampSuds(b.sudsAfter),
+                dataJson,
+                createdAt,
+                now
+              )
+              .run();
+            return jsonResponse({ ok: true, id }, 201);
+          }
+
+          if (request.method === 'DELETE') {
+            const id = (url.searchParams.get('id') || '').trim();
+            if (!id) return jsonResponse({ error: 'Missing id' }, 400);
+            await env.DB.prepare('DELETE FROM skill_results WHERE id = ?').bind(id).run();
+            return jsonResponse({ ok: true, id });
+          }
+
+          return jsonResponse({ error: 'Method Not Allowed' }, 405);
+        }
+
         if (url.pathname === '/api/worksheets') {
           if (request.method === 'GET') {
             const { results } = await env.DB.prepare('SELECT * FROM worksheets ORDER BY created DESC LIMIT 200').all();
@@ -1096,6 +1189,32 @@ async function ensureDbtCheckinColumns(db: D1Database): Promise<void> {
   }
 }
 
+
+async function ensureSkillResultsTable(db: D1Database): Promise<void> {
+  await db.prepare(
+    `CREATE TABLE IF NOT EXISTS skill_results (
+      id TEXT PRIMARY KEY,
+      entry_id TEXT,
+      skill_key TEXT NOT NULL,
+      skill_name TEXT NOT NULL,
+      worksheet_ref TEXT NOT NULL DEFAULT '',
+      source TEXT NOT NULL DEFAULT 'checkin',
+      suds_before INTEGER,
+      suds_after INTEGER,
+      data_json TEXT NOT NULL DEFAULT '{}',
+      created_at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ', 'now')),
+      updated_at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ', 'now'))
+    )`
+  ).run();
+  await db.prepare('CREATE INDEX IF NOT EXISTS idx_skill_results_created ON skill_results(created_at DESC)').run();
+  await db.prepare('CREATE INDEX IF NOT EXISTS idx_skill_results_skill ON skill_results(skill_key)').run();
+}
+
+function clampSuds(v: unknown): number | null {
+  const n = Number(v);
+  if (v === null || v === undefined || v === '' || !Number.isFinite(n)) return null;
+  return Math.max(0, Math.min(100, Math.round(n)));
+}
 
 async function ensureCoachRulesTable(db: D1Database): Promise<void> {
   await db.prepare(
