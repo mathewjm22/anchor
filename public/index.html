@@ -450,13 +450,18 @@
       }
 
       /* Top Nav Tabs & Mood Face Buttons -> 3D Raised Clay Pebbles */
-      nav button,
-      #mood-grid button {
+      nav button {
         background: var(--clay-surface) !important;
         border: 1px solid rgba(72, 54, 48, 0.14) !important;
         border-radius: 999px !important;
         box-shadow: 0 2px 6px rgba(72, 54, 48, 0.06) !important;
         transition: opacity 0.14s ease, background-color 0.14s ease !important;
+      }
+      #mood-grid button {
+        background: transparent !important;
+        border: none !important;
+        box-shadow: none !important;
+        border-radius: 16px !important;
       }
       nav button[aria-selected="true"],
       nav button.active-tab {
@@ -465,7 +470,6 @@
         border-color: var(--clay-ink) !important;
         box-shadow: 0 3px 8px rgba(72, 54, 48, 0.14) !important;
       }
-      #mood-grid button[aria-pressed="true"],
       nav button.bg-\[\#19382B\] {
         background: var(--clay-ink) !important;
         color: #FFFFFF !important;
