@@ -455,15 +455,15 @@
         padding: 1.5rem !important;
         border-radius: 28px !important;
       }
-      /* Hero Sage-to-Blush Atmospheric Gradient on Somatic Reset / Breathe Tile */
-      #btn-quick-breathe {
+      /* Active Selected Launchpad Tile Highlight (moves to whichever tile is selected) */
+      .anchor-launchpad > button.lp-selected {
         background: linear-gradient(165deg, #7FA6A0 0%, #B4ADA6 52%, #EAB5A7 100%) !important;
         color: #FFFFFF !important;
         border: none !important;
       }
-      #btn-quick-breathe p,
-      #btn-quick-breathe span,
-      #btn-quick-breathe svg {
+      .anchor-launchpad > button.lp-selected p,
+      .anchor-launchpad > button.lp-selected span,
+      .anchor-launchpad > button.lp-selected svg {
         color: #FFFFFF !important;
         stroke: #FFFFFF !important;
       }
@@ -9699,7 +9699,20 @@
         }
       })();
     </script>
+  
+    <script>
+      (function wireLaunchpadSelection() {
+        const btns = Array.from(document.querySelectorAll('.anchor-launchpad > button'));
+        if (!btns.length) return;
+        const setSelected = (target) => {
+          btns.forEach((b) => b.classList.toggle('lp-selected', b === target));
+        };
+        setSelected(btns[0]); // Quick Log selected by default on homepage
+        btns.forEach((b) => b.addEventListener('click', () => setSelected(b)));
+      })();
+    </script>
   </body>
+
 
 
 
