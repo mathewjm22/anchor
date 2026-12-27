@@ -460,27 +460,40 @@
       }
       #mood-grid button[aria-pressed="true"],
       nav button.bg-\[\#19382B\] {
-        background: linear-gradient(145deg, var(--clay-blue) 0%, var(--clay-blue-deep) 100%) !important;
+        background: var(--clay-ink) !important;
         color: #FFFFFF !important;
-        box-shadow: var(--clay-shadow-btn) !important;
+        box-shadow: 0 4px 10px rgba(72, 54, 48, 0.14) !important;
       }
 
-      /* Primary 3D Clay CTA Buttons */
+      /* Clean Solid Single-Color Primary CTA Buttons */
       #btn-submit,
       #btn-feedback-continue,
       #btn-open-dearman-ondemand,
       #btn-open-dbt-ws,
+      #btn-dm-open-inapp,
       #btn-listen-feedback,
       #btn-coach-reframe,
       #btn-dist-tile-send,
       #btn-dm-coach,
       #btn-ca-analyze {
-        background: linear-gradient(145deg, var(--clay-blue) 0%, var(--clay-blue-deep) 100%) !important;
+        background: var(--clay-ink) !important;
         color: #FFFFFF !important;
-        border: 1px solid rgba(255, 255, 255, 0.35) !important;
+        border: none !important;
         border-radius: 999px !important;
-        box-shadow: var(--clay-shadow-btn) !important;
-        transition: transform 0.14s ease, box-shadow 0.14s ease !important;
+        box-shadow: 0 4px 10px rgba(72, 54, 48, 0.14) !important;
+        transition: opacity 0.14s ease, transform 0.14s ease !important;
+      }
+      #btn-submit:hover,
+      #btn-feedback-continue:hover,
+      #btn-open-dearman-ondemand:hover,
+      #btn-open-dbt-ws:hover,
+      #btn-dm-open-inapp:hover,
+      #btn-listen-feedback:hover,
+      #btn-coach-reframe:hover,
+      #btn-dist-tile-send:hover,
+      #btn-dm-coach:hover,
+      #btn-ca-analyze:hover {
+        opacity: 0.92;
       }
       #btn-submit:active,
       #btn-feedback-continue:active,
@@ -1385,6 +1398,15 @@
                 <button type="button" data-dm-goal="GIVE (Keep the relationship warm)" class="dm-goal-btn rounded-full border border-[#A3B18A] bg-white px-3 py-1 text-[11px] font-semibold text-[#1B3022]">GIVE · Relationship</button>
                 <button type="button" data-dm-goal="FAST (Keep my self-respect)" class="dm-goal-btn rounded-full border border-[#A3B18A] bg-white px-3 py-1 text-[11px] font-semibold text-[#1B3022]">FAST · Self-Respect</button>
                 <button type="button" data-dm-goal="5 Secrets of Effective Communication (EAR: Disarming Technique, Empathy, Inquiry, I Feel, Respect)" class="dm-goal-btn rounded-full border border-[#A3B18A] bg-white px-3 py-1 text-[11px] font-semibold text-[#1B3022]">5 Secrets (EAR) · Defuse</button>
+              </div>
+              <div class="flex flex-col gap-2 rounded-xl border border-[#A3B18A]/50 bg-white p-3 sm:flex-row sm:items-center sm:justify-between">
+                <div class="min-w-0">
+                  <p class="text-[10px] font-bold uppercase tracking-wider text-[#3A5A40]">Do on Paper or In-App</p>
+                  <p id="dm-paper-ref" class="mt-0.5 text-xs font-semibold text-[#1B3022]">DBT Manual · IE Handout 5 (pp. 125–126) &amp; Worksheet 5 (p. 174)</p>
+                </div>
+                <button id="btn-dm-open-inapp" type="button" class="shrink-0 rounded-full bg-[#19382B] px-3.5 py-1.5 text-xs font-semibold text-[#FFFCF6] shadow-xs transition hover:brightness-110">
+                  📝 Open In-App Worksheet
+                </button>
               </div>
               <textarea id="dm-draft-input" rows="3" placeholder="Paste a draft text you haven't sent, or describe the conversation you need to have…" class="w-full rounded-xl border border-[#858D80] bg-white p-3 text-xs text-[#1C332B] placeholder:text-[#59655D] focus:border-[#19382B] focus:outline-none"></textarea>
               <div class="flex flex-wrap items-center gap-2">
@@ -8191,6 +8213,13 @@
         document.querySelectorAll('.dm-goal-btn').forEach((b) => {
           b.addEventListener('click', () => {
             dmGoal = b.getAttribute('data-dm-goal') || dmGoal;
+            const refEl = document.getElementById('dm-paper-ref');
+            if (refEl) {
+              if (/GIVE/i.test(dmGoal)) refEl.textContent = 'DBT Manual · IE Handout 6 (p. 128) & Worksheet 5 (p. 174)';
+              else if (/FAST/i.test(dmGoal)) refEl.textContent = 'DBT Manual · IE Handout 7 (p. 130) & Worksheet 5 (p. 174)';
+              else if (/5 Secrets/i.test(dmGoal)) refEl.textContent = 'Feeling Great Supplement · Five Secrets of Effective Communication (pp. 138–142)';
+              else refEl.textContent = 'DBT Manual · IE Handout 5 (pp. 125–126) & Worksheet 5 (p. 174)';
+            }
             document.querySelectorAll('.dm-goal-btn').forEach((x) => {
               x.className = 'dm-goal-btn rounded-full border border-[#A3B18A] bg-white px-3 py-1 text-[11px] font-semibold text-[#1B3022]';
             });
@@ -8231,6 +8260,12 @@
           } catch {}
           btn.disabled = false;
           btn.textContent = '✨ Coach Script with Gemini';
+        });
+
+        document.getElementById('btn-dm-open-inapp')?.addEventListener('click', () => {
+          if (typeof window.openMobileDbtWorksheet === 'function') {
+            window.openMobileDbtWorksheet(dmGoal);
+          }
         });
 
         dmCopyBtn?.addEventListener('click', async () => {
