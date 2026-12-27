@@ -1272,6 +1272,7 @@ async function callLiveLlmText(
   aiBinding?: Ai,
   maxTokens = 500
 ): Promise<{ text: string; source: 'gemini' | 'workers-ai'; modelUsed: string } | null> {
+  const deadline = Date.now() + 28000;
   if (geminiApiKey) {
     const geminiModels = Array.from(new Set([primaryModel, ...GEMINI_FALLBACK_MODELS].filter(Boolean)));
     const payload = {
@@ -1280,6 +1281,7 @@ async function callLiveLlmText(
     };
 
     for (const modelName of geminiModels) {
+      if (Date.now() > deadline) break;
       try {
         const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/${modelName}:generateContent`;
         const res = await fetch(endpoint, {
@@ -1289,7 +1291,7 @@ async function callLiveLlmText(
             'x-goog-api-key': geminiApiKey,
           },
           body: JSON.stringify(payload),
-          signal: AbortSignal.timeout(15000),
+          signal: AbortSignal.timeout(Math.max(3000, Math.min(10000, deadline - Date.now()))),
         });
         if (!res.ok) continue;
         const data = (await res.json()) as any;
