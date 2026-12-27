@@ -375,56 +375,98 @@
 
     <style id="soft-clay-3d-theme">
       :root {
-        --clay-bg: #F4ECE4;
-        --clay-surface: #FFFBF7;
-        --clay-surface-soft: #FAF3EC;
-        --clay-blue: #6F9EC2;
-        --clay-blue-deep: #4A789C;
-        --clay-peach: #EFA990;
-        --clay-peach-soft: #FCECE5;
-        --clay-ink: #2B333A;
-        --clay-muted: #5F6B75;
-        --clay-shadow-card: 0 16px 34px rgba(128, 98, 84, 0.11), 0 4px 10px rgba(128, 98, 84, 0.06), inset 0 2px 3px rgba(255, 255, 255, 0.92), inset 0 -2px 5px rgba(196, 168, 152, 0.16);
-        --clay-shadow-tile: 0 10px 24px rgba(128, 98, 84, 0.09), inset 0 2px 2px rgba(255, 255, 255, 0.9), inset 0 -2px 4px rgba(196, 168, 152, 0.14);
-        --clay-shadow-btn: 0 8px 18px rgba(74, 120, 156, 0.22), inset 0 2px 2px rgba(255, 255, 255, 0.35), inset 0 -2px 4px rgba(35, 62, 84, 0.22);
-        --clay-shadow-inset: inset 0 3px 7px rgba(130, 105, 92, 0.12), inset 0 -2px 3px rgba(255, 255, 255, 0.85);
+        --clay-bg: #D9C7C2;
+        --clay-surface: #FCFAF8;
+        --clay-surface-soft: #F9F1E8;
+        --clay-peach: #E4B9A8;
+        --clay-peach-soft: #F9F1E8;
+        --clay-blue: #89B0C9;
+        --clay-blue-deep: #5B5056;
+        --clay-ink: #5B5056;
+        --clay-shadow-card:
+          0 22px 44px rgba(72, 54, 48, 0.16),
+          0 8px 16px rgba(72, 54, 48, 0.09),
+          inset 0 3px 5px rgba(255, 255, 255, 0.96),
+          inset 0 -4px 9px rgba(128, 98, 84, 0.18);
+        --clay-shadow-tile:
+          0 14px 28px rgba(72, 54, 48, 0.13),
+          0 4px 10px rgba(72, 54, 48, 0.07),
+          inset 0 3px 4px rgba(255, 255, 255, 0.95),
+          inset 0 -3px 7px rgba(128, 98, 84, 0.16);
+        --clay-shadow-pill:
+          0 8px 16px rgba(72, 54, 48, 0.12),
+          inset 0 2px 3px rgba(255, 255, 255, 0.92),
+          inset 0 -3px 5px rgba(128, 98, 84, 0.14);
+        --clay-shadow-btn:
+          0 12px 24px rgba(72, 54, 48, 0.22),
+          inset 0 3px 4px rgba(255, 255, 255, 0.42),
+          inset 0 -4px 7px rgba(35, 28, 32, 0.25);
+        --clay-shadow-inset:
+          inset 0 4px 9px rgba(90, 70, 62, 0.15),
+          inset 0 -2px 4px rgba(255, 255, 255, 0.9);
       }
 
-      /* Warm Cream & Soft Wave Canvas */
+      /* Rich Soft-Clay Canvas with Warm Ambient Depth */
       body {
         background:
-          radial-gradient(circle at 12% 8%, rgba(239, 169, 144, 0.24) 0%, transparent 42%),
-          radial-gradient(circle at 88% 14%, rgba(127, 168, 201, 0.25) 0%, transparent 46%),
-          radial-gradient(circle at 50% 92%, rgba(239, 169, 144, 0.18) 0%, transparent 50%),
+          radial-gradient(circle at 12% 6%, color-mix(in srgb, var(--clay-peach) 42%, transparent) 0%, transparent 45%),
+          radial-gradient(circle at 88% 12%, color-mix(in srgb, var(--clay-blue) 42%, transparent) 0%, transparent 48%),
+          radial-gradient(circle at 50% 94%, color-mix(in srgb, var(--clay-peach) 30%, transparent) 0%, transparent 52%),
           var(--clay-bg) !important;
-        color: var(--clay-ink);
+        color: var(--clay-ink) !important;
       }
 
-      /* Pillowy 3D Clay Cards & Sections */
+      /* ALL Major Cards & Containers -> Deep 3D Sculpted Clay */
+      main section,
       section.rounded-2xl,
       #feedback-card,
       #willcox-wheel-card,
       #dbt-skills-log-card,
-      #today-swing-card {
-        background: linear-gradient(165deg, #FFFDFB 0%, #FAF3EC 100%) !important;
-        border: 1px solid rgba(255, 255, 255, 0.85) !important;
-        border-radius: 26px !important;
+      #today-swing-card,
+      div.rounded-2xl.border {
+        background: linear-gradient(155deg, var(--clay-surface) 0%, var(--clay-surface-soft) 100%) !important;
+        border: 1.5px solid rgba(255, 255, 255, 0.88) !important;
+        border-radius: 28px !important;
         box-shadow: var(--clay-shadow-card) !important;
       }
 
-      /* 3D Clay Post-Check-In Accordion Tiles */
-      details.anchor-acc {
-        background: linear-gradient(165deg, #FFFFFF 0%, #FBF5EF 100%) !important;
-        border: 1px solid rgba(255, 255, 255, 0.9) !important;
-        border-radius: 22px !important;
+      /* Quick Log / Somatic Reset / Worksheets / Accordion Tiles -> Raised 3D Clay Tiles */
+      details.anchor-acc,
+      button.rounded-2xl,
+      a.rounded-2xl {
+        background: linear-gradient(155deg, var(--clay-surface) 0%, var(--clay-surface-soft) 100%) !important;
+        border: 1.5px solid rgba(255, 255, 255, 0.92) !important;
+        border-radius: 24px !important;
         box-shadow: var(--clay-shadow-tile) !important;
-        transition: transform 0.18s ease, box-shadow 0.18s ease !important;
+        transition: transform 0.16s ease, box-shadow 0.16s ease !important;
       }
-      details.anchor-acc[open] {
-        box-shadow: 0 14px 30px rgba(111, 158, 194, 0.14), inset 0 2px 3px rgba(255, 255, 255, 0.95) !important;
+      button.rounded-2xl:hover,
+      details.anchor-acc:hover {
+        transform: translateY(-2px);
+      }
+      button.rounded-2xl:active {
+        transform: translateY(1px) scale(0.985);
+        box-shadow: var(--clay-shadow-inset) !important;
       }
 
-      /* Soft Coastal Blue Accent for Primary Actions */
+      /* Top Nav Tabs & Mood Face Buttons -> 3D Raised Clay Pebbles */
+      nav button,
+      #mood-grid button {
+        background: linear-gradient(150deg, var(--clay-surface) 0%, var(--clay-surface-soft) 100%) !important;
+        border: 1.5px solid rgba(255, 255, 255, 0.92) !important;
+        border-radius: 20px !important;
+        box-shadow: var(--clay-shadow-pill) !important;
+        transition: transform 0.14s ease, box-shadow 0.14s ease !important;
+      }
+      #mood-grid button[aria-pressed="true"],
+      nav button.bg-\[\#19382B\] {
+        background: linear-gradient(145deg, var(--clay-blue) 0%, var(--clay-blue-deep) 100%) !important;
+        color: #FFFFFF !important;
+        box-shadow: var(--clay-shadow-btn) !important;
+      }
+
+      /* Primary 3D Clay CTA Buttons */
+      #btn-submit,
       #btn-feedback-continue,
       #btn-open-dearman-ondemand,
       #btn-open-dbt-ws,
@@ -433,86 +475,78 @@
       #btn-dist-tile-send,
       #btn-dm-coach,
       #btn-ca-analyze {
-        background: linear-gradient(145deg, #7BA8CC 0%, #5685AA 100%) !important;
+        background: linear-gradient(145deg, var(--clay-blue) 0%, var(--clay-blue-deep) 100%) !important;
         color: #FFFFFF !important;
-        border: none !important;
+        border: 1px solid rgba(255, 255, 255, 0.35) !important;
+        border-radius: 999px !important;
         box-shadow: var(--clay-shadow-btn) !important;
         transition: transform 0.14s ease, box-shadow 0.14s ease !important;
       }
+      #btn-submit:active,
       #btn-feedback-continue:active,
-      #btn-open-dearman-ondemand:active,
-      #btn-open-dbt-ws:active,
-      #btn-listen-feedback:active,
-      #btn-coach-reframe:active {
-        transform: translateY(1px) scale(0.99);
-        box-shadow: 0 3px 8px rgba(74, 120, 156, 0.2), inset 0 2px 4px rgba(35, 62, 84, 0.22) !important;
+      #btn-open-dearman-ondemand:active {
+        transform: translateY(1px) scale(0.985);
       }
 
-      /* Recessed Tactile Inputs & Textareas */
+      /* Recessed 3D Clay Inputs & Textareas */
       textarea,
-      input[type="text"] {
-        background: #F7F1EB !important;
-        border: 1px solid rgba(255, 255, 255, 0.8) !important;
-        border-radius: 16px !important;
+      input[type="text"],
+      input[type="number"],
+      select {
+        background: color-mix(in srgb, var(--clay-bg) 32%, #FFFFFF) !important;
+        border: 1.5px solid rgba(255, 255, 255, 0.8) !important;
+        border-radius: 18px !important;
         box-shadow: var(--clay-shadow-inset) !important;
         color: var(--clay-ink) !important;
       }
-      textarea:focus,
-      input[type="text"]:focus {
-        background: #FFFDFB !important;
-        box-shadow: 0 0 0 3px rgba(111, 158, 194, 0.28), var(--clay-shadow-inset) !important;
-      }
 
-      /* Tactile 3D Clay Range Sliders (Recessed Track + Raised White Orb) */
+      /* 3D Clay Range Sliders (Recessed Track + Raised Glossy Clay Sphere) */
       input[type="range"] {
         -webkit-appearance: none;
         appearance: none;
-        height: 10px;
+        height: 12px;
         border-radius: 999px;
-        background: linear-gradient(90deg, #DDE9F2 0%, #F5DDD3 100%);
-        box-shadow: inset 0 2px 4px rgba(110, 90, 80, 0.16);
+        background: linear-gradient(90deg, var(--clay-blue) 0%, var(--clay-peach) 100%);
+        box-shadow: inset 0 3px 5px rgba(72, 54, 48, 0.22), 0 1px 2px rgba(255, 255, 255, 0.9);
       }
       input[type="range"]::-webkit-slider-thumb {
         -webkit-appearance: none;
         appearance: none;
-        width: 24px;
-        height: 24px;
+        width: 26px;
+        height: 26px;
         border-radius: 50%;
-        background: radial-gradient(circle at 35% 30%, #FFFFFF 0%, #F2EAE3 75%, #DFD3C8 100%);
+        background: radial-gradient(circle at 32% 28%, #FFFFFF 0%, #F7F1EB 65%, #D8C9BE 100%);
         border: 2px solid #FFFFFF;
-        box-shadow: 0 4px 10px rgba(95, 76, 66, 0.24), inset 0 1px 2px rgba(255, 255, 255, 0.95);
+        box-shadow: 0 6px 14px rgba(72, 54, 48, 0.28), inset 0 2px 3px rgba(255, 255, 255, 0.95);
         cursor: pointer;
       }
       input[type="range"]::-moz-range-thumb {
-        width: 24px;
-        height: 24px;
+        width: 26px;
+        height: 26px;
         border-radius: 50%;
-        background: radial-gradient(circle at 35% 30%, #FFFFFF 0%, #F2EAE3 75%, #DFD3C8 100%);
+        background: radial-gradient(circle at 32% 28%, #FFFFFF 0%, #F7F1EB 65%, #D8C9BE 100%);
         border: 2px solid #FFFFFF;
-        box-shadow: 0 4px 10px rgba(95, 76, 66, 0.24);
+        box-shadow: 0 6px 14px rgba(72, 54, 48, 0.28);
         cursor: pointer;
       }
 
-      /* 3D Raised Feelings Wheel Presentation */
+      /* 3D Sculpted Feelings Wheel Dish */
       #ww-svg-wheel {
-        filter: drop-shadow(0 12px 20px rgba(122, 95, 82, 0.18));
+        filter: drop-shadow(0 16px 24px rgba(72, 54, 48, 0.22));
         border-radius: 50%;
-        background: radial-gradient(circle at 30% 25%, #FFFFFF 0%, #F5EDE5 100%);
-        padding: 6px;
-        box-shadow: var(--clay-shadow-tile);
+        background: radial-gradient(circle at 30% 25%, #FFFFFF 0%, var(--clay-surface-soft) 100%);
+        padding: 10px;
+        border: 2px solid rgba(255, 255, 255, 0.95);
+        box-shadow: var(--clay-shadow-card);
       }
 
-      /* Soft Peach Highlight for Values Tile */
       #values-action-card {
-        background: linear-gradient(155deg, #FFF7F2 0%, #FCECE4 100%) !important;
+        background: linear-gradient(150deg, var(--clay-surface) 0%, color-mix(in srgb, var(--clay-peach) 30%, #FFFFFF) 100%) !important;
       }
-
-      /* Soft Coastal Blue Highlight for DBT Skill Stack */
       #fb-dbt-stack-wrap {
-        background: linear-gradient(160deg, #F6FAFD 0%, #ECF3F8 100%) !important;
-        border: 1px solid rgba(255, 255, 255, 0.9) !important;
-        box-shadow: var(--clay-shadow-tile) !important;
+        background: linear-gradient(150deg, var(--clay-surface) 0%, color-mix(in srgb, var(--clay-blue) 22%, #FFFFFF) 100%) !important;
       }
+      #btn-theme-cycle, #theme-pill, [data-legacy-theme-pill] { display: none !important; }
     </style>
 </head>
 <body class="min-h-[100dvh] overflow-x-hidden bg-[#F5F1E8] text-[#1C332B] antialiased">
@@ -6458,6 +6492,712 @@
         <h2>Challenging Beliefs Worksheets</h2>${cbwHtml}
         <h2>Check-In Timeline</h2>${entriesHtml}
       
+        </body></html>`);
+      win.document.close();
+    }
+
+    function downloadMarkdown(data) {
+      const s = data.summary || {};
+      const lines = [
+        `# Anchor — ${data.days}-Day Summary`,
+        `Generated: ${new Date(data.generated_at).toLocaleString()}`,
+        ``,
+        `## Overview`,
+        `- **Total Check-Ins:** ${s.total_entries ?? 0}`,
+        `- **CBW Worksheets:** ${s.total_cbw ?? 0}`,
+        `- **Avg SUDS Before → After:** ${s.avg_suds_before ?? '—'} → ${s.avg_suds_after ?? '—'}`,
+        `- **Top Triggers:** ${(s.top_triggers || []).map(([k, v]) => `${k} (${v})`).join(', ') || 'None'}`,
+        ``,
+        `## Challenging Beliefs Worksheets`,
+        ...(data.cbw_worksheets || []).map(w =>
+          `### ${new Date(w.created_at).toLocaleDateString()}\n- **Situation:** ${w.situation || ''}\n- **Thought (${w.thought_belief_before ?? '—'}% → ${w.thought_belief_after ?? '—'}%):** ${w.thought || ''}\n- **Balanced Thought (${w.alt_belief ?? '—'}%):** ${w.alternative_thought || ''}\n`
+        ),
+        `## Check-In Timeline`,
+        ...(data.entries || []).map(e =>
+          `- **${new Date(e.created_at).toLocaleString()}** | ${e.mood || ''} | SUDS: ${e.suds ?? '—'}${e.suds_after != null ? ' → ' + e.suds_after : ''}${e.trigger_tag ? ' | ' + e.trigger_tag : ''}\n  ${e.note || ''}`
+        )
+      ];
+      const blob = new Blob([lines.join('\n')], { type: 'text/markdown;charset=utf-8' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `anchor-summary-${data.days}d.md`;
+      a.click();
+      URL.revokeObjectURL(url);
+    }
+
+    if (btnExport7) btnExport7.addEventListener('click', () => fetchExportData(7).then(openPrintableReport).catch(err => alert(err.message)));
+    if (btnExport30) btnExport30.addEventListener('click', () => fetchExportData(30).then(openPrintableReport).catch(err => alert(err.message)));
+    if (btnExportMd) btnExportMd.addEventListener('click', () => fetchExportData(30).then(downloadMarkdown).catch(err => alert(err.message)));
+  })();
+  
+      // Wire Listen (TTS) button on the Gemini Feedback tile
+      (function initFeedbackListenBtn() {
+        const btn = document.getElementById('btn-listen-feedback');
+        if (!btn) return;
+        btn.addEventListener('click', () => {
+          const refl = (document.getElementById('fb-reflection')?.textContent || '').trim();
+          const dbtSteps = (document.getElementById('fb-dbt-steps')?.textContent || '').trim();
+          const dbtLearn = (document.getElementById('fb-dbt-learning')?.textContent || '').trim();
+          const combined = [refl, dbtSteps, dbtLearn].filter(Boolean).join('. ');
+          if (!combined) return;
+          if (typeof playTextAudio === 'function') {
+            playTextAudio(combined, btn);
+          }
+        });
+      })();
+
+      // DBT Check-In Sliders, Safety Banner & Socratic Affirmation Coach
+      (function initDbtCheckinControls() {
+        const bindSlider = (id, valId, onChange) => {
+          const el = document.getElementById(id);
+          const out = document.getElementById(valId);
+          if (!el || !out) return;
+          el.addEventListener('input', () => {
+            out.textContent = el.value;
+            if (onChange) onChange();
+          });
+        };
+        const updateSafetyBanner = () => {
+          const sh = Number(document.getElementById('checkin-sh-input')?.value || 0);
+          const ho = Number(document.getElementById('checkin-ho-input')?.value || 0);
+          const banner = document.getElementById('checkin-safety-banner');
+          if (!banner) return;
+          if (sh >= 4) {
+            banner.textContent = 'Safety First: Self-harm urge is elevated. Please pause right now and call or text 988 (US Crisis Lifeline) or reach out to someone safe.';
+            banner.classList.remove('hidden');
+          } else if (sh > 0 || ho > 0) {
+            banner.textContent = 'Distress Tolerance First: Use STOP + TIPP (cold water, paced breathing, or PMR) and step away before acting on any urge.';
+            banner.classList.remove('hidden');
+          } else {
+            banner.classList.add('hidden');
+          }
+        };
+        bindSlider('checkin-suds-input', 'checkin-suds-val');
+        bindSlider('checkin-qol-input', 'checkin-qol-val', () => {
+          const v = Number(document.getElementById('checkin-qol-input')?.value || 6);
+          const out = document.getElementById('checkin-qol-val');
+          const face = v <= 2 ? '😞' : v <= 4 ? '😕' : v <= 6 ? '🙂' : v <= 8 ? '😊' : '🌟';
+          if (out) out.textContent = face + ' ' + v;
+        });
+        bindSlider('checkin-sh-input', 'checkin-sh-val', updateSafetyBanner);
+        bindSlider('checkin-ho-input', 'checkin-ho-val', updateSafetyBanner);
+
+        const helpBtn = document.getElementById('btn-affirmation-help');
+        const coachBox = document.getElementById('affirmation-coach-box');
+        const useStarterBtn = document.getElementById('btn-use-aff-starter');
+        let lastStarter = '';
+
+        if (helpBtn && coachBox) {
+          helpBtn.addEventListener('click', async () => {
+            helpBtn.disabled = true;
+            helpBtn.textContent = 'Coaching…';
+            try {
+              const res = await apiFetch('/api/affirmation-coach', {
+                method: 'POST',
+                body: JSON.stringify({
+                  moodLabel: state.selectedMood?.label || '',
+                  suds: Number(document.getElementById('checkin-suds-input')?.value || 50),
+                  qualityOfLife: Number(document.getElementById('checkin-qol-input')?.value || 6),
+                  coreValues: typeof getCoreValues === 'function' ? getCoreValues() : [],
+                  existingAffirmations: [1,2,3,4].map(i => (document.getElementById('aff-' + i)?.value || '').trim()).filter(Boolean),
+                  userNote: (document.getElementById('entry-text')?.value || '').trim(),
+                }),
+              });
+              let data = null;
+              try { data = await res.json(); } catch {}
+              if (res.ok && data && data.question) {
+                lastStarter = data.starter || '';
+                document.getElementById('aff-coach-q').textContent = 'Prompt: ' + data.question;
+                document.getElementById('aff-coach-starter').textContent = 'Starter: ' + lastStarter;
+                document.getElementById('aff-coach-tip').textContent = 'Wise Mind Tip: ' + (data.tip || '');
+                coachBox.classList.remove('hidden');
+              } else {
+                throw new Error('fallback');
+              }
+            } catch {
+              const localPrompts = [
+                {
+                  q: 'What is one hard thing you survived or showed up for recently, even when it felt heavy?',
+                  starter: 'Even when things feel heavy, I am capable of showing up for myself one step at a time.',
+                  tip: 'Keep it believable to Wise Mind—grounded in effort, not toxic positivity.'
+                },
+                {
+                  q: 'If a close friend felt the way you feel today, what steady truth would you remind them of?',
+                  starter: 'My feelings are real signals, not permanent verdicts on who I am.',
+                  tip: 'Pair validation with steadiness ("and" instead of "but").'
+                },
+                {
+                  q: 'What personal value do you want to protect today, even in a small way?',
+                  starter: 'I can pause, breathe, and choose my next step from Wise Mind.',
+                  tip: 'Short, present-tense phrases are easiest to recall under stress.'
+                }
+              ];
+              const pick = localPrompts[Math.floor(Math.random() * localPrompts.length)];
+              lastStarter = pick.starter;
+              document.getElementById('aff-coach-q').textContent = 'Prompt: ' + pick.q;
+              document.getElementById('aff-coach-starter').textContent = 'Starter: ' + lastStarter;
+              document.getElementById('aff-coach-tip').textContent = 'Wise Mind Tip: ' + pick.tip;
+              coachBox.classList.remove('hidden');
+            }
+            helpBtn.disabled = false;
+            helpBtn.textContent = 'Help Me Build One';
+          });
+        }
+
+        if (useStarterBtn) {
+          useStarterBtn.addEventListener('click', () => {
+            if (!lastStarter) return;
+            for (const i of [1, 2, 3, 4]) {
+              const inp = document.getElementById('aff-' + i);
+              if (inp && !inp.value.trim()) {
+                inp.value = lastStarter;
+                inp.focus();
+                return;
+              }
+            }
+          });
+        }
+      })();
+
+      // Wire PLEASE sliders & Coach/Worksheet Diagnostic Cogwheel Modal
+      (function initPleaseAndDiag() {
+        const sleepEl = document.getElementById('checkin-sleep-input');
+        const sleepVal = document.getElementById('checkin-sleep-val');
+        if (sleepEl && sleepVal) sleepEl.addEventListener('input', () => { sleepVal.textContent = sleepEl.value + 'h'; });
+
+        const mealsEl = document.getElementById('checkin-meals-input');
+        const mealsVal = document.getElementById('checkin-meals-val');
+        if (mealsEl && mealsVal) mealsEl.addEventListener('input', () => { mealsVal.textContent = mealsEl.value; });
+
+        const modal = document.getElementById('coach-diag-modal');
+        const closeBtn = document.getElementById('btn-close-diag');
+        const saveBtn = document.getElementById('btn-save-diag-rule');
+        const inputEl = document.getElementById('diag-feedback-input');
+        const statusEl = document.getElementById('diag-status');
+        const listEl = document.getElementById('diag-rules-list');
+        const scopeCoachBtn = document.getElementById('diag-scope-coaching');
+        const scopeWsBtn = document.getElementById('diag-scope-worksheet');
+        let currentScope = 'coaching';
+
+        const setScope = (s) => {
+          currentScope = s;
+          if (scopeCoachBtn && scopeWsBtn) {
+            const activeCls = 'flex-1 rounded-xl border border-[#19382B] bg-[#19382B] px-3 py-1.5 text-xs font-semibold text-white';
+            const idleCls = 'flex-1 rounded-xl border border-[#D8D6CA] bg-white px-3 py-1.5 text-xs font-semibold text-[#1C332B]';
+            scopeCoachBtn.className = s === 'coaching' ? activeCls : idleCls;
+            scopeWsBtn.className = s === 'worksheet' ? activeCls : idleCls;
+          }
+        };
+
+        const loadRules = async () => {
+          if (!listEl) return;
+          listEl.innerHTML = '<p class="text-[#59655D]">Loading rules…</p>';
+          try {
+            const res = await apiFetch('/api/coach-feedback', { method: 'GET' });
+            const d = await res.json();
+            const rules = d.rules || [];
+            if (!rules.length) {
+              listEl.innerHTML = '<p class="text-[#59655D]">No custom rules yet.</p>';
+              return;
+            }
+            listEl.innerHTML = rules.map((r) => `
+              <div class="flex items-start justify-between gap-2 rounded-xl border border-[#D8D6CA] bg-white p-2">
+                <div>
+                  <span class="mr-1 rounded bg-[#DFEBDD] px-1.5 py-0.5 text-[10px] font-bold uppercase text-[#19382B]">${r.scope}</span>
+                  <span>${r.rule_text}</span>
+                </div>
+                <button data-del-rule="${r.id}" type="button" class="shrink-0 text-xs font-bold text-[#9B2C2C] hover:underline">×</button>
+              </div>
+            `).join('');
+            listEl.querySelectorAll('[data-del-rule]').forEach((b) => {
+              b.addEventListener('click', async () => {
+                const id = b.getAttribute('data-del-rule');
+                await apiFetch('/api/coach-feedback?id=' + encodeURIComponent(id), { method: 'DELETE' });
+                loadRules();
+              });
+            });
+          } catch {
+            listEl.innerHTML = '<p class="text-[#9B2C2C]">Could not load rules.</p>';
+          }
+        };
+
+        const openModal = (scope) => {
+          setScope(scope);
+          if (statusEl) statusEl.classList.add('hidden');
+          if (modal) { modal.classList.remove('hidden'); modal.classList.add('flex'); }
+          loadRules();
+        };
+
+        document.getElementById('btn-diag-coaching')?.addEventListener('click', () => openModal('coaching'));
+        document.getElementById('btn-diag-worksheet')?.addEventListener('click', () => openModal('worksheet'));
+        scopeCoachBtn?.addEventListener('click', () => setScope('coaching'));
+        scopeWsBtn?.addEventListener('click', () => setScope('worksheet'));
+        closeBtn?.addEventListener('click', () => {
+          if (modal) { modal.classList.add('hidden'); modal.classList.remove('flex'); }
+        });
+
+        saveBtn?.addEventListener('click', async () => {
+          const text = (inputEl?.value || '').trim();
+          if (!text) return;
+          saveBtn.disabled = true;
+          saveBtn.textContent = 'Learning…';
+          try {
+            const ctx = currentScope === 'worksheet'
+              ? (document.getElementById('fb-dbt-worksheet')?.textContent || '')
+              : (document.getElementById('fb-reflection')?.textContent || '').slice(0, 220);
+            const res = await apiFetch('/api/coach-feedback', {
+              method: 'POST',
+              body: JSON.stringify({ scope: currentScope, feedback: text, context: ctx }),
+            });
+            const d = await res.json();
+            if (res.ok && d.rule) {
+              inputEl.value = '';
+              if (statusEl) {
+                statusEl.textContent = '✓ Learned permanently: ' + d.rule.rule_text;
+                statusEl.classList.remove('hidden');
+              }
+              loadRules();
+            }
+          } catch {}
+          saveBtn.disabled = false;
+          saveBtn.textContent = 'Teach Anchor Permanently';
+        });
+      })();
+
+      // Skills Breakdown Point (Handout 23 + Handout 22 + Unified Paced Breathing + Post-Tool Gemini Coach)
+      (function initSkillsBreakdownPoint() {
+        const overlay = document.getElementById('sbp-overlay');
+        if (!overlay) return;
+
+        const toolsUsed = new Set();
+        const sbpChatHistory = [];
+        const sbpContextId = 'sbp_' + Date.now();
+
+        const COLD_SCRIPTS = {
+          home: [
+            { h: 'Walk to the nearest sink.', s: 'Turn the faucet to cold water. Take one slow breath.' },
+            { h: 'Splash cold water on your face for 30 seconds.', s: 'Focus on your cheeks, eyes, and forehead. This triggers the dive reflex and slows your heart rate.' },
+            { h: 'Hold something cold if you prefer.', s: 'An ice pack or frozen bag wrapped in a towel over your eyes and upper cheeks works just as well.' },
+            { h: 'Notice your shoulders drop.', s: 'Your body chemistry is starting to shift. Tap Paced Breathing, PMR, or Ride the Wave next—or Talk to Coach.' },
+          ],
+          public: [
+            { h: 'Look around for cold water.', s: 'Can you find a drinking fountain, a restroom sink, or grab a cold bottle from a nearby counter?' },
+            { h: 'Press the cold against your face or wrists.', s: 'Even holding a cold drink against your cheeks and temples for 30 seconds helps lower your heart rate.' },
+            { h: 'Step slightly aside from the crowd.', s: 'You do not have to explain yourself to anyone. Give yourself 60 quiet seconds.' },
+            { h: 'Notice one thing you can feel.', s: 'Your feet on the floor. Now you can tap Paced Breathing, Ride the Wave, or Talk to Coach.' },
+          ],
+          car: [
+            { h: 'If you are driving, pull over safely first.', s: 'Put the car in park. Nothing is more urgent than your safety right now.' },
+            { h: 'Blast the cold AC onto your face.', s: 'If you have a cold water bottle, press it gently against your cheeks or forehead for 30 seconds.' },
+            { h: 'Unclench your hands from the steering wheel.', s: 'Rest your palms open on your lap (Willing Hands).' },
+            { h: 'Take one slow exhale.', s: 'When ready, tap Paced Breathing, PMR Audio, Ride the Wave, or Talk to Coach.' },
+          ],
+          work: [
+            { h: 'Step away to the restroom or breakroom.', s: 'Give yourself a 3-minute reset—you do not need to solve anything right this second.' },
+            { h: 'Run cold water over your hands and wrists.', s: 'Splash your face or press a cold damp paper towel to your cheeks for 30 seconds.' },
+            { h: 'Drop your jaw and shoulders.', s: 'Notice the tension softening even 5%.' },
+            { h: 'Choose your next step.', s: 'Tap Paced Breathing, Ride the Wave, or Talk to Coach now that your body has started to reset.' },
+          ],
+        };
+
+        const WAVE_TILES = [
+          { bg: 'from-[#0F241E] via-[#1B3A32] to-[#162C38]', t: 'Step back and just notice the emotion.', s: 'Do not fight it. Do not try to fix it yet. Just name that a wave is here.' },
+          { bg: 'from-[#132634] via-[#1D3B4A] to-[#1A2F33]', t: 'Do not block or suppress this feeling.', s: 'Trying to build a wall to keep emotions out only traps them inside. Let it move through.' },
+          { bg: 'from-[#1B2A38] via-[#283B4B] to-[#1E332B]', t: 'Do not hold on to it or amplify it.', s: 'You do not have to rehearse the story or feed the wave. Let it crest and fall on its own.' },
+          { bg: 'from-[#162B26] via-[#244239] to-[#1B2F3A]', t: 'Notice where it sits in your body.', s: 'Chest, throat, jaw, stomach? Observe the physical sensation with quiet curiosity.' },
+          { bg: 'from-[#14252C] via-[#1F3A3D] to-[#263830]', t: 'You are not your emotion.', s: 'Waves rise and waves always come back down. You are the shore—still here, still standing.' },
+        ];
+
+        let coldLoc = null;
+        let coldIdx = 0;
+        let waveIdx = 0;
+
+        const markToolUsed = (name) => {
+          toolsUsed.add(name);
+          updateCoachLock();
+        };
+
+        const updateCoachLock = () => {
+          const locked = document.getElementById('sbp-coach-locked');
+          const unlocked = document.getElementById('sbp-coach-unlocked');
+          const badge = document.getElementById('sbp-tools-used-badge');
+          const isUnlocked = toolsUsed.size > 0;
+          if (locked) locked.classList.toggle('hidden', isUnlocked);
+          if (unlocked) unlocked.classList.toggle('hidden', !isUnlocked);
+          if (badge) badge.textContent = 'Tools used: ' + Array.from(toolsUsed).join(', ');
+        };
+
+        const STOP_TILES = [
+          { badge: 'STOP · Step 1 of 4 (S)', t: 'S — Stop.', s: 'Freeze right where you are. Do not send the text, do not speak, do not react. Just pause for 10 seconds.' },
+          { badge: 'STOP · Step 2 of 4 (T)', t: 'T — Take a Step Back.', s: 'Step away physically or mentally. Take one slow breath in, and let your exhale be longer than your inhale.' },
+          { badge: 'STOP · Step 3 of 4 (O)', t: 'O — Observe.', s: 'Notice what is happening inside (body tension, emotion, urge) and outside (just the pure facts a camera would see).' },
+          { badge: 'STOP · Step 4 of 4 (P)', t: 'P — Proceed Mindfully.', s: 'Ask Wise Mind: What one small action right now will help—or at least not make this situation worse?' },
+        ];
+
+        const SOOTHE_TILES = [
+          { badge: '5 Senses · 1 of 5 (Vision)', t: 'Soothe your eyes.', s: 'Look around and rest your gaze on one gentle thing—a soft light, a tree outside, a calming color, or a favorite photo.' },
+          { badge: '5 Senses · 2 of 5 (Hearing)', t: 'Soothe your ears.', s: 'Listen for one steady, comforting sound—quiet music, a fan humming, birds outside, or the soft sound of your own breath.' },
+          { badge: '5 Senses · 3 of 5 (Smell)', t: 'Soothe with scent.', s: 'Notice one grounding smell—fresh air, coffee, soap, lotion, or step near an open window for one cool breath.' },
+          { badge: '5 Senses · 4 of 5 (Taste)', t: 'Soothe with taste.', s: 'Take one slow sip of cold water or warm tea, or focus on a mint or piece of gum—noticing only the flavor.' },
+          { badge: '5 Senses · 5 of 5 (Touch)', t: 'Soothe with touch.', s: 'Feel one comforting texture—a soft blanket, cool water on your hands, your feet planted on the floor, or open Willing Hands.' },
+        ];
+
+        let stopIdx = 0;
+        let sootheIdx = 0;
+
+        const renderStop = () => {
+          const cur = STOP_TILES[stopIdx];
+          document.getElementById('sbp-stop-badge').textContent = cur.badge;
+          document.getElementById('sbp-stop-title').textContent = cur.t;
+          document.getElementById('sbp-stop-sub').textContent = cur.s;
+          document.getElementById('sbp-stop-next').textContent = stopIdx < STOP_TILES.length - 1 ? 'Next Letter →' : 'Done · Try Cold Water →';
+        };
+
+        const renderSoothe = () => {
+          const cur = SOOTHE_TILES[sootheIdx];
+          document.getElementById('sbp-soothe-badge').textContent = cur.badge;
+          document.getElementById('sbp-soothe-title').textContent = cur.t;
+          document.getElementById('sbp-soothe-sub').textContent = cur.s;
+          document.getElementById('sbp-soothe-next').textContent = sootheIdx < SOOTHE_TILES.length - 1 ? 'Next Sense →' : 'Done · Talk to Coach →';
+        };
+
+        const SBP_THEMES = {
+          stop:   { bg: 'from-[#0C1F1A] via-[#18352E] to-[#1C3D36]', orbA: 'bg-[#6FA894]/30', orbB: 'bg-[#D9B88F]/20' },
+          cold:   { bg: 'from-[#0B1E2D] via-[#14364B] to-[#1A4558]', orbA: 'bg-[#7AC7E3]/30', orbB: 'bg-[#A6D8E8]/20' },
+          soothe: { bg: 'from-[#1E242B] via-[#2B343B] to-[#332E2A]', orbA: 'bg-[#E2B59A]/25', orbB: 'bg-[#9BB8A8]/25' },
+          wave:   { bg: 'from-[#102533] via-[#1B3A4B] to-[#173036]', orbA: 'bg-[#7EAEC4]/30', orbB: 'bg-[#8FC2B0]/25' },
+          coach:  { bg: 'from-[#12241E] via-[#1D352C] to-[#223036]', orbA: 'bg-[#9BC4A8]/25', orbB: 'bg-[#D9C7A3]/20' },
+        };
+
+        const applySbpTheme = (key) => {
+          const th = SBP_THEMES[key] || SBP_THEMES.stop;
+          overlay.className = overlay.className.replace(/from-\[[^\]]+\] via-\[[^\]]+\] to-\[[^\]]+\]/, th.bg);
+          const oa = document.getElementById('sbp-orb-a');
+          const ob = document.getElementById('sbp-orb-b');
+          if (oa) oa.className = 'sbp-orb-1 pointer-events-none fixed -left-24 -top-24 h-80 w-80 rounded-full blur-3xl ' + th.orbA;
+          if (ob) ob.className = 'sbp-orb-2 pointer-events-none fixed -bottom-24 -right-24 h-96 w-96 rounded-full blur-3xl ' + th.orbB;
+        };
+
+        const pulseTile = () => {
+          const card = document.getElementById('sbp-tile-card');
+          if (!card) return;
+          card.classList.remove('sbp-tile-animate');
+          void card.offsetWidth;
+          card.classList.add('sbp-tile-animate');
+        };
+
+        const showTab = (tab) => {
+          applySbpTheme(tab);
+          ['stop', 'cold', 'soothe', 'wave', 'coach'].forEach((t) => {
+            document.getElementById('sbp-panel-' + t)?.classList.toggle('hidden', t !== tab);
+          });
+          if (tab === 'stop') { renderStop(); pulseTile(); markToolUsed('STOP'); }
+          if (tab === 'soothe') { renderSoothe(); pulseTile(); markToolUsed('5 Senses'); }
+          if (tab === 'wave') { renderWave(); pulseTile(); markToolUsed('Ride the Wave'); }
+          if (tab === 'coach') updateCoachLock();
+          pulseTile();
+        };
+
+        const renderCold = () => {
+          if (!coldLoc) return;
+          const steps = COLD_SCRIPTS[coldLoc];
+          const cur = steps[coldIdx];
+          document.getElementById('sbp-cold-headline').textContent = cur.h;
+          document.getElementById('sbp-cold-sub').textContent = cur.s;
+          document.getElementById('sbp-location-btns').classList.add('hidden');
+          document.getElementById('sbp-cold-nav').classList.remove('hidden');
+          document.getElementById('sbp-cold-next').textContent = coldIdx < steps.length - 1 ? 'Next Step →' : 'Done · Ride the Wave →';
+        };
+
+        const renderWave = () => {
+          const cur = WAVE_TILES[waveIdx];
+          document.getElementById('sbp-wave-text').textContent = cur.t;
+          document.getElementById('sbp-wave-sub').textContent = cur.s;
+          overlay.className = overlay.className.replace(/from-\[[^\]]+\] via-\[[^\]]+\] to-\[[^\]]+\]/, cur.bg);
+        };
+
+        window.openSkillsBreakdownMode = (initialSuds = 75) => {
+          const sEl = document.getElementById('sbp-suds-now');
+          const sVal = document.getElementById('sbp-suds-now-val');
+          if (sEl && sVal) { sEl.value = String(initialSuds); sVal.textContent = String(initialSuds); }
+          coldLoc = null; coldIdx = 0; waveIdx = 0;
+          document.getElementById('sbp-cold-headline').textContent = 'Where are you right now?';
+          document.getElementById('sbp-cold-sub').textContent = 'Tap where you are so I can give you the easiest cold-water step.';
+          document.getElementById('sbp-location-btns').classList.remove('hidden');
+          document.getElementById('sbp-cold-nav').classList.add('hidden');
+          stopIdx = 0; sootheIdx = 0;
+          showTab('stop');
+          overlay.classList.remove('hidden');
+          overlay.classList.add('flex');
+        };
+
+        document.getElementById('btn-close-sbp')?.addEventListener('click', () => {
+          overlay.classList.add('hidden');
+          overlay.classList.remove('flex');
+        });
+
+        overlay.querySelectorAll('[data-sbp-tab]').forEach((b) => {
+          b.addEventListener('click', () => showTab(b.getAttribute('data-sbp-tab')));
+        });
+
+        overlay.querySelectorAll('[data-sbp-loc]').forEach((b) => {
+          b.addEventListener('click', () => {
+            coldLoc = b.getAttribute('data-sbp-loc');
+            coldIdx = 0;
+            markToolUsed('Cold Water (TIPP)');
+            renderCold(); pulseTile();
+          });
+        });
+
+        document.getElementById('sbp-cold-prev')?.addEventListener('click', () => {
+          if (coldIdx > 0) { coldIdx--; renderCold(); pulseTile(); }
+          else {
+            coldLoc = null;
+            document.getElementById('sbp-location-btns').classList.remove('hidden');
+            document.getElementById('sbp-cold-nav').classList.add('hidden');
+            document.getElementById('sbp-cold-headline').textContent = 'Where are you right now?';
+          }
+        });
+
+        document.getElementById('sbp-cold-next')?.addEventListener('click', () => {
+          if (!coldLoc) return;
+          if (coldIdx < COLD_SCRIPTS[coldLoc].length - 1) { coldIdx++; renderCold(); pulseTile(); }
+          else { showTab('wave'); }
+        });
+
+        document.getElementById('sbp-wave-prev')?.addEventListener('click', () => {
+          waveIdx = (waveIdx - 1 + WAVE_TILES.length) % WAVE_TILES.length;
+          renderWave(); pulseTile();
+        });
+        document.getElementById('sbp-wave-next')?.addEventListener('click', () => {
+          waveIdx = (waveIdx + 1) % WAVE_TILES.length;
+          renderWave(); pulseTile();
+        });
+        document.getElementById('sbp-stop-prev')?.addEventListener('click', () => {
+          stopIdx = (stopIdx - 1 + STOP_TILES.length) % STOP_TILES.length;
+          renderStop(); pulseTile();
+        });
+        document.getElementById('sbp-stop-next')?.addEventListener('click', () => {
+          if (stopIdx < STOP_TILES.length - 1) { stopIdx++; renderStop(); pulseTile(); }
+          else { showTab('cold'); }
+        });
+        document.getElementById('sbp-soothe-prev')?.addEventListener('click', () => {
+          sootheIdx = (sootheIdx - 1 + SOOTHE_TILES.length) % SOOTHE_TILES.length;
+          renderSoothe(); pulseTile();
+        });
+        document.getElementById('sbp-soothe-next')?.addEventListener('click', () => {
+          if (sootheIdx < SOOTHE_TILES.length - 1) { sootheIdx++; renderSoothe(); pulseTile(); }
+          else { showTab('coach'); }
+        });
+
+        // Unified Paced Breathing (uses the EXACT main-page [data-open-breath] engine!)
+        document.getElementById('sbp-btn-breath')?.addEventListener('click', () => {
+          markToolUsed('Paced Breathing');
+          document.querySelector('[data-open-breath]')?.click();
+        });
+        document.getElementById('sbp-btn-pmr')?.addEventListener('click', () => {
+          markToolUsed('PMR Audio');
+          if (typeof window.openAudioModal === 'function') window.openAudioModal('pmr');
+        });
+        document.getElementById('sbp-btn-bodyscan')?.addEventListener('click', () => {
+          markToolUsed('Body Scan');
+          if (typeof window.openAudioModal === 'function') window.openAudioModal('bodyscan');
+        });
+
+        document.getElementById('sbp-unlock-override')?.addEventListener('click', () => {
+          markToolUsed('Offline Reset');
+        });
+
+        const sNow = document.getElementById('sbp-suds-now');
+        const sNowVal = document.getElementById('sbp-suds-now-val');
+        if (sNow && sNowVal) sNow.addEventListener('input', () => { sNowVal.textContent = sNow.value; });
+
+        // Post-Tool Gemini Coach Chat
+        const sendSbpChat = async () => {
+          const inp = document.getElementById('sbp-chat-input');
+          const log = document.getElementById('sbp-chat-log');
+          const sendBtn = document.getElementById('sbp-chat-send');
+          const msg = (inp?.value || '').trim();
+          if (!msg || !log) return;
+          inp.value = '';
+          sbpChatHistory.push({ role: 'user', content: msg });
+          log.innerHTML += `<div class="rounded-xl bg-white/15 p-2.5 text-white"><strong>You:</strong> ${msg}</div>`;
+          log.scrollTop = log.scrollHeight;
+          sendBtn.disabled = true;
+          try {
+            const res = await apiFetch('/api/chat', {
+              method: 'POST',
+              body: JSON.stringify({
+                contextType: 'entry',
+                contextId: sbpContextId,
+                message: msg,
+                history: sbpChatHistory.slice(-10),
+                contextSummary: 'User just hit Skills Breakdown Point (Handout 23) and completed body tools: ' + Array.from(toolsUsed).join(', '),
+                moodLabel: state.selectedMood?.label || 'High Distress',
+                suds: Number(document.getElementById('sbp-suds-now')?.value || 70),
+              }),
+            });
+            const d = await res.json();
+            const reply = d.reply || 'I am right here with you. Take one slow exhale and tell me what feels heaviest now.';
+            sbpChatHistory.push({ role: 'assistant', content: reply });
+            log.innerHTML += `<div class="rounded-xl bg-[#DFEBDD]/20 p-2.5 text-[#F4F6F3]"><strong>Anchor:</strong> ${reply}</div>`;
+            log.scrollTop = log.scrollHeight;
+          } catch {}
+          sendBtn.disabled = false;
+        };
+        document.getElementById('sbp-chat-send')?.addEventListener('click', sendSbpChat);
+        document.getElementById('sbp-chat-input')?.addEventListener('keydown', (e) => {
+          if (e.key === 'Enter') sendSbpChat();
+        });
+
+        // Auto-detect Skills Breakdown Point on Check-In Submit
+        const overloadRe = /(can't think|cannot think|overwhelmed|shutting down|spiraling|freaking out|panic|losing it)/i;
+        document.getElementById('btn-submit-entry')?.addEventListener('click', () => {
+          const suds = Number(document.getElementById('checkin-suds-input')?.value || 50);
+          const sh = Number(document.getElementById('checkin-sh-input')?.value || 0);
+          const ho = Number(document.getElementById('checkin-ho-input')?.value || 0);
+          const txt = (document.getElementById('entry-text')?.value || '').trim();
+          if (suds >= 70 || sh >= 1 || ho >= 1 || overloadRe.test(txt)) {
+            setTimeout(() => window.openSkillsBreakdownMode(suds), 350);
+          }
+        });
+      })();
+
+      // Dynamic Daily Soothing Pastel Palette (Main App) + Per-Check-In Pastel Generator (Tiles)
+      (function initDynamicPastelThemes() {
+        const DAILY_PASTELS = [
+          { name: 'Morning Sage',      bg: '#EEF4EE', card: '#FAFDF9', accent: '#DFEBDD', orb1: 'rgba(155, 196, 168, 0.35)', orb2: 'rgba(217, 232, 212, 0.45)' },
+          { name: 'Soft Lavender Mist',bg: '#F2EFF7', card: '#FCFBFE', accent: '#E6DFF2', orb1: 'rgba(186, 170, 214, 0.35)', orb2: 'rgba(220, 210, 238, 0.45)' },
+          { name: 'Coastal Sky',       bg: '#EDF4F8', card: '#FAFDFF', accent: '#D8EAF3', orb1: 'rgba(154, 198, 220, 0.35)', orb2: 'rgba(204, 229, 240, 0.45)' },
+          { name: 'Warm Sand & Peach', bg: '#F8F2EC', card: '#FFFDFB', accent: '#F2E2D2', orb1: 'rgba(228, 186, 158, 0.35)', orb2: 'rgba(242, 222, 204, 0.45)' },
+          { name: 'Blush Clay',        bg: '#F7F0F2', card: '#FFFBFD', accent: '#EFE0E5', orb1: 'rgba(218, 176, 188, 0.35)', orb2: 'rgba(238, 216, 222, 0.45)' },
+          { name: 'Eucalyptus Dew',    bg: '#ECF5F3', card: '#F9FEFD', accent: '#D7ECE7', orb1: 'rgba(146, 198, 188, 0.35)', orb2: 'rgba(204, 234, 228, 0.45)' },
+          { name: 'Cloudy Periwinkle', bg: '#EEF1F8', card: '#FBFCFF', accent: '#DDE4F4', orb1: 'rgba(166, 182, 222, 0.35)', orb2: 'rgba(212, 222, 244, 0.45)' },
+        ];
+
+        // 1. Apply today's soothing pastel palette to the main app background
+        const dayIndex = Math.floor(Date.now() / (24 * 60 * 60 * 1000)) % DAILY_PASTELS.length;
+        const todayPalette = DAILY_PASTELS[dayIndex];
+        document.documentElement.style.setProperty('--anchor-daily-bg', todayPalette.bg);
+        document.documentElement.style.setProperty('--anchor-daily-card', todayPalette.card);
+        document.documentElement.style.setProperty('--anchor-daily-accent', todayPalette.accent);
+        document.body.style.transition = 'background-color 1s ease';
+
+        // 2. Dynamically generate a fresh soothing pastel gradient on every check-in / tile flow
+        const generatePastelTileScheme = () => {
+          const baseHue = Math.floor(Math.random() * 360);
+          const hue2 = (baseHue + 28) % 360;
+          const hue3 = (baseHue + 56) % 360;
+          return {
+            gradient: `linear-gradient(135deg, hsl(${baseHue}, 36%, 22%) 0%, hsl(${hue2}, 32%, 28%) 50%, hsl(${hue3}, 30%, 24%) 100%)`,
+            orbA: `hsla(${baseHue}, 58%, 76%, 0.32)`,
+            orbB: `hsla(${hue3}, 55%, 78%, 0.28)`,
+          };
+        };
+
+        const applyFreshPastelToSbp = () => {
+          const overlay = document.getElementById('sbp-overlay');
+          if (!overlay) return;
+          const scheme = generatePastelTileScheme();
+          overlay.style.backgroundImage = scheme.gradient;
+          const oa = document.getElementById('sbp-orb-a');
+          const ob = document.getElementById('sbp-orb-b');
+          if (oa) oa.style.backgroundColor = scheme.orbA;
+          if (ob) ob.style.backgroundColor = scheme.orbB;
+        };
+
+        // Wrap openSkillsBreakdownMode so every check-in / SOS session gets a fresh pastel palette
+        if (typeof window.openSkillsBreakdownMode === 'function') {
+          const origOpen = window.openSkillsBreakdownMode;
+          window.openSkillsBreakdownMode = (initialSuds = 75) => {
+            origOpen(initialSuds);
+            applyFreshPastelToSbp();
+          };
+        }
+
+        // Also subtly refresh the pastel atmosphere whenever advancing through tiles
+        ['sbp-stop-next', 'sbp-cold-next', 'sbp-soothe-next', 'sbp-wave-next'].forEach((id) => {
+          document.getElementById(id)?.addEventListener('click', () => {
+            applyFreshPastelToSbp();
+          });
+        });
+      })();
+
+
+</script>
+
+
+
+    <script>
+      (function initGeminiDailyTheme() {
+        const LOCAL_PALETTES = [
+          { name: 'Morning Sage',      bg: '#DCE9DC', surface: '#FAFDF9', softAccent: '#CFE3CF', accent: '#234235' },
+          { name: 'Soft Wisteria',     bg: '#E4DCF0', surface: '#FCFBFE', softAccent: '#D8CCEC', accent: '#3B2F54' },
+          { name: 'Coastal Mist',      bg: '#D7E8F2', surface: '#FAFDFF', softAccent: '#C6DFEE', accent: '#1F3F52' },
+          { name: 'Warm Apricot Sand', bg: '#EFE0D1', surface: '#FFFDFB', softAccent: '#E8D2BC', accent: '#543828' },
+          { name: 'Rosewood Cloud',    bg: '#EEDCE2', surface: '#FFFBFD', softAccent: '#E5CBD4', accent: '#522E3A' },
+          { name: 'Eucalyptus Dew',    bg: '#D5EAE5', surface: '#F9FEFD', softAccent: '#C3E1DA', accent: '#1F423C' },
+          { name: 'Cloudy Periwinkle', bg: '#DCE3F2', surface: '#FBFCFF', softAccent: '#CBD6EC', accent: '#293859' },
+        ];
+        let localIdx = Math.floor(Date.now() / 86400000) % LOCAL_PALETTES.length;
+        const todayKey = 'anchor_gemini_theme_' + new Date().toISOString().slice(0, 10);
+
+        const applyTheme = (t) => {
+          if (!t || !t.bg || !t.surface || !t.accent) return;
+          const r = document.documentElement.style;
+          r.setProperty('--anchor-bg', t.bg);
+          r.setProperty('--anchor-surface', t.surface);
+          r.setProperty('--anchor-soft', t.softAccent || t.surface);
+          r.setProperty('--anchor-accent', t.accent);
+          const lbl = document.getElementById('daily-theme-label');
+          if (lbl && t.name) lbl.textContent = t.name;
+        };
+
+        const fetchTheme = async (force = false) => {
+          if (!force) {
+            try {
+              const cached = JSON.parse(localStorage.getItem(todayKey) || 'null');
+              if (cached && cached.bg) { applyTheme(cached); return; }
+            } catch {}
+            // Apply today's safe pastel immediately while Gemini loads
+            applyTheme(LOCAL_PALETTES[localIdx]);
+          }
+          try {
+            if (typeof apiFetch === 'function') {
+              const res = await apiFetch('/api/daily-theme', { method: 'POST' });
+              if (res.ok) {
+                const t = await res.json();
+                if (t && t.bg) {
+                  localStorage.setItem(todayKey, JSON.stringify(t));
+                  applyTheme(t);
+                  return;
+                }
+              }
+            }
+          } catch {}
+          if (force) {
+            localIdx = (localIdx + 1) % LOCAL_PALETTES.length;
+            const next = LOCAL_PALETTES[localIdx];
+            localStorage.setItem(todayKey, JSON.stringify(next));
+            applyTheme(next);
+          }
+        };
+
+        fetchTheme(false);
+        const btn = document.getElementById('btn-shuffle-daily-theme');
+        if (btn) {
+          btn.addEventListener('click', async () => {
+            btn.disabled = true;
+            const lbl = document.getElementById('daily-theme-label');
+            if (lbl) lbl.textContent = 'Mixing…';
+            await fetchTheme(true);
+            btn.disabled = false;
+          });
+        }
+      })();
+    </script>
+
     <!-- Mobile-Native Step-by-Step In-App DBT Worksheet Modal -->
     <div id="dbt-ws-modal" class="fixed inset-0 z-[70] hidden items-end justify-center bg-black/50 p-0 sm:items-center sm:p-4 backdrop-blur-xs">
       <div class="flex max-h-[92vh] w-full max-w-lg flex-col rounded-t-3xl sm:rounded-3xl bg-[#FFFCF6] shadow-2xl border border-[#A3B18A]/50 overflow-hidden">
@@ -6548,7 +7288,7 @@
             title: 'Radical Acceptance',
             steps: [
               { prompt: 'What reality or fact are you struggling to accept right now?', hint: 'Acceptance does not mean approval—it means stopping the fight with what already is.' },
-              { prompt: 'What is fighting this reality costing you right now?', hint: 'Notice how much extra suffering comes from "it shouldn't be this way."' },
+              { prompt: 'What is fighting this reality costing you right now?', hint: 'Notice how much extra suffering comes from "it should not be this way."' },
               { prompt: 'What is one small way to practice willing hands or turning the mind today?', hint: 'Unclench your hands, soften your jaw, and choose your next doable step.' },
             ],
           },
@@ -6616,7 +7356,7 @@
             title: 'GIVE (Relationship Effectiveness)',
             steps: [
               { prompt: 'How can you be Gentle and show Interest in this conversation?', hint: 'No attacks, no sarcasm; listen without interrupting.' },
-              { prompt: 'What can you Validate about the other person's perspective while keeping an Easy manner?', hint: 'Validation means acknowledging their feelings make sense to them—not necessarily agreeing.' },
+              { prompt: 'What can you Validate about the other person\'s perspective while keeping an Easy manner?', hint: 'Validation means acknowledging their feelings make sense to them—not necessarily agreeing.' },
             ],
           },
           {
@@ -6625,7 +7365,7 @@
             title: 'FAST (Self-Respect Effectiveness)',
             steps: [
               { prompt: 'Fair & no Apologies: What boundary or truth do you need to hold without over-apologizing?', hint: 'Be fair to both yourself and the other person.' },
-              { prompt: 'Stick to values & Truthful: Which core value are you honoring here?', hint: 'Don't sell out your integrity just to keep the peace.' },
+              { prompt: 'Stick to values & Truthful: Which core value are you honoring here?', hint: 'Do not sell out your integrity just to keep the peace.' },
             ],
           },
           {
@@ -6751,12 +7491,8 @@
             id: (crypto && crypto.randomUUID) ? crypto.randomUUID() : String(Date.now()),
             created: new Date().toISOString(),
             title: activeTpl.rawName || activeTpl.title,
-            first: answers.slice(0, Math.ceil(answers.length / 2)).filter(Boolean).join('
-
-') || '(completed)',
-            second: answers.slice(Math.ceil(answers.length / 2)).filter(Boolean).join('
-
-') || '(completed)',
+            first: answers.slice(0, Math.ceil(answers.length / 2)).filter(Boolean).join('\n\n') || '(completed)',
+            second: answers.slice(Math.ceil(answers.length / 2)).filter(Boolean).join('\n\n') || '(completed)',
           };
           try {
             const key = 'anchor_standalone_worksheets_v1';
@@ -7685,710 +8421,6 @@
         document.body.appendChild(pill);
       })();
     </script>
-  </body></html>`);
-      win.document.close();
-    }
 
-    function downloadMarkdown(data) {
-      const s = data.summary || {};
-      const lines = [
-        `# Anchor — ${data.days}-Day Summary`,
-        `Generated: ${new Date(data.generated_at).toLocaleString()}`,
-        ``,
-        `## Overview`,
-        `- **Total Check-Ins:** ${s.total_entries ?? 0}`,
-        `- **CBW Worksheets:** ${s.total_cbw ?? 0}`,
-        `- **Avg SUDS Before → After:** ${s.avg_suds_before ?? '—'} → ${s.avg_suds_after ?? '—'}`,
-        `- **Top Triggers:** ${(s.top_triggers || []).map(([k, v]) => `${k} (${v})`).join(', ') || 'None'}`,
-        ``,
-        `## Challenging Beliefs Worksheets`,
-        ...(data.cbw_worksheets || []).map(w =>
-          `### ${new Date(w.created_at).toLocaleDateString()}\n- **Situation:** ${w.situation || ''}\n- **Thought (${w.thought_belief_before ?? '—'}% → ${w.thought_belief_after ?? '—'}%):** ${w.thought || ''}\n- **Balanced Thought (${w.alt_belief ?? '—'}%):** ${w.alternative_thought || ''}\n`
-        ),
-        `## Check-In Timeline`,
-        ...(data.entries || []).map(e =>
-          `- **${new Date(e.created_at).toLocaleString()}** | ${e.mood || ''} | SUDS: ${e.suds ?? '—'}${e.suds_after != null ? ' → ' + e.suds_after : ''}${e.trigger_tag ? ' | ' + e.trigger_tag : ''}\n  ${e.note || ''}`
-        )
-      ];
-      const blob = new Blob([lines.join('\n')], { type: 'text/markdown;charset=utf-8' });
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement('a');
-      a.href = url;
-      a.download = `anchor-summary-${data.days}d.md`;
-      a.click();
-      URL.revokeObjectURL(url);
-    }
-
-    if (btnExport7) btnExport7.addEventListener('click', () => fetchExportData(7).then(openPrintableReport).catch(err => alert(err.message)));
-    if (btnExport30) btnExport30.addEventListener('click', () => fetchExportData(30).then(openPrintableReport).catch(err => alert(err.message)));
-    if (btnExportMd) btnExportMd.addEventListener('click', () => fetchExportData(30).then(downloadMarkdown).catch(err => alert(err.message)));
-  })();
-  
-      // Wire Listen (TTS) button on the Gemini Feedback tile
-      (function initFeedbackListenBtn() {
-        const btn = document.getElementById('btn-listen-feedback');
-        if (!btn) return;
-        btn.addEventListener('click', () => {
-          const refl = (document.getElementById('fb-reflection')?.textContent || '').trim();
-          const dbtSteps = (document.getElementById('fb-dbt-steps')?.textContent || '').trim();
-          const dbtLearn = (document.getElementById('fb-dbt-learning')?.textContent || '').trim();
-          const combined = [refl, dbtSteps, dbtLearn].filter(Boolean).join('. ');
-          if (!combined) return;
-          if (typeof playTextAudio === 'function') {
-            playTextAudio(combined, btn);
-          }
-        });
-      })();
-
-      // DBT Check-In Sliders, Safety Banner & Socratic Affirmation Coach
-      (function initDbtCheckinControls() {
-        const bindSlider = (id, valId, onChange) => {
-          const el = document.getElementById(id);
-          const out = document.getElementById(valId);
-          if (!el || !out) return;
-          el.addEventListener('input', () => {
-            out.textContent = el.value;
-            if (onChange) onChange();
-          });
-        };
-        const updateSafetyBanner = () => {
-          const sh = Number(document.getElementById('checkin-sh-input')?.value || 0);
-          const ho = Number(document.getElementById('checkin-ho-input')?.value || 0);
-          const banner = document.getElementById('checkin-safety-banner');
-          if (!banner) return;
-          if (sh >= 4) {
-            banner.textContent = 'Safety First: Self-harm urge is elevated. Please pause right now and call or text 988 (US Crisis Lifeline) or reach out to someone safe.';
-            banner.classList.remove('hidden');
-          } else if (sh > 0 || ho > 0) {
-            banner.textContent = 'Distress Tolerance First: Use STOP + TIPP (cold water, paced breathing, or PMR) and step away before acting on any urge.';
-            banner.classList.remove('hidden');
-          } else {
-            banner.classList.add('hidden');
-          }
-        };
-        bindSlider('checkin-suds-input', 'checkin-suds-val');
-        bindSlider('checkin-qol-input', 'checkin-qol-val', () => {
-          const v = Number(document.getElementById('checkin-qol-input')?.value || 6);
-          const out = document.getElementById('checkin-qol-val');
-          const face = v <= 2 ? '😞' : v <= 4 ? '😕' : v <= 6 ? '🙂' : v <= 8 ? '😊' : '🌟';
-          if (out) out.textContent = face + ' ' + v;
-        });
-        bindSlider('checkin-sh-input', 'checkin-sh-val', updateSafetyBanner);
-        bindSlider('checkin-ho-input', 'checkin-ho-val', updateSafetyBanner);
-
-        const helpBtn = document.getElementById('btn-affirmation-help');
-        const coachBox = document.getElementById('affirmation-coach-box');
-        const useStarterBtn = document.getElementById('btn-use-aff-starter');
-        let lastStarter = '';
-
-        if (helpBtn && coachBox) {
-          helpBtn.addEventListener('click', async () => {
-            helpBtn.disabled = true;
-            helpBtn.textContent = 'Coaching…';
-            try {
-              const res = await apiFetch('/api/affirmation-coach', {
-                method: 'POST',
-                body: JSON.stringify({
-                  moodLabel: state.selectedMood?.label || '',
-                  suds: Number(document.getElementById('checkin-suds-input')?.value || 50),
-                  qualityOfLife: Number(document.getElementById('checkin-qol-input')?.value || 6),
-                  coreValues: typeof getCoreValues === 'function' ? getCoreValues() : [],
-                  existingAffirmations: [1,2,3,4].map(i => (document.getElementById('aff-' + i)?.value || '').trim()).filter(Boolean),
-                  userNote: (document.getElementById('entry-text')?.value || '').trim(),
-                }),
-              });
-              let data = null;
-              try { data = await res.json(); } catch {}
-              if (res.ok && data && data.question) {
-                lastStarter = data.starter || '';
-                document.getElementById('aff-coach-q').textContent = 'Prompt: ' + data.question;
-                document.getElementById('aff-coach-starter').textContent = 'Starter: ' + lastStarter;
-                document.getElementById('aff-coach-tip').textContent = 'Wise Mind Tip: ' + (data.tip || '');
-                coachBox.classList.remove('hidden');
-              } else {
-                throw new Error('fallback');
-              }
-            } catch {
-              const localPrompts = [
-                {
-                  q: 'What is one hard thing you survived or showed up for recently, even when it felt heavy?',
-                  starter: 'Even when things feel heavy, I am capable of showing up for myself one step at a time.',
-                  tip: 'Keep it believable to Wise Mind—grounded in effort, not toxic positivity.'
-                },
-                {
-                  q: 'If a close friend felt the way you feel today, what steady truth would you remind them of?',
-                  starter: 'My feelings are real signals, not permanent verdicts on who I am.',
-                  tip: 'Pair validation with steadiness ("and" instead of "but").'
-                },
-                {
-                  q: 'What personal value do you want to protect today, even in a small way?',
-                  starter: 'I can pause, breathe, and choose my next step from Wise Mind.',
-                  tip: 'Short, present-tense phrases are easiest to recall under stress.'
-                }
-              ];
-              const pick = localPrompts[Math.floor(Math.random() * localPrompts.length)];
-              lastStarter = pick.starter;
-              document.getElementById('aff-coach-q').textContent = 'Prompt: ' + pick.q;
-              document.getElementById('aff-coach-starter').textContent = 'Starter: ' + lastStarter;
-              document.getElementById('aff-coach-tip').textContent = 'Wise Mind Tip: ' + pick.tip;
-              coachBox.classList.remove('hidden');
-            }
-            helpBtn.disabled = false;
-            helpBtn.textContent = 'Help Me Build One';
-          });
-        }
-
-        if (useStarterBtn) {
-          useStarterBtn.addEventListener('click', () => {
-            if (!lastStarter) return;
-            for (const i of [1, 2, 3, 4]) {
-              const inp = document.getElementById('aff-' + i);
-              if (inp && !inp.value.trim()) {
-                inp.value = lastStarter;
-                inp.focus();
-                return;
-              }
-            }
-          });
-        }
-      })();
-
-      // Wire PLEASE sliders & Coach/Worksheet Diagnostic Cogwheel Modal
-      (function initPleaseAndDiag() {
-        const sleepEl = document.getElementById('checkin-sleep-input');
-        const sleepVal = document.getElementById('checkin-sleep-val');
-        if (sleepEl && sleepVal) sleepEl.addEventListener('input', () => { sleepVal.textContent = sleepEl.value + 'h'; });
-
-        const mealsEl = document.getElementById('checkin-meals-input');
-        const mealsVal = document.getElementById('checkin-meals-val');
-        if (mealsEl && mealsVal) mealsEl.addEventListener('input', () => { mealsVal.textContent = mealsEl.value; });
-
-        const modal = document.getElementById('coach-diag-modal');
-        const closeBtn = document.getElementById('btn-close-diag');
-        const saveBtn = document.getElementById('btn-save-diag-rule');
-        const inputEl = document.getElementById('diag-feedback-input');
-        const statusEl = document.getElementById('diag-status');
-        const listEl = document.getElementById('diag-rules-list');
-        const scopeCoachBtn = document.getElementById('diag-scope-coaching');
-        const scopeWsBtn = document.getElementById('diag-scope-worksheet');
-        let currentScope = 'coaching';
-
-        const setScope = (s) => {
-          currentScope = s;
-          if (scopeCoachBtn && scopeWsBtn) {
-            const activeCls = 'flex-1 rounded-xl border border-[#19382B] bg-[#19382B] px-3 py-1.5 text-xs font-semibold text-white';
-            const idleCls = 'flex-1 rounded-xl border border-[#D8D6CA] bg-white px-3 py-1.5 text-xs font-semibold text-[#1C332B]';
-            scopeCoachBtn.className = s === 'coaching' ? activeCls : idleCls;
-            scopeWsBtn.className = s === 'worksheet' ? activeCls : idleCls;
-          }
-        };
-
-        const loadRules = async () => {
-          if (!listEl) return;
-          listEl.innerHTML = '<p class="text-[#59655D]">Loading rules…</p>';
-          try {
-            const res = await apiFetch('/api/coach-feedback', { method: 'GET' });
-            const d = await res.json();
-            const rules = d.rules || [];
-            if (!rules.length) {
-              listEl.innerHTML = '<p class="text-[#59655D]">No custom rules yet.</p>';
-              return;
-            }
-            listEl.innerHTML = rules.map((r) => `
-              <div class="flex items-start justify-between gap-2 rounded-xl border border-[#D8D6CA] bg-white p-2">
-                <div>
-                  <span class="mr-1 rounded bg-[#DFEBDD] px-1.5 py-0.5 text-[10px] font-bold uppercase text-[#19382B]">${r.scope}</span>
-                  <span>${r.rule_text}</span>
-                </div>
-                <button data-del-rule="${r.id}" type="button" class="shrink-0 text-xs font-bold text-[#9B2C2C] hover:underline">×</button>
-              </div>
-            `).join('');
-            listEl.querySelectorAll('[data-del-rule]').forEach((b) => {
-              b.addEventListener('click', async () => {
-                const id = b.getAttribute('data-del-rule');
-                await apiFetch('/api/coach-feedback?id=' + encodeURIComponent(id), { method: 'DELETE' });
-                loadRules();
-              });
-            });
-          } catch {
-            listEl.innerHTML = '<p class="text-[#9B2C2C]">Could not load rules.</p>';
-          }
-        };
-
-        const openModal = (scope) => {
-          setScope(scope);
-          if (statusEl) statusEl.classList.add('hidden');
-          if (modal) { modal.classList.remove('hidden'); modal.classList.add('flex'); }
-          loadRules();
-        };
-
-        document.getElementById('btn-diag-coaching')?.addEventListener('click', () => openModal('coaching'));
-        document.getElementById('btn-diag-worksheet')?.addEventListener('click', () => openModal('worksheet'));
-        scopeCoachBtn?.addEventListener('click', () => setScope('coaching'));
-        scopeWsBtn?.addEventListener('click', () => setScope('worksheet'));
-        closeBtn?.addEventListener('click', () => {
-          if (modal) { modal.classList.add('hidden'); modal.classList.remove('flex'); }
-        });
-
-        saveBtn?.addEventListener('click', async () => {
-          const text = (inputEl?.value || '').trim();
-          if (!text) return;
-          saveBtn.disabled = true;
-          saveBtn.textContent = 'Learning…';
-          try {
-            const ctx = currentScope === 'worksheet'
-              ? (document.getElementById('fb-dbt-worksheet')?.textContent || '')
-              : (document.getElementById('fb-reflection')?.textContent || '').slice(0, 220);
-            const res = await apiFetch('/api/coach-feedback', {
-              method: 'POST',
-              body: JSON.stringify({ scope: currentScope, feedback: text, context: ctx }),
-            });
-            const d = await res.json();
-            if (res.ok && d.rule) {
-              inputEl.value = '';
-              if (statusEl) {
-                statusEl.textContent = '✓ Learned permanently: ' + d.rule.rule_text;
-                statusEl.classList.remove('hidden');
-              }
-              loadRules();
-            }
-          } catch {}
-          saveBtn.disabled = false;
-          saveBtn.textContent = 'Teach Anchor Permanently';
-        });
-      })();
-
-      // Skills Breakdown Point (Handout 23 + Handout 22 + Unified Paced Breathing + Post-Tool Gemini Coach)
-      (function initSkillsBreakdownPoint() {
-        const overlay = document.getElementById('sbp-overlay');
-        if (!overlay) return;
-
-        const toolsUsed = new Set();
-        const sbpChatHistory = [];
-        const sbpContextId = 'sbp_' + Date.now();
-
-        const COLD_SCRIPTS = {
-          home: [
-            { h: 'Walk to the nearest sink.', s: 'Turn the faucet to cold water. Take one slow breath.' },
-            { h: 'Splash cold water on your face for 30 seconds.', s: 'Focus on your cheeks, eyes, and forehead. This triggers the dive reflex and slows your heart rate.' },
-            { h: 'Hold something cold if you prefer.', s: 'An ice pack or frozen bag wrapped in a towel over your eyes and upper cheeks works just as well.' },
-            { h: 'Notice your shoulders drop.', s: 'Your body chemistry is starting to shift. Tap Paced Breathing, PMR, or Ride the Wave next—or Talk to Coach.' },
-          ],
-          public: [
-            { h: 'Look around for cold water.', s: 'Can you find a drinking fountain, a restroom sink, or grab a cold bottle from a nearby counter?' },
-            { h: 'Press the cold against your face or wrists.', s: 'Even holding a cold drink against your cheeks and temples for 30 seconds helps lower your heart rate.' },
-            { h: 'Step slightly aside from the crowd.', s: 'You do not have to explain yourself to anyone. Give yourself 60 quiet seconds.' },
-            { h: 'Notice one thing you can feel.', s: 'Your feet on the floor. Now you can tap Paced Breathing, Ride the Wave, or Talk to Coach.' },
-          ],
-          car: [
-            { h: 'If you are driving, pull over safely first.', s: 'Put the car in park. Nothing is more urgent than your safety right now.' },
-            { h: 'Blast the cold AC onto your face.', s: 'If you have a cold water bottle, press it gently against your cheeks or forehead for 30 seconds.' },
-            { h: 'Unclench your hands from the steering wheel.', s: 'Rest your palms open on your lap (Willing Hands).' },
-            { h: 'Take one slow exhale.', s: 'When ready, tap Paced Breathing, PMR Audio, Ride the Wave, or Talk to Coach.' },
-          ],
-          work: [
-            { h: 'Step away to the restroom or breakroom.', s: 'Give yourself a 3-minute reset—you do not need to solve anything right this second.' },
-            { h: 'Run cold water over your hands and wrists.', s: 'Splash your face or press a cold damp paper towel to your cheeks for 30 seconds.' },
-            { h: 'Drop your jaw and shoulders.', s: 'Notice the tension softening even 5%.' },
-            { h: 'Choose your next step.', s: 'Tap Paced Breathing, Ride the Wave, or Talk to Coach now that your body has started to reset.' },
-          ],
-        };
-
-        const WAVE_TILES = [
-          { bg: 'from-[#0F241E] via-[#1B3A32] to-[#162C38]', t: 'Step back and just notice the emotion.', s: 'Do not fight it. Do not try to fix it yet. Just name that a wave is here.' },
-          { bg: 'from-[#132634] via-[#1D3B4A] to-[#1A2F33]', t: 'Do not block or suppress this feeling.', s: 'Trying to build a wall to keep emotions out only traps them inside. Let it move through.' },
-          { bg: 'from-[#1B2A38] via-[#283B4B] to-[#1E332B]', t: 'Do not hold on to it or amplify it.', s: 'You do not have to rehearse the story or feed the wave. Let it crest and fall on its own.' },
-          { bg: 'from-[#162B26] via-[#244239] to-[#1B2F3A]', t: 'Notice where it sits in your body.', s: 'Chest, throat, jaw, stomach? Observe the physical sensation with quiet curiosity.' },
-          { bg: 'from-[#14252C] via-[#1F3A3D] to-[#263830]', t: 'You are not your emotion.', s: 'Waves rise and waves always come back down. You are the shore—still here, still standing.' },
-        ];
-
-        let coldLoc = null;
-        let coldIdx = 0;
-        let waveIdx = 0;
-
-        const markToolUsed = (name) => {
-          toolsUsed.add(name);
-          updateCoachLock();
-        };
-
-        const updateCoachLock = () => {
-          const locked = document.getElementById('sbp-coach-locked');
-          const unlocked = document.getElementById('sbp-coach-unlocked');
-          const badge = document.getElementById('sbp-tools-used-badge');
-          const isUnlocked = toolsUsed.size > 0;
-          if (locked) locked.classList.toggle('hidden', isUnlocked);
-          if (unlocked) unlocked.classList.toggle('hidden', !isUnlocked);
-          if (badge) badge.textContent = 'Tools used: ' + Array.from(toolsUsed).join(', ');
-        };
-
-        const STOP_TILES = [
-          { badge: 'STOP · Step 1 of 4 (S)', t: 'S — Stop.', s: 'Freeze right where you are. Do not send the text, do not speak, do not react. Just pause for 10 seconds.' },
-          { badge: 'STOP · Step 2 of 4 (T)', t: 'T — Take a Step Back.', s: 'Step away physically or mentally. Take one slow breath in, and let your exhale be longer than your inhale.' },
-          { badge: 'STOP · Step 3 of 4 (O)', t: 'O — Observe.', s: 'Notice what is happening inside (body tension, emotion, urge) and outside (just the pure facts a camera would see).' },
-          { badge: 'STOP · Step 4 of 4 (P)', t: 'P — Proceed Mindfully.', s: 'Ask Wise Mind: What one small action right now will help—or at least not make this situation worse?' },
-        ];
-
-        const SOOTHE_TILES = [
-          { badge: '5 Senses · 1 of 5 (Vision)', t: 'Soothe your eyes.', s: 'Look around and rest your gaze on one gentle thing—a soft light, a tree outside, a calming color, or a favorite photo.' },
-          { badge: '5 Senses · 2 of 5 (Hearing)', t: 'Soothe your ears.', s: 'Listen for one steady, comforting sound—quiet music, a fan humming, birds outside, or the soft sound of your own breath.' },
-          { badge: '5 Senses · 3 of 5 (Smell)', t: 'Soothe with scent.', s: 'Notice one grounding smell—fresh air, coffee, soap, lotion, or step near an open window for one cool breath.' },
-          { badge: '5 Senses · 4 of 5 (Taste)', t: 'Soothe with taste.', s: 'Take one slow sip of cold water or warm tea, or focus on a mint or piece of gum—noticing only the flavor.' },
-          { badge: '5 Senses · 5 of 5 (Touch)', t: 'Soothe with touch.', s: 'Feel one comforting texture—a soft blanket, cool water on your hands, your feet planted on the floor, or open Willing Hands.' },
-        ];
-
-        let stopIdx = 0;
-        let sootheIdx = 0;
-
-        const renderStop = () => {
-          const cur = STOP_TILES[stopIdx];
-          document.getElementById('sbp-stop-badge').textContent = cur.badge;
-          document.getElementById('sbp-stop-title').textContent = cur.t;
-          document.getElementById('sbp-stop-sub').textContent = cur.s;
-          document.getElementById('sbp-stop-next').textContent = stopIdx < STOP_TILES.length - 1 ? 'Next Letter →' : 'Done · Try Cold Water →';
-        };
-
-        const renderSoothe = () => {
-          const cur = SOOTHE_TILES[sootheIdx];
-          document.getElementById('sbp-soothe-badge').textContent = cur.badge;
-          document.getElementById('sbp-soothe-title').textContent = cur.t;
-          document.getElementById('sbp-soothe-sub').textContent = cur.s;
-          document.getElementById('sbp-soothe-next').textContent = sootheIdx < SOOTHE_TILES.length - 1 ? 'Next Sense →' : 'Done · Talk to Coach →';
-        };
-
-        const SBP_THEMES = {
-          stop:   { bg: 'from-[#0C1F1A] via-[#18352E] to-[#1C3D36]', orbA: 'bg-[#6FA894]/30', orbB: 'bg-[#D9B88F]/20' },
-          cold:   { bg: 'from-[#0B1E2D] via-[#14364B] to-[#1A4558]', orbA: 'bg-[#7AC7E3]/30', orbB: 'bg-[#A6D8E8]/20' },
-          soothe: { bg: 'from-[#1E242B] via-[#2B343B] to-[#332E2A]', orbA: 'bg-[#E2B59A]/25', orbB: 'bg-[#9BB8A8]/25' },
-          wave:   { bg: 'from-[#102533] via-[#1B3A4B] to-[#173036]', orbA: 'bg-[#7EAEC4]/30', orbB: 'bg-[#8FC2B0]/25' },
-          coach:  { bg: 'from-[#12241E] via-[#1D352C] to-[#223036]', orbA: 'bg-[#9BC4A8]/25', orbB: 'bg-[#D9C7A3]/20' },
-        };
-
-        const applySbpTheme = (key) => {
-          const th = SBP_THEMES[key] || SBP_THEMES.stop;
-          overlay.className = overlay.className.replace(/from-\[[^\]]+\] via-\[[^\]]+\] to-\[[^\]]+\]/, th.bg);
-          const oa = document.getElementById('sbp-orb-a');
-          const ob = document.getElementById('sbp-orb-b');
-          if (oa) oa.className = 'sbp-orb-1 pointer-events-none fixed -left-24 -top-24 h-80 w-80 rounded-full blur-3xl ' + th.orbA;
-          if (ob) ob.className = 'sbp-orb-2 pointer-events-none fixed -bottom-24 -right-24 h-96 w-96 rounded-full blur-3xl ' + th.orbB;
-        };
-
-        const pulseTile = () => {
-          const card = document.getElementById('sbp-tile-card');
-          if (!card) return;
-          card.classList.remove('sbp-tile-animate');
-          void card.offsetWidth;
-          card.classList.add('sbp-tile-animate');
-        };
-
-        const showTab = (tab) => {
-          applySbpTheme(tab);
-          ['stop', 'cold', 'soothe', 'wave', 'coach'].forEach((t) => {
-            document.getElementById('sbp-panel-' + t)?.classList.toggle('hidden', t !== tab);
-          });
-          if (tab === 'stop') { renderStop(); pulseTile(); markToolUsed('STOP'); }
-          if (tab === 'soothe') { renderSoothe(); pulseTile(); markToolUsed('5 Senses'); }
-          if (tab === 'wave') { renderWave(); pulseTile(); markToolUsed('Ride the Wave'); }
-          if (tab === 'coach') updateCoachLock();
-          pulseTile();
-        };
-
-        const renderCold = () => {
-          if (!coldLoc) return;
-          const steps = COLD_SCRIPTS[coldLoc];
-          const cur = steps[coldIdx];
-          document.getElementById('sbp-cold-headline').textContent = cur.h;
-          document.getElementById('sbp-cold-sub').textContent = cur.s;
-          document.getElementById('sbp-location-btns').classList.add('hidden');
-          document.getElementById('sbp-cold-nav').classList.remove('hidden');
-          document.getElementById('sbp-cold-next').textContent = coldIdx < steps.length - 1 ? 'Next Step →' : 'Done · Ride the Wave →';
-        };
-
-        const renderWave = () => {
-          const cur = WAVE_TILES[waveIdx];
-          document.getElementById('sbp-wave-text').textContent = cur.t;
-          document.getElementById('sbp-wave-sub').textContent = cur.s;
-          overlay.className = overlay.className.replace(/from-\[[^\]]+\] via-\[[^\]]+\] to-\[[^\]]+\]/, cur.bg);
-        };
-
-        window.openSkillsBreakdownMode = (initialSuds = 75) => {
-          const sEl = document.getElementById('sbp-suds-now');
-          const sVal = document.getElementById('sbp-suds-now-val');
-          if (sEl && sVal) { sEl.value = String(initialSuds); sVal.textContent = String(initialSuds); }
-          coldLoc = null; coldIdx = 0; waveIdx = 0;
-          document.getElementById('sbp-cold-headline').textContent = 'Where are you right now?';
-          document.getElementById('sbp-cold-sub').textContent = 'Tap where you are so I can give you the easiest cold-water step.';
-          document.getElementById('sbp-location-btns').classList.remove('hidden');
-          document.getElementById('sbp-cold-nav').classList.add('hidden');
-          stopIdx = 0; sootheIdx = 0;
-          showTab('stop');
-          overlay.classList.remove('hidden');
-          overlay.classList.add('flex');
-        };
-
-        document.getElementById('btn-close-sbp')?.addEventListener('click', () => {
-          overlay.classList.add('hidden');
-          overlay.classList.remove('flex');
-        });
-
-        overlay.querySelectorAll('[data-sbp-tab]').forEach((b) => {
-          b.addEventListener('click', () => showTab(b.getAttribute('data-sbp-tab')));
-        });
-
-        overlay.querySelectorAll('[data-sbp-loc]').forEach((b) => {
-          b.addEventListener('click', () => {
-            coldLoc = b.getAttribute('data-sbp-loc');
-            coldIdx = 0;
-            markToolUsed('Cold Water (TIPP)');
-            renderCold(); pulseTile();
-          });
-        });
-
-        document.getElementById('sbp-cold-prev')?.addEventListener('click', () => {
-          if (coldIdx > 0) { coldIdx--; renderCold(); pulseTile(); }
-          else {
-            coldLoc = null;
-            document.getElementById('sbp-location-btns').classList.remove('hidden');
-            document.getElementById('sbp-cold-nav').classList.add('hidden');
-            document.getElementById('sbp-cold-headline').textContent = 'Where are you right now?';
-          }
-        });
-
-        document.getElementById('sbp-cold-next')?.addEventListener('click', () => {
-          if (!coldLoc) return;
-          if (coldIdx < COLD_SCRIPTS[coldLoc].length - 1) { coldIdx++; renderCold(); pulseTile(); }
-          else { showTab('wave'); }
-        });
-
-        document.getElementById('sbp-wave-prev')?.addEventListener('click', () => {
-          waveIdx = (waveIdx - 1 + WAVE_TILES.length) % WAVE_TILES.length;
-          renderWave(); pulseTile();
-        });
-        document.getElementById('sbp-wave-next')?.addEventListener('click', () => {
-          waveIdx = (waveIdx + 1) % WAVE_TILES.length;
-          renderWave(); pulseTile();
-        });
-        document.getElementById('sbp-stop-prev')?.addEventListener('click', () => {
-          stopIdx = (stopIdx - 1 + STOP_TILES.length) % STOP_TILES.length;
-          renderStop(); pulseTile();
-        });
-        document.getElementById('sbp-stop-next')?.addEventListener('click', () => {
-          if (stopIdx < STOP_TILES.length - 1) { stopIdx++; renderStop(); pulseTile(); }
-          else { showTab('cold'); }
-        });
-        document.getElementById('sbp-soothe-prev')?.addEventListener('click', () => {
-          sootheIdx = (sootheIdx - 1 + SOOTHE_TILES.length) % SOOTHE_TILES.length;
-          renderSoothe(); pulseTile();
-        });
-        document.getElementById('sbp-soothe-next')?.addEventListener('click', () => {
-          if (sootheIdx < SOOTHE_TILES.length - 1) { sootheIdx++; renderSoothe(); pulseTile(); }
-          else { showTab('coach'); }
-        });
-
-        // Unified Paced Breathing (uses the EXACT main-page [data-open-breath] engine!)
-        document.getElementById('sbp-btn-breath')?.addEventListener('click', () => {
-          markToolUsed('Paced Breathing');
-          document.querySelector('[data-open-breath]')?.click();
-        });
-        document.getElementById('sbp-btn-pmr')?.addEventListener('click', () => {
-          markToolUsed('PMR Audio');
-          if (typeof window.openAudioModal === 'function') window.openAudioModal('pmr');
-        });
-        document.getElementById('sbp-btn-bodyscan')?.addEventListener('click', () => {
-          markToolUsed('Body Scan');
-          if (typeof window.openAudioModal === 'function') window.openAudioModal('bodyscan');
-        });
-
-        document.getElementById('sbp-unlock-override')?.addEventListener('click', () => {
-          markToolUsed('Offline Reset');
-        });
-
-        const sNow = document.getElementById('sbp-suds-now');
-        const sNowVal = document.getElementById('sbp-suds-now-val');
-        if (sNow && sNowVal) sNow.addEventListener('input', () => { sNowVal.textContent = sNow.value; });
-
-        // Post-Tool Gemini Coach Chat
-        const sendSbpChat = async () => {
-          const inp = document.getElementById('sbp-chat-input');
-          const log = document.getElementById('sbp-chat-log');
-          const sendBtn = document.getElementById('sbp-chat-send');
-          const msg = (inp?.value || '').trim();
-          if (!msg || !log) return;
-          inp.value = '';
-          sbpChatHistory.push({ role: 'user', content: msg });
-          log.innerHTML += `<div class="rounded-xl bg-white/15 p-2.5 text-white"><strong>You:</strong> ${msg}</div>`;
-          log.scrollTop = log.scrollHeight;
-          sendBtn.disabled = true;
-          try {
-            const res = await apiFetch('/api/chat', {
-              method: 'POST',
-              body: JSON.stringify({
-                contextType: 'entry',
-                contextId: sbpContextId,
-                message: msg,
-                history: sbpChatHistory.slice(-10),
-                contextSummary: 'User just hit Skills Breakdown Point (Handout 23) and completed body tools: ' + Array.from(toolsUsed).join(', '),
-                moodLabel: state.selectedMood?.label || 'High Distress',
-                suds: Number(document.getElementById('sbp-suds-now')?.value || 70),
-              }),
-            });
-            const d = await res.json();
-            const reply = d.reply || 'I am right here with you. Take one slow exhale and tell me what feels heaviest now.';
-            sbpChatHistory.push({ role: 'assistant', content: reply });
-            log.innerHTML += `<div class="rounded-xl bg-[#DFEBDD]/20 p-2.5 text-[#F4F6F3]"><strong>Anchor:</strong> ${reply}</div>`;
-            log.scrollTop = log.scrollHeight;
-          } catch {}
-          sendBtn.disabled = false;
-        };
-        document.getElementById('sbp-chat-send')?.addEventListener('click', sendSbpChat);
-        document.getElementById('sbp-chat-input')?.addEventListener('keydown', (e) => {
-          if (e.key === 'Enter') sendSbpChat();
-        });
-
-        // Auto-detect Skills Breakdown Point on Check-In Submit
-        const overloadRe = /(can't think|cannot think|overwhelmed|shutting down|spiraling|freaking out|panic|losing it)/i;
-        document.getElementById('btn-submit-entry')?.addEventListener('click', () => {
-          const suds = Number(document.getElementById('checkin-suds-input')?.value || 50);
-          const sh = Number(document.getElementById('checkin-sh-input')?.value || 0);
-          const ho = Number(document.getElementById('checkin-ho-input')?.value || 0);
-          const txt = (document.getElementById('entry-text')?.value || '').trim();
-          if (suds >= 70 || sh >= 1 || ho >= 1 || overloadRe.test(txt)) {
-            setTimeout(() => window.openSkillsBreakdownMode(suds), 350);
-          }
-        });
-      })();
-
-      // Dynamic Daily Soothing Pastel Palette (Main App) + Per-Check-In Pastel Generator (Tiles)
-      (function initDynamicPastelThemes() {
-        const DAILY_PASTELS = [
-          { name: 'Morning Sage',      bg: '#EEF4EE', card: '#FAFDF9', accent: '#DFEBDD', orb1: 'rgba(155, 196, 168, 0.35)', orb2: 'rgba(217, 232, 212, 0.45)' },
-          { name: 'Soft Lavender Mist',bg: '#F2EFF7', card: '#FCFBFE', accent: '#E6DFF2', orb1: 'rgba(186, 170, 214, 0.35)', orb2: 'rgba(220, 210, 238, 0.45)' },
-          { name: 'Coastal Sky',       bg: '#EDF4F8', card: '#FAFDFF', accent: '#D8EAF3', orb1: 'rgba(154, 198, 220, 0.35)', orb2: 'rgba(204, 229, 240, 0.45)' },
-          { name: 'Warm Sand & Peach', bg: '#F8F2EC', card: '#FFFDFB', accent: '#F2E2D2', orb1: 'rgba(228, 186, 158, 0.35)', orb2: 'rgba(242, 222, 204, 0.45)' },
-          { name: 'Blush Clay',        bg: '#F7F0F2', card: '#FFFBFD', accent: '#EFE0E5', orb1: 'rgba(218, 176, 188, 0.35)', orb2: 'rgba(238, 216, 222, 0.45)' },
-          { name: 'Eucalyptus Dew',    bg: '#ECF5F3', card: '#F9FEFD', accent: '#D7ECE7', orb1: 'rgba(146, 198, 188, 0.35)', orb2: 'rgba(204, 234, 228, 0.45)' },
-          { name: 'Cloudy Periwinkle', bg: '#EEF1F8', card: '#FBFCFF', accent: '#DDE4F4', orb1: 'rgba(166, 182, 222, 0.35)', orb2: 'rgba(212, 222, 244, 0.45)' },
-        ];
-
-        // 1. Apply today's soothing pastel palette to the main app background
-        const dayIndex = Math.floor(Date.now() / (24 * 60 * 60 * 1000)) % DAILY_PASTELS.length;
-        const todayPalette = DAILY_PASTELS[dayIndex];
-        document.documentElement.style.setProperty('--anchor-daily-bg', todayPalette.bg);
-        document.documentElement.style.setProperty('--anchor-daily-card', todayPalette.card);
-        document.documentElement.style.setProperty('--anchor-daily-accent', todayPalette.accent);
-        document.body.style.transition = 'background-color 1s ease';
-
-        // 2. Dynamically generate a fresh soothing pastel gradient on every check-in / tile flow
-        const generatePastelTileScheme = () => {
-          const baseHue = Math.floor(Math.random() * 360);
-          const hue2 = (baseHue + 28) % 360;
-          const hue3 = (baseHue + 56) % 360;
-          return {
-            gradient: `linear-gradient(135deg, hsl(${baseHue}, 36%, 22%) 0%, hsl(${hue2}, 32%, 28%) 50%, hsl(${hue3}, 30%, 24%) 100%)`,
-            orbA: `hsla(${baseHue}, 58%, 76%, 0.32)`,
-            orbB: `hsla(${hue3}, 55%, 78%, 0.28)`,
-          };
-        };
-
-        const applyFreshPastelToSbp = () => {
-          const overlay = document.getElementById('sbp-overlay');
-          if (!overlay) return;
-          const scheme = generatePastelTileScheme();
-          overlay.style.backgroundImage = scheme.gradient;
-          const oa = document.getElementById('sbp-orb-a');
-          const ob = document.getElementById('sbp-orb-b');
-          if (oa) oa.style.backgroundColor = scheme.orbA;
-          if (ob) ob.style.backgroundColor = scheme.orbB;
-        };
-
-        // Wrap openSkillsBreakdownMode so every check-in / SOS session gets a fresh pastel palette
-        if (typeof window.openSkillsBreakdownMode === 'function') {
-          const origOpen = window.openSkillsBreakdownMode;
-          window.openSkillsBreakdownMode = (initialSuds = 75) => {
-            origOpen(initialSuds);
-            applyFreshPastelToSbp();
-          };
-        }
-
-        // Also subtly refresh the pastel atmosphere whenever advancing through tiles
-        ['sbp-stop-next', 'sbp-cold-next', 'sbp-soothe-next', 'sbp-wave-next'].forEach((id) => {
-          document.getElementById(id)?.addEventListener('click', () => {
-            applyFreshPastelToSbp();
-          });
-        });
-      })();
-
-
-</script>
-
-
-
-    <script>
-      (function initGeminiDailyTheme() {
-        const LOCAL_PALETTES = [
-          { name: 'Morning Sage',      bg: '#DCE9DC', surface: '#FAFDF9', softAccent: '#CFE3CF', accent: '#234235' },
-          { name: 'Soft Wisteria',     bg: '#E4DCF0', surface: '#FCFBFE', softAccent: '#D8CCEC', accent: '#3B2F54' },
-          { name: 'Coastal Mist',      bg: '#D7E8F2', surface: '#FAFDFF', softAccent: '#C6DFEE', accent: '#1F3F52' },
-          { name: 'Warm Apricot Sand', bg: '#EFE0D1', surface: '#FFFDFB', softAccent: '#E8D2BC', accent: '#543828' },
-          { name: 'Rosewood Cloud',    bg: '#EEDCE2', surface: '#FFFBFD', softAccent: '#E5CBD4', accent: '#522E3A' },
-          { name: 'Eucalyptus Dew',    bg: '#D5EAE5', surface: '#F9FEFD', softAccent: '#C3E1DA', accent: '#1F423C' },
-          { name: 'Cloudy Periwinkle', bg: '#DCE3F2', surface: '#FBFCFF', softAccent: '#CBD6EC', accent: '#293859' },
-        ];
-        let localIdx = Math.floor(Date.now() / 86400000) % LOCAL_PALETTES.length;
-        const todayKey = 'anchor_gemini_theme_' + new Date().toISOString().slice(0, 10);
-
-        const applyTheme = (t) => {
-          if (!t || !t.bg || !t.surface || !t.accent) return;
-          const r = document.documentElement.style;
-          r.setProperty('--anchor-bg', t.bg);
-          r.setProperty('--anchor-surface', t.surface);
-          r.setProperty('--anchor-soft', t.softAccent || t.surface);
-          r.setProperty('--anchor-accent', t.accent);
-          const lbl = document.getElementById('daily-theme-label');
-          if (lbl && t.name) lbl.textContent = t.name;
-        };
-
-        const fetchTheme = async (force = false) => {
-          if (!force) {
-            try {
-              const cached = JSON.parse(localStorage.getItem(todayKey) || 'null');
-              if (cached && cached.bg) { applyTheme(cached); return; }
-            } catch {}
-            // Apply today's safe pastel immediately while Gemini loads
-            applyTheme(LOCAL_PALETTES[localIdx]);
-          }
-          try {
-            if (typeof apiFetch === 'function') {
-              const res = await apiFetch('/api/daily-theme', { method: 'POST' });
-              if (res.ok) {
-                const t = await res.json();
-                if (t && t.bg) {
-                  localStorage.setItem(todayKey, JSON.stringify(t));
-                  applyTheme(t);
-                  return;
-                }
-              }
-            }
-          } catch {}
-          if (force) {
-            localIdx = (localIdx + 1) % LOCAL_PALETTES.length;
-            const next = LOCAL_PALETTES[localIdx];
-            localStorage.setItem(todayKey, JSON.stringify(next));
-            applyTheme(next);
-          }
-        };
-
-        fetchTheme(false);
-        const btn = document.getElementById('btn-shuffle-daily-theme');
-        if (btn) {
-          btn.addEventListener('click', async () => {
-            btn.disabled = true;
-            const lbl = document.getElementById('daily-theme-label');
-            if (lbl) lbl.textContent = 'Mixing…';
-            await fetchTheme(true);
-            btn.disabled = false;
-          });
-        }
-      })();
-    </script>
 </body>
 </html>
