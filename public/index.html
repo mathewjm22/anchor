@@ -10124,6 +10124,11 @@
 
   async function finish() {
     const btn = $('as-next');
+    if (S.preview) {
+      closeSession();
+      alert('Preview finished. Nothing was saved.');
+      return;
+    }
     btn.disabled = true; btn.textContent = 'Saving\u2026';
     try {
       for (let i = 0; i < S.stack.length; i++) {
@@ -10160,7 +10165,7 @@
       stack: buildStack(entry, fb), notes: {}, skipped: {}, fails: {},
       sudsStart: Math.max(0, Math.min(100, Number(entry && entry.suds) || 50)),
       sudsEnd: Math.max(0, Math.min(100, Number(entry && entry.suds) || 50)),
-      takeaway: '', nextStep: '', sosPending: false,
+      takeaway: '', nextStep: '', sosPending: false, preview: Boolean(entry && entry.__preview),
     };
     overlay.classList.add('open');
     document.body.style.overflow = 'hidden';
@@ -10260,11 +10265,34 @@
     b.textContent = 'Open full skill history';
     b.addEventListener('click', openHistory);
     card.appendChild(b);
+    const p = document.createElement('button');
+    p.type = 'button'; p.id = 'as-preview-open'; p.className = 'as-btn'; p.style.cssText = 'width:100%;margin-top:8px';
+    p.textContent = 'Preview guided session (nothing saved)';
+    p.addEventListener('click', previewSession);
+    card.appendChild(p);
   }
   injectHistoryButton();
   window.addEventListener('load', () => { injectHistoryButton(); flushQueue(); });
 
-  window.AnchorSession = { open: openSession, close: closeSession, openHistory: openHistory, saveResult: saveResult };
+  function previewSession() {
+    const entry = {
+      id: 'preview_' + Date.now(), __preview: true, mode: 'thought', moodId: 7, moodLabel: 'Angry / Heated', suds: 78,
+      emotions: ['Frustrated (Angry > Frustrated)', 'Disrespected (Angry > Humiliated)'],
+      text: 'This is a practice entry. I texted her twice and she has not answered. I think she is ignoring me on purpose and I always get left out.',
+    };
+    const fb = {
+      reflection: 'That sounds really frustrating, and the silence is landing hard. Let\u2019s slow down and take it one step at a time.',
+      dbtSkillStack: [
+        { step: 1, module: 'Distress Tolerance', skill: 'STOP', whyNow: 'Your distress is high, so we pause before you act on the urge to text again.', howTo: 'Freeze, breathe, and put the phone down for a minute.' },
+        { step: 2, module: 'Emotion Regulation', skill: 'Check the Facts', whyNow: 'Once your body is calmer, we separate what actually happened from the story about it.', howTo: '' },
+        { step: 3, module: 'Interpersonal Effectiveness', skill: 'DEAR MAN', whyNow: 'If you still want to talk to her, this gives you calm words to use.', howTo: '' },
+      ],
+    };
+    openSession(entry, fb);
+  }
+  if (/[?&]preview=session/.test(location.search)) window.addEventListener('load', () => setTimeout(previewSession, 600));
+
+  window.AnchorSession = { preview: previewSession, open: openSession, close: closeSession, openHistory: openHistory, saveResult: saveResult };
 })();
 </script>
 
