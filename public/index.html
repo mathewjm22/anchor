@@ -7612,6 +7612,79 @@
         });
       })();
     </script>
+
+    <script>
+      (function initCuratedClayThemes() {
+        const CLAY_THEMES = [{"name": "Original Peach & Sky", "canvas": "#D9C7C2", "card": "#F9F1E8", "pill": "#FCFAF8", "primary": "#E4B9A8", "secondary": "#89B0C9", "ink": "#5B5056"}, {"name": "Sage & Buttercream", "canvas": "#CFD8CE", "card": "#F6F5EE", "pill": "#FCFDFB", "primary": "#A9C3A8", "secondary": "#E2C391", "ink": "#47544A"}, {"name": "Lavender & Pistachio", "canvas": "#D5CFE0", "card": "#F5F3F9", "pill": "#FDFCFE", "primary": "#C2B4DC", "secondary": "#B7D3B8", "ink": "#4E485C"}, {"name": "Mint & Apricot", "canvas": "#C8DBD8", "card": "#F2F8F6", "pill": "#FBFEFD", "primary": "#9EC9C2", "secondary": "#F0BEA3", "ink": "#415654"}, {"name": "Periwinkle & Rosewater", "canvas": "#CDD5E4", "card": "#F3F5FA", "pill": "#FCFDFE", "primary": "#A7B9DC", "secondary": "#E6B8C2", "ink": "#464F63"}, {"name": "Coral & Seafoam", "canvas": "#DECAC7", "card": "#FAF3F1", "pill": "#FEFCFB", "primary": "#E8AFA6", "secondary": "#9BC8C0", "ink": "#5E4C4A"}, {"name": "Lilac & Lemon", "canvas": "#D9D0DF", "card": "#F8F5FA", "pill": "#FEFCFF", "primary": "#C8B3D9", "secondary": "#EAE0A8", "ink": "#53495B"}, {"name": "Sky & Marigold", "canvas": "#CBD7E0", "card": "#F2F7FA", "pill": "#FBFDFF", "primary": "#9EC0D9", "secondary": "#EBC991", "ink": "#44525D"}, {"name": "Matcha & Strawberry", "canvas": "#D0D9CC", "card": "#F5F8F3", "pill": "#FCFDFB", "primary": "#AEC4A3", "secondary": "#E8B5BD", "ink": "#495446"}, {"name": "Terracotta & Glacier", "canvas": "#DAC8C0", "card": "#F9F3EF", "pill": "#FDFBF9", "primary": "#DCA894", "secondary": "#A5C4D4", "ink": "#5B4B44"}, {"name": "Blush & Eucalyptus", "canvas": "#DFCFD3", "card": "#FAF4F6", "pill": "#FEFCFD", "primary": "#E4B6C1", "secondary": "#A6C4B8", "ink": "#5E4C51"}, {"name": "Chamomile & Slate", "canvas": "#DDD9CA", "card": "#FAF8F1", "pill": "#FEFDFB", "primary": "#E3D49E", "secondary": "#A3B4C4", "ink": "#585445"}, {"name": "Wisteria & Peach", "canvas": "#D2CEE0", "card": "#F4F3F9", "pill": "#FCFBFE", "primary": "#B8AED6", "secondary": "#EBBFA9", "ink": "#4C475C"}, {"name": "Aqua & Cantaloupe", "canvas": "#C7DBDD", "card": "#F1F8F8", "pill": "#FAFEFE", "primary": "#98C8CC", "secondary": "#EEBA9B", "ink": "#415658"}, {"name": "Dusty Rose & Oat", "canvas": "#DBCAC9", "card": "#F8F3F1", "pill": "#FDFBFA", "primary": "#D9A9AA", "secondary": "#DFCEB4", "ink": "#5B4A4A"}, {"name": "Cornflower & Honey", "canvas": "#CBD4E2", "card": "#F2F5FA", "pill": "#FBFDFF", "primary": "#9EB2D6", "secondary": "#E6CA96", "ink": "#454E5E"}, {"name": "Celadon & Plum", "canvas": "#CBD8D2", "card": "#F3F8F5", "pill": "#FBFDFC", "primary": "#A3C4B6", "secondary": "#C7A6B9", "ink": "#44534D"}, {"name": "Apricot & Denim", "canvas": "#DFCFC4", "card": "#FAF4EE", "pill": "#FEFCF9", "primary": "#E8B899", "secondary": "#95B0C9", "ink": "#5D4D42"}, {"name": "Orchid & Mint", "canvas": "#DBD0DC", "card": "#F8F4F8", "pill": "#FEFCFE", "primary": "#CFAEC9", "secondary": "#A5CEBE", "ink": "#564957"}, {"name": "Powder Blue & Sand", "canvas": "#CCD7DF", "card": "#F3F6F9", "pill": "#FBFDFF", "primary": "#A3BDD0", "secondary": "#DFCCA9", "ink": "#465159"}, {"name": "Mauve & Sage", "canvas": "#D6CBD2", "card": "#F6F2F4", "pill": "#FDFBFC", "primary": "#C9A9BC", "secondary": "#AAC2AF", "ink": "#544950"}, {"name": "Buttercup & Iris", "canvas": "#DFDAC8", "card": "#FAF8F0", "pill": "#FEFDF9", "primary": "#E8D699", "secondary": "#AFA8D1", "ink": "#5A5442"}, {"name": "Sea Glass & Shell", "canvas": "#C8D8D6", "card": "#F2F7F6", "pill": "#FBFDFD", "primary": "#9CC2BC", "secondary": "#E7C0B5", "ink": "#435452"}, {"name": "Rose Quartz & Mist", "canvas": "#E0CFD2", "card": "#FAF4F5", "pill": "#FEFCFD", "primary": "#E5B4BE", "secondary": "#B0C2CE", "ink": "#5E4C50"}, {"name": "Pistachio & Lavender", "canvas": "#D2DBC9", "card": "#F5F8F1", "pill": "#FCFDFB", "primary": "#B5C99E", "secondary": "#C0B2D6", "ink": "#4B5443"}, {"name": "Clay & Teal", "canvas": "#D9C7BE", "card": "#F8F2EE", "pill": "#FDFBF9", "primary": "#D6A692", "secondary": "#92BFC0", "ink": "#5A4941"}, {"name": "Ice Blue & Blossom", "canvas": "#CBD8E0", "card": "#F2F7FA", "pill": "#FBFDFF", "primary": "#A1C3D8", "secondary": "#E6B8C6", "ink": "#44525B"}, {"name": "Fig & Cream", "canvas": "#D4C8CF", "card": "#F6F1F4", "pill": "#FDFBFC", "primary": "#C0A2B3", "secondary": "#E3D1B1", "ink": "#52454D"}, {"name": "Melon & Periwinkle", "canvas": "#DFCEC6", "card": "#FAF3F0", "pill": "#FEFCFA", "primary": "#EBB3A0", "secondary": "#A5B4D9", "ink": "#5D4C45"}, {"name": "Fern & Apricot", "canvas": "#CDD7CB", "card": "#F4F7F3", "pill": "#FBFDFB", "primary": "#A4BD9F", "secondary": "#E8BE9E", "ink": "#475245"}, {"name": "Mulberry & Pearl", "canvas": "#D6C9D1", "card": "#F6F2F5", "pill": "#FDFBFC", "primary": "#C4A1B8", "secondary": "#C7CFD6", "ink": "#54464F"}, {"name": "Sandstone & Lagoon", "canvas": "#DBD3C6", "card": "#F8F6F0", "pill": "#FDFCF9", "primary": "#D6C1A3", "secondary": "#95BEC4", "ink": "#574F43"}, {"name": "Peony & Sky", "canvas": "#DFCDD4", "card": "#FAF3F6", "pill": "#FEFCFD", "primary": "#E3AFC2", "secondary": "#9EC1D9", "ink": "#5D4B52"}, {"name": "Moss & Rose", "canvas": "#CFD6C9", "card": "#F5F7F2", "pill": "#FCFDFB", "primary": "#AAB89A", "secondary": "#DFB3BA", "ink": "#495043"}, {"name": "Heather & Butter", "canvas": "#D4CEDC", "card": "#F5F3F8", "pill": "#FDFCFE", "primary": "#BCB0CF", "secondary": "#E6D5A1", "ink": "#4E4857"}, {"name": "Turquoise & Peach", "canvas": "#C6D9DA", "card": "#F1F7F7", "pill": "#FAFEFE", "primary": "#92C5C7", "secondary": "#EBBCA6", "ink": "#405455"}, {"name": "Cinnamon & Fog", "canvas": "#D9CCC4", "card": "#F8F4F0", "pill": "#FDFBFA", "primary": "#D1AE9B", "secondary": "#B2BFC9", "ink": "#594B43"}, {"name": "Hyacinth & Lime", "canvas": "#CED2E0", "card": "#F3F5F9", "pill": "#FCFDFE", "primary": "#ABB4D6", "secondary": "#C2D49E", "ink": "#474B5A"}, {"name": "Hibiscus & Cream", "canvas": "#DFCBCF", "card": "#FAF3F4", "pill": "#FEFCFC", "primary": "#E0A6B2", "secondary": "#E6D5B8", "ink": "#5D484D"}, {"name": "Aloe & Coral", "canvas": "#CAD8D0", "card": "#F3F8F5", "pill": "#FBFDFC", "primary": "#A0C2AE", "secondary": "#E8B1A3", "ink": "#44534B"}, {"name": "Thistle & Gold", "canvas": "#D7CFD8", "card": "#F6F3F7", "pill": "#FDFCFD", "primary": "#C4B1C7", "secondary": "#E3C996", "ink": "#524953"}, {"name": "Glacier & Berry", "canvas": "#CBD6DF", "card": "#F2F6F9", "pill": "#FBFDFF", "primary": "#9FBBD0", "secondary": "#D9A7B8", "ink": "#455059"}, {"name": "Linen & Cobalt", "canvas": "#DBD7CE", "card": "#F9F7F3", "pill": "#FEFDFB", "primary": "#D6CCB6", "secondary": "#99B1D4", "ink": "#565249"}, {"name": "Flamingo & Mint", "canvas": "#E0CDD0", "card": "#FAF3F4", "pill": "#FEFCFD", "primary": "#E8AEB8", "secondary": "#A2CBBF", "ink": "#5E4A4E"}, {"name": "Olive & Lilac", "canvas": "#D2D6C7", "card": "#F6F7F1", "pill": "#FCFDFB", "primary": "#B5BD9B", "secondary": "#C5B4D4", "ink": "#4C5041"}, {"name": "Denim & Peach", "canvas": "#CCD4DD", "card": "#F3F5F8", "pill": "#FCFDFE", "primary": "#9EB2C9", "secondary": "#E9BCA7", "ink": "#464E58"}, {"name": "Carnation & Sage", "canvas": "#DFCFD1", "card": "#FAF4F5", "pill": "#FEFCFD", "primary": "#E2B3BA", "secondary": "#A9C2AE", "ink": "#5D4B4E"}, {"name": "Amber & Mist", "canvas": "#DED3C5", "card": "#FAF6F0", "pill": "#FEFDF9", "primary": "#E2BE96", "secondary": "#A9BFC9", "ink": "#5B4F41"}, {"name": "Violet & Seafoam", "canvas": "#D4CEE0", "card": "#F5F3F9", "pill": "#FDFCFE", "primary": "#BAADD6", "secondary": "#9EC9BF", "ink": "#4D475B"}, {"name": "Pearl & Terracotta", "canvas": "#D6D4D2", "card": "#F7F6F5", "pill": "#FDFDFC", "primary": "#C4BEB9", "secondary": "#DFA995", "ink": "#4F4D4B"}];
+        const STORAGE_KEY = 'anchor_clay_theme_v1';
+        const DATE_KEY = 'anchor_clay_theme_date_v1';
+
+        function applyClayTheme(theme) {
+          if (!theme) return;
+          const root = document.documentElement;
+          root.style.setProperty('--clay-bg', theme.canvas);
+          root.style.setProperty('--clay-surface', theme.pill);
+          root.style.setProperty('--clay-surface-soft', theme.card);
+          root.style.setProperty('--clay-peach', theme.primary);
+          root.style.setProperty('--clay-peach-soft', theme.card);
+          root.style.setProperty('--clay-blue', theme.secondary);
+          root.style.setProperty('--clay-blue-deep', theme.ink);
+          root.style.setProperty('--clay-ink', theme.ink);
+          document.body.style.backgroundColor = theme.canvas;
+
+          const badge = document.getElementById('clay-theme-pill-label');
+          if (badge) badge.textContent = theme.name;
+          const legacyBtn = document.querySelector('#theme-pill-label, [data-theme-label]');
+          if (legacyBtn) legacyBtn.textContent = theme.name;
+        }
+
+        function pickRandomTheme(excludeName) {
+          const pool = CLAY_THEMES.filter((t) => t.name !== excludeName);
+          return pool[Math.floor(Math.random() * pool.length)] || CLAY_THEMES[0];
+        }
+
+        // Pick a fresh random theme once per day, or restore today's picked theme
+        const today = new Date().toISOString().slice(0, 10);
+        let active = null;
+        try {
+          const savedDate = localStorage.getItem(DATE_KEY);
+          const savedName = localStorage.getItem(STORAGE_KEY);
+          if (savedDate === today && savedName) {
+            active = CLAY_THEMES.find((t) => t.name === savedName) || null;
+          }
+        } catch {}
+
+        if (!active) {
+          active = pickRandomTheme('');
+          try {
+            localStorage.setItem(DATE_KEY, today);
+            localStorage.setItem(STORAGE_KEY, active.name);
+          } catch {}
+        }
+
+        applyClayTheme(active);
+
+        // Add a clean floating Soft Clay theme-shuffle pill (replaces old Gemini daily theme call)
+        const pill = document.createElement('button');
+        pill.id = 'btn-clay-theme-shuffle';
+        pill.type = 'button';
+        pill.title = 'Tap to shuffle from 50 Soft Clay 3D themes';
+        pill.className = 'no-print fixed bottom-4 left-4 z-40 inline-flex items-center gap-1.5 rounded-full border border-white/80 px-3.5 py-2 text-xs font-semibold shadow-lg transition active:scale-95';
+        pill.style.background = 'var(--clay-surface, #FCFAF8)';
+        pill.style.color = 'var(--clay-ink, #5B5056)';
+        pill.innerHTML = '<span>🎨</span><span id="clay-theme-pill-label">' + active.name + '</span>';
+        pill.addEventListener('click', () => {
+          active = pickRandomTheme(active.name);
+          applyClayTheme(active);
+          try {
+            localStorage.setItem(DATE_KEY, today);
+            localStorage.setItem(STORAGE_KEY, active.name);
+          } catch {}
+          if (typeof showToast === 'function') showToast('Theme: ' + active.name);
+        });
+        document.body.appendChild(pill);
+      })();
+    </script>
   </body></html>`);
       win.document.close();
     }
