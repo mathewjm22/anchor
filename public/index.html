@@ -9260,6 +9260,226 @@
           };
         }
 
+        function getHandoutGuideHtml(key) {
+          const k = String(key || '').toLowerCase();
+          const GUIDES = [
+            {
+              match: (s) => s.includes('stop'),
+              ref: 'DT Handout 4 · Manual p. 327',
+              when: 'Use when emotions are spiking and you feel an urge to react impulsively.',
+              bullets: [
+                '<strong>S — Stop:</strong> Freeze. Do not move a muscle or react yet. Stay in control.',
+                '<strong>T — Take a step back:</strong> Pause, take a slow breath, and step out of the immediate reaction.',
+                '<strong>O — Observe:</strong> Notice what is happening inside (thoughts, feelings, body) and outside (facts).',
+                '<strong>P — Proceed mindfully:</strong> Ask Wise Mind what action will make the situation better, not worse.',
+              ],
+            },
+            {
+              match: (s) => s.includes('tip'),
+              ref: 'DT Handouts 6–6b · Manual pp. 329–331',
+              when: 'Use when distress is extreme (70–100) and you need to calm your body chemistry fast.',
+              bullets: [
+                '<strong>T — Tip the Temperature:</strong> Splash cold water or hold ice on your face/eyes for 30s to trigger the dive reflex and slow your heart rate.',
+                '<strong>I — Intense Exercise:</strong> 1–5 minutes of brisk movement to burn off stored adrenaline.',
+                '<strong>P — Paced Breathing:</strong> Breathe deeply so your exhale is longer than your inhale (e.g., 4s in, 6s out).',
+                '<strong>P — Paired Muscle Relaxation:</strong> Tense muscles while inhaling, then say "Relax" and release completely on the exhale.',
+              ],
+            },
+            {
+              match: (s) => s.includes('pros'),
+              ref: 'DT Handout 5 · Manual p. 328',
+              when: 'Use before acting on a crisis urge so you can see both short-term relief and long-term consequences.',
+              bullets: [
+                'List <strong>Pros &amp; Cons of Acting</strong> on the urge AND <strong>Pros &amp; Cons of Resisting</strong> it.',
+                'Notice which items are <strong>Short-Term (just today)</strong> vs. <strong>Long-Term (your life &amp; goals)</strong>.',
+                'Ask Wise Mind: <em>"Would I rather have a good day or a good life?"</em>',
+              ],
+            },
+            {
+              match: (s) => s.includes('accepts'),
+              ref: 'DT Handout 7 · Manual p. 333',
+              when: 'Use to temporarily take your mind off painful emotions when you cannot solve the problem right now.',
+              bullets: [
+                '<strong>A — Activities:</strong> Engage in a task that holds your attention.',
+                '<strong>C — Contributing:</strong> Do something helpful for someone else.',
+                '<strong>C — Comparisons:</strong> Compare to a time you coped with something harder.',
+                '<strong>E — Emotions:</strong> Trigger a different emotion (comedy, uplifting music).',
+                '<strong>P — Pushing Away:</strong> Put the painful situation on a mental shelf for a while.',
+                '<strong>T — Thoughts:</strong> Fill your mind with neutral thoughts (count, puzzles, lyrics).',
+                '<strong>S — Sensations:</strong> Use strong safe sensations (cold water, sour candy, loud music).',
+              ],
+            },
+            {
+              match: (s) => s.includes('sooth'),
+              ref: 'DT Handout 8 · Manual p. 334',
+              when: 'Use to comfort and nurture yourself gently through your 5 physical senses.',
+              bullets: [
+                '<strong>Vision:</strong> Look at something calming (nature, art, soft lighting).',
+                '<strong>Hearing:</strong> Listen to soothing music, rain, or nature sounds.',
+                '<strong>Smell:</strong> Notice a comforting scent (coffee, candle, fresh air, lotion).',
+                '<strong>Taste:</strong> Savor a warm drink or favorite snack slowly.',
+                '<strong>Touch:</strong> Wrap in a soft blanket, take a warm shower, or pet an animal.',
+              ],
+            },
+            {
+              match: (s) => s.includes('improve'),
+              ref: 'DT Handout 9 · Manual p. 336',
+              when: 'Use to replace immediate painful moments with calmer, more bearable ones.',
+              bullets: [
+                '<strong>I — Imagery:</strong> Picture a safe, peaceful room or scene.',
+                '<strong>M — Meaning:</strong> Find purpose or a lesson in enduring this moment.',
+                '<strong>P — Prayer / Grounding:</strong> Open your heart to Wise Mind or a higher purpose.',
+                '<strong>R — Relaxation:</strong> Drop your shoulders, unclench your jaw, breathe slowly.',
+                '<strong>O — One Thing in the Moment:</strong> Focus 100% on just the single thing you are doing now.',
+                '<strong>V — Vacation:</strong> Take a brief, guilt-free mental break (5–20 minutes).',
+                '<strong>E — Encouragement:</strong> Cheerlead yourself ("I can get through this").',
+              ],
+            },
+            {
+              match: (s) => s.includes('radical') || s.includes('accept'),
+              ref: 'DT Handouts 11–14 · Manual pp. 342–348',
+              when: 'Use when a painful reality cannot be changed right now—fighting it turns pain into suffering.',
+              bullets: [
+                '<strong>Radical Acceptance:</strong> Fully acknowledging reality as it is—acceptance does <em>not</em> mean approval or giving up.',
+                '<strong>Turning the Mind:</strong> Choosing acceptance again and again whenever your mind drifts back to fighting reality.',
+                '<strong>Willingness vs. Willfulness:</strong> Doing what is effective instead of digging your heels in.',
+                '<strong>Half-Smiling &amp; Willing Hands:</strong> Relaxing your face and opening your palms signals safety to your brain.',
+              ],
+            },
+            {
+              match: (s) => s.includes('fact'),
+              ref: 'ER Handout 8 · Manual p. 228',
+              when: 'Use to separate observable facts from assumptions or mind-reading before deciding how to act.',
+              bullets: [
+                'Ask: What is the <strong>exact prompting event</strong> (facts a video camera would record)?',
+                'Separate <strong>interpretations &amp; assumptions</strong> from the facts.',
+                'Check the <strong>worst-case catastrophe</strong> and how you would cope if it happened.',
+                'If the emotion <strong>does not fit the facts</strong> → use <strong>Opposite Action</strong>. If it <strong>does fit</strong> → use <strong>Problem Solving</strong>.',
+              ],
+            },
+            {
+              match: (s) => s.includes('opposite'),
+              ref: 'ER Handout 10 · Manual p. 231',
+              when: 'Use when your emotion does not fit the facts—or acting on its urge would make things worse.',
+              bullets: [
+                'Every emotion has an <strong>action urge</strong> (e.g., Fear → avoid; Anger → attack; Sadness → isolate).',
+                'Do the <strong>exact opposite</strong> of that urge <strong>ALL THE WAY</strong>: body posture, facial expression, voice tone, and actions.',
+              ],
+            },
+            {
+              match: (s) => s.includes('problem'),
+              ref: 'ER Handout 12 · Manual p. 241',
+              when: 'Use when your emotion DOES fit the facts and the situation itself needs to be changed.',
+              bullets: [
+                '1. Describe the problem factually → 2. Identify your realistic goal → 3. Brainstorm solutions → 4. Pick one and take the first concrete step.',
+              ],
+            },
+            {
+              match: (s) => s.includes('please') || s.includes('abc'),
+              ref: 'ER Handouts 14–20 · Manual pp. 247–257',
+              when: 'Use daily to lower your emotional vulnerability and build resilience.',
+              bullets: [
+                '<strong>A — Accumulate Positives:</strong> Build pleasant moments &amp; values-driven goals.',
+                '<strong>B — Build Mastery:</strong> Do one doable thing each day that makes you feel competent.',
+                '<strong>C — Cope Ahead:</strong> Rehearse your exact DBT skill before a hard situation happens.',
+                '<strong>PLEASE:</strong> Treat <strong>P</strong>hysical i<strong>L</strong>lness · Balanced <strong>E</strong>ating · <strong>A</strong>void mood-altering substances · Balanced <strong>S</strong>leep · <strong>E</strong>xercise.',
+              ],
+            },
+            {
+              match: (s) => s.includes('observing emotion') || s.includes('emotion'),
+              ref: 'ER Handouts 5–6 · Manual pp. 213–214',
+              when: 'Use to understand what an emotion is doing in your body and mind before reacting.',
+              bullets: [
+                'Follow Linehan\'s <strong>Model of Emotions</strong>: Prompting Event → Interpretation → Body Sensations → Action Urge → Expression → Aftereffects.',
+              ],
+            },
+            {
+              match: (s) => s.includes('priorit'),
+              ref: 'IE Handout 4 · Manual p. 124',
+              when: 'Use before any hard conversation to decide what matters most.',
+              bullets: [
+                '<strong>Objective (DEAR MAN):</strong> Getting what you want or saying no clearly.',
+                '<strong>Relationship (GIVE):</strong> Keeping or strengthening the relationship.',
+                '<strong>Self-Respect (FAST):</strong> Acting in line with your values so you respect yourself afterward.',
+              ],
+            },
+            {
+              match: (s) => s.includes('secret'),
+              ref: 'Feeling Great Supplement · pp. 138–142',
+              when: 'Use to defuse conflict, criticism, or defensiveness with empathy and respect.',
+              bullets: [
+                '<strong>Disarming Technique:</strong> Find the grain of truth in what the other person is saying.',
+                '<strong>Empathy:</strong> Reflect back their thoughts and feelings accurately.',
+                '<strong>Inquiry:</strong> Ask gentle, curious questions to understand more.',
+                '<strong>"I Feel" Statement:</strong> Share your own feelings calmly without blame.',
+                '<strong>Respect / Stroking:</strong> Express genuine care or appreciation even in conflict.',
+              ],
+            },
+            {
+              match: (s) => s.includes('dear') || s.includes('give') || s.includes('fast'),
+              ref: 'IE Handouts 5–7 · Manual pp. 125–130',
+              when: 'Use to ask for what you want, set a boundary, or say no effectively.',
+              bullets: [
+                '<strong>DEAR MAN (Ask/Boundary):</strong> <strong>D</strong>escribe facts · <strong>E</strong>xpress feelings · <strong>A</strong>ssert clearly · <strong>R</strong>einforce · Stay <strong>M</strong>indful · <strong>A</strong>ppear confident · <strong>N</strong>egotiate.',
+                '<strong>GIVE (Relationship):</strong> Be <strong>G</strong>entle · Act <strong>I</strong>nterested · <strong>V</strong>alidate · Use an <strong>E</strong>asy manner.',
+                '<strong>FAST (Self-Respect):</strong> Be <strong>F</strong>air · No <strong>A</strong>pologies · <strong>S</strong>tick to values · Be <strong>T</strong>ruthful.',
+              ],
+            },
+            {
+              match: (s) => s.includes('observe') || s.includes('describe'),
+              ref: 'Mindfulness Handouts 4–4c · Manual pp. 53–59',
+              when: 'Use to anchor yourself in the present moment using your 5 senses.',
+              bullets: [
+                '<strong>Observe:</strong> Notice experiences through your 5 senses (sight, sound, smell, taste, touch) without pushing them away.',
+                '<strong>Describe:</strong> Put simple, factual words on what you observe—no judgments or mind-reading.',
+                '<strong>Participate:</strong> Throw yourself fully into one present activity.',
+              ],
+            },
+            {
+              match: (s) => s.includes('wise'),
+              ref: 'Mindfulness Handout 3 · Manual p. 50',
+              when: 'Use to find your calm, grounded inner wisdom between logic and emotion.',
+              bullets: [
+                '<strong>Reasonable Mind:</strong> Cool, logical, task-focused.',
+                '<strong>Emotion Mind:</strong> Hot, mood-driven, reactive.',
+                '<strong>Wise Mind:</strong> The overlap of both—where facts and feelings meet your deepest intuition.',
+              ],
+            },
+            {
+              match: (s) => s.includes('nonjudg'),
+              ref: 'Mindfulness Handouts 5–5c · Manual pp. 60–63',
+              when: 'Use to drop harsh labels ("good/bad", "should") and focus on what actually works.',
+              bullets: [
+                '<strong>Nonjudgmentally:</strong> Stick to facts instead of "good/bad" labels.',
+                '<strong>One-Mindfully:</strong> Do one thing at a time with full attention.',
+                '<strong>Effectively:</strong> Focus on what actually works toward your goal rather than being "right".',
+              ],
+            },
+            {
+              match: (s) => s.includes('chain'),
+              ref: 'General Handouts 7–7a · Manual pp. 20–22',
+              when: 'Use after a difficult behavior or urge to map the exact chain of events and spot where a skill can break it next time.',
+              bullets: [
+                'Map: <strong>Vulnerability Factors</strong> → <strong>Prompting Event</strong> → <strong>Chain of Links</strong> (thoughts, feelings, body, actions) → <strong>Problem Behavior</strong> → <strong>Consequences</strong> → <strong>Skill Repair</strong>.',
+              ],
+            },
+          ];
+
+          const g = GUIDES.find((x) => x.match(k));
+          if (!g) return '';
+          return `
+            <details open class="rounded-2xl border border-[#D8D6CA] p-3.5" style="background: var(--clay-surface-soft, #FAF3EC);">
+              <summary class="cursor-pointer select-none flex items-center justify-between gap-2 text-xs font-bold" style="color: var(--clay-ink, #1C332B);">
+                <span>📖 How This Skill Works (${g.ref})</span>
+                <span class="text-[10px] font-semibold opacity-70">Tap to hide/show</span>
+              </summary>
+              <p class="mt-2 text-xs font-semibold" style="color: var(--clay-ink, #1C332B);">${g.when}</p>
+              <ul class="mt-2 space-y-1 text-xs leading-relaxed text-[#3A4741]">
+                ${g.bullets.map((b) => `<li>• ${b}</li>`).join('')}
+              </ul>
+            </details>`;
+        }
+
         window.openMobileDbtWorksheet = function (key) {
           clearActiveTimer();
           const modal = ensureModal();
@@ -9267,7 +9487,7 @@
           modal.querySelector('#rws-badge').textContent = cfg.badge;
           modal.querySelector('#rws-title').textContent = cfg.title;
           const body = modal.querySelector('#rws-body');
-          body.innerHTML = cfg.html;
+          body.innerHTML = getHandoutGuideHtml(key) + cfg.html;
           cfg.wire(body);
 
           const saveBtn = modal.querySelector('#rws-save');
