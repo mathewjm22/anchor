@@ -550,6 +550,109 @@ export default {
           return jsonResponse(coached);
         }
 
+        if (url.pathname === '/api/skill-guide' && request.method === 'POST') {
+          const b = (await request.json().catch(() => null)) as Record<string, unknown> | null;
+          const skills = Array.isArray(b?.skills) ? (b!.skills as Array<Record<string, unknown>>).slice(0, 5) : [];
+          if (!b || !skills.length) return jsonResponse({ error: 'No skills supplied' }, 400);
+          if (CRISIS_REGEX.test(String(b.entryText || ''))) {
+            return jsonResponse({
+              source: 'safety',
+              intro:
+                'If you might hurt yourself or are in immediate danger, please call or text 988 (US) or local emergency services right now. You do not have to carry this alone.',
+              skills: [],
+            });
+          }
+          const learned = await getActiveCoachRulesText(env.DB);
+          const sys = [
+            learned,
+            'You are Anchor, a warm, upbeat DBT skills coach. The user is BRAND NEW to DBT, so use plain words and explain any jargon in a few words.',
+            'Personalize everything to THIS journal entry. Use their actual details, names, events and phrases. Never write generic textbook text.',
+            'Return JSON with: intro (2 warm sentences reflecting what they shared, no clichés, no diagnosing);',
+            'skills: one object per skill, in the order given, each with name (exactly as given), why (2 sentences saying why this skill fits THIS moment, referring to specific words or events from the entry),',
+            'steps (3 to 5 short steps, each under 25 words, applying the skill to their exact situation), and starter (one fill-in-the-blank sentence they can complete in their own words).',
+            'Be kind and a little encouraging. Never shame. Do not use markdown.',
+          ]
+            .filter(Boolean)
+            .join('\n');
+          const user =
+            skillContextBlock(b) +
+            '\nSkills to cover:\n' +
+            skills
+              .map(
+                (s, i) =>
+                  `${i + 1}. ${String(s.name || '').slice(0, 80)} - ${String(s.what || '').slice(0, 300)} Basic steps: ${
+                    Array.isArray(s.steps) ? (s.steps as unknown[]).map(String).join(' | ').slice(0, 500) : ''
+                  }`
+              )
+              .join('\n');
+          const schema = {
+            type: 'OBJECT',
+            properties: {
+              intro: { type: 'STRING' },
+              skills: {
+                type: 'ARRAY',
+                items: {
+                  type: 'OBJECT',
+                  properties: {
+                    name: { type: 'STRING' },
+                    why: { type: 'STRING' },
+                    steps: { type: 'ARRAY', items: { type: 'STRING' } },
+                    starter: { type: 'STRING' },
+                  },
+                  required: ['name', 'why', 'steps', 'starter'],
+                },
+              },
+            },
+            required: ['intro', 'skills'],
+          };
+          const shape = '{ intro: string, skills: [{ name: string, why: string, steps: string[], starter: string }] }';
+          const res = await callLiveLlmJson<{
+            intro: string;
+            skills: Array<{ name: string; why: string; steps: string[]; starter: string }>;
+          }>(sys, user, schema, shape, env.GEMINI_API_KEY, env.GEMINI_MODEL || 'gemini-3.5-flash-lite', env.AI, 2000, 0.5);
+          if (!res || !Array.isArray(res.data?.skills)) {
+            return jsonResponse({ error: 'All live AI models are temporarily unavailable.' }, 503);
+          }
+          return jsonResponse({ ...res.data, source: res.source, modelUsed: res.modelUsed });
+        }
+
+        if (url.pathname === '/api/skill-coach' && request.method === 'POST') {
+          const b = (await request.json().catch(() => null)) as Record<string, unknown> | null;
+          const skillName = typeof b?.skillName === 'string' ? b.skillName.trim().slice(0, 80) : '';
+          const message = typeof b?.message === 'string' ? b.message.trim().slice(0, 1500) : '';
+          if (!b || !skillName) return jsonResponse({ error: 'Missing skillName' }, 400);
+          if (CRISIS_REGEX.test(`${message} ${String(b.entryText || '')}`)) {
+            return jsonResponse({
+              reply:
+                'Pause right here. If you might hurt yourself or are in immediate danger, please call or text 988 (US) or contact local emergency services right now.',
+              source: 'safety',
+            });
+          }
+          const learned = await getActiveCoachRulesText(env.DB);
+          const history = Array.isArray(b.history)
+            ? (b.history as Array<{ role?: string; content?: string }>)
+                .slice(-6)
+                .map((m) => `${m.role === 'user' ? 'User' : 'Anchor'}: ${String(m.content || '').slice(0, 600)}`)
+                .join('\n')
+            : '';
+          const sys = [
+            learned,
+            'You are Anchor, a warm, steady DBT skills coach. The user is brand new to DBT, so use plain words and explain any jargon.',
+            `They are doing the skill "${skillName}" right now.`,
+            'Use their journal entry details (names, events, phrases) in every answer. Never give generic textbook text.',
+            'Answer their question if they asked one. If not, walk them through the skill step by step using their situation.',
+            'Write 4 to 7 short, complete sentences in plain text, no markdown or bullet symbols. Always finish your last sentence. End with one small thing to try right now.',
+          ]
+            .filter(Boolean)
+            .join('\n');
+          const user = [skillContextBlock(b), history ? `Conversation so far:\n${history}` : '', message ? `Their question: ${message}` : 'They want you to walk them through it.']
+            .filter(Boolean)
+            .join('\n\n');
+          const res = await callLiveLlmText(sys, user, env.GEMINI_API_KEY, env.GEMINI_MODEL || 'gemini-3.5-flash-lite', env.AI, 700);
+          if (!res) return jsonResponse({ error: 'All live AI models are temporarily unavailable.' }, 503);
+          return jsonResponse({ reply: res.text, source: res.source, modelUsed: res.modelUsed });
+        }
+
         if (url.pathname === '/api/skill-results') {
           await ensureSkillResultsTable(env.DB);
 
@@ -1190,6 +1293,29 @@ async function ensureDbtCheckinColumns(db: D1Database): Promise<void> {
 }
 
 
+function geminiText(data: any): string {
+  const parts = data?.candidates?.[0]?.content?.parts;
+  if (!Array.isArray(parts)) return '';
+  return parts
+    .filter((p: any) => p && typeof p.text === 'string' && !p.thought)
+    .map((p: any) => p.text)
+    .join('')
+    .trim();
+}
+
+function skillContextBlock(b: Record<string, unknown>): string {
+  const emotions = Array.isArray(b.emotions) ? (b.emotions as unknown[]).map(String).slice(0, 6).join(', ') : '';
+  const values = Array.isArray(b.coreValues) ? (b.coreValues as unknown[]).map(String).slice(0, 7).join(', ') : '';
+  return [
+    `Journal entry (their own words): ${String(b.entryText || '').slice(0, 1500) || '(none written)'}`,
+    `Mood: ${String(b.moodLabel || 'unspecified')}. Distress (SUDS 0-100): ${Number(b.suds ?? 50)}.`,
+    emotions ? `Feelings they picked: ${emotions}` : '',
+    values ? `Their core values: ${values}` : '',
+  ]
+    .filter(Boolean)
+    .join('\n');
+}
+
 async function ensureSkillResultsTable(db: D1Database): Promise<void> {
   await db.prepare(
     `CREATE TABLE IF NOT EXISTS skill_results (
@@ -1414,7 +1540,7 @@ async function callLiveLlmText(
         });
         if (!res.ok) continue;
         const data = (await res.json()) as any;
-        const text = String(data?.candidates?.[0]?.content?.parts?.[0]?.text || '').trim();
+        const text = geminiText(data);
         if (text) {
           return { text, source: 'gemini', modelUsed: modelName };
         }
@@ -1489,7 +1615,7 @@ async function callLiveLlmJson<T>(
         });
         if (!res.ok) continue;
         const data = (await res.json()) as any;
-        const rawJson = data?.candidates?.[0]?.content?.parts?.[0]?.text;
+        const rawJson = geminiText(data);
         if (!rawJson) continue;
         const parsed = extractJsonObject(rawJson);
         if (parsed) {
@@ -1776,7 +1902,7 @@ Return ONLY valid JSON matching the required schema.`;
         if (!res.ok) continue;
 
         const data = (await res.json()) as any;
-        const rawJson = data?.candidates?.[0]?.content?.parts?.[0]?.text;
+        const rawJson = geminiText(data);
         if (!rawJson) continue;
 
         const parsed = extractJsonObject(rawJson);
