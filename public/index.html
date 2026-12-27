@@ -521,11 +521,32 @@
     <!-- Top Header -->
     <header class="no-print mb-5 flex items-center justify-between gap-2 px-0.5">
       <div class="flex items-center gap-2.5">
-        <img
-          src="/icon-192.png"
-          alt="Anchor icon"
-          class="h-9 w-9 rounded-xl border border-[#D8D6CA] object-cover shadow-sm"
-        />
+        <div
+          id="anchor-theme-logo"
+          aria-label="Anchor logo"
+          class="flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl shadow-md"
+          style="background: linear-gradient(150deg, var(--clay-surface, #FFFBF7) 0%, var(--clay-surface-soft, #FAF3EC) 100%); box-shadow: var(--clay-shadow-tile, 0 8px 18px rgba(128,98,84,0.12)); border: 1px solid rgba(255,255,255,0.85);"
+        >
+          <svg viewBox="0 0 64 64" class="h-8 w-8" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+            <defs>
+              <linearGradient id="anchorClayWave" x1="0" y1="0" x2="64" y2="64" gradientUnits="userSpaceOnUse">
+                <stop offset="0%" stop-color="var(--clay-peach, #EFA990)" stop-opacity="0.45" />
+                <stop offset="100%" stop-color="var(--clay-blue, #6F9EC2)" stop-opacity="0.45" />
+              </linearGradient>
+              <linearGradient id="anchorClayMetal" x1="16" y1="10" x2="48" y2="54" gradientUnits="userSpaceOnUse">
+                <stop offset="0%" stop-color="var(--clay-blue, #7BA8CC)" />
+                <stop offset="100%" stop-color="var(--clay-blue-deep, #4A789C)" />
+              </linearGradient>
+            </defs>
+            <rect x="4" y="4" width="56" height="56" rx="16" fill="url(#anchorClayWave)" />
+            <circle cx="32" cy="17" r="4.5" stroke="url(#anchorClayMetal)" stroke-width="4" />
+            <path d="M32 21.5V48" stroke="url(#anchorClayMetal)" stroke-width="4.5" stroke-linecap="round" />
+            <path d="M22 28H42" stroke="url(#anchorClayMetal)" stroke-width="4.5" stroke-linecap="round" />
+            <path d="M16 37C16 45.5 23 50 32 50C41 50 48 45.5 48 37" stroke="url(#anchorClayMetal)" stroke-width="4.5" stroke-linecap="round" />
+            <path d="M13 40L16 35.5L20 39" stroke="url(#anchorClayMetal)" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round" />
+            <path d="M44 39L48 35.5L51 40" stroke="url(#anchorClayMetal)" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round" />
+          </svg>
+        </div>
         <h1 class="font-serif text-[26px] font-semibold leading-none tracking-tight text-[#1C332B]">
           Anchor Daily Coach
         </h1>
