@@ -876,7 +876,10 @@
 
           <!-- Dive wheel: faithful colors, zoom into a family, then into a slice -->
           <div id="ww-view-wheel" class="space-y-2">
-            <svg id="ww-dive" viewBox="-110 -110 220 220" class="mx-auto block w-full max-w-[520px] select-none" style="touch-action:manipulation" role="img" aria-label="Feelings wheel. Tap a color to zoom in."></svg>
+            <div class="relative mx-auto w-full max-w-[520px]">
+              <button id="ww-back" type="button" class="absolute left-1 top-1 z-10 hidden rounded-full border-2 border-[#19382B] bg-white px-4 py-2 text-sm font-extrabold text-[#19382B] shadow-md">‹ Back</button>
+              <svg id="ww-dive" viewBox="-110 -110 220 220" class="block w-full select-none" style="touch-action:manipulation" role="img" aria-label="Feelings wheel. Tap a color to zoom in."></svg>
+            </div>
             <div id="ww-dock" class="space-y-2"></div>
           </div>
 
@@ -8345,7 +8348,7 @@
           const p = mk('path', { d, fill, stroke: '#FFFFFF', 'stroke-width': '0.45', style: 'cursor:pointer' });
           p.addEventListener('click', onTap);
           g.appendChild(p);
-          wedgeEls.push(Object.assign({ el: p }, meta));
+          wedgeEls.push(Object.assign({ el: p, base: fill }, meta));
         }
         function addLabel(g, text, r, a0, a1, size, meta) {
           const base = (a0 + a1) / 2;
@@ -8364,10 +8367,10 @@
           dLayout.forEach((f, fi) => {
             const fam = f.fam;
             const labelSize = Math.max(4.4, Math.min(5.4, (f.a1 - f.a0) / 9));
-            addWedge(diveG, wedgeD(0, R1, f.a0, f.a1), fam.fill, { fi, kind: 'core', path: fam.core }, () => diveTo(fi, null));
+            addWedge(diveG, wedgeD(0, R1, f.a0, f.a1), fam.fill, { fi, kind: 'core', path: fam.core }, () => coreTap(fi));
             addLabel(diveG, fam.core, 17, f.a0, f.a1, labelSize, { fi, kind: 'core', path: fam.core });
             f.mids.forEach((m, mi) => {
-              addWedge(diveG, wedgeD(R1, R2, m.a0, m.a1), fam.mid, { fi, mi, kind: 'mid', path: fam.core + ' \u2192 ' + m.name }, () => diveTo(fi, mi));
+              addWedge(diveG, wedgeD(R1, R2, m.a0, m.a1), fam.mid, { fi, mi, kind: 'mid', path: fam.core + ' \u2192 ' + m.name }, () => midTap(fi, mi));
               addLabel(diveG, m.name, 44, m.a0, m.a1, 3.9, { fi, mi, kind: 'mid', path: fam.core + ' \u2192 ' + m.name });
               m.outs.forEach((o, oi) => {
                 addWedge(diveG, wedgeD(R2, R3, o.a0, o.a1), fam.outer, { fi, mi, kind: 'outer', path: o.path }, () => outerTap(fi, mi, oi));
@@ -8432,26 +8435,43 @@
 
         function paintDim() {
           const lvl = dive.fi == null ? 0 : dive.mi == null ? 1 : 2;
+          const dimmed = (x) => (lvl === 1 && x.fi !== dive.fi) || (lvl === 2 && (x.fi !== dive.fi || (x.kind !== 'core' && x.mi !== dive.mi)));
           wedgeEls.forEach((w) => {
-            let o = 1;
-            if (lvl === 1 && w.fi !== dive.fi) o = 0.3;
-            if (lvl === 2 && (w.fi !== dive.fi || (w.kind !== 'core' && w.mi !== dive.mi))) o = 0.3;
-            w.el.setAttribute('opacity', String(o));
+            const d = dimmed(w);
+            w.el.setAttribute('opacity', d ? (isSelected(w.path) ? '0.85' : '0.3') : '1');
           });
           labelEls.forEach((L) => {
-            let o = 1;
-            if (lvl === 1 && L.fi !== dive.fi) o = 0.3;
-            if (lvl === 2 && (L.fi !== dive.fi || (L.kind !== 'core' && L.mi !== dive.mi))) o = 0.3;
-            L.el.setAttribute('opacity', String(o));
+            const d = dimmed(L);
+            L.el.setAttribute('opacity', d ? (isSelected(L.path) ? '0.85' : '0.3') : '1');
           });
         }
+        const PICK_FILL = '#FFD60A';
         function paintSel() {
           wedgeEls.forEach((w) => {
             const on = isSelected(w.path);
-            w.el.setAttribute('stroke', on ? '#102A1F' : '#FFFFFF');
-            w.el.setAttribute('stroke-width', on ? '1.3' : '0.45');
+            w.el.setAttribute('fill', on ? PICK_FILL : w.base);
           });
-          labelEls.forEach((L) => { L.el.textContent = (isSelected(L.path) ? '\u2713 ' : '') + L.text; });
+          labelEls.forEach((L) => {
+            const on = isSelected(L.path);
+            L.el.textContent = (on ? '\u2713 ' : '') + L.text;
+            L.el.setAttribute('fill', on ? '#3B2F00' : '#FFFFFF');
+            L.el.setAttribute('stroke', on ? 'rgba(255,255,255,0.55)' : 'rgba(0,0,0,0.30)');
+          });
+          paintDim();
+        }
+
+        function coreTap(fi) {
+          if (dive.fi === fi && dive.mi != null) diveTo(fi, null);
+          else if (dive.fi === fi) diveTo(null, null);
+          else diveTo(fi, null);
+        }
+        function midTap(fi, mi) {
+          if (dive.fi === fi && dive.mi === mi) diveTo(fi, null);
+          else diveTo(fi, mi);
+        }
+        function goBack() {
+          if (dive.mi != null) diveTo(dive.fi, null);
+          else if (dive.fi != null) diveTo(null, null);
         }
 
         function itemByPath(path) { return FLAT.find((x) => x.path === path); }
@@ -8484,19 +8504,29 @@
           const lvl = dive.fi == null ? 0 : dive.mi == null ? 1 : 2;
           const f = lvl ? dLayout[dive.fi] : null;
           const m = lvl === 2 ? f.mids[dive.mi] : null;
+          const backBtn = document.getElementById('ww-back');
+          if (backBtn) {
+            backBtn.classList.toggle('hidden', lvl === 0);
+            backBtn.textContent = lvl === 2 ? '\u2039 Back to ' + f.fam.core : '\u2039 Whole wheel';
+          }
           const btn = 'rounded-full border border-[#C6CFC3] bg-white px-3 py-1 text-xs font-bold text-[#1C332B]';
           let crumbs = '<button type="button" data-wz="0" class="' + btn + '">Whole wheel</button>';
           if (f) crumbs += ' <span class="text-xs">\u203a</span> <button type="button" data-wz="1" class="' + btn + '" style="background:' + f.fam.fill + ';color:#fff;border-color:' + f.fam.border + '">' + f.fam.core + '</button>';
           if (m) crumbs += ' <span class="text-xs">\u203a</span> <span class="' + btn + '" style="background:' + f.fam.mid + ';color:#fff;border-color:' + f.fam.border + '">' + m.name + '</span>';
-          const hint = lvl === 0 ? 'Tap a color to dive in. Or search for a word above.' : lvl === 1 ? 'Tap a slice to zoom in more.' : 'Tap the word that fits best. You can pick up to 3.';
-          let pick = '';
+          const n = selected.length;
+          const hint = lvl === 0 ? 'Tap a color to dive in, or search for a word above.'
+            : lvl === 1 ? 'Tap a slice to zoom in. Tap the big colored center to go back.'
+            : 'Tap each word that fits. You can pick up to 3 feelings in total. Tap a word again to remove it.';
+          let own = '';
           if (lvl >= 1) {
-            const path = lvl === 1 ? f.fam.core : f.fam.core + ' \u2192 ' + m.name;
+            const path = lvl === 1 ? f.fam.core : f.fam.core + ' \u2192 ' + (m && m.name);
             const label = lvl === 1 ? f.fam.core : m.name;
-            const sel = isSelected(path);
-            pick = '<button type="button" data-wpick="' + path + '" class="w-full rounded-xl border-2 px-3 py-2 text-sm font-bold" style="background:' + (sel ? f.fam.fill : '#fff') + ';color:' + (sel ? '#fff' : f.fam.text) + ';border-color:' + f.fam.border + '">' + (sel ? '\u2713 Picked ' : 'Pick ') + '\u201c' + label + '\u201d' + (lvl === 1 ? ' as the whole feeling' : ' as the feeling') + '</button>';
+            const any = selected.some((s) => s.path === path || s.path.indexOf(path + ' \u2192 ') === 0);
+            if (isSelected(path)) own = '<button type="button" data-wpick="' + path + '" class="text-xs font-bold underline" style="color:' + f.fam.text + '">\u2713 \u201c' + label + '\u201d itself is added \u00b7 tap to remove</button>';
+            else if (!any) own = '<button type="button" data-wpick="' + path + '" class="text-xs font-bold underline" style="color:' + f.fam.text + '">None of the words fit? Use \u201c' + label + '\u201d itself</button>';
           }
-          diveDock.innerHTML = '<div class="flex flex-wrap items-center gap-1.5">' + crumbs + '</div><p class="text-[11px] text-[#59655D]">' + hint + '</p>' + pick;
+          const count = '<p class="text-xs font-bold text-[#1C332B]">' + (n ? '\u2705 ' : '') + n + ' of 3 feelings picked' + (n ? ' <span style="color:#8A6D00">(highlighted in yellow)</span>' : '') + '</p>';
+          diveDock.innerHTML = '<div class="flex flex-wrap items-center gap-1.5">' + crumbs + '</div>' + count + '<p class="text-[11px] text-[#59655D]">' + hint + '</p>' + own;
           diveDock.querySelectorAll('[data-wz]').forEach((b) => b.addEventListener('click', () => diveTo(b.getAttribute('data-wz') === '0' ? null : dive.fi, null)));
           diveDock.querySelectorAll('[data-wpick]').forEach((b) => b.addEventListener('click', () => {
             const it = itemByPath(b.getAttribute('data-wpick'));
@@ -8505,6 +8535,7 @@
         }
         function refreshDive() { paintSel(); renderDock(); }
         window.addEventListener('anchor:mood', () => renderSelectedBar());
+        document.getElementById('ww-back')?.addEventListener('click', goBack);
 
         buildLayout();
         buildDive();
