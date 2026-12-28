@@ -653,6 +653,52 @@ export default {
           return jsonResponse({ reply: res.text, source: res.source, modelUsed: res.modelUsed });
         }
 
+        if (url.pathname === '/api/friend-reflection' && request.method === 'POST') {
+          const b = (await request.json().catch(() => null)) as Record<string, unknown> | null;
+          if (!b || typeof b.entryText !== 'string' || !b.entryText.trim()) return jsonResponse({ error: 'Missing entryText' }, 400);
+          if (CRISIS_REGEX.test(String(b.entryText))) {
+            return jsonResponse({
+              reflection:
+                'I am really glad you told me. If you might hurt yourself or you are in danger right now, please call or text 988 (US) or your local emergency number before anything else. You do not have to carry this alone, and I will be here after.',
+              source: 'safety',
+            });
+          }
+          const learned = await getActiveCoachRulesText(env.DB);
+          const history = await fetchRecentHistoryContext(env.DB, typeof b.entryId === 'string' ? b.entryId : undefined);
+          const sys = [
+            learned,
+            'You are Anchor, writing as the user\'s wise, warm best friend. You are NOT a clinician and this is NOT a report. You sound like a close friend who has read a lot, listens closely, and tells the truth gently.',
+            'Voice: plain everyday words, contractions, first person ("I") talking to "you". Short sentences mixed with longer ones. A little humor is fine when the moment allows, never at his expense. No bullet points, no headers, no bold, no emojis.',
+            'NEVER use clinical jargon or app terms such as SUDS, stack, protective parts, activation cycle, dysregulation, or "cognitive distortion". Say it the way a friend would ("your mind jumped to...").',
+            'Write exactly 2 paragraphs, 5 to 8 sentences each.',
+            'Paragraph 1 is about FEELING HEARD. Reflect back the specific things he said (use his actual details, names and phrases), name the feeling underneath the surface feeling, and say why it makes sense. If he said something raw or surprising, respond to that directly and kindly instead of skipping past it. Do not rush to fix anything.',
+            'Paragraph 2 is about SEEING IT A LITTLE DIFFERENTLY. Gently point out ONE thinking habit you notice in his words (in plain language, with his own example), connect it to something he cares about from his core values or history if it truly fits, offer ONE fresh way to look at the moment that is honest and not forced positivity, and end with one small, doable thing or one good question.',
+            'Ideas you may draw on lightly, without quoting or naming unless it adds something: from Feeling Great (David Burns): lead with real empathy, a thought is not a fact, and painful feelings often point at something good about you. From The Mountain Is You (Brianna Wiest): an unhelpful pattern usually started as protection, and you can be gentle with yourself while still changing it. From DBT: validate first, and two things can be true at once.',
+            'Use the recent history only when it truly helps. Never invent facts. Never diagnose. Never shame. Never lecture.',
+          ]
+            .filter(Boolean)
+            .join('\n');
+          const dist = Array.isArray(b.distortions) ? (b.distortions as unknown[]).map(String).join(', ') : '';
+          const vals = Array.isArray(b.coreValues) ? (b.coreValues as unknown[]).map(String).slice(0, 8).join(', ') : '';
+          const related = Array.isArray(b.relatedValues) ? (b.relatedValues as unknown[]).map(String).join(', ') : '';
+          const user = [
+            `What he wrote:\n"""${String(b.entryText).slice(0, 2500)}"""`,
+            `Mood face: ${String(b.moodLabel || 'unspecified')}. Distress right now (0-100): ${Number(b.suds ?? 50)}.`,
+            Array.isArray(b.emotions) && b.emotions.length ? `Feelings he picked: ${(b.emotions as unknown[]).map(String).slice(0, 6).join(', ')}` : '',
+            vals ? `His core values: ${vals}` : '',
+            related ? `Values that seem touched here: ${related}${b.valueInsight ? ' (' + String(b.valueInsight).slice(0, 200) + ')' : ''}` : '',
+            dist ? `Thinking habits already spotted by the analysis: ${dist}` : '',
+            b.stuckPointNote ? `Possible deeper belief: ${String(b.stuckPointNote).slice(0, 250)}` : '',
+            history ? `Recent history:\n${history}` : '',
+            'Write the two paragraphs now.',
+          ]
+            .filter(Boolean)
+            .join('\n\n');
+          const res = await callLiveLlmText(sys, user, env.GEMINI_API_KEY, env.GEMINI_MODEL || 'gemini-3.5-flash-lite', env.AI, 900);
+          if (!res) return jsonResponse({ error: 'All live AI models are temporarily unavailable.' }, 503);
+          return jsonResponse({ reflection: res.text, source: res.source, modelUsed: res.modelUsed });
+        }
+
         if (url.pathname === '/api/abc-help' && request.method === 'POST') {
           const b = (await request.json().catch(() => null)) as Record<string, unknown> | null;
           const mode = b?.mode === 'reframe' ? 'reframe' : 'candidates';
