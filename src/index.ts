@@ -653,6 +653,97 @@ export default {
           return jsonResponse({ reply: res.text, source: res.source, modelUsed: res.modelUsed });
         }
 
+        if (url.pathname === '/api/abc-help' && request.method === 'POST') {
+          const b = (await request.json().catch(() => null)) as Record<string, unknown> | null;
+          const mode = b?.mode === 'reframe' ? 'reframe' : 'candidates';
+          if (!b) return jsonResponse({ error: 'Invalid payload' }, 400);
+          const joined = [b.entryText, b.stuckPoint, b.realistic, b.event].map((x) => String(x || '')).join(' ');
+          if (CRISIS_REGEX.test(joined)) {
+            return jsonResponse({ crisis: true, message: 'If you might hurt yourself or are in immediate danger, please call or text 988 (US) or local emergency services right now.' });
+          }
+          const learned = await getActiveCoachRulesText(env.DB);
+          const distList =
+            'Magnification and minimization; Catastrophizing; Overgeneralization; Magical thinking; Personalization; Jumping to conclusions; Mind reading; Fortune telling; Emotional reasoning; Disqualifying the positive; Should statements; All-or-nothing thinking; Labeling; Mental filter';
+          if (mode === 'candidates') {
+            const sys = [
+              learned,
+              'You are Anchor, a warm coach who knows CPT and CBT and is guiding someone brand new to this.',
+              'Task: read the journal entry and suggest up to 3 possible STUCK POINTS. A stuck point is a THOUGHT the person seems to be telling themselves. It is more than one word, is often an if-then statement, and often uses extreme words like always, never, everyone, should or must.',
+              'It is NOT a behavior, a feeling, a plain fact, a question, or a general moral rule. If the writing contains one of those, rewrite it as the thought underneath, in first person ("I ..." or "If ..., then ...").',
+              'Stay close to their own words. Do not invent beliefs the entry does not support. Order from most to least likely.',
+              'Also give event (one factual sentence of what happened, like a camera would record it, with no interpretation) and feelings (up to 3 objects with name and a rough intensity 0-100, using the feelings they picked when given).',
+              `For each stuck point give: thought, category (one of self_blame, esteem_shame, safety, trust_intimacy, power_control, other), distortions (0 to 3 names chosen only from: ${distList}), and why (one plain sentence that points to their words).`,
+              'Never diagnose. Never shame. No markdown.',
+            ]
+              .filter(Boolean)
+              .join('\n');
+            const schema = {
+              type: 'OBJECT',
+              properties: {
+                event: { type: 'STRING' },
+                feelings: { type: 'ARRAY', items: { type: 'OBJECT', properties: { name: { type: 'STRING' }, intensity: { type: 'NUMBER' } }, required: ['name', 'intensity'] } },
+                candidates: {
+                  type: 'ARRAY',
+                  items: {
+                    type: 'OBJECT',
+                    properties: {
+                      thought: { type: 'STRING' },
+                      category: { type: 'STRING' },
+                      distortions: { type: 'ARRAY', items: { type: 'STRING' } },
+                      why: { type: 'STRING' },
+                    },
+                    required: ['thought', 'category', 'distortions', 'why'],
+                  },
+                },
+              },
+              required: ['event', 'feelings', 'candidates'],
+            };
+            const shape = '{ event: string, feelings: [{name: string, intensity: number}], candidates: [{thought: string, category: string, distortions: string[], why: string}] }';
+            const avoid = Array.isArray(b.rejected) ? (b.rejected as unknown[]).map(String).slice(0, 6) : [];
+            const user =
+              skillContextBlock(b) + (avoid.length ? `\nThe user said these did NOT fit, so suggest different ones: ${avoid.join(' | ')}` : '');
+            const res = await callLiveLlmJson<{
+              event: string;
+              feelings: Array<{ name: string; intensity: number }>;
+              candidates: Array<{ thought: string; category: string; distortions: string[]; why: string }>;
+            }>(sys, user, schema, shape, env.GEMINI_API_KEY, env.GEMINI_MODEL || 'gemini-3.5-flash-lite', env.AI, 1500, 0.4);
+            if (!res || !Array.isArray(res.data?.candidates)) {
+              return jsonResponse({ error: 'All live AI models are temporarily unavailable.' }, 503);
+            }
+            return jsonResponse({ ...res.data, source: res.source });
+          }
+          const sys = [
+            learned,
+            'You are Anchor, a warm coach who knows CPT and CBT, guiding someone brand new to this.',
+            'Given the situation, the stuck-point thought, and their own answer to "is this thought realistic or helpful?", write: alternative (ONE balanced first-person thought of 1 to 2 sentences that is true, kind, and not forced positivity; it should admit what is genuinely hard or true, and avoid extreme words) and questions (exactly 3 short questions tailored to THIS thought that help them test it, for example about evidence, other explanations, or what they would say to a friend).',
+            'If they named thinking patterns, address them. If their core values are given, let them shape the alternative. No markdown.',
+          ]
+            .filter(Boolean)
+            .join('\n');
+          const schema = {
+            type: 'OBJECT',
+            properties: { alternative: { type: 'STRING' }, questions: { type: 'ARRAY', items: { type: 'STRING' } } },
+            required: ['alternative', 'questions'],
+          };
+          const user = [
+            skillContextBlock(b),
+            `Situation: ${String(b.event || '').slice(0, 500)}`,
+            `Stuck point: ${String(b.stuckPoint || '').slice(0, 300)}`,
+            `Belief rating now: ${Number(b.belief ?? 50)}/100`,
+            Array.isArray(b.distortions) ? `Patterns they named: ${(b.distortions as unknown[]).map(String).join(', ')}` : '',
+            `Their answer to "is it realistic or helpful": ${String(b.realistic || '(not answered yet)').slice(0, 600)}`,
+          ]
+            .filter(Boolean)
+            .join('\n');
+          const res = await callLiveLlmJson<{ alternative: string; questions: string[] }>(
+            sys, user, schema, '{ alternative: string, questions: string[] }', env.GEMINI_API_KEY, env.GEMINI_MODEL || 'gemini-3.5-flash-lite', env.AI, 800, 0.5
+          );
+          if (!res || typeof res.data?.alternative !== 'string') {
+            return jsonResponse({ error: 'All live AI models are temporarily unavailable.' }, 503);
+          }
+          return jsonResponse({ ...res.data, source: res.source });
+        }
+
         if (url.pathname === '/api/skill-results') {
           await ensureSkillResultsTable(env.DB);
 
