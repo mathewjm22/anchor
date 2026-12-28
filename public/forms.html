@@ -1,0 +1,334 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#1f3a4d">
+<title>Anchor · Worksheets</title>
+<style>
+:root{--bg:#f4f6f8;--card:#fff;--ink:#1c2630;--mute:#5d6b78;--line:#d9e0e6;--brand:#1f3a4d;--accent:#2f7d6d;--warn:#b4532a;--chip:#e8eef3}
+@media (prefers-color-scheme:dark){:root{--bg:#10171d;--card:#18222a;--ink:#e8eef2;--mute:#9fb0bd;--line:#2a3945;--brand:#0f2230;--accent:#4fb59f;--warn:#e08a5f;--chip:#22313c}}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;-webkit-text-size-adjust:100%}
+header.top{position:sticky;top:0;z-index:5;background:var(--brand);color:#fff;padding:calc(10px + env(safe-area-inset-top)) 14px 10px;display:flex;align-items:center;gap:10px}
+header.top h1{font-size:17px;margin:0;flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+header.top a,header.top button{color:#fff;background:rgba(255,255,255,.14);border:0;border-radius:10px;padding:8px 12px;font-size:14px;text-decoration:none;cursor:pointer}
+main{max-width:760px;margin:0 auto;padding:14px 14px calc(110px + env(safe-area-inset-bottom))}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px;margin:0 0 12px}
+.card h2{font-size:16px;margin:0 0 10px}
+.muted{color:var(--mute);font-size:14px}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0}
+.chip{background:var(--chip);color:var(--ink);border:1px solid var(--line);border-radius:999px;padding:9px 14px;font-size:15px;cursor:pointer;min-height:44px}
+.chip.on{background:var(--accent);border-color:var(--accent);color:#fff}
+input[type=search],input[type=text],input[type=number],input[type=date],textarea,select{width:100%;font:inherit;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:11px 12px;min-height:46px}
+textarea{min-height:92px;resize:vertical}
+label.q{display:block;font-weight:600;margin:14px 0 6px}
+.hint{color:var(--mute);font-size:13px;margin:-2px 0 6px;white-space:pre-line}
+.list button.item{display:block;width:100%;text-align:left;background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:12px;padding:12px 14px;margin:0 0 8px;font:inherit;cursor:pointer;min-height:56px}
+.list .t{font-weight:600}.list .s{color:var(--mute);font-size:13px}
+.opt{display:flex;gap:10px;align-items:flex-start;padding:10px 4px;min-height:44px}
+.opt input{width:22px;height:22px;margin-top:2px;flex:none}
+.rowcard{border:1px dashed var(--line);border-radius:12px;padding:10px 12px;margin:10px 0}
+.rowcard>.rt{font-weight:700;color:var(--accent);margin-bottom:2px}
+.bar{position:fixed;left:0;right:0;bottom:0;background:var(--card);border-top:1px solid var(--line);padding:10px 14px calc(10px + env(safe-area-inset-bottom));display:flex;gap:10px;align-items:center;z-index:6}
+.bar .grow{flex:1;font-size:13px;color:var(--mute)}
+.btn{background:var(--accent);color:#fff;border:0;border-radius:12px;padding:13px 18px;font:inherit;font-weight:700;cursor:pointer;min-height:48px}
+.btn.ghost{background:var(--chip);color:var(--ink);font-weight:600}
+.bad{color:var(--warn);font-size:13px}
+.toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(86px + env(safe-area-inset-bottom));background:#222;color:#fff;padding:10px 16px;border-radius:12px;z-index:9;max-width:90%;font-size:14px}
+.qa{border-top:1px solid var(--line);padding:10px 0}.qa .qq{font-size:13px;color:var(--mute)}.qa .aa{white-space:pre-wrap;font-weight:500}
+.sec{font-weight:700;margin:16px 0 4px;color:var(--accent)}
+a.pdf{display:inline-block;margin:6px 0 0;color:var(--accent);font-weight:600}
+</style>
+</head>
+<body>
+<header class="top"><a href="/" id="homeLink">← Anchor</a><h1 id="title">Worksheets</h1><button id="histBtn" type="button">History</button></header>
+<main id="app"></main>
+<script>
+(function(){
+'use strict';
+var PDF='/media/DBT-Adult-Skills-Training-Handouts-and-Worksheets.pdf';
+var NAME='Jacob Mathew';
+var LS_DRAFT='anchorForms.draft.', LS_LOCAL='anchorForms.local', LS_TOKEN='anchorForms.token';
+var MODS=['Mindfulness','Distress Tolerance','Emotion Regulation','Interpersonal Effectiveness','General'];
+var BUNDLE=null, BYKEY={}, state={ws:null,ans:{},filter:'All',q:'',serverRows:[],serverOk:null};
+var app=document.getElementById('app'), titleEl=document.getElementById('title');
+
+function h(tag,attrs){var e=document.createElement(tag);attrs=attrs||{};
+ for(var k in attrs){var v=attrs[k];if(v==null||v===false)continue;
+  if(k==='class')e.className=v;else if(k==='text')e.textContent=v;else if(k.slice(0,2)==='on')e.addEventListener(k.slice(2),v);else if(k==='value')e.value=v;else e.setAttribute(k,v===true?'':v);}
+ for(var i=2;i<arguments.length;i++){var c=arguments[i];if(c==null||c===false)continue;e.appendChild(typeof c==='string'?document.createTextNode(c):c);}
+ return e;}
+function toast(msg){var t=h('div',{class:'toast',text:msg});document.body.appendChild(t);setTimeout(function(){t.remove();},3200);}
+function lsGet(k,d){try{var v=localStorage.getItem(k);return v?JSON.parse(v):d;}catch(e){return d;}}
+function lsSet(k,v){try{localStorage.setItem(k,JSON.stringify(v));return true;}catch(e){return false;}}
+function uid(){return (window.crypto&&crypto.randomUUID)?crypto.randomUUID():'ws-'+Date.now()+'-'+Math.random().toString(16).slice(2);}
+function pad(n){return n<10?'0'+n:''+n;}
+function isoDate(d){return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());}
+function monday(d){var x=new Date(d);var day=(x.getDay()+6)%7;x.setDate(x.getDate()-day);return x;}
+function fmt(ts){try{var d=new Date(ts);return d.toLocaleDateString(undefined,{month:'short',day:'numeric',year:'numeric'})+' '+d.toLocaleTimeString(undefined,{hour:'numeric',minute:'2-digit'});}catch(e){return ts;}}
+
+/* ---------- token + api ---------- */
+function getToken(){
+ var t=localStorage.getItem(LS_TOKEN);if(t)return t;
+ var keys=['anchor_token','anchorToken','anchor-token','ANCHOR_ACCESS_TOKEN','anchor_access_token','anchorAccessToken','accessToken','token'];
+ for(var i=0;i<keys.length;i++){var v=localStorage.getItem(keys[i]);if(v&&v.length>=6&&v.length<=300&&v.charAt(0)!=='{'&&v.charAt(0)!=='[')return v.replace(/^"|"$/g,'');}
+ for(var j=0;j<localStorage.length;j++){var k=localStorage.key(j);if(/token|access/i.test(k)&&k.indexOf('anchorForms')!==0){var x=localStorage.getItem(k);if(x&&x.length>=6&&x.length<=300&&x.charAt(0)!=='{'&&x.charAt(0)!=='[')return x.replace(/^"|"$/g,'');}}
+ return '';
+}
+function askToken(){var t=prompt('Enter your Anchor access token (saved only on this device):','');if(t){localStorage.setItem(LS_TOKEN,t.trim());return t.trim();}return '';}
+async function api(path,opt){
+ var tok=getToken();if(!tok)tok=askToken();
+ opt=opt||{};opt.headers=Object.assign({'X-Anchor-Token':tok,'Content-Type':'application/json'},opt.headers||{});
+ var r=await fetch(path,opt);
+ if(r.status===401){localStorage.removeItem(LS_TOKEN);throw new Error('The access token was not accepted (401).');}
+ var txt=await r.text();var j=null;try{j=JSON.parse(txt);}catch(e){}
+ if(!r.ok)throw new Error((j&&j.error)||('Server error '+r.status));
+ return j;
+}
+
+/* ---------- pure helpers ---------- */
+function optLabel(o){return (o&&typeof o==='object')?String(o.label!=null?o.label:o.value):String(o);}
+function optValue(o){return (o&&typeof o==='object')?String(o.value!=null?o.value:o.label):String(o);}
+function key(gid,r,n,cid){return gid+'|'+r+'|'+n+'|'+cid;}
+function nonEmpty(v){return Array.isArray(v)?v.length>0:(v!=null&&String(v).trim()!=='');}
+function show(v){return Array.isArray(v)?v.join(', '):String(v);}
+function buildQA(ws,ans){
+ var qa=[];
+ ws.s.forEach(function(sec){
+  if(sec.h==='Header')return;
+  sec.f.forEach(function(f){
+   if(f.input_type==='table_grid'){
+    var reps=f.repeat_per_row||1;
+    f.rows.forEach(function(row,r){for(var n=0;n<reps;n++){f.columns.forEach(function(c){
+     var v=ans[key(f.id,r,n,c.id)];
+     if(nonEmpty(v))qa.push({s:sec.h,q:(f.label+' — '+row+(reps>1?' #'+(n+1):'')+' — '+c.label),a:show(v),id:key(f.id,r,n,c.id)});
+    });}});
+   }else if(nonEmpty(ans[f.id])){qa.push({s:sec.h,q:f.label,a:show(ans[f.id]),id:f.id});}
+  });
+ });
+ return qa;
+}
+function pickSuds(ans,which){
+ var re=new RegExp('(intensity|distress|suds)\\w*_'+which+'$|^(intensity|distress|suds)_'+which+'$');
+ for(var k in ans){if(re.test(k)){var n=Number(ans[k]);if(isFinite(n)&&String(ans[k]).trim()!==''&&n>=0&&n<=100)return Math.round(n);}}
+ return null;
+}
+function buildRecord(ws,ans){
+ var id=uid(),now=new Date().toISOString(),qa=buildQA(ws,ans);
+ var data={v:1,localId:id,worksheet:ws.k,title:ws.t,module:ws.m,number:ws.n,pages:ws.p,answers:ans,qa:qa};
+ if(JSON.stringify(data).length>39000){delete data.answers;data.compact=true;}
+ return {id:id,k:ws.k,title:ws.t,module:ws.m,number:ws.n,createdAt:now,sudsBefore:pickSuds(ans,'before'),sudsAfter:pickSuds(ans,'after'),data:data,synced:false,size:JSON.stringify(data).length};
+}
+function toPayload(rec){
+ var ref=rec.module+' Worksheet '+rec.number+' (p. '+rec.data.pages[0]+')';
+ return {id:rec.id,entryId:null,entry_id:null,skillKey:'ws:'+rec.k,skill_key:'ws:'+rec.k,skillName:rec.title,skill_name:rec.title,
+  worksheetRef:ref,worksheet_ref:ref,source:'worksheet-form',sudsBefore:rec.sudsBefore,suds_before:rec.sudsBefore,sudsAfter:rec.sudsAfter,suds_after:rec.sudsAfter,
+  createdAt:rec.createdAt,created_at:rec.createdAt,data:rec.data};
+}
+
+/* ---------- storage of saved items ---------- */
+function localItems(){return lsGet(LS_LOCAL,[]);}
+function putLocal(rec){var a=localItems().filter(function(x){return x.id!==rec.id;});a.unshift(rec);lsSet(LS_LOCAL,a.slice(0,400));}
+async function sendRecord(rec){
+ if(rec.size>39500)throw new Error('This worksheet is too long to save in one piece.');
+ await api('/api/skill-results',{method:'POST',body:JSON.stringify(toPayload(rec))});
+ rec.synced=true;putLocal(rec);
+}
+async function loadServer(){
+ try{var j=await api('/api/skill-results',{method:'GET'});
+  var rows=Array.isArray(j)?j:(j.results||j.items||j.rows||[]);
+  state.serverRows=rows.filter(function(r){return r&&r.source==='worksheet-form';}).map(function(r){
+   var d={};try{d=JSON.parse(r.data_json||'{}');}catch(e){}
+   return {id:r.id,k:(d.worksheet||String(r.skill_key||'').replace(/^ws:/,'')),title:r.skill_name||d.title,module:d.module||'',number:d.number||'',createdAt:r.created_at,sudsBefore:r.suds_before,sudsAfter:r.suds_after,data:d,synced:true};});
+  state.serverOk=true;
+ }catch(e){state.serverOk=false;state.serverErr=e.message;}
+}
+function allHistory(){
+ var m={};state.serverRows.forEach(function(r){m[r.data&&r.data.localId||r.id]=r;});
+ localItems().forEach(function(r){if(!m[r.id])m[r.id]=r;});
+ return Object.keys(m).map(function(k){return m[k];}).sort(function(a,b){return String(b.createdAt).localeCompare(String(a.createdAt));});
+}
+
+/* ---------- views ---------- */
+function setTitle(t,backHash){titleEl.textContent=t;}
+function viewLibrary(){
+ setTitle('Worksheets');
+ var hist=allHistory(),last={};hist.forEach(function(r){if(!last[r.k])last[r.k]=r.createdAt;});
+ var box=h('div');
+ var search=h('input',{type:'search',placeholder:'Search 99 worksheets (e.g. check the facts, DEAR MAN)',value:state.q,oninput:function(e){state.q=e.target.value;renderList();}});
+ var chips=h('div',{class:'chips'});
+ ['All'].concat(MODS).forEach(function(m){chips.appendChild(h('button',{type:'button',class:'chip'+(state.filter===m?' on':''),text:m,onclick:function(){state.filter=m;viewLibrary();}}));});
+ var list=h('div',{class:'list'});
+ function renderList(){
+  list.textContent='';var q=state.q.trim().toLowerCase(),n=0;
+  BUNDLE.worksheets.forEach(function(w){
+   if(state.filter!=='All'&&w.m!==state.filter)return;
+   var hay=(w.m+' '+w.n+' '+w.t+' '+w.k+' '+w.ho).toLowerCase();
+   if(q&&!q.split(/\s+/).every(function(t){return hay.indexOf(t)>-1;}))return;
+   n++;
+   var sub=w.m+' '+w.n+' · printed p. '+w.p.join('–')+(last[w.k]?' · last done '+new Date(last[w.k]).toLocaleDateString():'');
+   list.appendChild(h('button',{type:'button',class:'item',onclick:function(){location.hash='#/w/'+w.k;}},h('div',{class:'t',text:w.t}),h('div',{class:'s',text:sub})));
+  });
+  if(!n)list.appendChild(h('p',{class:'muted',text:'No worksheets match.'}));
+ }
+ box.appendChild(h('div',{class:'card'},search,chips));box.appendChild(list);
+ app.textContent='';app.appendChild(box);renderList();
+}
+
+function fieldEl(f,k,ans,onchange){
+ // returns element for a single input given storage key k
+ var t=f.input_type,v=ans[k];
+ function set(val){ans[k]=val;onchange();}
+ if(t==='textarea'){var ta=h('textarea',{placeholder:f.placeholder||'',oninput:function(e){set(e.target.value);}});ta.value=v||'';return ta;}
+ if(t==='text_input'){var i=h('input',{type:'text',placeholder:f.placeholder||'',autocomplete:'off',oninput:function(e){set(e.target.value);}});i.value=v||'';return i;}
+ if(t==='date'){var d=h('input',{type:'date',oninput:function(e){set(e.target.value);}});d.value=v||'';return d;}
+ if(t==='number'){
+  var rng=(f.min!=null&&f.max!=null)?f.min+' to '+f.max:(f.min!=null?'min '+f.min:'');
+  var wrap=h('div');var warn=h('div',{class:'bad'});
+  var n=h('input',{type:'number',inputmode:(f.min!=null&&f.min<0)?'text':'decimal',step:'any',min:f.min,max:f.max,placeholder:rng,oninput:function(e){set(e.target.value);check(e.target.value);}});
+  function check(val){var x=Number(val);warn.textContent=(val!==''&&isFinite(x)&&((f.min!=null&&x<f.min)||(f.max!=null&&x>f.max)))?'Expected '+rng+'.':'';}
+  n.value=v||'';check(n.value);wrap.appendChild(n);wrap.appendChild(warn);return wrap;
+ }
+ if(t==='select'){var s=h('select',{onchange:function(e){set(e.target.value);}},h('option',{value:'',text:'Choose…'}));
+  (f.options||[]).forEach(function(o){s.appendChild(h('option',{value:optValue(o),text:optLabel(o)}));});s.value=v||'';return s;}
+ if(t==='radio'){
+  var opts=f.options||[],short=opts.every(function(o){return optLabel(o).length<=4;});
+  var box=h('div',{class:short?'chips':''});
+  opts.forEach(function(o,idx){
+   var val=optValue(o),lab=optLabel(o);
+   if(short){var b=h('button',{type:'button',class:'chip'+(v===val?' on':''),text:lab,onclick:function(){set(ans[k]===val?'':val);refresh();}});box.appendChild(b);}
+   else{var rid=k.replace(/\W/g,'_')+'_'+idx;var r=h('input',{type:'radio',name:k.replace(/\W/g,'_'),id:rid,onchange:function(){set(val);}});r.checked=(v===val);
+    box.appendChild(h('label',{class:'opt',for:rid},r,h('span',{text:lab})));}
+  });
+  function refresh(){var nv=ans[k];Array.prototype.forEach.call(box.children,function(c,i){c.className='chip'+(nv===optValue(opts[i])?' on':'');});}
+  return box;
+ }
+ if(t==='checkbox'){
+  var cur=Array.isArray(v)?v.slice():[],box2=h('div'),max=f.max_selected||0;
+  (f.options||[]).forEach(function(o,idx){
+   var val=optValue(o),lab=optLabel(o),cid=k.replace(/\W/g,'_')+'_c'+idx;
+   var c=h('input',{type:'checkbox',id:cid,onchange:function(e){
+     if(e.target.checked){if(max&&cur.length>=max){e.target.checked=false;toast('Choose up to '+max+'.');return;}cur.push(val);}
+     else cur=cur.filter(function(x){return x!==val;});set(cur.slice());}});
+   c.checked=cur.indexOf(val)>-1;
+   box2.appendChild(h('label',{class:'opt',for:cid},c,h('span',{text:lab})));
+  });
+  return box2;
+ }
+ return h('div',{class:'muted',text:'(unsupported field)'});
+}
+function hintEl(f){return f.instructions?h('div',{class:'hint',text:String(f.instructions).split(' | ').join('\n')}):null;}
+
+function viewWorksheet(k){
+ var ws=BYKEY[k];if(!ws){app.textContent='Worksheet not found.';return;}
+ state.ws=ws;setTitle(ws.t);
+ var draft=lsGet(LS_DRAFT+k,null);state.ans=(draft&&draft.ans)?draft.ans:{};
+ var today=new Date();
+ ws.s.forEach(function(sec){sec.f.forEach(function(f){
+  if(state.ans[f.id])return;
+  if(f.id==='name')state.ans[f.id]=NAME;
+  else if(f.id==='due_date'||f.id==='date')state.ans[f.id]=isoDate(today);
+  else if(f.id==='week_starting')state.ans[f.id]=isoDate(monday(today));
+ });});
+ var counter=h('div',{class:'grow'});
+ var saveT=null;
+ function changed(){updateCount();clearTimeout(saveT);saveT=setTimeout(function(){lsSet(LS_DRAFT+k,{ans:state.ans,updated:Date.now()});},400);}
+ function updateCount(){counter.textContent=buildQA(ws,state.ans).length+' answered · draft saved on this device';}
+ var wrap=h('div');
+ var top=h('div',{class:'card'},h('div',{class:'muted',text:ws.m+' · Worksheet '+ws.n+' · printed p. '+ws.p.join('–')}));
+ if(ws.i)top.appendChild(h('p',{text:ws.i}));
+ if(ws.ho)top.appendChild(h('div',{class:'muted',text:'Related: '+ws.ho}));
+ top.appendChild(h('a',{class:'pdf',href:PDF+'#page='+ws.pdf,target:'_blank',rel:'noopener',text:'Open original page (PDF page '+ws.pdf+') ↗'}));
+ wrap.appendChild(top);
+ ws.s.forEach(function(sec){
+  var card=h('div',{class:'card'});
+  if(sec.h!=='Header')card.appendChild(h('h2',{text:sec.h}));
+  sec.f.forEach(function(f){
+   if(f.input_type==='table_grid'){
+    card.appendChild(h('label',{class:'q',text:f.label}));var hi=hintEl(f);if(hi)card.appendChild(hi);
+    var reps=f.repeat_per_row||1;
+    f.rows.forEach(function(row,r){for(var n=0;n<reps;n++){
+     var rc=h('div',{class:'rowcard'},h('div',{class:'rt',text:row+(reps>1?'  (#'+(n+1)+')':'')}));
+     f.columns.forEach(function(c){
+      rc.appendChild(h('label',{class:'q',text:c.label}));var ch=hintEl(c);if(ch)rc.appendChild(ch);
+      rc.appendChild(fieldEl(c,key(f.id,r,n,c.id),state.ans,changed));
+     });
+     card.appendChild(rc);}});
+   }else{
+    card.appendChild(h('label',{class:'q',text:f.label}));var hi2=hintEl(f);if(hi2)card.appendChild(hi2);
+    card.appendChild(fieldEl(f,f.id,state.ans,changed));
+   }
+  });
+  wrap.appendChild(card);
+ });
+ var save=h('button',{type:'button',class:'btn',text:'Save worksheet',onclick:doSave});
+ var clear=h('button',{type:'button',class:'btn ghost',text:'Clear',onclick:function(){if(confirm('Clear this draft?')){localStorage.removeItem(LS_DRAFT+k);viewWorksheet(k);}}});
+ var bar=h('div',{class:'bar'},clear,counter,save);
+ app.textContent='';app.appendChild(wrap);app.appendChild(bar);updateCount();window.scrollTo(0,0);
+ async function doSave(){
+  var qa=buildQA(ws,state.ans);if(!qa.length){toast('Answer at least one question first.');return;}
+  var rec=buildRecord(ws,state.ans);putLocal(rec);
+  save.disabled=true;save.textContent='Saving…';
+  var msg;
+  try{await sendRecord(rec);msg='Saved to your Anchor account for therapist review.';}
+  catch(e){msg='Saved on this device only ('+e.message+'). Open History to retry.';}
+  localStorage.removeItem(LS_DRAFT+k);
+  app.textContent='';bar.remove();
+  app.appendChild(h('div',{class:'card'},h('h2',{text:'Saved'}),h('p',{text:msg}),
+   h('div',{class:'chips'},h('button',{class:'chip on',type:'button',text:'View in History',onclick:function(){location.hash='#/h/'+rec.id;}}),h('button',{class:'chip',type:'button',text:'Back to worksheets',onclick:function(){location.hash='#/';}}))));
+ }
+}
+
+async function viewHistory(){
+ setTitle('History');app.textContent='';app.appendChild(h('p',{class:'muted',text:'Loading…'}));
+ await loadServer();
+ var items=allHistory(),pending=items.filter(function(r){return !r.synced;});
+ var box=h('div');
+ if(state.serverOk===false)box.appendChild(h('div',{class:'card bad',text:'Could not reach your saved results ('+state.serverErr+'). Showing what is on this device.'}));
+ if(pending.length){box.appendChild(h('div',{class:'card'},h('p',{text:pending.length+' worksheet(s) saved only on this device.'}),h('button',{class:'btn',type:'button',text:'Sync now',onclick:async function(){var ok=0;for(var i=0;i<pending.length;i++){try{await sendRecord(pending[i]);ok++;}catch(e){toast(e.message);break;}}toast(ok+' synced.');viewHistory();}})));}
+ var sel=h('select',{onchange:function(e){fl=e.target.value;draw();}},h('option',{value:'',text:'All worksheets'}));
+ var seen={};items.forEach(function(r){if(!seen[r.k]){seen[r.k]=1;sel.appendChild(h('option',{value:r.k,text:r.title+' ('+r.module+' '+r.number+')'}));}});
+ var fl='';var list=h('div',{class:'list'});
+ function draw(){list.textContent='';var n=0;items.forEach(function(r){if(fl&&r.k!==fl)return;n++;
+  var qa=(r.data&&r.data.qa)?r.data.qa.length:0;var s=fmt(r.createdAt)+' · '+qa+' answers'+((r.sudsBefore!=null||r.sudsAfter!=null)?' · intensity '+(r.sudsBefore!=null?r.sudsBefore:'–')+' → '+(r.sudsAfter!=null?r.sudsAfter:'–'):'')+(r.synced?'':' · not synced');
+  list.appendChild(h('button',{type:'button',class:'item',onclick:function(){location.hash='#/h/'+r.id;}},h('div',{class:'t',text:r.title||r.k}),h('div',{class:'s',text:s})));});
+  if(!n)list.appendChild(h('p',{class:'muted',text:'Nothing saved yet.'}));}
+ box.appendChild(h('div',{class:'card'},sel));box.appendChild(list);
+ app.textContent='';app.appendChild(box);draw();
+}
+async function viewDetail(id){
+ setTitle('Saved worksheet');
+ if(!state.serverRows.length&&state.serverOk===null)await loadServer();
+ var r=allHistory().filter(function(x){return x.id===id||(x.data&&x.data.localId===id);})[0];
+ if(!r){app.textContent='Not found.';return;}
+ var qa=(r.data&&r.data.qa)||[];
+ var box=h('div',{class:'card'},h('h2',{text:r.title}),h('div',{class:'muted',text:r.module+' '+r.number+' · '+fmt(r.createdAt)+(r.synced?'':' · saved on this device only')}));
+ var lastSec=null;
+ qa.forEach(function(x){if(x.s!==lastSec){box.appendChild(h('div',{class:'sec',text:x.s}));lastSec=x.s;}
+  box.appendChild(h('div',{class:'qa'},h('div',{class:'qq',text:x.q}),h('div',{class:'aa',text:x.a})));});
+ var text=r.title+' ('+r.module+' '+r.number+') — '+fmt(r.createdAt)+'\n\n'+qa.map(function(x){return x.q+'\n'+x.a;}).join('\n\n');
+ box.appendChild(h('div',{class:'chips'},
+  h('button',{class:'chip on',type:'button',text:'Copy as text',onclick:function(){if(navigator.clipboard)navigator.clipboard.writeText(text).then(function(){toast('Copied.');});else toast('Copy not supported here.');}}),
+  h('button',{class:'chip',type:'button',text:'Do this worksheet again',onclick:function(){location.hash='#/w/'+r.k;}})));
+ app.textContent='';app.appendChild(box);
+}
+
+function route(){
+ if(!BUNDLE)return;
+ var hsh=location.hash||'#/',m;
+ if((m=hsh.match(/^#\/w\/(.+)$/)))return viewWorksheet(decodeURIComponent(m[1]));
+ if((m=hsh.match(/^#\/h\/(.+)$/)))return viewDetail(decodeURIComponent(m[1]));
+ if(hsh==='#/history')return viewHistory();
+ viewLibrary();
+}
+document.getElementById('histBtn').addEventListener('click',function(){location.hash='#/history';});
+window.addEventListener('hashchange',route);
+fetch('/worksheet-forms.json').then(function(r){if(!r.ok)throw new Error('worksheet-forms.json not found');return r.json();}).then(function(b){
+ BUNDLE=b;b.worksheets.forEach(function(w){BYKEY[w.k]=w;});route();
+}).catch(function(e){app.textContent='';app.appendChild(h('div',{class:'card bad',text:'Could not load the worksheets: '+e.message}));});
+window.__anchorForms={buildQA:buildQA,buildRecord:buildRecord,toPayload:toPayload,pickSuds:pickSuds,key:key};
+})();
+</script>
+</body>
+</html>
