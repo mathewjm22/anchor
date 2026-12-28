@@ -10500,25 +10500,296 @@
   const bodyEl = $('as-body');
   let S = null;
 
-  function buildStack(entry, fb) {
-    const stack = Array.isArray(fb && fb.dbtSkillStack) ? fb.dbtSkillStack : [];
-    const out = [];
-    const seen = new Set();
-    stack.forEach((st) => {
-      const sk = findSkill((st.skill || '') + ' ' + (st.module || '')) || Object.assign({}, GENERIC, { name: st.skill || 'DBT Skill' });
-      if (seen.has(sk.key + sk.name)) return;
-      seen.add(sk.key + sk.name);
-      out.push({ skill: sk, whyNow: st.whyNow || '', howTo: st.howTo || '', module: st.module || '' });
-    });
-    if (!out.length) {
-      const suds = Number(entry && entry.suds) || 0;
-      const pick = suds >= 70 ? ['stop', 'tipp'] : suds >= 40 ? ['check-the-facts'] : [];
-      pick.forEach((k) => {
-        const sk = SKILLS.find((x) => x.key === k);
-        if (sk) out.push({ skill: sk, whyNow: '', howTo: '', module: '' });
-      });
+  // ================= Planner: built from the DBT manual's own decision logic =================
+  // Sources: Distress Tolerance Handouts 3, 4, 6 (pp. 326-329); Emotion Regulation Handouts 8, 9, 10-12, 20, 22, 23, 24 (pp. 228-267);
+  // Interpersonal Effectiveness Handouts 4, 5 (pp. 124-125). Words are paraphrased.
+  let BREAKDOWN = 70;
+  const THINK_KEY = 'anchorThinkLog';
+  function readThinkLog() { try { return JSON.parse(localStorage.getItem(THINK_KEY) || '[]'); } catch { return []; } }
+  function refreshLine() {
+    const log = readThinkLog();
+    const no = log.filter((x) => x.canThink === 'no').map((x) => x.suds).sort((a, b) => a - b);
+    const yes = log.filter((x) => x.canThink === 'yes').map((x) => x.suds);
+    let line = 70;
+    if (no.length >= 2) {
+      const low = no.slice(0, 3);
+      line = Math.round(low.reduce((a, b) => a + b, 0) / low.length);
+      const yesHigh = yes.filter((v) => v >= line);
+      if (yesHigh.length >= 2) line = Math.min(95, line + 5);
     }
-    return out.slice(0, 4);
+    BREAKDOWN = Math.max(40, Math.min(90, line));
+    return { line: BREAKDOWN, learned: no.length >= 2, n: log.length };
+  }
+  function logThink(suds, canThink) {
+    if (!canThink) return;
+    const log = readThinkLog(); log.push({ suds, canThink, at: Date.now() });
+    try { localStorage.setItem(THINK_KEY, JSON.stringify(log.slice(-40))); } catch {}
+  }
+  const REFRAME = {
+    anger: ['I care about fairness and being treated with respect', 'I am standing up for something that matters to me', 'I notice when a line gets crossed', 'I have energy to protect myself or people I love'],
+    fear: ['I care about staying safe, and about the people involved', 'I take real risks seriously', 'I want things to go well', 'My mind is trying to get me ready'],
+    sadness: ['This mattered to me', 'I am able to love and connect deeply', 'I am not numb. I care', 'I let myself feel what is real'],
+    shame: ['I care about doing right by people I respect', 'I have standards and values', 'I want to belong and be accepted', 'I am honest with myself'],
+    guilt: ['I have a conscience', 'I care about the people I affect', 'I want to repair things and do better'],
+    jealousy: ['This relationship matters a lot to me', 'I know what I value', 'I want to protect a connection'],
+    envy: ['I know what I want', 'I have goals worth pursuing'],
+    disgust: ['I have clear values about what is acceptable', 'I protect my health and my limits'],
+    other: ['I am paying attention to how I feel', 'I am willing to look at this instead of numbing it', 'Doing this check-in shows I care about handling things well'],
+  };
+  const MODULE_OF = {
+    'stop': 'Distress Tolerance', 'tipp': 'Distress Tolerance', 'self-soothe': 'Distress Tolerance', 'accepts': 'Distress Tolerance', 'improve': 'Distress Tolerance',
+    'radical-acceptance': 'Distress Tolerance', 'pros-cons': 'Distress Tolerance', 'check-the-facts': 'Emotion Regulation', 'opposite-action': 'Emotion Regulation',
+    'problem-solving': 'Emotion Regulation', 'describe-emotions': 'Emotion Regulation', 'please': 'Emotion Regulation', 'wise-mind': 'Mindfulness',
+    'dear-man': 'Interpersonal Effectiveness', 'clarify-goals': 'Interpersonal Effectiveness', 'chain-analysis': 'General',
+  };
+  const PHASES = { 1: 'Calm your body', 2: 'Understand the feeling', 3: 'Check the facts, then choose', 4: 'Later today' };
+  const EMO_INFO = {
+    anger: { name: 'anger', fits: 'Anger fits the facts when an important goal is blocked, when you or someone you care about is attacked, insulted or threatened, or when your group is disrespected.', urge: 'attack or lash out', opposite: 'Gently step away from the person, take a time-out and breathe out slowly, and be kind instead of cutting. All the way: imagine good reasons for what they did, unclench your hands (palms up), and half-smile.' },
+    fear: { name: 'fear', fits: 'Fear fits the facts when there is a real threat to your life, health or well-being, or to someone you care about.', urge: 'avoid or run', opposite: 'Approach what you are afraid of, and do it again and again. Do things that give you a sense of control and mastery. Stand tall with a steady voice and breathe out slowly.' },
+    sadness: { name: 'sadness', fits: 'Sadness fits the facts when you have lost something or someone for good, or when things are not the way you hoped and expected.', urge: 'withdraw and isolate', opposite: 'Get active instead of withdrawing. Avoid avoiding. Build mastery, add pleasant events, and stay in the present moment. Sit tall with your head up.' },
+    shame: { name: 'shame', fits: 'Shame fits the facts when people you care about would reject you if they knew something about you or your behavior.', urge: 'hide', opposite: 'Share it with people who will not reject you instead of hiding it. Skip over-apologizing. Keep your head up with a steady voice.' },
+    guilt: { name: 'guilt', fits: 'Guilt fits the facts when your behavior breaks your own values or moral code.', urge: 'apologize and make up for it', opposite: 'If guilt does not fit, do not over-apologize or hide. If it does fit, repair the harm, apologize, commit to doing differently, accept consequences, and then forgive yourself.' },
+    jealousy: { name: 'jealousy', fits: 'Jealousy fits the facts when an important relationship is truly in danger of being damaged or lost.', urge: 'control or snoop', opposite: 'Let go of controlling what the other person does, stop spying or probing, and share instead of guarding.' },
+    envy: { name: 'envy', fits: 'Envy fits the facts when someone has something you want or need and do not have.', urge: 'tear down what they have', opposite: 'Count your blessings, all of them, and stop exaggerating the other person\u2019s worth.' },
+    disgust: { name: 'disgust', fits: 'Disgust fits the facts when something could contaminate you, or a person\u2019s behavior could seriously harm you or your group.', urge: 'push away', opposite: 'Move a little closer and imagine understanding for the person. Be kind to them.' },
+  };
+
+  function mkItem(key, phase, rule, extra) {
+    const sk = SKILLS.find((x) => x.key === key) || Object.assign({}, GENERIC, { name: key });
+    return { kind: 'skill', skill: sk, phase, module: MODULE_OF[key] || '', whyNow: rule, rule, howTo: '', extra: extra || '' };
+  }
+  function mkCheck(type, phase, rule) {
+    const names = { rerate: 'Quick re-rate', fit: 'Does it fit the facts?', reframe: 'Positive reframe' };
+    return { kind: 'check', checkType: type, phase, module: 'Checkpoint', whyNow: rule, rule, howTo: '', extra: '',
+      skill: { key: 'wise-mind', name: names[type] || 'Checkpoint', ref: type === 'rerate' ? 'Emotion Regulation Handout 23 \u00b7 p. 265' : type === 'reframe' ? 'Emotion Regulation Handout 3 \u00b7 p. 210 (Worksheet 2, p. 275)' : 'Emotion Regulation Handout 9 \u00b7 p. 230 (Worksheet 6, p. 287)', what: '', when: '', steps: [], img: '' } };
+  }
+
+  function analyzeEntry(entry, fb) {
+    const text = String((entry && entry.text) || '');
+    const t = text.toLowerCase();
+    const sv = Number(entry && entry.suds);
+    const suds = Number.isFinite(sv) ? sv : 50;
+    const det = Array.isArray(entry && entry.emotionDetails) ? entry.emotionDetails : [];
+    const cores = []; const words = [];
+    det.forEach((d) => {
+      if (d.ring === 'face') { words.push(String(d.word).toLowerCase()); return; }
+      if (d.core && cores.indexOf(d.core) < 0) cores.push(d.core);
+      [d.word, d.middle, d.outer, d.core].forEach((w) => { if (w) words.push(String(w).toLowerCase()); });
+    });
+    (Array.isArray(entry && entry.emotions) ? entry.emotions : []).forEach((e) => words.push(String(e).toLowerCase()));
+    const label = String((entry && entry.moodLabel) || '');
+    const face = /angry/i.test(label) ? 7 : /spiral/i.test(label) ? 1 : /struggl/i.test(label) ? 2 : /flat/i.test(label) ? 3 : /steady|calm/i.test(label) ? 4 : /great|grate/i.test(label) ? 6 : /happy|good/i.test(label) ? 5 : 0;
+    const wj = words.join(' | ');
+    const has = (re) => re.test(wj);
+    const dbt = [];
+    const add = (n, c) => { if (c && dbt.indexOf(n) < 0) dbt.push(n); };
+    add('anger', cores.indexOf('Angry') >= 0 || has(/anger|angry|\bmad\b|furious|annoy|frustrat|resent|irritat|hostil|bitter|indignant|infuriat|provoked|betray|disrespect|let down|aggressive/));
+    add('fear', cores.indexOf('Fearful') >= 0 || has(/anxious|worried|nervous|scared|frighten|threaten|insecure|helpless|exposed|overwhelmed|out of control|pressured/));
+    add('sadness', cores.indexOf('Sad') >= 0 || has(/\bsad\b|hurt|lonely|depress|despair|grief|empty|isolated|abandon|disappointed/));
+    add('shame', has(/asham|embarrass|humiliat|worthless|inferior|inadequate|insignificant|defective/));
+    add('guilt', has(/guilt|remorse|regret/));
+    add('jealousy', has(/jealous/));
+    add('envy', has(/envy|envious/));
+    add('disgust', cores.indexOf('Disgusted') >= 0 || has(/disgust|revolt|repel|appall/));
+    if (!dbt.length) { if (face === 7) dbt.push('anger'); else if (face === 1) dbt.push('fear'); }
+    const urgeRe = /(want(ed)? to|wanna|feel(ing)? like|urge to|about to|going to|tempted to|wish i could|i could just)\s+(\w+\s+){0,3}?(text|send|message|call|yell|scream|snap|walk out|leave|quit|block|slam|throw|hit|punch|drink|smoke|use|cut|argue|fight|confront|explode|say something|lash)/;
+    const um = t.match(urgeRe);
+    const bodyM = t.match(/heart|chest|shak|tremb|clench|tense|sweat|dizzy|can'?t breathe|racing|numb|pounding|nauseous|jaw|fist|hot face/);
+    const peopleM = t.match(/\b(wife|husband|partner|she|he|they|mom|dad|mother|father|in-?laws?|inlaws|friend|boss|coworker|daughter|son|kids?|family|her|him|them)\b/);
+    const interpM = t.match(/\b(always|never|everyone|no one|nobody|probably|thinks?|assum\w+|on purpose|ignor\w+|judg\w+|disrespect\w+|doesn'?t care|supposed to|should)\b/);
+    const vulnM = t.match(/\b(tired|exhaust\w+|sleep|slept|hungry|didn'?t eat|skipped|sick|pain|hangover|drank|alcohol|weed|stress(ed)?\s+all)\b/);
+    const regretM = t.match(/\bi (yelled|snapped|lashed|blew up|lost it|said something|texted)\b|shouldn'?t have|regret/);
+    const fixedM = t.match(/can'?t change|nothing i can do|out of my control|passed away|\bdied\b|divorce|diagnos|it is what it is|unfair/);
+    const posFace = face === 4 || face === 5 || face === 6;
+    const negative = dbt.length > 0 || suds >= 40 || face === 1 || face === 2 || face === 7;
+    return {
+      suds, face, cores, words, dbt, text, canThink: String((entry && entry.canThink) || ''),
+      actionUrge: um ? um[0] : '', body: bodyM ? bodyM[0] : '', people: Boolean(peopleM) || Boolean(fb && fb.interpersonalRecommended),
+      interp: interpM ? interpM[0] : '', vulnerable: vulnM ? vulnM[0] : '', regret: regretM ? regretM[0] : (fb && fb.chainAnalysisRecommended ? 'a pattern worth unpacking' : ''),
+      fixed: fixedM ? fixedM[0] : '', positive: posFace && !negative,
+    };
+  }
+
+  function signalLines(g) {
+    const out = [];
+    out.push('Distress ' + g.suds + ' of 100. Your breakdown line is about ' + BREAKDOWN + (refreshLine().learned ? ' (learned from your own check-ins)' : ' (a starting estimate)'));
+    if (g.canThink) out.push(g.canThink === 'no' ? 'You said you cannot think clearly right now, so the body comes first' : 'You said you can think clearly, so the thinking skills can start');
+    if (g.dbt.length) out.push('Feeling family: ' + g.dbt.join(', '));
+    if (g.actionUrge) out.push('Action urge noticed: \u201c' + g.actionUrge + '\u201d');
+    if (g.body) out.push('Body signal noticed: \u201c' + g.body + '\u201d');
+    if (g.interp) out.push('Interpretation words noticed: \u201c' + g.interp + '\u201d');
+    if (g.people) out.push('Another person is part of this');
+    if (g.vulnerable) out.push('Body-side stress noticed: \u201c' + g.vulnerable + '\u201d');
+    return out;
+  }
+
+  function planFromSignals(g) {
+    const items = [];
+    if (g.positive) {
+      items.push(mkItem('describe-emotions', 2, 'This check-in is calm or positive, so there is nothing to fix. Noticing and describing a good feeling on purpose helps it stick. (Emotion Regulation Handouts 15 and 22, pp. 248 and 264)'));
+      return items;
+    }
+    const hot = g.canThink === 'no' || (g.canThink !== 'yes' && (g.suds >= BREAKDOWN || ((g.face === 1 || g.face === 7) && g.suds >= 55)));
+    const urgeNeed = Boolean(g.actionUrge) && g.suds >= 50;
+    if (hot || urgeNeed) {
+      if (g.actionUrge) items.push(mkItem('stop', 1, 'You noticed an urge to act (\u201c' + g.actionUrge + '\u201d). STOP is the quick pause that keeps a hot feeling from turning into something you regret. It comes first because it takes seconds. (Distress Tolerance Handout 4, p. 327)'));
+      if (hot && (g.suds >= 80 || g.body || g.dbt.indexOf('anger') >= 0 || g.dbt.indexOf('fear') >= 0 || !g.actionUrge)) {
+        items.push(mkItem('tipp', 1, 'Your distress is ' + g.suds + '. Past about ' + BREAKDOWN + ' the thinking part of the brain stops working well, which DBT calls your skills breakdown point. So the body comes first: change your body chemistry with cold, hard exercise, slow breathing and muscle release. (Distress Tolerance Handout 6, p. 329; Emotion Regulation Handout 23, p. 265)'));
+      }
+      if (hot) items.push(mkCheck('rerate', 1, 'Crisis skills only turn the volume down. They do not solve anything. Before you start thinking things through, re-rate how intense it is. (Emotion Regulation Handout 23, p. 265)'));
+    }
+    if (g.suds >= 40 || g.dbt.length) {
+      items.push(mkItem('describe-emotions', 2, 'You have to name a feeling, and notice what it urges you to do, before you can change it. Observe and describe it without judging it. Fighting a feeling usually makes it bigger. (Emotion Regulation Handouts 1 and 22, pp. 205 and 264)'));
+    }
+    items.push(mkCheck('reframe', 2, 'Before you try to change a feeling, see what it is doing for you and what it says you care about. This is not saying the feeling is right. It is saying it makes sense, which lowers the part of you that pushes back against change. (Emotion Regulation Handout 3, p. 210. The idea is also at the heart of positive reframing in Burns\u2019s Feeling Great.)'));
+    if (g.interp || g.suds >= 40 || g.dbt.length) {
+      items.push(mkItem('check-the-facts', 3, 'Many feelings are set off by the story we tell about an event, not only by the event.' + (g.interp ? ' Your writing has words like \u201c' + g.interp + '\u201d, which are worth testing.' : '') + ' Checking the facts separates what happened from what you assumed. (Emotion Regulation Handout 8, p. 228)'));
+      items.push(mkCheck('fit', 3, 'This is the fork in the road. Whether the feeling fits the facts, and whether acting on it would help, decides your next skill. The app cannot know that, so you decide. (Emotion Regulation Handout 9, p. 230)'));
+    }
+    if (g.vulnerable) items.push(mkItem('please', 4, 'You mentioned \u201c' + g.vulnerable + '\u201d. When the body is run down, every feeling gets bigger. Taking care of sleep, food, illness and exercise lowers how easily you get pulled into emotion mind. Plan one thing for later today. (Emotion Regulation Handout 20, p. 257)'));
+    if (g.regret) items.push(mkItem('chain-analysis', 4, 'Something may have already happened that you want to change or repair (\u201c' + g.regret + '\u201d). A chain analysis finds the links in the chain so you can prevent or repair it next time. This one is best done calmly, later, or with your therapist. (General Handout 7, p. 20)'));
+    if (!items.length) items.push(mkItem('describe-emotions', 2, 'Start with noticing: what is the feeling, and what is it urging you to do? (Emotion Regulation Handout 22, p. 264)'));
+    return items;
+  }
+
+  function lastSigHolder() { return lastSigHolder.v; }
+  function buildStack(entry, fb) {
+    const g = analyzeEntry(entry, fb);
+    lastSigHolder.v = g;
+    return planFromSignals(g);
+  }
+
+  function insertAfter(idx, items) {
+    const n = items.length;
+    if (!n) return;
+    ['done', 'skipped', 'notes', 'starter', 'replies', 'hist', 'fails', 'checks'].forEach((k) => {
+      const old = S[k] || {}; const nw = {};
+      Object.keys(old).forEach((key) => { const ki = Number(key); nw[ki > idx ? ki + n : ki] = old[key]; });
+      S[k] = nw;
+    });
+    S.stack.splice(idx + 1, 0, ...items);
+  }
+
+  function renderCheck(i) {
+    const st = S.stack[i];
+    const g = S.sig || {};
+    S.checks = S.checks || {};
+    const c = S.checks[i] = S.checks[i] || { suds: S.sudsMid != null ? S.sudsMid : Math.max(0, Math.min(100, S.sudsStart - 20)), fit: '', act: '', change: '' };
+    if (st.checkType === 'rerate') {
+      bodyEl.innerHTML =
+        '<div class="as-hero"><div class="as-emoji">\ud83d\udea6</div><h1 class="as-title">Quick re-rate</h1><span class="as-ref">' + esc(st.skill.ref) + '</span></div>' +
+        '<div class="as-card" style="--cardbg:#fff;--ac:#2D5A9B"><h3>\ud83d\udcd6 WHY WE STOP HERE</h3><p>' + esc(st.rule) + '</p></div>' +
+        '<div class="as-card" style="--cardbg:#EAF0FB;--ac:#2D5A9B"><h3>\ud83c\udf21\ufe0f HOW INTENSE IS IT NOW?</h3><p style="font-size:14px;color:#555">You started at ' + S.sudsStart + '. Be honest. There is no right answer.</p>' +
+        '<div style="display:flex;align-items:center;gap:12px"><input id="chk-suds" class="as-range" type="range" min="0" max="100" value="' + c.suds + '"><strong id="chk-suds-v" style="min-width:38px;text-align:right;font-size:22px">' + c.suds + '</strong></div>' +
+        '<p id="chk-next" style="font-weight:700;margin-top:8px"></p></div>';
+      const upd = () => {
+        $('chk-suds-v').textContent = c.suds;
+        $('chk-next').textContent = c.suds >= BREAKDOWN ? 'Still high. I will add another calming skill before we think anything through.' : 'Calm enough to think. Next we will name the feeling and check the facts.';
+      };
+      $('chk-suds').addEventListener('input', (e) => { c.suds = Number(e.target.value); upd(); });
+      upd();
+      return;
+    }
+    if (st.checkType === 'reframe') {
+      c.pos = c.pos || []; c.text = c.text || '';
+      const fams = (g.dbt || []).slice(0, 2);
+      const opts = []; (fams.length ? fams : ['other']).forEach((k) => (REFRAME[k] || []).forEach((x) => { if (opts.indexOf(x) < 0) opts.push(x); }));
+      if (fams.length) REFRAME.other.slice(0, 1).forEach((x) => opts.push(x));
+      bodyEl.innerHTML =
+        '<div class="as-hero"><div class="as-emoji">\ud83c\udf3f</div><h1 class="as-title">What is this feeling showing?</h1><span class="as-ref">' + esc(st.skill.ref) + '</span>' +
+        '<p class="as-sub">Your feelings make sense. Let\u2019s look at the good that sits underneath them.</p></div>' +
+        '<div class="as-card" style="--cardbg:#fff;--ac:#2D5A9B"><h3>\ud83d\udcd6 WHY WE DO THIS FIRST</h3><p>' + esc(st.rule) + '</p></div>' +
+        '<div class="as-card" style="--cardbg:#E6F4EE;--ac:#2F6F5E"><h3>\ud83d\udc9a TAP ANY THAT FEEL TRUE</h3><p style="font-size:14px;color:#555">Having this feeling shows something good about me. For example:</p>' +
+        opts.map((x) => '<button type="button" class="as-tool" data-pos="' + esc(x) + '" style="' + (c.pos.indexOf(x) >= 0 ? 'background:var(--ac);color:#fff' : '') + '">' + esc(x) + '</button>').join('') +
+        '<p style="font-weight:800;margin:10px 0 4px">In your own words (optional)</p><textarea id="rf-text" rows="3" style="width:100%;border:2px solid #C6CFC3;border-radius:12px;padding:10px;font:inherit" placeholder="What does this feeling say about what I care about or value?">' + esc(c.text) + '</textarea></div>';
+      bodyEl.querySelectorAll('[data-pos]').forEach((b) => b.addEventListener('click', () => {
+        const v = b.getAttribute('data-pos'); const k = c.pos.indexOf(v); if (k >= 0) c.pos.splice(k, 1); else c.pos.push(v);
+        const t = $('rf-text'); if (t) c.text = t.value; renderCheck(i);
+      }));
+      $('rf-text').addEventListener('input', (e) => { c.text = e.target.value; });
+      return;
+    }
+    const emos = (g.dbt || []).slice(0, 2).map((k) => EMO_INFO[k]).filter(Boolean);
+    const fitsHtml = emos.length ? emos.map((e) => '<p style="font-size:14px"><b>' + esc(e.name.charAt(0).toUpperCase() + e.name.slice(1)) + '.</b> ' + esc(e.fits) + '</p>').join('') : '<p style="font-size:14px">Ask: is there a real event that would make most people feel this way?</p>';
+    const urgeHtml = emos.length ? '<p style="font-size:14px;color:#555">The urge that goes with ' + esc(emos[0].name) + ' is to <b>' + esc(emos[0].urge) + '</b>.</p>' : '';
+    const opt = (k, v, label) => '<button type="button" class="as-tool" data-' + k + '="' + v + '" style="' + (c[k] === v ? 'background:var(--ac);color:#fff' : '') + '">' + label + '</button>';
+    bodyEl.innerHTML =
+      '<div class="as-hero"><div class="as-emoji">\ud83d\udea6</div><h1 class="as-title">Does it fit the facts?</h1><span class="as-ref">' + esc(st.skill.ref) + '</span>' +
+      '<p class="as-sub">This is the fork in the road. Your answers choose your next skills.</p></div>' +
+      '<div class="as-card" style="--cardbg:#fff;--ac:#2D5A9B"><h3>\ud83d\udcd6 WHY THIS QUESTION</h3><p>' + esc(st.rule) + '</p></div>' +
+      '<div class="as-card" style="--cardbg:#FFF8D6;--ac:#8A6D00"><h3>1 \u00b7 DOES THE FEELING FIT THE FACTS?</h3>' + fitsHtml +
+      '<p style="font-size:14px;color:#555">The strength and the length of a feeling also need to fit: how likely the outcome is, how big it would be, and how well the feeling is working for you right now.</p>' +
+      opt('fit', 'yes', 'Yes, it fits') + opt('fit', 'partly', 'Partly, it is bigger than the facts') + opt('fit', 'no', 'No, it does not fit') + opt('fit', 'unsure', 'Not sure') + '</div>' +
+      '<div class="as-card" style="--cardbg:#E6F4EE;--ac:#2F6F5E"><h3>2 \u00b7 WOULD ACTING ON THE URGE HELP?</h3>' + urgeHtml + '<p style="font-size:14px;color:#555">Check Wise Mind. Would doing what the feeling wants get you closer to what you really want?</p>' +
+      opt('act', 'yes', 'Yes, it would help') + opt('act', 'no', 'No, it would make things worse') + opt('act', 'unsure', 'Not sure') + '</div>' +
+      '<div class="as-card" style="--cardbg:#EEEAF8;--ac:#4A4390"><h3>3 \u00b7 CAN THE SITUATION BE CHANGED?</h3>' +
+      opt('change', 'yes', 'Yes, something can be done') + opt('change', 'no', 'No, I cannot change it right now') + '</div>' +
+      '<p id="chk-msg" style="font-size:14px;color:#8A2D1B;font-weight:700"></p>';
+    bodyEl.querySelectorAll('[data-fit],[data-act],[data-change]').forEach((b) => b.addEventListener('click', () => {
+      ['fit', 'act', 'change'].forEach((k) => { if (b.hasAttribute('data-' + k)) c[k] = b.getAttribute('data-' + k); });
+      const keep = bodyEl.scrollTop; renderCheck(i); bodyEl.scrollTop = keep;
+    }));
+  }
+
+  function finalizeCheck(i) {
+    const st = S.stack[i];
+    const c = (S.checks && S.checks[i]) || {};
+    S.decisions = S.decisions || [];
+    if (st.checkType === 'reframe') {
+      S.decisions.push({ type: 'reframe', chosen: c.pos || [], ownWords: c.text || '' });
+      return;
+    }
+    if (st.checkType === 'rerate') {
+      const v = typeof c.suds === 'number' ? c.suds : S.sudsStart;
+      S.sudsMid = v;
+      S.decisions.push({ type: 'rerate', before: S.sudsStart, after: v, threshold: BREAKDOWN });
+      S.rounds = (S.rounds || 0) + 1;
+      if (v >= BREAKDOWN && S.rounds <= 2) {
+        const tried = S.stack.filter((s) => s.kind === 'skill').map((s) => s.skill.key);
+        const order = ['self-soothe', 'accepts', 'improve', 'tipp', 'stop'].filter((k) => tried.indexOf(k) < 0);
+        const key = order[0] || 'self-soothe';
+        const why = {
+          'self-soothe': 'It is still high, so we try another crisis skill. Self-soothing uses your five senses to comfort your body. (Distress Tolerance Handout 8, p. 334)',
+          'accepts': 'Still high, so we try distraction with Wise Mind ACCEPTS, which gives your mind something else to hold for a while. (Distress Tolerance Handout 7, p. 333)',
+          'improve': 'Still high, so we try IMPROVE the moment, which makes this minute a little more bearable. (Distress Tolerance Handout 9, p. 336)',
+          'tipp': 'Still high, so we repeat the body-chemistry skills. (Distress Tolerance Handout 6, p. 329)',
+          'stop': 'Still high, so we pause again. (Distress Tolerance Handout 4, p. 327)',
+        }[key];
+        insertAfter(i, [mkItem(key, 1, why), mkCheck('rerate', 1, 'Re-rate again. If it stays extreme, tell someone you trust. If you might hurt yourself or are in danger, call or text 988 (US) or local emergency services.')]);
+      }
+      return;
+    }
+    const emos = (S.sig && S.sig.dbt || []).slice(0, 2).map((k) => EMO_INFO[k]).filter(Boolean);
+    const extra = emos.length ? emos.map((e) => e.name.charAt(0).toUpperCase() + e.name.slice(1) + ' (urge: ' + e.urge + '). ' + e.opposite).join('\n\n') : '';
+    const g = S.sig || {};
+    const people = g.people;
+    const fit = c.fit || 'unsure', act = c.act || 'unsure', change = c.change || (g.fixed ? 'no' : 'yes');
+    const ref = ' (Emotion Regulation Handout 9, p. 230)';
+    const add = [];
+    const interp = () => { if (people) { add.push(mkItem('clarify-goals', 3, 'Another person is involved, so first get clear on what you want: the outcome, the relationship, or your self-respect. (Interpersonal Effectiveness Handout 4, p. 124)')); add.push(mkItem('dear-man', 3, 'Now ask for what you need, or say no, clearly and respectfully. (Interpersonal Effectiveness Handout 5, p. 125)')); } };
+    let route = '';
+    if (fit === 'unsure') {
+      add.push(mkItem('wise-mind', 3, 'You are not sure, so check with Wise Mind, the part of you that sees both the feeling and the facts, before choosing a direction.' + ref));
+      route = 'unsure \u2192 Wise Mind';
+    } else if (fit === 'yes' && act === 'yes' && change === 'yes') {
+      add.push(mkItem('problem-solving', 3, 'The feeling fits the facts, acting on it would help, and the situation can change. So the best way to feel better is to solve the problem itself.' + ref + '; Handout 12, p. 241'));
+      interp();
+      route = 'fits + acting helps + changeable \u2192 problem solving';
+    } else if (fit === 'yes' && change === 'no') {
+      add.push(mkItem('radical-acceptance', 3, 'The feeling fits the facts, and the facts cannot be changed right now. Fighting reality adds suffering. Radical acceptance lets the pain be pain without the extra layer. (Distress Tolerance Handout 11, p. 342)'));
+      add.push(mkItem('describe-emotions', 3, 'Then let the feeling come and go like a wave, without acting on it or pushing it away. (Emotion Regulation Handout 22, p. 264)'));
+      route = 'fits + cannot change \u2192 radical acceptance + mindfulness of the emotion';
+    } else if (fit === 'yes') {
+      add.push(mkItem('opposite-action', 3, 'The feeling fits the facts, but acting on its urge would not help you. So you do not act on the urge. You act opposite to it, all the way.' + ref + '; Handouts 10 and 11, pp. 231-240', extra));
+      route = 'fits + acting would not help \u2192 opposite action';
+    } else {
+      add.push(mkItem('opposite-action', 3, (fit === 'partly' ? 'Part of the feeling is bigger than the facts.' : 'The feeling does not fit the facts.') + ' When a feeling is not justified, or acting on it is not effective, acting opposite to its urge, all the way, changes the feeling.' + ref + '; Handouts 10 and 11, pp. 231-240', extra));
+      if (fit === 'partly' && change === 'yes') { add.push(mkItem('problem-solving', 3, 'For the part that does fit, change the situation if you can. (Emotion Regulation Handout 12, p. 241)')); interp(); }
+      route = fit + ' \u2192 opposite action';
+    }
+    S.decisions.push({ type: 'fit', fit, actingHelps: act, changeable: change, emotions: g.dbt || [], route });
+    insertAfter(i, add);
+    loadGuide();
   }
 
   function steps() {
@@ -10546,7 +10817,7 @@
       const res = await api('/api/skill-guide', { method: 'POST', body: JSON.stringify({
         entryText: S.entry.text || '', moodLabel: S.entry.moodLabel || '', suds: S.sudsStart,
         emotions: S.entry.emotions || [], coreValues: coreValues(),
-        skills: S.stack.map((s) => ({ name: s.skill.name, what: s.skill.what, steps: s.skill.steps })),
+        skills: S.stack.filter((s) => s.kind !== 'check').map((s) => ({ name: s.skill.name, what: s.skill.what + (s.rule ? ' Reason it was chosen: ' + s.rule : ''), steps: s.skill.steps })),
       }) });
       if (res.status === 401) throw new Error('auth');
       const data = await res.json().catch(() => ({}));
@@ -10596,7 +10867,7 @@
     applyTheme(key);
     let label = 'Next';
     if (cur.type === 'plan') label = !S.stack.length ? 'Continue \u203a' : nextPending() < 0 ? 'Continue \u203a' : handledCount() === 0 ? 'Start first skill \u203a' : 'Start this next \u203a';
-    if (cur.type === 'skill') label = cur.idx < S.stack.length - 1 ? 'Move to next skill \u203a' : 'Continue \u203a';
+    if (cur.type === 'skill') label = S.stack[cur.idx].kind === 'check' ? 'Continue \u203a' : (cur.idx < S.stack.length - 1 ? 'Move to next skill \u203a' : 'Continue \u203a');
     else if (cur.type === 'close') label = 'Save & finish \u2728';
     else if (cur.type === 'reflect') label = 'Continue \u203a';
     else if (cur.type === 'abc') label = S.standalone ? 'Save worksheet \u2728' : 'Continue \u203a';
@@ -10639,9 +10910,26 @@
       '<div style="border-top:2px dashed rgba(47,111,94,.25);margin:12px 0 10px"></div>' +
       '<p style="font-weight:800;margin-bottom:2px">\ud83c\udf21\ufe0f How intense is it right now?</p>' +
       '<p style="font-size:14px;color:#555">Rate your distress from 0 (completely calm) to 100 (the worst you can imagine). Therapists call this a SUDS rating.</p>' +
-      '<div style="display:flex;align-items:center;gap:12px"><input id="as-suds" class="as-range" type="range" min="0" max="100" value="' + S.sudsStart + '"><strong id="as-suds-v" style="min-width:38px;text-align:right;font-size:22px">' + S.sudsStart + '</strong></div></div>';
+      '<div style="display:flex;align-items:center;gap:12px"><input id="as-suds" class="as-range" type="range" min="0" max="100" value="' + S.sudsStart + '"><strong id="as-suds-v" style="min-width:38px;text-align:right;font-size:22px">' + S.sudsStart + '</strong></div>' +
+      '<div style="border-top:2px dashed rgba(47,111,94,.25);margin:12px 0 10px"></div>' +
+      '<p style="font-weight:800;margin-bottom:2px">\ud83e\udde0 Can you think clearly right now?</p>' +
+      '<p style="font-size:14px;color:#555">Be honest. If your mind is racing, blank or flooded, your body needs help first. That is not failure, it is how the brain works. (Emotion Regulation Handout 23, p. 265)</p>' +
+      '<button type="button" class="as-tool" data-think="yes" style="' + (S.canThink === 'yes' ? 'background:var(--ac);color:#fff' : '') + '">Yes, I can think</button>' +
+      '<button type="button" class="as-tool" data-think="no" style="' + (S.canThink === 'no' ? 'background:var(--ac);color:#fff' : '') + '">No, I am flooded</button>' +
+      '<p style="font-size:12px;color:#666;margin-top:6px">Your breakdown line right now: about ' + refreshLine().line + (refreshLine().learned ? ' (learned from you)' : ' (a starting estimate, it adjusts as you answer)') + '</p></div>';
     $('as-suds').addEventListener('input', (e) => { S.sudsStart = Number(e.target.value); $('as-suds-v').textContent = e.target.value; });
+    bodyEl.querySelectorAll('[data-think]').forEach((b) => b.addEventListener('click', () => { S.canThink = b.getAttribute('data-think'); const keep = bodyEl.scrollTop; renderLand(); bodyEl.scrollTop = keep; }));
     wireGuideRetry();
+  }
+
+  function replan() {
+    if (Object.keys(S.done || {}).length) return;
+    refreshLine();
+    const before = S.stack.map((s) => s.skill.key + (s.checkType || '')).join();
+    S.stack = buildStack(Object.assign({}, S.entry, { suds: S.sudsStart, canThink: S.canThink || '' }), S.fb);
+    S.sig = lastSigHolder.v; S.checks = {}; S.rounds = 0;
+    logThink(S.sudsStart, S.canThink || '');
+    if (before !== S.stack.map((s) => s.skill.key + (s.checkType || '')).join()) loadGuide();
   }
 
   function skillStatus(i) { return S.skipped[i] ? 'skipped' : S.done[i] ? 'done' : 'pending'; }
@@ -10672,31 +10960,43 @@
     const handled = handledCount();
     const nxt = nextPending();
     const allDone = total > 0 && nxt === -1;
-    let html = '<div class="as-hero"><div class="as-emoji">' + (allDone ? '\ud83c\udfc6' : '\ud83d\uddfa\ufe0f') + '</div><h1 class="as-title">' + (allDone ? 'All skills done!' : 'Your plan for right now') + '</h1><p class="as-sub">' +
-      (allDone ? 'You did the work. Let\u2019s look at the thoughts underneath next.' : total ? handled + ' of ' + total + ' done. These skills are in this order on purpose, so each one gets you ready for the next.' : 'Nothing needs fixing right now.') + '</p></div>';
+    let html = '<div class="as-hero"><div class="as-emoji">' + (allDone ? '\ud83c\udfc6' : '\ud83d\uddfa\ufe0f') + '</div><h1 class="as-title">' + (allDone ? 'All done!' : 'Your plan for right now') + '</h1><p class="as-sub">' +
+      (allDone ? 'You did the work. Let\u2019s look at the thoughts underneath next.' : total ? handled + ' of ' + total + ' steps done. The order follows how DBT works: body first, then thoughts, then action.' : 'Nothing needs fixing right now.') + '</p></div>';
     if (S.justDone != null && S.stack[S.justDone]) {
-      html += '<div class="as-toast">\ud83c\udf89 Nice work! ' + esc(S.stack[S.justDone].skill.name) + ' is done.</div>';
+      html += '<div class="as-toast">\ud83c\udf89 Nice work! ' + esc(S.stack[S.justDone].skill.name) + (S.stack[S.justDone].kind === 'check' ? ' is answered.' : ' is done.') + '</div>';
     }
     html += guideStatusHtml();
+    if (S.sig && total) {
+      html += '<details class="as-card" style="--cardbg:#fff;--ac:#2D5A9B"><summary style="font-weight:800;color:var(--ac);cursor:pointer;font-size:13px">\ud83e\udde0 HOW I CHOSE THESE (TAP TO LEARN)</summary>' +
+        '<p style="margin-top:8px;font-size:14px">DBT does not hand everyone the same skills. It asks a few questions in a set order. This is what I noticed in your check-in:</p>' +
+        signalLines(S.sig).map((x) => '<p style="font-size:14px">\u2022 ' + esc(x) + '</p>').join('') +
+        '<p style="font-size:14px;margin-top:8px"><b>The logic.</b> 1) If distress is very high, thinking skills stop working, so calm the body first with crisis skills. 2) Then name the feeling. 3) Then check whether the feeling fits the facts, and whether acting on it would help. 4) That answer, not a guess, picks the next skill: solve the problem, act opposite to the urge, or accept what cannot change. Crisis skills are for crises, not everyday problems. (Distress Tolerance Handout 3, p. 326; Emotion Regulation Handouts 9 and 23, pp. 230 and 265)</p></details>';
+    }
     if (!total) {
       html += '<div class="as-card" style="--cardbg:#E6F4EE"><p>Noticing how you feel is already a skill. You can keep going to the thought worksheet, or finish here and open the Worksheets area any time to practice.</p></div>';
     }
+    let lastPhase = null;
     S.stack.forEach((st, i) => {
+      if (st.phase && st.phase !== lastPhase) {
+        html += '<h2 style="font-size:14px;font-weight:900;letter-spacing:.06em;color:#59655D;margin:14px 4px 8px">' + st.phase + ' \u00b7 ' + esc(PHASES[st.phase] || '').toUpperCase() + '</h2>';
+        lastPhase = st.phase;
+      }
       const g = guideFor(st);
-      const t = theme(st.skill.key);
+      const isCheck = st.kind === 'check';
+      const t = isCheck ? ['\ud83d\udea6', '#EAF0FB', '#C4D6F1', '#2D5A9B'] : theme(st.skill.key);
       const status = skillStatus(i);
       const isNext = i === nxt;
-      const why = (g && g.why) || st.whyNow || st.skill.when || '';
+      const why = isCheck ? st.rule : ((g && g.why) || st.rule || st.whyNow || st.skill.when || '');
       const circle = status === 'done' ? '<span class="as-check done' + (S.justDone === i ? ' pop' : '') + '">\u2713</span>' : status === 'skipped' ? '<span class="as-check skip">\u2013</span>' : '<span class="as-check">' + (i + 1) + '</span>';
       const btn = status === 'done' ? '<button type="button" class="as-start ghostb" data-start="' + i + '">Review</button>'
         : status === 'skipped' ? '<button type="button" class="as-start ghostb" data-start="' + i + '">Do it</button>'
         : isNext ? '<button type="button" class="as-start pulse" data-start="' + i + '">Start this next \u203a</button>'
         : '<button type="button" class="as-start" data-start="' + i + '">Start \u203a</button>';
       html += '<div class="as-card as-plan' + (isNext ? ' glow' : '') + (status !== 'pending' ? ' fin' : '') + '" style="--cardbg:' + t[1] + ';--ac:' + t[3] + '">' + circle +
-        '<div style="flex:1;min-width:0"><h3>' + t[0] + ' STEP ' + (i + 1) + (st.module ? ' \u00b7 ' + esc(st.module.toUpperCase()) : '') + (status === 'done' ? ' \u00b7 DONE' : status === 'skipped' ? ' \u00b7 SKIPPED' : '') + '</h3>' +
+        '<div style="flex:1;min-width:0"><h3>' + t[0] + (isCheck ? ' CHECK-IN POINT' : ' ' + esc((st.module || '').toUpperCase())) + (status === 'done' ? ' \u00b7 DONE' : status === 'skipped' ? ' \u00b7 SKIPPED' : '') + '</h3>' +
         '<p style="font-size:20px;font-weight:800;margin-bottom:4px">' + esc(st.skill.name) + '</p>' +
         (st.skill.ref ? '<p style="font-size:12px;color:#666">' + esc(st.skill.ref) + '</p>' : '') +
-        (status === 'pending' && why ? '<p>' + esc(why) + '</p>' : '') + '</div>' + btn + '</div>';
+        (status === 'pending' && why ? '<p style="font-size:15px">' + esc(why) + '</p>' : '') + '</div>' + btn + '</div>';
     });
     bodyEl.innerHTML = html;
     bodyEl.querySelectorAll('[data-start]').forEach((b) => b.addEventListener('click', () => { S.i = 2 + Number(b.getAttribute('data-start')); render(); }));
@@ -10711,6 +11011,7 @@
   }
 
   function renderSkill(i) {
+    if (S.stack[i].kind === 'check') { renderCheck(i); return; }
     const st = S.stack[i];
     const sk = st.skill;
     const g = guideFor(st);
@@ -10730,6 +11031,8 @@
       (why ? '<div class="as-card" style="--cardbg:#fff;border:3px solid ' + t[2] + '"><h3>\ud83d\udc9b WHY THIS FITS YOU RIGHT NOW</h3>' +
         (snippet ? '<div class="as-quote">\u201c' + esc(snippet) + (S.entry.text && S.entry.text.length > 140 ? '\u2026' : '') + '\u201d</div>' : '') +
         '<p>' + esc(why) + '</p></div>' : '') +
+      (st.rule ? '<div class="as-card" style="--cardbg:#EAF0FB;--ac:#2D5A9B"><h3>\ud83d\udcd6 THE DBT LOGIC BEHIND THIS PICK</h3><p style="font-size:15px">' + esc(st.rule) + '</p></div>' : '') +
+      (st.extra ? '<div class="as-card" style="--cardbg:#FDE6F0;--ac:#B0316B"><h3>\ud83d\udca1 FOR YOUR FEELING</h3>' + String(st.extra).split(/\n\n/).map((x) => '<p style="font-size:15px">' + esc(x) + '</p>').join('') + '</div>' : '') +
       '<div class="as-card" style="--cardbg:' + t[1] + '"><h3>\ud83d\udca1 IN PLAIN WORDS</h3><p>' + esc(sk.what) + '</p></div>' +
       (sk.when ? '<div class="as-card" style="--cardbg:#EAF6EC;--ac:#2E7D32"><h3>\u23f0 WHEN TO REACH FOR IT</h3><p>' + esc(sk.when) + '</p></div>' : '') +
       (stepsHtml ? '<div class="as-card" style="--cardbg:#fff"><h3>\ud83d\udc63 ' + (personalized ? 'YOUR STEPS, FOR THIS SITUATION' : 'THE STEPS') + '</h3>' + stepsHtml + '</div>' : '') +
@@ -11232,19 +11535,20 @@
       const abcRec = abcRecord();
       if (abcRec) await saveResult(abcRec);
       for (let i = 0; i < S.stack.length; i++) {
+        if (S.stack[i].kind === 'check') continue;
         if (S.skipped[i] || !(S.done[i] || S.notes[i] || S.starter[i] || S.replies[i])) continue;
         const st = S.stack[i];
         const g = guideFor(st);
         await saveResult({
           entryId: S.entry.id, skillKey: st.skill.key, skillName: st.skill.name, worksheetRef: st.skill.ref,
           sudsBefore: S.sudsStart, sudsAfter: S.sudsEnd,
-          data: { notes: S.notes[i] || '', starterPrompt: (g && g.starter) || '', starterAnswer: S.starter[i] || '', why: (g && g.why) || st.whyNow || '', stage: 'guided-session-v2' },
+          data: { rule: st.rule || '', phase: st.phase || null, notes: S.notes[i] || '', starterPrompt: (g && g.starter) || '', starterAnswer: S.starter[i] || '', why: (g && g.why) || st.whyNow || '', stage: 'guided-session-v2' },
         });
       }
       await saveResult({
         entryId: S.entry.id, skillKey: 'checkin-session', skillName: 'Check-In Session', worksheetRef: '',
         sudsBefore: S.sudsStart, sudsAfter: S.sudsEnd,
-        data: { takeaway: S.takeaway, nextStep: S.nextStep, skills: S.stack.map((s) => s.skill.name), emotions: S.entry.emotions || [], emotionDetails: S.entry.emotionDetails || [], entryText: String(S.entry.text || '').slice(0, 1000) },
+        data: { takeaway: S.takeaway, nextStep: S.nextStep, skills: S.stack.filter((s) => s.kind !== 'check').map((s) => s.skill.name), planner: { signals: signalLines(S.sig || { suds: S.sudsStart, dbt: [] }), decisions: S.decisions || [], breakdownLine: BREAKDOWN, canThink: S.canThink || '' }, emotions: S.entry.emotions || [], emotionDetails: S.entry.emotionDetails || [], entryText: String(S.entry.text || '').slice(0, 1000) },
       });
     } catch {}
     btn.disabled = false;
@@ -11259,6 +11563,7 @@
     if (cur.type === 'close' || S.standalone) { finish(); return; }
     closeDrawer();
     if (cur.type === 'skill') {
+      if (S.stack[cur.idx].kind === 'check') finalizeCheck(cur.idx);
       S.done[cur.idx] = true; S.skipped[cur.idx] = false; S.justDone = cur.idx;
       S.i = 1; render(); return;
     }
@@ -11267,6 +11572,7 @@
       S.i = n >= 0 ? 2 + n : 2 + S.stack.length;
       render(); return;
     }
+    if (cur.type === 'land') replan();
     S.i = Math.min(S.i + 1, list.length - 1);
     render();
   }
@@ -11275,10 +11581,11 @@
     const s0 = Math.max(0, Math.min(100, Number(entry && entry.suds) || 50));
     S = {
       entry: entry || { id: String(Date.now()), text: '', suds: 50 }, fb: fb || {}, i: 0,
-      stack: buildStack(entry, fb), notes: {}, starter: {}, replies: {}, hist: {}, skipped: {}, fails: {},
+      stack: buildStack(entry, fb), decisions: [], checks: {}, rounds: 0, sudsMid: null, notes: {}, starter: {}, replies: {}, hist: {}, skipped: {}, fails: {},
       sudsStart: s0, sudsEnd: s0, takeaway: '', nextStep: '', sosPending: false,
       preview: Boolean(entry && entry.__preview), guide: null, done: {}, justDone: null, friend: null, standalone: false, abc: newAbc(entry, false),
     };
+    S.sig = lastSigHolder.v;
     overlay.classList.add('open');
     document.body.style.overflow = 'hidden';
     flushQueue();
