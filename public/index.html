@@ -10943,7 +10943,7 @@
   const WS_TOOLS = { tipp: [['pmr', '\ud83d\udcaa Do guided muscle relaxation now (built in)'], ['breath', '\ud83c\udf3f Paced breathing now (built in)']], 'self-soothe': [['bodyscan', '\ud83e\uddd8 Guided body scan now (built in)']] };
   function wpHtml(i) {
     const st = S.stack[i]; const def = WORKSHEETS[st.skill.key]; const v = wsInit(i);
-    return '<style>.wp{position:relative;width:100%;background:#fff;border:1px solid #cfc7b2;box-shadow:0 2px 0 #e6dfca;margin-bottom:4px;--u:.6;touch-action:pan-y}.wp img{width:100%;display:block;user-select:none;-webkit-user-drag:none}.wp-f{position:absolute;overflow:hidden;color:#1b3a9a;font-family:"Segoe Print","Bradley Hand","Comic Sans MS",cursive;cursor:text;white-space:pre-wrap;word-break:break-word;box-sizing:border-box;border-radius:2px;background:rgba(255,236,150,.28)}.wp-f:hover,.wp-f:focus{background:rgba(255,236,150,.6);outline:2px solid #d9a400}.wp-f.chk{background:rgba(255,236,150,.35);text-align:center;font-weight:900;color:#c2410c;cursor:pointer}.wp-hint{font-size:13px;color:#555;margin:2px 0 10px}.wp-tools{display:flex;gap:6px;margin:0 0 12px;flex-wrap:wrap}.wp-draw{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}.wp.drawing .wp-draw{pointer-events:auto;touch-action:none;cursor:crosshair}.wp.drawing .wp-f{pointer-events:none}.wpm{position:fixed;inset:0;background:rgba(20,24,20,.55);z-index:99999;display:flex;align-items:flex-end;justify-content:center}.wpm-box{background:#fff;width:100%;max-width:640px;border-radius:18px 18px 0 0;padding:14px;max-height:92vh;overflow:auto}.wpm-crop{overflow-x:auto;border:1px solid #cfc7b2;border-radius:8px;background:#fff;margin:6px 0 10px}.wpm-crop div{background-repeat:no-repeat}</style>' +
+    return '<style>.wp{position:relative;width:100%;background:#fff;border:1px solid #cfc7b2;box-shadow:0 2px 0 #e6dfca;margin-bottom:4px;--u:.6;touch-action:pan-y}.wp img{width:100%;display:block;user-select:none;-webkit-user-drag:none}.wp-f{position:absolute;overflow:hidden;color:#1b3a9a;font-family:"Segoe Print","Bradley Hand","Comic Sans MS",cursive;cursor:text;white-space:pre-wrap;word-break:break-word;box-sizing:border-box;border-radius:2px;background:rgba(255,236,150,.28)}.wp-f:hover,.wp-f:focus{background:rgba(255,236,150,.6);outline:2px solid #d9a400}.wp-f.chk{background:rgba(255,236,150,.35);text-align:center;font-weight:900;color:#c2410c;cursor:pointer}.wp-hint{font-size:13px;color:#555;margin:2px 0 10px}.wp-tools{display:flex;gap:6px;margin:0 0 12px;flex-wrap:wrap}.wp-draw{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}.wp.drawing .wp-draw{pointer-events:auto;touch-action:none;cursor:crosshair}.wp.drawing .wp-f{pointer-events:none}.wp.typing{cursor:text;outline:2px dashed #2563eb}.wp.typing .wp-f{pointer-events:none}.wp-notes{position:absolute;inset:0;pointer-events:none}.wp-n{position:absolute;pointer-events:auto;color:#1b3a9a;font-family:"Segoe Print","Bradley Hand","Comic Sans MS",cursive;font-size:calc(var(--u)*10px);line-height:1.2;background:rgba(255,255,255,.7);border-radius:3px;padding:0 2px;max-width:70%;white-space:pre-wrap;word-break:break-word;cursor:pointer;outline:1px dashed #93c5fd}.wpm{position:fixed;inset:0;background:rgba(20,24,20,.55);z-index:99999;display:flex;align-items:flex-end;justify-content:center}.wpm-box{background:#fff;width:100%;max-width:640px;border-radius:18px 18px 0 0;padding:14px;max-height:92vh;overflow:auto}.wpm-crop{overflow-x:auto;border:1px solid #cfc7b2;border-radius:8px;background:#fff;margin:6px 0 10px}.wpm-crop div{background-repeat:no-repeat}</style>' +
       '<div class="as-card" style="--cardbg:#fff"><h3>\ud83d\udccb THE ACTUAL WORKSHEET</h3><p style="font-size:14px;color:#555">' + esc(def.title) + ' \u00b7 ' + esc(def.ref) + '. Tap any yellow area on the page to write, tap a box to check it, or use the pen to circle things. Everything saves automatically.</p>' + (def.auto ? '<p style="font-size:12px;color:#8a6d00">Areas were placed automatically from the page\u2019s lines and boxes. If something is missing, use the pen or write it in the notes box below.</p>' : '') + '</div>' +
       (WS_TOOLS[st.skill.key] ? '<div class="as-card" style="--cardbg:#fff"><h3>\u25b6\ufe0f DO IT NOW</h3><div>' + WS_TOOLS[st.skill.key].map((t) => '<button type="button" class="as-tool" data-tool="' + t[0] + '">' + t[1] + '</button>').join('') + '</div></div>' : '') +
       def.pages.map((pg, n) => {
@@ -10951,8 +10951,8 @@
         const pct = (q, d) => (q / d * 100).toFixed(3) + '%';
         return '<div class="wp" data-wp="' + n + '" data-pw="' + PW + '" data-ph="' + PH + '"><img src="' + pg.img + '" alt="' + esc(def.title) + ' page ' + (n + 1) + '">' +
         pg.fields.map((f) => '<div class="wp-f' + (f.type === 'check' ? ' chk' : '') + '" tabindex="0" role="button" aria-label="' + esc(f.label || 'answer area') + '" data-wpf="' + f.id + '" style="left:' + pct(f.x, PW) + ';top:' + pct(f.y, PH) + ';width:' + pct(f.w, PW) + ';height:' + pct(f.h, PH) + ';font-size:calc(var(--u)*' + Math.max(5, Math.round((f.lh || 12) * 0.6 * 10) / 10) + 'px);line-height:calc(var(--u)*' + (f.lh || 12) + 'px)">' + (f.type === 'check' ? (v[f.id] ? '\u2713' : '') : esc(String(v[f.id] == null ? '' : v[f.id]))) + '</div>').join('') +
-        '<canvas class="wp-draw" data-wpc="' + n + '"></canvas></div>' +
-        '<div class="wp-tools"><button type="button" class="as-tool" data-wppen="' + n + '">\u270f\ufe0f Pen: circle or mark</button><button type="button" class="as-tool" data-wpundo="' + n + '">Undo</button><button type="button" class="as-tool" data-wpclear="' + n + '">Clear marks</button></div>' +
+        '<div class="wp-notes" data-wpl="' + n + '"></div><canvas class="wp-draw" data-wpc="' + n + '"></canvas></div>' +
+        '<div class="wp-tools"><button type="button" class="as-tool" data-wppen="' + n + '">\u270f\ufe0f Pen: circle or mark</button><button type="button" class="as-tool" data-wptype="' + n + '">\u2328\ufe0f Type anywhere on the page</button><button type="button" class="as-tool" data-wpundo="' + n + '">Undo</button><button type="button" class="as-tool" data-wpclear="' + n + '">Clear marks</button></div>' +
         (pg.flagsFor ? pg.flagsFor.map((s) => '<div class="ws-flag" data-wsflag="' + s + '"></div>').join('') : '') +
         (pg.fitNote ? '<div class="ws-note" id="wp-fitnote"></div>' : '');
       }).join('') +
@@ -10993,7 +10993,50 @@
       const end = () => { if (cur) { cur = null; wsPersist(i); paint(c, n); } };
       c.addEventListener('pointerup', end); c.addEventListener('pointercancel', end);
     });
-    bodyEl.querySelectorAll('[data-wppen]').forEach((b) => b.addEventListener('click', () => { const w = bodyEl.querySelector('.wp[data-wp="' + b.getAttribute('data-wppen') + '"]'); const on = w.classList.toggle('drawing'); b.style.background = on ? '#dc2626' : ''; b.style.color = on ? '#fff' : ''; b.textContent = on ? '\u270f\ufe0f Pen is ON (tap to stop)' : '\u270f\ufe0f Pen: circle or mark'; }));
+    const esc2 = (s) => esc(String(s == null ? '' : s));
+    const drawNotes = (n) => {
+      const layer = bodyEl.querySelector('[data-wpl="' + n + '"]'); if (!layer) return;
+      const list = v['__txt' + n] || [];
+      layer.innerHTML = list.map((t, k) => '<div class="wp-n" data-wpn="' + n + ':' + k + '" style="left:' + (t.x * 100).toFixed(2) + '%;top:' + (t.y * 100).toFixed(2) + '%">' + esc2(t.t) + '</div>').join('');
+      layer.querySelectorAll('.wp-n').forEach((el) => el.addEventListener('click', (e) => { e.stopPropagation(); const p = el.getAttribute('data-wpn').split(':'); const note = (v['__txt' + p[0]] || [])[Number(p[1])]; if (note) editNote(Number(p[0]), note); }));
+    };
+    const editNote = (n, note) => {
+      const m = document.createElement('div'); m.className = 'wpm';
+      m.innerHTML = '<div class="wpm-box"><div style="display:flex;align-items:flex-start;gap:10px;margin-bottom:10px"><p style="flex:1;font-weight:800;font-size:16px;margin:0;line-height:1.3">Typed note on the page</p><button type="button" id="wpm-x" aria-label="Close" style="flex:none;width:38px;height:38px;border-radius:50%;border:2px solid #cfc7b2;background:#fff;font-size:20px;font-weight:800;line-height:1;cursor:pointer">\u00d7</button></div>' +
+        '<textarea id="wpm-in" class="as-ta" enterkeyhint="done" style="min-height:130px;font-size:17px"></textarea><p style="font-size:12px;color:#777;margin:6px 0 0">Enter finishes. Shift + Enter adds a new line. Empty the note to delete it.</p><button type="button" class="as-btn pri" id="wpm-done" style="width:100%;margin-top:10px">Done</button></div>';
+      document.body.appendChild(m);
+      const inp = m.querySelector('#wpm-in'); inp.value = note.t || '';
+      inp.addEventListener('input', () => { note.t = inp.value; wsPersist(i); });
+      let closed = false;
+      const close = () => {
+        if (closed) return; closed = true;
+        if (m.parentNode) m.parentNode.removeChild(m);
+        if (!String(note.t || '').trim()) { v['__txt' + n] = (v['__txt' + n] || []).filter((t) => t !== note); }
+        wsPersist(i); drawNotes(n);
+      };
+      m.querySelector('#wpm-done').addEventListener('click', close);
+      m.querySelector('#wpm-x').addEventListener('click', close);
+      inp.addEventListener('keydown', (e) => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); close(); } else if (e.key === 'Escape') { close(); } });
+      m.addEventListener('click', (e) => { if (e.target === m) close(); });
+      setTimeout(() => inp.focus(), 50);
+    };
+    bodyEl.querySelectorAll('.wp').forEach((w) => {
+      const n = Number(w.getAttribute('data-wp')); drawNotes(n);
+      w.addEventListener('click', (e) => {
+        if (!w.classList.contains('typing')) return;
+        if (e.target.closest && e.target.closest('.wp-n')) return;
+        const r = w.getBoundingClientRect();
+        const note = { x: Math.max(0, Math.min(0.9, (e.clientX - r.left) / r.width)), y: Math.max(0, Math.min(0.97, (e.clientY - r.top) / r.height)), t: '' };
+        (v['__txt' + n] = v['__txt' + n] || []).push(note); editNote(n, note);
+      });
+    });
+    bodyEl.querySelectorAll('[data-wptype]').forEach((b) => b.addEventListener('click', () => {
+      const w = bodyEl.querySelector('.wp[data-wp="' + b.getAttribute('data-wptype') + '"]'); const on = w.classList.toggle('typing');
+      if (on) { w.classList.remove('drawing'); const pb = bodyEl.querySelector('[data-wppen="' + b.getAttribute('data-wptype') + '"]'); if (pb) { pb.style.background = ''; pb.style.color = ''; pb.textContent = '\u270f\ufe0f Pen: circle or mark'; } }
+      b.style.background = on ? '#2563eb' : ''; b.style.color = on ? '#fff' : '';
+      b.textContent = on ? '\u2328\ufe0f Typing mode ON: tap the page where you want to write (tap here to stop)' : '\u2328\ufe0f Type anywhere on the page';
+    }));
+    bodyEl.querySelectorAll('[data-wppen]').forEach((b) => b.addEventListener('click', () => { const w = bodyEl.querySelector('.wp[data-wp="' + b.getAttribute('data-wppen') + '"]'); const on = w.classList.toggle('drawing'); if (on) { w.classList.remove('typing'); const tb = bodyEl.querySelector('[data-wptype="' + b.getAttribute('data-wppen') + '"]'); if (tb) { tb.style.background = ''; tb.style.color = ''; tb.textContent = '\u2328\ufe0f Type anywhere on the page'; } } b.style.background = on ? '#dc2626' : ''; b.style.color = on ? '#fff' : ''; b.textContent = on ? '\u270f\ufe0f Pen is ON (tap to stop)' : '\u270f\ufe0f Pen: circle or mark'; }));
     bodyEl.querySelectorAll('[data-wpundo]').forEach((b) => b.addEventListener('click', () => { const n = b.getAttribute('data-wpundo'); (v['__draw' + n] || []).pop(); wsPersist(i); const c = bodyEl.querySelector('canvas[data-wpc="' + n + '"]'); paint(c, Number(n)); }));
     bodyEl.querySelectorAll('[data-wpclear]').forEach((b) => b.addEventListener('click', () => { const n = b.getAttribute('data-wpclear'); v['__draw' + n] = []; wsPersist(i); const c = bodyEl.querySelector('canvas[data-wpc="' + n + '"]'); paint(c, Number(n)); }));
     const nt = bodyEl.querySelector('[data-wpnotes]'); if (nt) nt.addEventListener('input', () => { v.__notes = nt.value; wsPersist(i); });
@@ -11094,7 +11137,7 @@
     if (!def || !S.ws || !S.ws[i]) return null;
     const v = S.ws[i];
     if (def.pdf) return { key: st.skill.key, title: def.title, ref: def.ref, notes: v.__notes || '', drawings: Object.keys(v).filter((k) => k.indexOf('__draw') === 0 && v[k] && v[k].length).reduce((o, k) => { o[k.slice(6)] = v[k]; return o; }, {}),
-      sections: def.pages.map((pg, n) => ({ title: 'Worksheet page ' + (n + 1) + (pg.sheet ? ' (' + pg.sheet + ')' : ''), fields: pg.fields.filter((f) => v[f.id] !== '' && v[f.id] !== false && v[f.id] != null).map((f) => ({ id: f.id, label: f.label, value: v[f.id] })) })) };
+      sections: def.pages.map((pg, n) => ({ title: 'Worksheet page ' + (n + 1) + (pg.sheet ? ' (' + pg.sheet + ')' : ''), fields: pg.fields.filter((f) => v[f.id] !== '' && v[f.id] !== false && v[f.id] != null).map((f) => ({ id: f.id, label: f.label, value: v[f.id] === true ? 'Yes' : v[f.id] })).concat((v['__txt' + n] || []).filter((t) => t && String(t.t || '').trim()).map((t, k) => ({ id: 'typed' + k, label: 'Typed on the page (' + Math.round(t.x * 100) + '% across, ' + Math.round(t.y * 100) + '% down)', value: t.t }))) })) };
     return { key: st.skill.key, title: def.title, ref: def.ref, sections: def.sections.map((sec) => ({ title: sec.step ? (sec.step + (sec.box === 'check' ? ' \u00b7 Check the facts' : ' \u00b7 ' + sec.ask)) : sec.title, fields: sec.fields.filter((f) => ['note', 'flags', 'copy', 'factsfit'].indexOf(f.type) < 0).map((f) => ({ id: f.id, label: f.label, value: v[f.id] })) })).filter((s) => s.fields.length) };
   }
   function wsHasContent(i) {
@@ -11241,6 +11284,7 @@
   }
 
   function steps() {
+    if (S.lib) return [{ type: 'lib' }];
     if (S.standalone) return [{ type: 'abc' }];
     const arr = [{ type: 'land' }, { type: 'plan' }];
     S.stack.forEach((s, i) => arr.push({ type: 'skill', idx: i }));
@@ -11310,7 +11354,8 @@
     const barIdx = cur.type === 'plan' ? Math.min(list.length - 1, 1 + handledCount()) : S.i;
     renderBar(list.length, barIdx);
     $('as-tag').style.display = S.preview ? 'block' : 'none';
-    $('as-back').style.visibility = S.i === 0 ? 'hidden' : 'visible';
+    $('as-next').style.display = '';
+    $('as-back').style.visibility = (S.i === 0 && !(S.lib && S.lib.sel)) ? 'hidden' : 'visible';
     const key = cur.type === 'skill' ? S.stack[cur.idx].skill.key : cur.type === 'close' ? 'wise-mind' : cur.type === 'plan' ? 'dear-man' : cur.type === 'reflect' ? 'check-the-facts' : cur.type === 'abc' ? 'abc' : 'wise-mind';
     applyTheme(key);
     let label = 'Next';
@@ -11319,12 +11364,14 @@
     else if (cur.type === 'close') label = 'Save & finish \u2728';
     else if (cur.type === 'reflect') label = 'Continue \u203a';
     else if (cur.type === 'abc') label = S.standalone ? 'Save worksheet \u2728' : 'Continue \u203a';
+    else if (cur.type === 'lib') label = 'Save worksheet \u2728';
     $('as-next').textContent = label;
     if (cur.type === 'land') renderLand();
     else if (cur.type === 'plan') renderPlan();
     else if (cur.type === 'skill') renderSkill(cur.idx);
     else if (cur.type === 'reflect') renderReflect();
     else if (cur.type === 'abc') renderAbc();
+    else if (cur.type === 'lib') renderLib();
     else renderClose();
     if (!keepScroll) bodyEl.scrollTop = 0;
   }
@@ -12025,6 +12072,7 @@
   function goNext() {
     const list = steps();
     const cur = list[S.i];
+    if (S.lib) { saveLib(); return; }
     if (cur.type === 'close' || S.standalone) { finish(); return; }
     closeDrawer();
     if (cur.type === 'skill') {
@@ -12070,6 +12118,80 @@
     flushQueue();
     render();
   }
+
+  // ================= Worksheet library: every worksheet page, on its own =================
+  const LIB_MODS = ['Mindfulness', 'Distress Tolerance', 'Emotion Regulation', 'Interpersonal Effectiveness', 'General'];
+  function libTitle(s) { const t = String(s.title || ('Worksheet ' + s.num)).replace(/\s+/g, ' ').trim().toLowerCase(); return t.charAt(0).toUpperCase() + t.slice(1); }
+  function libSort(a, b) { const na = parseInt(a.num, 10), nb = parseInt(b.num, 10); return na - nb || String(a.num).localeCompare(String(b.num)); }
+  function openLibrary() {
+    const day = new Date().toISOString().slice(0, 10);
+    S = { entry: { id: 'lib_' + day, text: '', suds: 50, emotions: [] }, fb: {}, i: 0, stack: [], decisions: [], checks: {}, notes: {}, starter: {}, replies: {}, hist: {}, skipped: {}, fails: {},
+      sudsStart: '', sudsEnd: '', takeaway: '', nextStep: '', sosPending: false, preview: false, guide: { state: 'ready', data: { skills: [] }, tries: 0 }, done: {}, justDone: null, friend: null,
+      standalone: false, lib: { sel: null, q: '' }, ws: {} };
+    overlay.classList.add('open');
+    document.body.style.overflow = 'hidden';
+    flushQueue();
+    render();
+    loadWsDb().then(() => { if (S && S.lib && !S.lib.sel) render(); });
+  }
+  function selectLib(id) {
+    const s = WSDB && WSDB[id]; if (!s) return;
+    const key = id === 'er-5' ? 'check-the-facts' : 'lib:' + id;
+    if (key !== 'check-the-facts') {
+      WORKSHEETS[key] = { title: libTitle(s), pdf: true, auto: true, ref: wsRefOf(s),
+        pages: s.pages.map((pg) => ({ img: pg.img, w: pg.w, h: pg.h, sheet: s.id, fields: pg.fields.map((f) => Object.assign({}, f, { id: s.id + '.' + f.id })) })) };
+    }
+    const def = WORKSHEETS[key];
+    S.stack = [{ kind: 'skill', skill: { key: key, name: def.title, ref: def.ref, what: '', when: '', steps: [], img: '' }, phase: 0, module: s.module, whyNow: '', rule: '', howTo: '', extra: '' }];
+    S.entry = { id: 'lib_' + id + '_' + new Date().toISOString().slice(0, 10), text: '', suds: 50, emotions: [] };
+    S.ws = {}; S.lib.sel = id;
+    render();
+  }
+  function renderLib() {
+    const nextBtn = $('as-next');
+    if (!WSDB) {
+      nextBtn.style.display = 'none';
+      bodyEl.innerHTML = '<div class="as-hero"><div class="as-emoji">\ud83d\udcda</div><h1 class="as-title">Worksheet library</h1></div><div class="as-card" style="--cardbg:#fff"><p>' + (WSFAIL ? 'The worksheet pages could not be loaded. Check your connection and reopen the library.' : 'Loading the worksheet pages\u2026') + '</p></div>';
+      if (!WSFAIL) loadWsDb().then(() => { if (S && S.lib && !S.lib.sel) render(); });
+      return;
+    }
+    if (S.lib.sel) {
+      nextBtn.style.display = '';
+      const s = WSDB[S.lib.sel];
+      bodyEl.innerHTML = '<div class="as-hero"><div class="as-emoji">\ud83d\udccb</div><h1 class="as-title">' + esc(libTitle(s)) + '</h1><span class="as-ref">' + esc(wsRefOf(s)) + '</span></div>' + wsHtml(0);
+      wsWire(0);
+      return;
+    }
+    nextBtn.style.display = 'none';
+    const q = S.lib.q || '';
+    bodyEl.innerHTML = '<div class="as-hero"><div class="as-emoji">\ud83d\udcda</div><h1 class="as-title">Worksheet library</h1><p class="as-sub">Every worksheet page from the manual. Pick one, fill it in on the page, and save it to your history.</p></div>' +
+      '<div class="as-card" style="--cardbg:#fff"><input id="lib-q" class="as-ta" style="min-height:0;height:46px" placeholder="Search by name or number" value="' + esc(q) + '"></div><div id="lib-list"></div>';
+    const draw = () => {
+      const qq = ($('lib-q').value || '').toLowerCase().trim(); S.lib.q = qq;
+      const all = Object.keys(WSDB).map((k) => WSDB[k]);
+      let out = '';
+      LIB_MODS.forEach((mod) => {
+        const items = all.filter((s) => s.module === mod && (!qq || (libTitle(s) + ' ' + s.num + ' worksheet').toLowerCase().indexOf(qq) >= 0)).sort(libSort);
+        if (!items.length) return;
+        out += '<h2 style="font-size:14px;font-weight:900;letter-spacing:.06em;color:#59655D;margin:14px 4px 8px">' + esc(mod.toUpperCase()) + '</h2>' +
+          items.map((s) => '<button type="button" class="as-tool" data-lib="' + s.id + '" style="display:block;width:100%;text-align:left;margin:4px 0;white-space:normal">Worksheet ' + esc(s.num) + ' \u00b7 ' + esc(libTitle(s)) + '<span style="color:#777;font-size:12px"> \u00b7 ' + (s.printed ? 'p. ' + esc(s.printed) + ' \u00b7 ' : '') + s.pages.length + (s.pages.length > 1 ? ' pages' : ' page') + '</span></button>').join('');
+      });
+      $('lib-list').innerHTML = out || '<div class="as-card" style="--cardbg:#fff"><p>No worksheet matches that search.</p></div>';
+      $('lib-list').querySelectorAll('[data-lib]').forEach((b) => b.addEventListener('click', () => selectLib(b.getAttribute('data-lib'))));
+    };
+    $('lib-q').addEventListener('input', draw); draw();
+  }
+  async function saveLib() {
+    if (!S.lib.sel) return;
+    if (!wsHasContent(0)) { alert('Write or mark something on the worksheet first, then save.'); return; }
+    const rec = skillRecord(0);
+    rec.entryId = null; rec.source = 'library'; rec.sudsBefore = null; rec.sudsAfter = null; rec.data.stage = 'library';
+    rec.id = String(rec.id).replace(/[^A-Za-z0-9_-]/g, '-');
+    try { await saveResult(rec); } catch {}
+    if (typeof window.__anchorCelebrate === 'function') window.__anchorCelebrate({ title: 'Worksheet saved', subtitle: 'It is in your skill history.', synced: Boolean(localStorage.getItem('anchor_access_token_v1')), onClose: null });
+    S.lib.sel = null; render();
+  }
+
   function closeSession() {
     closeDrawer();
     overlay.classList.remove('open');
@@ -12078,6 +12200,7 @@
 
   $('as-next').addEventListener('click', () => goNext());
   $('as-back').addEventListener('click', () => {
+    if (S && S.lib && S.lib.sel) { closeDrawer(); S.lib.sel = null; render(); return; }
     if (!S || S.i <= 0) return;
     closeDrawer();
     const cur = steps()[S.i];
@@ -12239,10 +12362,17 @@
     w.addEventListener('click', openWorksheet);
     card.appendChild(w);
   }
-  injectHistoryButton();
-  window.addEventListener('load', () => { injectHistoryButton(); flushQueue(); });
+  function injectLibraryButtons() {
+    const mk = (id, style) => { const b = document.createElement('button'); b.type = 'button'; b.id = id; b.className = 'as-btn pri'; b.style.cssText = style; b.textContent = '\ud83d\udcda Worksheet library (every worksheet page)'; b.addEventListener('click', openLibrary); return b; };
+    const card = $('dbt-skills-log-card');
+    if (card && !card.querySelector('#as-lib-open')) card.appendChild(mk('as-lib-open', 'width:100%;margin-top:8px'));
+    const panel = $('practice-panel');
+    if (panel && !panel.querySelector('#as-lib-open2')) panel.insertBefore(mk('as-lib-open2', 'width:100%'), panel.firstChild);
+  }
+  injectHistoryButton(); injectLibraryButtons();
+  window.addEventListener('load', () => { injectHistoryButton(); injectLibraryButtons(); flushQueue(); });
 
-  window.AnchorSession = { openWorksheet: openWorksheet, preview: previewSession, open: openSession, close: closeSession, openHistory: openHistory, saveResult: saveResult };
+  window.AnchorSession = { openLibrary: openLibrary, openWorksheet: openWorksheet, preview: previewSession, open: openSession, close: closeSession, openHistory: openHistory, saveResult: saveResult };
 })();
 </script>
 
