@@ -1,7 +1,9 @@
 (function () {
   'use strict';
   var ID = 'anchor-worksheets-link';
-  var OLD = /\/worksheets\/((?:dt|er|ie|mind|gen)-[a-z0-9-]+?-p\d+)\.jpe?g(?:[?#].*)?$/i;
+  var OLD = /(?:^|\/)worksheets\/((?:dt|er|ie|mind|gen)-[a-z0-9-]+?-p\d+)\.jpe?g(?:[?#].*)?$/i;
+  var MODS = { 'mindfulness': 'mind', 'distress tolerance': 'dt', 'emotion regulation': 'er', 'interpersonal effectiveness': 'ie', 'general': 'gen' };
+  var LABEL = /(mindfulness|distress tolerance|emotion regulation|interpersonal effectiveness|general)\s+worksheet\s+(\d+[a-z]?)\s*[\u00b7\u2022\-]\s*p\.\s*\d+/i;
   var skip = /[?&]old=1/.test(location.search);
 
   function formUrl(src) {
@@ -37,12 +39,24 @@
       if (img.isConnected && img.getBoundingClientRect().width >= 200) location.assign(u);
     }, 150);
   }
+  // 4) The in-app "actual worksheet" viewer, found by its visible label
+  var timer = null;
+  function textCheck() {
+    timer = null;
+    if (skip || !document.body) return;
+    var txt = document.body.innerText || '';
+    if (!/actual worksheet/i.test(txt)) return;
+    var m = LABEL.exec(txt);
+    if (m) location.assign('/forms.html#/w/' + MODS[m[1].toLowerCase()] + '_' + m[2].toLowerCase());
+  }
+  function scheduleText() { if (!timer) timer = setTimeout(textCheck, 250); }
   function watch() {
     if (!window.MutationObserver) return;
     new MutationObserver(function (muts) {
       muts.forEach(function (m) {
         m.addedNodes.forEach(function (n) {
           if (n.nodeType !== 1) return;
+          if (/actual worksheet/i.test(n.textContent || '')) scheduleText();
           if (n.tagName === 'IMG') check(n);
           else if (n.querySelectorAll) n.querySelectorAll('img').forEach(check);
         });
@@ -76,6 +90,7 @@
     addButton();
     watch();
     document.querySelectorAll('img').forEach(check);
+    window.__anchorLinkLoaded = true;
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start);
   else start();
