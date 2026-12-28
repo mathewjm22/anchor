@@ -1,8 +1,61 @@
 (function () {
   'use strict';
   var ID = 'anchor-worksheets-link';
-  function add() {
-    if (document.getElementById(ID)) return;
+  var OLD = /\/worksheets\/((?:dt|er|ie|mind|gen)-[a-z0-9-]+?-p\d+)\.jpe?g(?:[?#].*)?$/i;
+  var skip = /[?&]old=1/.test(location.search);
+
+  function formUrl(src) {
+    var m = OLD.exec(String(src || ''));
+    if (!m) return null;
+    var p = /^(dt|er|ie|mind|gen)-(.+?)-p\d+$/i.exec(m[1]);
+    if (!p) return null;
+    return '/forms.html#/w/' + p[1].toLowerCase() + '_' + p[2].toLowerCase().replace(/^ws/, '');
+  }
+
+  // 1) Links to the old page images
+  document.addEventListener('click', function (e) {
+    if (skip) return;
+    var a = e.target && e.target.closest ? e.target.closest('a[href]') : null;
+    var u = a && formUrl(a.getAttribute('href'));
+    if (u) { e.preventDefault(); e.stopPropagation(); location.assign(u); }
+  }, true);
+
+  // 2) window.open of an old image
+  var realOpen = window.open;
+  window.open = function (url) {
+    var u = !skip && formUrl(url);
+    if (u) { location.assign(u); return null; }
+    return realOpen.apply(window, arguments);
+  };
+
+  // 3) An old page image shown full size inside the app
+  function check(img) {
+    if (skip || !img || img.tagName !== 'IMG') return;
+    var u = formUrl(img.getAttribute('src') || img.currentSrc);
+    if (!u) return;
+    setTimeout(function () {
+      if (img.isConnected && img.getBoundingClientRect().width >= 200) location.assign(u);
+    }, 150);
+  }
+  function watch() {
+    if (!window.MutationObserver) return;
+    new MutationObserver(function (muts) {
+      muts.forEach(function (m) {
+        m.addedNodes.forEach(function (n) {
+          if (n.nodeType !== 1) return;
+          if (n.tagName === 'IMG') check(n);
+          else if (n.querySelectorAll) n.querySelectorAll('img').forEach(check);
+        });
+        if (m.type === 'attributes' && m.target.tagName === 'IMG') check(m.target);
+      });
+      if (!document.getElementById(ID) && tries++ < 20) addButton();
+    }).observe(document.documentElement, { childList: true, subtree: true, attributes: true, attributeFilter: ['src'] });
+  }
+
+  // Worksheets button in the top bar
+  var tries = 0;
+  function addButton() {
+    if (document.getElementById(ID) || !document.body) return;
     var a = document.createElement('a');
     a.id = ID;
     a.href = '/forms.html';
@@ -20,13 +73,9 @@
     }
   }
   function start() {
-    add();
-    if (window.MutationObserver) {
-      var tries = 0;
-      new MutationObserver(function () {
-        if (!document.getElementById(ID) && tries++ < 20) add();
-      }).observe(document.body, { childList: true, subtree: true });
-    }
+    addButton();
+    watch();
+    document.querySelectorAll('img').forEach(check);
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start);
   else start();
