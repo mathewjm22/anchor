@@ -10683,39 +10683,26 @@
   const FACTS_FIT = () => ({ id: 'ff', type: 'factsfit' });
   const FLAG_RE = /\b(always|never|everyone|everybody|no ?one|nobody|nothing|everything|all the time|completely|totally|ruin(?:ed)?|terrible|awful|horrible|stupid|idiot|selfish|rude|disrespect\w*|should(?:n'?t)?|must|obviously|clearly|on purpose|deliberately|hate[sd]?|worst|failure|useless|ignor\w+)\b/gi;
   const WORKSHEETS = {
-    'check-the-facts': { title: 'Check the Facts', sheet: 'EMOTION REGULATION WORKSHEET 5 \u00b7 p. 1 of 2 and p. 2 of 2', ref: 'Emotion Regulation Worksheet 5 \u00b7 pp. 285\u2013286 (Handouts 8 and 8a)', sections: [
-      { intro: 'It is hard to solve an emotional situation if you do not have the facts straight. This worksheet helps you see whether the feeling comes from the event, from your interpretation of it, or from both. Use observing and describing: first observe the facts, then describe only what you observed.', fields: [] },
-      { step: 'Step 1', ask: 'What emotion do I want to change?', fields: [T('emotion', 'Emotion name', { pre: 'emotion' }), SC('before', 'Intensity BEFORE checking the facts (0 = none, 100 = the most)', { pre: 'suds' }), SC('after', 'Intensity AFTER checking the facts (set this at the end)', { pre: 'suds' })] },
-      { step: 'Step 2', ask: 'What is the prompting event for my emotional reaction?', fields: [
-        N('Describe the prompting event. What happened that led to this feeling? Who did what to whom? What led up to what? What about this event is a problem for you? Be very specific.'),
-        A('event', 'Describe the prompting event'), FL('event') ] },
-      { step: 'Step 2', box: 'check', title: 'Check the facts!', fields: [
-        N('Look for extremes and judgments in the way you described the event. Rewrite it so a camera could have recorded it.'),
-        CP('event', 'facts2', 'Start from my description'), A('facts2', 'Facts: the event, rewritten to be more accurate'), FL('facts2')] },
-      { step: 'Step 3', ask: 'What are my interpretations, thoughts and beliefs about the facts?', fields: [
-        N('What am I assuming? Am I adding my own interpretations to the description of the event?'),
-        A('thoughts', 'My interpretations, thoughts and assumptions')] },
-      { step: 'Step 3', box: 'check', title: 'Check the facts!', fields: [
-        N('Think of other possible interpretations. Look at all sides of the situation and all points of view. Test your assumptions against the facts.'),
-        LS('alts', 'Other possible interpretations', 3), A('test', 'What facts support or do not support each interpretation?'), A('facts3', 'Facts: my interpretation, rewritten to fit the facts')] },
-      { step: 'Step 4', ask: 'Am I assuming a threat?', fields: [
-        CH('threat', 'Am I assuming a threat?', ['Yes', 'No']),
-        A('threatWhat', 'What is the threat? What about this event is threatening to me? What worrisome consequences or outcomes am I expecting?', { showIf: (v) => v.threat === 'Yes' }),
-        SC('likely', 'How likely is that outcome really? (0\u2013100%)', { showIf: (v) => v.threat === 'Yes' })] },
-      { step: 'Step 4', box: 'check', title: 'Check the facts!', showIf: (v) => v.threat === 'Yes', fields: [
-        LS('outcomes', 'List as many other possible outcomes as you can, given the facts', 3),
-        A('facts4', 'Facts: rewrite what you expect so it fits the facts. If you cannot check the odds, write a likely, non-catastrophic outcome.')] },
-      { step: 'Step 5', ask: 'What is the catastrophe, even if the outcome I am worrying about does happen?', fields: [
-        A('worst', 'Describe, in detail, the worst outcome I can reasonably expect'),
-        CK('copeWays', 'Ways I could cope if the worst did happen', ['Problem solving', 'Coping ahead', 'Radical acceptance', 'Asking someone for help', 'Taking care of my body first']),
-        A('cope', 'Describe how I would cope')] },
-      { step: 'Step 6', ask: 'Does my emotion, or its intensity or duration, fit the facts?', fields: [
-        FACTS_FIT(),
-        CH('fit', 'How sure am I that it fits? (0 = not at all, 5 = completely certain)', ['0', '1', '2', '3', '4', '5']),
-        N('You are not sure if you answered 2, 3 or 4. Keep checking the facts. Be as creative as you can: ask other people for their opinions, or run an experiment to see if your predictions or interpretations are right.', { tone: 'warn', showIf: (v) => ['2', '3', '4'].indexOf(v.fit) >= 0 }),
-        N('You rated it low, so the feeling may be bigger than the facts. Try opposite action, acting against the urge all the way, until the feeling changes.', { tone: 'good', showIf: (v) => v.fit === '0' || v.fit === '1' }),
-        N('You rated it high, so the feeling fits. Now check Wise Mind: would acting on the urge help? If yes, solve the problem. If no, act opposite to the urge. Your plan will use this answer.', { tone: 'good', showIf: (v) => v.fit === '5' }),
-        A('howChecked', 'Describe what I did to check the facts')] },
+    'check-the-facts': { title: 'Check the Facts', pdf: true, ref: 'Emotion Regulation Worksheet 5 \u00b7 pp. 285\u2013286 (Handouts 8, 8a)', pages: [
+      { img: 'worksheets/er-ws5-p1.jpg', flagsFor: ['event', 'facts2'], fields: [
+        { id: 'emotion', label: 'Step 1 \u00b7 Emotion name', type: 'text', x: 196, y: 203, w: 98, h: 14, lh: 14, ctx: [186, 222], pre: 'emotion' },
+        { id: 'before', label: 'Step 1 \u00b7 Intensity before (0\u2013100)', type: 'num', x: 439, y: 203, w: 22, h: 14, lh: 14, ctx: [186, 222], pre: 'suds', max: 100 },
+        { id: 'after', label: 'Step 1 \u00b7 Intensity after (0\u2013100)', type: 'num', x: 496, y: 203, w: 22, h: 14, lh: 14, ctx: [186, 222], max: 100 },
+        { id: 'event', label: 'Step 2 \u00b7 The prompting event', type: 'area', x: 103, y: 294, w: 417, h: 32, lh: 16, ctx: [236, 296] },
+        { id: 'facts2', label: 'Step 2 \u00b7 Check the facts: rewritten facts', type: 'area', x: 103, y: 389, w: 417, h: 32, lh: 16, ctx: [337, 392] },
+        { id: 'thoughts', label: 'Step 3 \u00b7 My interpretations, thoughts, beliefs', type: 'area', x: 103, y: 484, w: 417, h: 32, lh: 16, ctx: [443, 488] },
+        { id: 'alts', label: 'Step 3 \u00b7 Other possible interpretations of the facts', type: 'area', x: 103, y: 558, w: 417, h: 32, lh: 16, ctx: [527, 560] },
+        { id: 'facts3', label: 'Step 3 \u00b7 Check the facts: rewritten facts', type: 'area', x: 103, y: 624, w: 417, h: 32, lh: 16, ctx: [597, 621] }
+      ] },
+      { img: 'worksheets/er-ws5-p2.jpg', fitNote: true, fields: [
+        { id: 'threat', label: 'Step 4 \u00b7 The threat and what I expect', type: 'area', x: 103, y: 95, w: 417, h: 54, lh: 18, ctx: [57, 97] },
+        { id: 'outcomes', label: 'Step 4 \u00b7 Check the facts: other possible outcomes', type: 'area', x: 103, y: 194, w: 417, h: 36, lh: 18, ctx: [162, 196] },
+        { id: 'facts4', label: 'Step 4 \u00b7 Check the facts: rewritten facts', type: 'area', x: 103, y: 276, w: 417, h: 52, lh: 18, ctx: [236, 276] },
+        { id: 'worst', label: 'Step 5 \u00b7 The worst outcome I can reasonably expect', type: 'area', x: 103, y: 381, w: 417, h: 54, lh: 18, ctx: [354, 381] },
+        { id: 'cope', label: 'Step 5 \u00b7 Ways to cope if the worst happens', type: 'area', x: 103, y: 453, w: 417, h: 54, lh: 18, ctx: [441, 455] },
+        { id: 'fit', label: 'Step 6 \u00b7 Fit the facts (0\u20135)', type: 'num', x: 264, y: 547, w: 33, h: 11, lh: 13, ctx: [532, 560], max: 5 },
+        { id: 'howChecked', label: 'Step 6 \u00b7 What I did to check the facts', type: 'area', x: 103, y: 636, w: 417, h: 52, lh: 18, ctx: [564, 636] }
+      ] },
     ] },
     'opposite-action': { title: 'Opposite Action', ref: 'Emotion Regulation Worksheet 7 \u00b7 p. 288 (Handouts 10 and 11)', sections: [
       { title: '1 \u00b7 The feeling', fields: [T('emotion', 'Feeling I want to change', { pre: 'emotion' }), SC('before', 'Intensity before (0\u2013100)', { pre: 'suds' }), A('event', 'What set it off? (who, what, when, where)')] },
@@ -10778,23 +10765,135 @@
       return d.length ? d.map((x) => x.word).join(', ') : ((S.entry.emotions || [])[0] || '');
     })();
     const vals = saved || {};
-    def.sections.forEach((s) => s.fields.forEach((f) => {
+    allFields(def).forEach((f) => {
       if (['note', 'flags', 'copy', 'factsfit'].indexOf(f.type) >= 0) return;
       if (vals[f.id] !== undefined) return;
       if (f.pre === 'emotion') vals[f.id] = emo;
       else if (f.pre === 'suds') vals[f.id] = f.id === 'before' ? S.sudsStart : (S.sudsMid != null ? S.sudsMid : S.sudsStart);
+      else if (f.type === 'check') vals[f.id] = false;
       else if (f.type === 'checks') vals[f.id] = [];
       else if (f.type === 'list') vals[f.id] = Array.from({ length: f.n }, () => (f.withDone ? { t: '', d: false } : ''));
       else vals[f.id] = '';
-    }));
+    });
     S.ws[i] = vals;
     return vals;
   }
   function wsPersist(i) {
     try { localStorage.setItem('anchorWs:' + String(S.entry.id) + ':' + S.stack[i].skill.key, JSON.stringify(S.ws[i])); } catch {}
   }
+  // ----- Faithful worksheet pages: the real page is shown as-is and your answers are written onto it -----
+  const WP_W = 576, WP_H = 756;
+  const WS_MAP = JSON.parse('{"opposite-action": ["er-7"], "problem-solving": ["er-8"], "describe-emotions": ["er-4a", "er-15"], "stop": ["dt-2"], "tipp": ["dt-4"], "self-soothe": ["dt-6"], "accepts": ["dt-5"], "improve": ["dt-7"], "radical-acceptance": ["dt-9"], "clarify-goals": ["ie-3"], "dear-man": ["ie-4", "ie-5"], "wise-mind": ["mind-3"], "pros-cons": ["dt-3"], "chain-analysis": ["gen-2"], "please": ["er-14"]}');
+  let WSDB = null, WSLOAD = null, WSFAIL = false;
+  function wsRefOf(s) { return s.module + ' Worksheet ' + s.num + (s.printed ? ' \u00b7 p. ' + s.printed : ''); }
+  function loadWsDb() {
+    if (WSLOAD) return WSLOAD;
+    WSLOAD = fetch('worksheets/worksheets.json').then((r) => (r.ok ? r.json() : null)).then((db) => {
+      if (!db) { WSFAIL = true; return; }
+      WSDB = db;
+      Object.keys(WS_MAP).forEach((k) => {
+        if (k === 'check-the-facts') return;
+        const sheets = WS_MAP[k].map((id) => db[id]).filter(Boolean);
+        if (!sheets.length) return;
+        WORKSHEETS[k] = { title: sheets.map((s) => s.title || ('Worksheet ' + s.num)).join(' + '), pdf: true, auto: true, ref: sheets.map(wsRefOf).join('; '),
+          pages: sheets.reduce((a, s) => a.concat(s.pages.map((pg) => ({ img: pg.img, w: pg.w, h: pg.h, sheet: s.id, fields: pg.fields.map((f) => Object.assign({}, f, { id: s.id + '.' + f.id })) }))), []) };
+      });
+      if (S) { S.ws = {}; }
+    }).catch(() => { WSFAIL = true; });
+    return WSLOAD;
+  }
+  function allFields(def) {
+    if (def.pdf) return def.pages.reduce((a, p) => a.concat(p.fields), []);
+    return def.sections.reduce((a, s) => a.concat(s.fields), []);
+  }
+  function wpHtml(i) {
+    const st = S.stack[i]; const def = WORKSHEETS[st.skill.key]; const v = wsInit(i);
+    return '<style>.wp{position:relative;width:100%;background:#fff;border:1px solid #cfc7b2;box-shadow:0 2px 0 #e6dfca;margin-bottom:4px;--u:.6;touch-action:pan-y}.wp img{width:100%;display:block;user-select:none;-webkit-user-drag:none}.wp-f{position:absolute;overflow:hidden;color:#1b3a9a;font-family:"Segoe Print","Bradley Hand","Comic Sans MS",cursive;cursor:text;white-space:pre-wrap;word-break:break-word;box-sizing:border-box;border-radius:2px;background:rgba(255,236,150,.28)}.wp-f:hover,.wp-f:focus{background:rgba(255,236,150,.6);outline:2px solid #d9a400}.wp-f.chk{background:rgba(255,236,150,.35);text-align:center;font-weight:900;color:#c2410c;cursor:pointer}.wp-hint{font-size:13px;color:#555;margin:2px 0 10px}.wp-tools{display:flex;gap:6px;margin:0 0 12px;flex-wrap:wrap}.wp-draw{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}.wp.drawing .wp-draw{pointer-events:auto;touch-action:none;cursor:crosshair}.wp.drawing .wp-f{pointer-events:none}.wpm{position:fixed;inset:0;background:rgba(20,24,20,.55);z-index:99999;display:flex;align-items:flex-end;justify-content:center}.wpm-box{background:#fff;width:100%;max-width:640px;border-radius:18px 18px 0 0;padding:14px;max-height:92vh;overflow:auto}.wpm-crop{overflow-x:auto;border:1px solid #cfc7b2;border-radius:8px;background:#fff;margin:6px 0 10px}.wpm-crop div{background-repeat:no-repeat}</style>' +
+      '<div class="as-card" style="--cardbg:#fff"><h3>\ud83d\udccb THE ACTUAL WORKSHEET</h3><p style="font-size:14px;color:#555">' + esc(def.title) + ' \u00b7 ' + esc(def.ref) + '. Tap any yellow area on the page to write, tap a box to check it, or use the pen to circle things. Everything saves automatically.</p>' + (def.auto ? '<p style="font-size:12px;color:#8a6d00">Areas were placed automatically from the page\u2019s lines and boxes. If something is missing, use the pen or write it in the notes box below.</p>' : '') + '</div>' +
+      def.pages.map((pg, n) => {
+        const PW = pg.w || WP_W, PH = pg.h || WP_H;
+        const pct = (q, d) => (q / d * 100).toFixed(3) + '%';
+        return '<div class="wp" data-wp="' + n + '" data-pw="' + PW + '" data-ph="' + PH + '"><img src="' + pg.img + '" alt="' + esc(def.title) + ' page ' + (n + 1) + '">' +
+        pg.fields.map((f) => '<div class="wp-f' + (f.type === 'check' ? ' chk' : '') + '" tabindex="0" role="button" aria-label="' + esc(f.label || 'answer area') + '" data-wpf="' + f.id + '" style="left:' + pct(f.x, PW) + ';top:' + pct(f.y, PH) + ';width:' + pct(f.w, PW) + ';height:' + pct(f.h, PH) + ';font-size:calc(var(--u)*' + Math.max(6, (f.lh || 12) - 3) + 'px);line-height:calc(var(--u)*' + (f.lh || 12) + 'px)">' + (f.type === 'check' ? (v[f.id] ? '\u2713' : '') : esc(String(v[f.id] == null ? '' : v[f.id]))) + '</div>').join('') +
+        '<canvas class="wp-draw" data-wpc="' + n + '"></canvas></div>' +
+        '<div class="wp-tools"><button type="button" class="as-tool" data-wppen="' + n + '">\u270f\ufe0f Pen: circle or mark</button><button type="button" class="as-tool" data-wpundo="' + n + '">Undo</button><button type="button" class="as-tool" data-wpclear="' + n + '">Clear marks</button></div>' +
+        (pg.flagsFor ? pg.flagsFor.map((s) => '<div class="ws-flag" data-wsflag="' + s + '"></div>').join('') : '') +
+        (pg.fitNote ? '<div class="ws-note" id="wp-fitnote"></div>' : '');
+      }).join('') +
+      '<div class="as-card" style="--cardbg:#fff"><h3>\ud83d\udcdd EXTRA NOTES FOR THIS WORKSHEET</h3><textarea class="as-ta" data-wpnotes="1" placeholder="Anything that did not fit on the page...">' + esc(String(v.__notes || '')) + '</textarea></div>';
+  }
+  function wpFitNote(v) {
+    const s = String(v.fit == null ? '' : v.fit).trim();
+    const el = $('wp-fitnote'); if (!el) return;
+    if (!/^[0-5]$/.test(s)) { el.className = 'ws-note'; el.textContent = ''; return; }
+    if (s === '2' || s === '3' || s === '4') { el.className = 'ws-note warn'; el.textContent = 'A 2, 3 or 4 means you are not sure yet. Keep checking the facts: ask someone you trust, or run a small test.'; }
+    else if (s === '0' || s === '1') { el.className = 'ws-note good'; el.textContent = 'This low score says the feeling may be bigger than the facts. Opposite action is the next skill to consider.'; }
+    else { el.className = 'ws-note good'; el.textContent = 'This high score says the feeling fits. Next, check Wise Mind: would acting on it help? If yes, problem solving. If no, opposite action.'; }
+  }
+  function wpWire(i) {
+    const def = WORKSHEETS[S.stack[i].skill.key]; const v = wsInit(i);
+    const byId = {}; allFields(def).forEach((f) => { byId[f.id] = f; });
+    const scale = () => document.querySelectorAll('.wp').forEach((w) => { w.style.setProperty('--u', (w.clientWidth / Number(w.getAttribute('data-pw') || WP_W)).toFixed(4)); sizeCanvas(w); });
+    const sizeCanvas = (w) => { const c = w.querySelector('canvas'); if (!c) return; const r = w.getBoundingClientRect(); c.width = Math.round(r.width); c.height = Math.round(r.height); paint(c, Number(c.getAttribute('data-wpc'))); };
+    const paint = (c, n) => {
+      const g = c.getContext && c.getContext('2d'); if (!g) return; g.clearRect(0, 0, c.width, c.height);
+      g.strokeStyle = '#dc2626'; g.lineWidth = Math.max(2, c.width / 220); g.lineCap = 'round'; g.lineJoin = 'round';
+      (v['__draw' + n] || []).forEach((s) => { g.beginPath(); s.forEach((pt, k) => { const x = pt[0] * c.width, y = pt[1] * c.height; if (k) g.lineTo(x, y); else g.moveTo(x, y); }); g.stroke(); });
+    };
+    scale(); setTimeout(scale, 80);
+    if (!wpWire.bound) { wpWire.bound = true; window.addEventListener('resize', () => document.querySelectorAll('.wp').forEach((w) => { w.style.setProperty('--u', (w.clientWidth / Number(w.getAttribute('data-pw') || WP_W)).toFixed(4)); })); }
+    const updFlags = () => bodyEl.querySelectorAll('[data-wsflag]').forEach((el) => {
+      const m = String(v[el.getAttribute('data-wsflag')] || '').match(FLAG_RE);
+      const u = m ? Array.from(new Set(m.map((x) => x.toLowerCase()))) : [];
+      el.innerHTML = u.length ? '\u26a0\ufe0f <b>Words to look at:</b> ' + esc(u.join(', ')) + '. Could a camera record that, or is it a judgment or an extreme?' : '';
+    });
+    updFlags(); wpFitNote(v);
+    // pen layer
+    bodyEl.querySelectorAll('.wp').forEach((w) => {
+      const c = w.querySelector('canvas'); const n = Number(c.getAttribute('data-wpc')); let cur = null;
+      const pos = (e) => { const r = c.getBoundingClientRect(); return [(e.clientX - r.left) / r.width, (e.clientY - r.top) / r.height]; };
+      c.addEventListener('pointerdown', (e) => { if (!w.classList.contains('drawing')) return; e.preventDefault(); c.setPointerCapture && c.setPointerCapture(e.pointerId); cur = [pos(e)]; (v['__draw' + n] = v['__draw' + n] || []).push(cur); });
+      c.addEventListener('pointermove', (e) => { if (!cur) return; cur.push(pos(e)); paint(c, n); });
+      const end = () => { if (cur) { cur = null; wsPersist(i); paint(c, n); } };
+      c.addEventListener('pointerup', end); c.addEventListener('pointercancel', end);
+    });
+    bodyEl.querySelectorAll('[data-wppen]').forEach((b) => b.addEventListener('click', () => { const w = bodyEl.querySelector('.wp[data-wp="' + b.getAttribute('data-wppen') + '"]'); const on = w.classList.toggle('drawing'); b.style.background = on ? '#dc2626' : ''; b.style.color = on ? '#fff' : ''; b.textContent = on ? '\u270f\ufe0f Pen is ON (tap to stop)' : '\u270f\ufe0f Pen: circle or mark'; }));
+    bodyEl.querySelectorAll('[data-wpundo]').forEach((b) => b.addEventListener('click', () => { const n = b.getAttribute('data-wpundo'); (v['__draw' + n] || []).pop(); wsPersist(i); const c = bodyEl.querySelector('canvas[data-wpc="' + n + '"]'); paint(c, Number(n)); }));
+    bodyEl.querySelectorAll('[data-wpclear]').forEach((b) => b.addEventListener('click', () => { const n = b.getAttribute('data-wpclear'); v['__draw' + n] = []; wsPersist(i); const c = bodyEl.querySelector('canvas[data-wpc="' + n + '"]'); paint(c, Number(n)); }));
+    const nt = bodyEl.querySelector('[data-wpnotes]'); if (nt) nt.addEventListener('input', () => { v.__notes = nt.value; wsPersist(i); });
+    const open = (id) => {
+      const f = byId[id]; if (!f) return;
+      if (f.type === 'check') { v[id] = !v[id]; wsPersist(i); const el = bodyEl.querySelector('[data-wpf="' + id + '"]'); if (el) el.textContent = v[id] ? '\u2713' : ''; return; }
+      const pg = def.pages.find((p) => p.fields.indexOf(f) >= 0);
+      const PW = pg.w || WP_W; const k = 1.4;
+      const y0 = f.ctx ? f.ctx[0] : Math.max(0, f.y - 52), y1 = f.ctx ? f.ctx[1] : f.y + 2;
+      const x0 = f.ctx ? 54 : 0, cw = f.ctx ? 468 : PW;
+      const m = document.createElement('div'); m.className = 'wpm';
+      const multi = f.type === 'area';
+      m.innerHTML = '<div class="wpm-box"><p style="font-weight:800;font-size:15px;margin:0 0 4px">' + esc(f.label || 'Your answer') + '</p>' +
+        '<p style="font-size:12px;color:#666;margin:0">The printed page here (scroll sideways):</p>' +
+        '<div class="wpm-crop"><div style="width:' + (cw * k) + 'px;height:' + Math.max(28, (y1 - y0) * k) + 'px;background-image:url(' + pg.img + ');background-size:' + (PW * k) + 'px auto;background-position:-' + (x0 * k) + 'px -' + (y0 * k) + 'px"></div></div>' +
+        (multi ? '<textarea id="wpm-in" class="as-ta" style="min-height:150px;font-size:17px"></textarea>' : '<input id="wpm-in" class="as-ta" style="min-height:0;height:52px;font-size:20px" ' + (f.type === 'num' ? 'inputmode="numeric"' : '') + '>') +
+        '<button type="button" class="as-btn pri" id="wpm-done" style="width:100%;margin-top:10px">Done</button></div>';
+      document.body.appendChild(m);
+      const inp = m.querySelector('#wpm-in'); inp.value = v[id] == null ? '' : v[id];
+      const show = bodyEl.querySelector('[data-wpf="' + id + '"]');
+      inp.addEventListener('input', () => {
+        let val = inp.value;
+        if (f.type === 'num') { val = val.replace(/[^0-9]/g, '').slice(0, 3); if (f.max != null && Number(val) > f.max) val = String(f.max); inp.value = val; }
+        v[id] = val; wsPersist(i); if (show) show.textContent = val; updFlags(); wpFitNote(v);
+      });
+      const close = () => { if (m.parentNode) m.parentNode.removeChild(m); };
+      m.querySelector('#wpm-done').addEventListener('click', close);
+      m.addEventListener('click', (e) => { if (e.target === m) close(); });
+      setTimeout(() => inp.focus(), 50);
+    };
+    bodyEl.querySelectorAll('[data-wpf]').forEach((el) => { el.addEventListener('click', () => open(el.getAttribute('data-wpf'))); el.addEventListener('keydown', (e) => { if (e.key === 'Enter') open(el.getAttribute('data-wpf')); }); });
+  }
+
   const WS_CSS = '<style>.ws-sheet{background:#fffdf7;border:2px solid #cfc7b2;border-radius:8px;padding:14px;margin-bottom:14px;box-shadow:0 2px 0 #e6dfca}.ws-head{border-bottom:3px double #8a7f5a;margin-bottom:8px;padding-bottom:8px}.ws-kicker{font-size:11px;letter-spacing:.08em;font-weight:800;color:#6b6140}.ws-head h2{font-size:22px;margin:2px 0}.ws-meta{font-size:13px;color:#555}.ws-sec{border-top:1px solid #ddd3b8;padding:12px 0}.ws-stephead{font-size:16px;font-weight:700;margin-bottom:6px}.ws-badge{background:#2D5A9B;color:#fff;border-radius:999px;padding:2px 10px;font-weight:800;font-size:12px;margin-right:6px;white-space:nowrap}.ws-check{border:2px dashed #2F6F5E;background:#EEF7F2;border-radius:10px;padding:10px;margin:10px 0}.ws-checkhead{font-weight:900;color:#2F6F5E;letter-spacing:.04em;margin-bottom:6px}.ws-note{font-size:14px;color:#444;margin:6px 0}.ws-note.warn{background:#FFF1D6;border-left:4px solid #D98E00;padding:8px}.ws-note.good{background:#E6F4EE;border-left:4px solid #2F6F5E;padding:8px}.ws-flag{font-size:13px;color:#9A3412;margin:4px 0}.ws-h{font-size:13px;font-weight:900;letter-spacing:.05em;margin:0 0 6px}.ws-intro{font-size:14px;color:#444;margin:4px 0 8px}.ws-lbl{font-weight:800;margin:12px 0 4px;font-size:15px}.ws-8a{font-size:13px;background:#FFF8D6;border-radius:8px;padding:8px;margin:6px 0}</style>';
   function wsHtml(i) {
+    if (WORKSHEETS[S.stack[i].skill.key].pdf) return wpHtml(i);
     const st = S.stack[i]; const def = WORKSHEETS[st.skill.key]; const v = wsInit(i);
     const ac = theme(st.skill.key)[3] || '#2F6F5E';
     const optBtn = (f, o, on, extra) => '<button type="button" class="as-tool" data-wsf="' + f.id + '" data-wsv="' + esc(o) + '" ' + (extra || '') + ' style="' + (on ? 'background:' + ac + ';color:#fff' : '') + '">' + esc(o) + '</button>';
@@ -10835,6 +10934,7 @@
       }).join('') + '</div>';
   }
   function wsWire(i) {
+    if (WORKSHEETS[S.stack[i].skill.key].pdf) { wpWire(i); return; }
     const v = wsInit(i); const def = WORKSHEETS[S.stack[i].skill.key];
     const fields = {}; def.sections.forEach((s) => s.fields.forEach((f) => { fields[f.id] = f; }));
     const save = () => wsPersist(i);
@@ -10861,11 +10961,13 @@
     const st = S.stack[i]; const def = WORKSHEETS[st.skill.key];
     if (!def || !S.ws || !S.ws[i]) return null;
     const v = S.ws[i];
+    if (def.pdf) return { key: st.skill.key, title: def.title, ref: def.ref, notes: v.__notes || '', drawings: Object.keys(v).filter((k) => k.indexOf('__draw') === 0 && v[k] && v[k].length).reduce((o, k) => { o[k.slice(6)] = v[k]; return o; }, {}),
+      sections: def.pages.map((pg, n) => ({ title: 'Worksheet page ' + (n + 1) + (pg.sheet ? ' (' + pg.sheet + ')' : ''), fields: pg.fields.filter((f) => v[f.id] !== '' && v[f.id] !== false && v[f.id] != null).map((f) => ({ id: f.id, label: f.label, value: v[f.id] })) })) };
     return { key: st.skill.key, title: def.title, ref: def.ref, sections: def.sections.map((sec) => ({ title: sec.step ? (sec.step + (sec.box === 'check' ? ' \u00b7 Check the facts' : ' \u00b7 ' + sec.ask)) : sec.title, fields: sec.fields.filter((f) => ['note', 'flags', 'copy', 'factsfit'].indexOf(f.type) < 0).map((f) => ({ id: f.id, label: f.label, value: v[f.id] })) })).filter((s) => s.fields.length) };
   }
   function wsHasContent(i) {
     const v = S.ws && S.ws[i]; if (!v) return false;
-    return Object.keys(v).some((k) => { const x = v[k]; if (Array.isArray(x)) return x.some((y) => (typeof y === 'object' ? (y.t || y.d) : y)) ; return typeof x === 'string' && x.trim() && k !== 'emotion'; });
+    return Object.keys(v).some((k) => { const x = v[k]; if (x === true) return true; if (Array.isArray(x)) return k.indexOf('__draw') === 0 ? x.length > 0 : x.some((y) => (typeof y === 'object' ? (y.t || y.d) : y)); return typeof x === 'string' && x.trim() && k !== 'emotion'; });
   }
   function skillRecord(i) {
     const st = S.stack[i]; const g = guideFor(st);
@@ -11249,7 +11351,7 @@
       (st.extra ? '<div class="as-card" style="--cardbg:#FDE6F0;--ac:#B0316B"><h3>\ud83d\udca1 FOR YOUR FEELING</h3>' + String(st.extra).split(/\n\n/).map((x) => '<p style="font-size:15px">' + esc(x) + '</p>').join('') + '</div>' : '') +
       '<div class="as-card" style="--cardbg:' + t[1] + '"><h3>\ud83d\udca1 IN PLAIN WORDS</h3><p>' + esc(sk.what) + '</p></div>' +
       (sk.when ? '<div class="as-card" style="--cardbg:#EAF6EC;--ac:#2E7D32"><h3>\u23f0 WHEN TO REACH FOR IT</h3><p>' + esc(sk.when) + '</p></div>' : '') +
-      (WORKSHEETS[sk.key] ? wsHtml(i) + (stepsHtml ? '<details class="as-card" style="--cardbg:#fff"><summary style="font-weight:800;cursor:pointer;font-size:13px">\ud83d\udc63 COACH HINTS FOR THIS SITUATION (TAP)</summary>' + stepsHtml + '</details>' : '')
+      ((WS_MAP[sk.key] && sk.key !== 'check-the-facts' && !WSDB && !WSFAIL) ? '<div class="as-card" style="--cardbg:#fff"><p>Loading the worksheet pages\u2026</p></div>' : WORKSHEETS[sk.key] ? wsHtml(i) + (stepsHtml ? '<details class="as-card" style="--cardbg:#fff"><summary style="font-weight:800;cursor:pointer;font-size:13px">\ud83d\udc63 COACH HINTS FOR THIS SITUATION (TAP)</summary>' + stepsHtml + '</details>' : '')
         : (stepsHtml ? '<div class="as-card" style="--cardbg:#fff"><h3>\ud83d\udc63 ' + (personalized ? 'YOUR STEPS, FOR THIS SITUATION' : 'THE STEPS') + '</h3>' + stepsHtml + '</div>' : '')) +
       (g && g.starter && !WORKSHEETS[sk.key] ? '<div class="as-card" style="--cardbg:#FFF6E0;--ac:#9A6200"><h3>\u270d\ufe0f FINISH THIS SENTENCE</h3><p style="font-style:italic">' + esc(g.starter) + '</p><textarea id="as-starter" class="as-ta" style="min-height:80px" placeholder="Write it in your own words...">' + esc(starterAns) + '</textarea></div>' : '') +
       '<div class="as-card" style="--cardbg:#F3ECFA;--ac:#6B3FA0"><h3>\ud83d\udcac ASK ANCHOR</h3><p style="font-size:14px;color:#555">Stuck, or want it explained differently? Ask in your own words, or leave it blank and I will walk you through it.</p>' +
@@ -11804,6 +11906,7 @@
     flushQueue();
     render();
     loadGuide();
+    loadWsDb().then(() => { try { const cur = steps()[S.i]; if (S && cur && cur.type === 'skill') render(); } catch {} });
     if (S.entry && S.entry.text && !S.standalone) loadFriend();
   }
   function openWorksheet() {
