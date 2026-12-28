@@ -10162,6 +10162,7 @@
     'chain-analysis': ['\u26d3\ufe0f', '#ECEAF5', '#CFCBE8', '#4A4390'],
     'please': ['\ud83c\udf4e', '#FDEAE3', '#F7C9B8', '#B24A25'],
     'accepts': ['\ud83c\udfa8', '#FFF0F3', '#FAC9D4', '#B03A5B'],
+    'abc': ['\ud83e\udde9', '#EAF3FF', '#BBD7F7', '#1F5FA8'],
   };
   const DEFAULT_THEME = ['\ud83c\udf1f', '#FFF3E0', '#FFD9A0', '#2F6F5E'];
   function theme(key) { return THEMES[key] || DEFAULT_THEME; }
@@ -10259,8 +10260,10 @@
   }
 
   function steps() {
+    if (S.standalone) return [{ type: 'abc' }];
     const arr = [{ type: 'land' }, { type: 'plan' }];
     S.stack.forEach((s, i) => arr.push({ type: 'skill', idx: i }));
+    arr.push({ type: 'abc' });
     arr.push({ type: 'reflect' });
     arr.push({ type: 'close' });
     return arr;
@@ -10326,17 +10329,19 @@
     renderBar(list.length, S.i);
     $('as-tag').style.display = S.preview ? 'block' : 'none';
     $('as-back').style.visibility = S.i === 0 ? 'hidden' : 'visible';
-    const key = cur.type === 'skill' ? S.stack[cur.idx].skill.key : cur.type === 'close' ? 'wise-mind' : cur.type === 'plan' ? 'dear-man' : cur.type === 'reflect' ? 'check-the-facts' : 'wise-mind';
+    const key = cur.type === 'skill' ? S.stack[cur.idx].skill.key : cur.type === 'close' ? 'wise-mind' : cur.type === 'plan' ? 'dear-man' : cur.type === 'reflect' ? 'check-the-facts' : cur.type === 'abc' ? 'abc' : 'wise-mind';
     applyTheme(key);
     let label = 'Next';
     if (cur.type === 'skill') label = cur.idx < S.stack.length - 1 ? 'Move to next skill \u203a' : 'Continue \u203a';
     else if (cur.type === 'close') label = 'Save & finish \u2728';
     else if (cur.type === 'reflect') label = 'Continue \u203a';
+    else if (cur.type === 'abc') label = S.standalone ? 'Save worksheet \u2728' : 'Continue \u203a';
     $('as-next').textContent = label;
     if (cur.type === 'land') renderLand();
     else if (cur.type === 'plan') renderPlan();
     else if (cur.type === 'skill') renderSkill(cur.idx);
     else if (cur.type === 'reflect') renderReflect();
+    else if (cur.type === 'abc') renderAbc();
     else renderClose();
     if (!keepScroll) bodyEl.scrollTop = 0;
   }
@@ -10605,6 +10610,249 @@
     if (ls) ls.addEventListener('click', () => { if (typeof window.playTextAudio === 'function') window.playTextAudio(paras.join(' '), ls); });
   }
 
+  // ================= ABC stuck-point worksheet (CPT Handouts 6.3 and 6.4) =================
+  const DISTORTIONS = [
+    ['All-or-nothing thinking', 'Seeing only extremes, like always or never.'],
+    ['Overgeneralization', 'Treating one event as a pattern that will repeat.'],
+    ['Mental filter', 'Dwelling on one bad detail and missing the rest.'],
+    ['Disqualifying the positive', 'Waving away good things as if they do not count.'],
+    ['Mind reading', 'Being sure you know what someone else thinks.'],
+    ['Fortune telling', 'Predicting a bad outcome as if it were certain.'],
+    ['Catastrophizing', 'Jumping to the worst possible outcome.'],
+    ['Magnification and minimization', 'Blowing bad things up or shrinking good things down.'],
+    ['Emotional reasoning', 'Treating a feeling as proof that it is true.'],
+    ['Should statements', 'Rigid rules about how you or others must act.'],
+    ['Labeling', 'Calling yourself or someone else a harsh name.'],
+    ['Personalization', 'Taking blame for things outside your control.'],
+    ['Magical thinking', 'Believing thoughts or wishes caused unrelated events.'],
+  ];
+  const ABC_REF = 'CPT Handout 6.3 (ABC Worksheet) and 6.4 (Stuck Point Help Sheet)';
+  const CAT_LABEL = { self_blame: 'self-blame', esteem_shame: 'worth and shame', safety: 'safety', trust_intimacy: 'trust and closeness', power_control: 'power and control', other: 'other' };
+
+  function feelingNames(entry) {
+    const list = Array.isArray(entry && entry.emotions) ? entry.emotions : [];
+    const out = [];
+    list.forEach((e) => {
+      const nm = String(e).split(' (')[0].trim();
+      if (nm && out.indexOf(nm) < 0) out.push(nm);
+    });
+    return out.slice(0, 5);
+  }
+  function newAbc(entry, standalone) {
+    const text = String((entry && entry.text) || '').replace(/^Quick mood check-in$/, '').trim();
+    const base = Number(entry && entry.suds);
+    const start = Number.isFinite(base) ? base : 50;
+    return {
+      event: text.slice(0, 500), feelings: feelingNames(entry).map((n) => ({ name: n, before: start, after: start })),
+      stuckPoint: '', beliefBefore: 70, beliefAfter: 70, distortions: [], realistic: '', alternative: '',
+      candidates: [], rejected: [], agreed: [], questions: [], suggestedEvent: '', state: 'idle', tries: 0, skipped: false, standalone: Boolean(standalone),
+    };
+  }
+  function stuckWarnings(txt) {
+    const s = String(txt || '').trim();
+    const w = [];
+    if (!s) return w;
+    if (s.split(/\s+/).length < 3) w.push('Try a full sentence. One word like \u201ctrust\u201d is a topic, not a thought.');
+    if (/^i\s*(am\s+)?(feel|feeling|\u2019m feeling|'m feeling)\b/i.test(s) || /^i\s*(am|\u2019m|'m)\s+(so\s+)?(sad|angry|mad|scared|anxious|nervous|upset|hurt|stressed)\b/i.test(s)) w.push('That sounds like a feeling. Ask yourself: what am I telling myself that makes me feel this way?');
+    if (/\?\s*$/.test(s)) w.push('That is a question. What answer is sitting in the back of your mind?');
+    return w;
+  }
+
+  function abcRoot() { return S && S.abc; }
+
+  function paintFeelings() {
+    const box = $('abc-feelings'); if (!box) return;
+    const a = abcRoot();
+    box.innerHTML = a.feelings.map((f, i) =>
+      '<div style="margin-bottom:10px"><div style="display:flex;justify-content:space-between;align-items:center;gap:8px"><strong>' + esc(f.name) + '</strong><button type="button" class="as-link" data-fdel="' + i + '" style="font-size:13px">remove</button></div>' +
+      '<div style="display:flex;align-items:center;gap:10px"><input type="range" class="as-range" min="0" max="100" value="' + f.before + '" data-fb="' + i + '"><span style="min-width:36px;text-align:right;font-weight:800" id="abc-fb-v' + i + '">' + f.before + '</span></div></div>').join('') ||
+      '<p style="font-size:14px;color:#666">No feelings added yet. Add one below, or pick words on the Feelings Wheel when you check in.</p>';
+    box.querySelectorAll('[data-fb]').forEach((el) => el.addEventListener('input', () => {
+      const i = Number(el.getAttribute('data-fb')); a.feelings[i].before = Number(el.value); if (a.feelings[i].after == null) a.feelings[i].after = a.feelings[i].before; $('abc-fb-v' + i).textContent = el.value;
+    }));
+    box.querySelectorAll('[data-fdel]').forEach((el) => el.addEventListener('click', () => { a.feelings.splice(Number(el.getAttribute('data-fdel')), 1); paintFeelings(); paintAfter(); }));
+  }
+  function paintAfter() {
+    const box = $('abc-after'); if (!box) return;
+    const a = abcRoot();
+    box.innerHTML = a.feelings.map((f, i) =>
+      '<div style="margin-bottom:8px"><strong>' + esc(f.name) + '</strong> <span style="color:#666;font-size:13px">(was ' + f.before + ')</span><div style="display:flex;align-items:center;gap:10px"><input type="range" class="as-range" min="0" max="100" value="' + f.after + '" data-fa="' + i + '"><span style="min-width:36px;text-align:right;font-weight:800" id="abc-fa-v' + i + '">' + f.after + '</span></div></div>').join('');
+    box.querySelectorAll('[data-fa]').forEach((el) => el.addEventListener('input', () => { const i = Number(el.getAttribute('data-fa')); a.feelings[i].after = Number(el.value); $('abc-fa-v' + i).textContent = el.value; }));
+  }
+  function paintDistortions() {
+    const box = $('abc-dist'); if (!box) return;
+    const a = abcRoot();
+    const names = DISTORTIONS.map((d) => d[0]);
+    a.distortions.forEach((d) => { if (names.indexOf(d) < 0) names.push(d); });
+    box.innerHTML = names.map((n) => {
+      const on = a.distortions.indexOf(n) >= 0;
+      const def = (DISTORTIONS.find((d) => d[0] === n) || [])[1] || '';
+      return '<button type="button" data-dist="' + esc(n) + '" class="as-tool" style="display:flex;width:100%;text-align:left;justify-content:space-between;' + (on ? 'background:var(--ac);color:#fff' : '') + '"><span><b>' + (on ? '\u2713 ' : '') + esc(n) + '</b><br><span style="font-weight:500;font-size:12px">' + esc(def) + '</span></span></button>';
+    }).join('');
+    box.querySelectorAll('[data-dist]').forEach((b) => b.addEventListener('click', () => {
+      const n = b.getAttribute('data-dist'); const k = a.distortions.indexOf(n);
+      if (k >= 0) a.distortions.splice(k, 1); else a.distortions.push(n);
+      paintDistortions();
+    }));
+  }
+  function paintCandidates() {
+    const box = $('abc-cands'); if (!box) return;
+    const a = abcRoot();
+    if (a.state === 'loading') { box.innerHTML = '<div class="as-load"><span class="as-dot"></span>Reading what you wrote\u2026</div>'; return; }
+    if (a.state === 'failed') {
+      box.innerHTML = '<div class="as-err">I could not look for stuck points just now.' + (a.tries >= 3 ? ' You can still write your own below.' : '') + '<button type="button" class="as-btn" id="abc-retry" style="width:100%;margin-top:8px;min-height:44px">Retry</button></div>';
+      $('abc-retry').addEventListener('click', loadAbc); return;
+    }
+    if (!a.candidates.length) {
+      box.innerHTML = a.state === 'ready' ? '<p style="font-size:14px;color:#555">No more suggestions. Write your own below, or ask again.</p><button type="button" class="as-btn" id="abc-more" style="width:100%;min-height:44px">Show me different ones</button>' : '<button type="button" class="as-btn pri" id="abc-more" style="width:100%">Find possible stuck points in what I wrote</button>';
+      $('abc-more').addEventListener('click', loadAbc); return;
+    }
+    box.innerHTML = '<p style="font-size:14px;color:#555;margin-bottom:8px">Here is what I noticed in your writing. You know yourself best, so say \u201cnot quite\u201d whenever one is off.</p>' +
+      a.candidates.map((c, i) => '<div class="as-card" style="--cardbg:#fff;border:2px solid #F2D9A0;margin-bottom:10px"><p style="font-size:17px;font-weight:700">\u201c' + esc(c.thought) + '\u201d</p><p style="font-size:14px;color:#555">' + esc(c.why || '') + '</p>' +
+        (c.category && CAT_LABEL[c.category] && c.category !== 'other' ? '<span class="as-pill">theme: ' + esc(CAT_LABEL[c.category]) + '</span>' : '') +
+        (c.distortions || []).map((d) => '<span class="as-pill">' + esc(d) + '</span>').join('') +
+        '<div style="display:flex;gap:8px;margin-top:6px"><button type="button" class="as-btn pri" style="flex:1;min-height:44px" data-cfit="' + i + '">This fits</button><button type="button" class="as-btn" style="flex:1;min-height:44px" data-cno="' + i + '">Not quite</button></div></div>').join('');
+    box.querySelectorAll('[data-cfit]').forEach((b) => b.addEventListener('click', () => {
+      const c = a.candidates[Number(b.getAttribute('data-cfit'))];
+      a.stuckPoint = c.thought; a.agreed.push(c.thought);
+      (c.distortions || []).forEach((d) => { if (a.distortions.indexOf(d) < 0) a.distortions.push(d); });
+      const ta = $('abc-sp'); if (ta) ta.value = a.stuckPoint;
+      paintDistortions(); paintWarn(); b.textContent = '\u2713 Chosen';
+    }));
+    box.querySelectorAll('[data-cno]').forEach((b) => b.addEventListener('click', () => {
+      const idx = Number(b.getAttribute('data-cno')); a.rejected.push(a.candidates[idx].thought); a.candidates.splice(idx, 1); paintCandidates();
+    }));
+  }
+  function paintWarn() {
+    const w = $('abc-warn'); if (!w) return;
+    const list = stuckWarnings(abcRoot().stuckPoint);
+    w.innerHTML = list.map((x) => '<div class="as-err" style="background:#FFF8E1;border-color:#F2D9A0;color:#6B4F00">' + esc(x) + '</div>').join('');
+  }
+  async function loadAbc() {
+    const a = abcRoot(); if (!a) return;
+    a.state = 'loading'; paintCandidates();
+    try {
+      const res = await api('/api/abc-help', { method: 'POST', body: JSON.stringify({
+        mode: 'candidates', entryText: (S.entry.text || a.event || ''), moodLabel: S.entry.moodLabel || '', suds: S.sudsStart,
+        emotions: S.entry.emotions || [], coreValues: coreValues(), rejected: a.rejected,
+      }) });
+      if (res.status === 401) throw new Error('auth');
+      const data = await res.json().catch(() => ({}));
+      if (data.crisis) { a.state = 'ready'; a.candidates = []; const b = $('abc-cands'); if (b) b.innerHTML = '<div class="as-err"><strong>' + esc(data.message) + '</strong></div>'; return; }
+      if (!res.ok || !Array.isArray(data.candidates)) throw new Error(data.error || 'bad');
+      a.candidates = data.candidates.filter((c) => c && c.thought).slice(0, 3);
+      if (data.event && !a.suggestedEvent) a.suggestedEvent = data.event;
+      a.state = 'ready'; a.tries = 0;
+    } catch (e) { a.state = 'failed'; a.tries++; }
+    paintCandidates(); paintEventSuggest();
+  }
+  function paintEventSuggest() {
+    const box = $('abc-evsug'); if (!box) return;
+    const a = abcRoot();
+    if (!a.suggestedEvent || a.suggestedEvent === a.event) { box.innerHTML = ''; return; }
+    box.innerHTML = '<div class="as-quote">Camera-style version: \u201c' + esc(a.suggestedEvent) + '\u201d <button type="button" class="as-link" id="abc-use-ev">Use this</button></div>';
+    $('abc-use-ev').addEventListener('click', () => { a.event = a.suggestedEvent; const t = $('abc-event'); if (t) t.value = a.event; paintEventSuggest(); });
+  }
+  async function reframeAbc() {
+    const a = abcRoot(); const btn = $('abc-reframe'); const out = $('abc-reframe-out');
+    if (!a.stuckPoint.trim()) { out.innerHTML = '<div class="as-err">Choose or write your stuck point first (part B).</div>'; return; }
+    btn.disabled = true; btn.textContent = 'Thinking\u2026';
+    try {
+      const res = await api('/api/abc-help', { method: 'POST', body: JSON.stringify({
+        mode: 'reframe', entryText: S.entry.text || a.event, event: a.event, stuckPoint: a.stuckPoint, belief: a.beliefBefore,
+        distortions: a.distortions, realistic: a.realistic, moodLabel: S.entry.moodLabel || '', suds: S.sudsStart, emotions: S.entry.emotions || [], coreValues: coreValues(),
+      }) });
+      if (res.status === 401) throw new Error('auth');
+      const data = await res.json().catch(() => ({}));
+      if (data.crisis) { out.innerHTML = '<div class="as-err"><strong>' + esc(data.message) + '</strong></div>'; return; }
+      if (!res.ok || !data.alternative) throw new Error(data.error || 'bad');
+      a.questions = Array.isArray(data.questions) ? data.questions.slice(0, 3) : [];
+      out.innerHTML = (a.questions.length ? '<div class="as-card" style="--cardbg:#fff;margin-top:10px"><h3>\u2753 QUESTIONS TO TEST THIS THOUGHT</h3>' + a.questions.map((q) => '<p>\u2022 ' + esc(q) + '</p>').join('') + '</div>' : '') +
+        '<div class="as-card" style="--cardbg:#fff;margin-top:10px;border:2px solid #BFE3C0"><h3>\ud83d\udca1 ONE POSSIBLE BALANCED THOUGHT</h3><p>' + esc(data.alternative) + '</p><button type="button" class="as-btn pri" id="abc-use-alt" style="width:100%;min-height:44px">Use this as a starting point</button><p style="font-size:12px;color:#777;margin-top:6px">Edit it until it sounds like you and feels believable.</p></div>';
+      $('abc-use-alt').addEventListener('click', () => { a.alternative = data.alternative; $('abc-alt').value = a.alternative; });
+      btn.textContent = 'Draft another idea';
+    } catch (e) {
+      out.innerHTML = '<div class="as-err">' + esc(e && e.message === 'auth' ? 'Your passphrase was rejected. Tap the key icon on the home screen to update it.' : 'I could not draft that just now. You can still write your own.') + '</div>';
+      btn.textContent = 'Try again';
+    } finally { btn.disabled = false; }
+  }
+
+  function renderAbc() {
+    const a = abcRoot();
+    const standalone = a.standalone;
+    bodyEl.innerHTML =
+      '<div class="as-hero"><div class="as-emoji">\ud83e\udde9</div><h1 class="as-title">ABC Worksheet</h1><span class="as-ref">' + esc(ABC_REF) + '</span>' +
+      '<p class="as-sub">Prefer paper? Use those handouts. The steps below follow them.</p></div>' +
+      '<details class="as-card" style="--cardbg:#EAF3FF" open><summary style="font-weight:800;color:var(--ac);cursor:pointer;font-size:14px">\ud83d\udca1 WHAT IS THIS, AND WHY DO IT?</summary>' +
+      '<p style="margin-top:8px">It splits one upsetting moment into three parts. <b>A</b> is what happened. <b>B</b> is what you told yourself about it. <b>C</b> is what you felt afterward.</p>' +
+      '<p>We often blame A for C, but B sits in the middle, and B is the part you can test. A thought that keeps showing up and keeps you feeling stuck is called a <b>stuck point</b>.</p>' +
+      '<p style="font-size:14px;color:#555"><b>Example.</b> A: a friend has not texted back all day. B: \u201cShe is avoiding me. I always get left out.\u201d C: hurt and anxious. Test: she has been busy before, and I do have people who show up. Balanced thought: \u201cShe may just be busy. One quiet day does not mean I am left out.\u201d</p></details>' +
+      (standalone ? '<div class="as-card" style="--cardbg:#fff"><button type="button" class="as-btn" id="abc-fill" style="width:100%;min-height:44px">Start from my most recent check-in</button></div>' : '') +
+      // A
+      '<div class="as-card" style="--cardbg:#E4F1FB;--ac:#1F6FA8"><h3>\ud83c\udd70\ufe0f A: WHAT HAPPENED</h3><p style="font-size:14px;color:#555">Write only what a camera would have recorded. Leave out your guesses and judgments.</p><textarea id="abc-event" class="as-ta" placeholder="Example: My wife said her parents are coming to town this weekend.">' + esc(a.event) + '</textarea><div id="abc-evsug"></div></div>' +
+      // C feelings first
+      '<div class="as-card" style="--cardbg:#FDE6F0;--ac:#B0316B"><h3>\ud83c\udd72 C: WHAT I FELT</h3><p style="font-size:14px;color:#555">Name the feelings and rate how strong each is, from 0 to 100.</p><div id="abc-feelings"></div>' +
+      '<div style="display:flex;gap:8px"><input id="abc-newf" class="as-ta" style="min-height:44px;height:44px" placeholder="Add a feeling word"><button type="button" class="as-btn" id="abc-addf" style="min-height:44px">Add</button></div></div>' +
+      // B
+      '<div class="as-card" style="--cardbg:#FFF6E0;--ac:#9A6200"><h3>\ud83c\udd71\ufe0f B: WHAT I TOLD MYSELF (THE STUCK POINT)</h3>' +
+      '<details style="margin-bottom:10px"><summary style="font-weight:800;color:var(--ac);cursor:pointer;font-size:13px">HOW TO SPOT ONE</summary><p style="margin-top:6px">A stuck point is a <b>thought</b> in a full sentence. It is often an if-then, or it uses words like always, never or everyone.</p><p style="font-size:14px">It is not a behavior (\u201cI yell at her\u201d), a feeling (\u201cI am nervous\u201d), a plain fact (\u201cit happened\u201d), a question, or a general rule about how the world should work. If you wrote one of those, ask: what am I telling myself that makes me feel or act this way?</p></details>' +
+      '<div id="abc-cands"></div>' +
+      '<p style="font-weight:700;margin:12px 0 4px">My stuck point, in my own words</p><textarea id="abc-sp" class="as-ta" style="min-height:70px" placeholder="Example: She is avoiding me. I always get left out.">' + esc(a.stuckPoint) + '</textarea><div id="abc-warn"></div>' +
+      '<p style="font-weight:700;margin:12px 0 0">How much do I believe it right now? <span id="abc-bb-v">' + a.beliefBefore + '</span>%</p><input id="abc-bb" type="range" class="as-range" min="0" max="100" value="' + a.beliefBefore + '"></div>' +
+      // patterns
+      '<div class="as-card" style="--cardbg:#FFF8D6;--ac:#8A6D00"><h3>\ud83e\udde0 THINKING TRAPS I MIGHT BE IN</h3><p style="font-size:14px;color:#555">Most people fall into these. Tap any that fit this thought. It is fine to pick none.</p><div id="abc-dist"></div></div>' +
+      // challenge
+      '<div class="as-card" style="--cardbg:#E6F4EE;--ac:#2F6F5E"><h3>\u2696\ufe0f TEST IT</h3><p style="font-weight:700;margin-bottom:4px">Is this thought realistic or helpful? Why or why not?</p>' +
+      '<details style="margin-bottom:8px"><summary style="cursor:pointer;color:var(--ac);font-weight:800;font-size:13px">QUESTIONS THAT HELP</summary><p style="font-size:14px;margin-top:6px">What facts support it, and what facts do not? Is there another explanation? Am I using always or never? What would I tell a friend who thought this? Is this a fact or a prediction?</p></details>' +
+      '<textarea id="abc-real" class="as-ta" placeholder="Example: No. She has been busy before, and I do have friends who show up.">' + esc(a.realistic) + '</textarea>' +
+      '<button type="button" class="as-btn" id="abc-reframe" style="width:100%;margin-top:10px">Help me test this thought</button><div id="abc-reframe-out"></div>' +
+      '<p style="font-weight:700;margin:14px 0 4px">What can I tell myself next time?</p><textarea id="abc-alt" class="as-ta" placeholder="Example: She may just be busy. One quiet day does not mean I am left out.">' + esc(a.alternative) + '</textarea></div>' +
+      // re-rate
+      '<div class="as-card" style="--cardbg:#EEEAF8;--ac:#4A4390"><h3>\ud83d\udd01 RE-RATE</h3><p style="font-weight:700;margin-bottom:0">How much do I believe the stuck point now? <span id="abc-ba-v">' + a.beliefAfter + '</span>%</p><input id="abc-ba" type="range" class="as-range" min="0" max="100" value="' + a.beliefAfter + '"><p style="font-weight:700;margin:10px 0 6px">How strong is each feeling now?</p><div id="abc-after"></div></div>' +
+      '<button type="button" id="abc-skip" class="as-btn" style="width:100%;margin-bottom:8px">' + (standalone ? 'Close without saving' : 'Skip this worksheet') + '</button>';
+    paintFeelings(); paintAfter(); paintDistortions(); paintCandidates(); paintWarn(); paintEventSuggest();
+    $('abc-event').addEventListener('input', (e) => { a.event = e.target.value; });
+    $('abc-sp').addEventListener('input', (e) => { a.stuckPoint = e.target.value; paintWarn(); });
+    $('abc-real').addEventListener('input', (e) => { a.realistic = e.target.value; });
+    $('abc-alt').addEventListener('input', (e) => { a.alternative = e.target.value; });
+    $('abc-bb').addEventListener('input', (e) => { a.beliefBefore = Number(e.target.value); $('abc-bb-v').textContent = e.target.value; });
+    $('abc-ba').addEventListener('input', (e) => { a.beliefAfter = Number(e.target.value); $('abc-ba-v').textContent = e.target.value; });
+    $('abc-addf').addEventListener('click', () => {
+      const inp = $('abc-newf'); const v = inp.value.trim(); if (!v || a.feelings.length >= 6) return;
+      a.feelings.push({ name: v.slice(0, 40), before: S.sudsStart, after: S.sudsStart }); inp.value = ''; paintFeelings(); paintAfter();
+    });
+    $('abc-reframe').addEventListener('click', reframeAbc);
+    $('abc-skip').addEventListener('click', () => { a.skipped = true; if (a.standalone) closeSession(); else goNext(); });
+    const fill = $('abc-fill');
+    if (fill) fill.addEventListener('click', () => {
+      let e = null;
+      try { if (typeof state !== 'undefined') e = (state.entries || []).find((x) => !x.isSample && x.text && x.text !== 'Quick mood check-in'); } catch {}
+      if (!e) { fill.textContent = 'No saved check-in found. Type your own below.'; return; }
+      S.entry = Object.assign({}, S.entry, { text: e.text, moodLabel: e.moodLabel, emotions: e.emotions || [], suds: e.suds, id: e.id });
+      S.sudsStart = Number(e.suds) || 50;
+      const keep = { standalone: true }; S.abc = Object.assign(newAbc(S.entry, true), keep);
+      renderAbc(); loadAbc();
+    });
+    if (a.state === 'idle' && (S.entry.text || a.event)) loadAbc();
+  }
+
+  function abcRecord() {
+    const a = abcRoot();
+    if (!a || a.skipped) return null;
+    if (!a.stuckPoint.trim() && !a.alternative.trim() && !a.realistic.trim()) return null;
+    return {
+      entryId: S.entry && S.entry.id && String(S.entry.id).indexOf('preview_') !== 0 ? S.entry.id : null,
+      skillKey: 'abc-worksheet', skillName: 'ABC Worksheet (Stuck Points)', worksheetRef: ABC_REF,
+      source: a.standalone ? 'library' : 'checkin', sudsBefore: a.standalone ? null : S.sudsStart, sudsAfter: a.standalone ? null : S.sudsEnd,
+      data: {
+        event: a.event, feelings: a.feelings, stuckPoint: a.stuckPoint, beliefBefore: a.beliefBefore, beliefAfter: a.beliefAfter,
+        distortions: a.distortions, realistic: a.realistic, alternative: a.alternative, questionsAsked: a.questions,
+        suggestedStuckPoints: a.candidates.map((c) => c.thought), agreedWith: a.agreed, saidNotQuite: a.rejected,
+        emotionDetails: S.entry.emotionDetails || [],
+      },
+    };
+  }
+
   function renderClose() {
     bodyEl.innerHTML =
       '<div class="as-hero"><div class="as-emoji">\ud83c\udf24\ufe0f</div><h1 class="as-title">How do you feel now?</h1><p class="as-sub">Checking again shows you whether the skills helped. Any answer is okay.</p></div>' +
@@ -10629,7 +10877,17 @@
       return;
     }
     btn.disabled = true; btn.textContent = 'Saving\u2026';
+    if (S.standalone) {
+      const rec0 = abcRecord();
+      if (rec0) { try { await saveResult(rec0); } catch {} }
+      btn.disabled = false;
+      closeSession();
+      if (rec0 && typeof window.__anchorCelebrate === 'function') window.__anchorCelebrate({ title: 'Worksheet saved', subtitle: 'Your ABC worksheet is in your skill history.', synced: Boolean(localStorage.getItem('anchor_access_token_v1')), onClose: null });
+      return;
+    }
     try {
+      const abcRec = abcRecord();
+      if (abcRec) await saveResult(abcRec);
       for (let i = 0; i < S.stack.length; i++) {
         if (S.skipped[i]) continue;
         const st = S.stack[i];
@@ -10654,7 +10912,7 @@
 
   function goNext() {
     const list = steps();
-    if (list[S.i].type === 'close') { finish(); return; }
+    if (list[S.i].type === 'close' || S.standalone) { finish(); return; }
     closeDrawer();
     S.i = Math.min(S.i + 1, list.length - 1);
     render();
@@ -10666,13 +10924,21 @@
       entry: entry || { id: String(Date.now()), text: '', suds: 50 }, fb: fb || {}, i: 0,
       stack: buildStack(entry, fb), notes: {}, starter: {}, replies: {}, hist: {}, skipped: {}, fails: {},
       sudsStart: s0, sudsEnd: s0, takeaway: '', nextStep: '', sosPending: false,
-      preview: Boolean(entry && entry.__preview), guide: null,
+      preview: Boolean(entry && entry.__preview), guide: null, standalone: false, abc: newAbc(entry, false),
     };
     overlay.classList.add('open');
     document.body.style.overflow = 'hidden';
     flushQueue();
     render();
     loadGuide();
+  }
+  function openWorksheet() {
+    const entry = { id: 'ws_' + Date.now(), text: '', suds: 50, emotions: [] };
+    S = { entry, fb: {}, i: 0, stack: [], notes: {}, starter: {}, replies: {}, hist: {}, skipped: {}, fails: {}, sudsStart: 50, sudsEnd: 50, takeaway: '', nextStep: '', sosPending: false, preview: false, guide: { state: 'ready', data: { skills: [] }, tries: 0 }, standalone: true, abc: newAbc(entry, true) };
+    overlay.classList.add('open');
+    document.body.style.overflow = 'hidden';
+    flushQueue();
+    render();
   }
   function closeSession() {
     closeDrawer();
@@ -10723,6 +10989,25 @@
     rows.sort((a, b) => String(b.createdAt).localeCompare(String(a.createdAt)));
     return rows;
   }
+  function detailLines(r) {
+    const dt = r.data || {};
+    const L = [];
+    const add = (k, v) => { if (v !== undefined && v !== null && String(v).trim() !== '') L.push([k, String(v)]); };
+    add('What happened', dt.event);
+    if (Array.isArray(dt.feelings) && dt.feelings.length) add('Feelings (before to after)', dt.feelings.map((f) => f.name + ' ' + f.before + ' to ' + f.after).join('; '));
+    add('Stuck point', dt.stuckPoint);
+    if (dt.beliefBefore != null && dt.stuckPoint) add('Belief in it (before to after)', dt.beliefBefore + '% to ' + dt.beliefAfter + '%');
+    if (Array.isArray(dt.distortions) && dt.distortions.length) add('Thinking traps', dt.distortions.join(', '));
+    add('Realistic or helpful?', dt.realistic);
+    add('Balanced thought', dt.alternative);
+    if (Array.isArray(dt.saidNotQuite) && dt.saidNotQuite.length) add('Suggested stuck points they disagreed with', dt.saidNotQuite.join(' | '));
+    add('Sentence starter', dt.starterPrompt);
+    add('Their answer', dt.starterAnswer);
+    add('Notes', dt.notes);
+    add('Takeaway', dt.takeaway);
+    add('Next step', dt.nextStep);
+    return L;
+  }
   function historyMarkdown(rows) {
     const out = ['# Anchor skill history', ''];
     rows.forEach((r) => {
@@ -10730,10 +11015,7 @@
       out.push('## ' + r.skillName + ' (' + d + ')');
       if (r.worksheetRef) out.push(r.worksheetRef);
       if (r.sudsBefore != null || r.sudsAfter != null) out.push('Distress: ' + (r.sudsBefore != null ? r.sudsBefore : '?') + ' to ' + (r.sudsAfter != null ? r.sudsAfter : '?'));
-      const dt = r.data || {};
-      if (dt.notes) out.push('Notes: ' + dt.notes);
-      if (dt.takeaway) out.push('Takeaway: ' + dt.takeaway);
-      if (dt.nextStep) out.push('Next step: ' + dt.nextStep);
+      detailLines(r).forEach((p) => out.push(p[0] + ': ' + p[1]));
       out.push('');
     });
     return out.join('\n');
@@ -10749,7 +11031,7 @@
       return '<div class="as-card"><h3>' + esc(new Date(r.createdAt).toLocaleString()) + (r.synced === false ? ' \u00b7 not yet synced' : '') + '</h3><p><strong>' + esc(r.skillName) + '</strong></p>' +
         (r.worksheetRef ? '<p style="font-size:13px;color:#59655D">' + esc(r.worksheetRef) + '</p>' : '') +
         (r.sudsBefore != null || r.sudsAfter != null ? '<p>Distress: ' + esc(r.sudsBefore != null ? r.sudsBefore : '?') + ' \u2192 ' + esc(r.sudsAfter != null ? r.sudsAfter : '?') + '</p>' : '') +
-        (dt.notes ? '<p>' + esc(dt.notes) + '</p>' : '') + (dt.takeaway ? '<p>Takeaway: ' + esc(dt.takeaway) + '</p>' : '') + (dt.nextStep ? '<p>Next step: ' + esc(dt.nextStep) + '</p>' : '') + '</div>';
+        detailLines(r).map((p) => '<p><strong>' + esc(p[0]) + ':</strong> ' + esc(p[1]) + '</p>').join('') + '</div>';
     }).join('');
   }
   $('as-hist-close').addEventListener('click', () => $('as-history').classList.remove('open'));
@@ -10812,11 +11094,16 @@
     p.textContent = 'Practice run (type an entry, nothing saved)';
     p.addEventListener('click', previewSession);
     card.appendChild(p);
+    const w = document.createElement('button');
+    w.type = 'button'; w.id = 'as-abc-open'; w.className = 'as-btn'; w.style.cssText = 'width:100%;margin-top:8px';
+    w.textContent = 'ABC stuck-point worksheet';
+    w.addEventListener('click', openWorksheet);
+    card.appendChild(w);
   }
   injectHistoryButton();
   window.addEventListener('load', () => { injectHistoryButton(); flushQueue(); });
 
-  window.AnchorSession = { preview: previewSession, open: openSession, close: closeSession, openHistory: openHistory, saveResult: saveResult };
+  window.AnchorSession = { openWorksheet: openWorksheet, preview: previewSession, open: openSession, close: closeSession, openHistory: openHistory, saveResult: saveResult };
 })();
 </script>
 
