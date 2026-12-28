@@ -862,23 +862,29 @@
               <p class="text-[11px] text-[#59655D]">Start from a face, search any word, or browse the wheel · pick up to 3</p>
             </div>
             <div class="inline-flex rounded-full border border-[#D8D6CA] bg-[#F4F6F3] p-0.5 text-[11px] font-semibold">
-              <button id="ww-mode-slice" type="button" class="rounded-full bg-[#19382B] px-3 py-1 text-[#FFFCF6] transition">By Slice</button>
+              <button id="ww-mode-wheel" type="button" class="rounded-full bg-[#19382B] px-3 py-1 text-[#FFFCF6] transition">Wheel</button>
+              <button id="ww-mode-slice" type="button" class="rounded-full px-3 py-1 text-[#1C332B] transition hover:bg-[#DFEBDD]">By Slice</button>
               <button id="ww-mode-all" type="button" class="rounded-full px-3 py-1 text-[#1C332B] transition hover:bg-[#DFEBDD]">All Words</button>
               <button id="ww-mode-az" type="button" class="rounded-full px-3 py-1 text-[#1C332B] transition hover:bg-[#DFEBDD]">A–Z</button>
             </div>
           </div>
 
-          <div id="ww-suggest" class="hidden rounded-xl border border-[#E5BC35]/60 bg-[#FEF9E7] px-3 py-2 text-xs text-[#4A3B00]"></div>
           <div>
             <input id="ww-search" type="search" inputmode="search" autocomplete="off" placeholder="Search any feeling word (try: worried, ignored, numb)" class="w-full rounded-xl border border-[#C6CFC3] bg-white px-3 py-2.5 text-[16px] text-[#1C332B]" />
-            <div id="ww-search-results" class="mt-2 hidden space-y-1.5"></div>
+            <div id="ww-search-results" class="mt-2 hidden max-h-60 space-y-1.5 overflow-y-auto"></div>
+          </div>
+
+          <!-- Dive wheel: faithful colors, zoom into a family, then into a slice -->
+          <div id="ww-view-wheel" class="space-y-2">
+            <svg id="ww-dive" viewBox="-110 -110 220 220" class="mx-auto block w-full max-w-[520px] select-none" style="touch-action:manipulation" role="img" aria-label="Feelings wheel. Tap a color to zoom in."></svg>
+            <div id="ww-dock" class="space-y-2"></div>
           </div>
 
           <!-- Selected Emotions Bar -->
           <div id="ww-selected-bar" class="hidden flex-wrap items-center gap-1.5 rounded-xl border border-[#A3B18A]/40 bg-[#F4F6F3] px-3 py-2"></div>
 
           <!-- MODE 1: BY SLICE (Mobile stacked, Desktop 2-col side-by-side) -->
-          <div id="ww-view-slice" class="grid grid-cols-1 gap-4 md:grid-cols-[240px_1fr] md:items-start">
+          <div id="ww-view-slice" class="hidden grid grid-cols-1 gap-4 md:grid-cols-[240px_1fr] md:items-start">
             <div class="flex flex-col items-center gap-2">
               <svg id="ww-svg-wheel" viewBox="-120 -120 240 240" class="h-52 w-52 sm:h-56 sm:w-56 select-none drop-shadow-sm" role="img" aria-label="Color-coded 7-slice Feelings Wheel"></svg>
               <div class="flex items-center gap-2">
@@ -2848,6 +2854,10 @@
         window.dispatchEvent(new CustomEvent('anchor:mood', { detail: { id: m.id } }));
       };
       window.__anchorGetMood = () => state.selectedMood;
+      window.__anchorFaceWord = () => {
+        const m = state.selectedMood;
+        return (m && MOOD_SHORT_LABELS[m.id]) || '';
+      };
 
       let otherTriggerChecked = false;
 
@@ -2960,8 +2970,16 @@
           gratitude: [1,2,3,4].map(i => (document.getElementById('grat-' + i)?.value || '').trim()).filter(Boolean),
           affirmations: [1,2,3,4].map(i => (document.getElementById('aff-' + i)?.value || '').trim()).filter(Boolean),
           triggers: Array.from(state.selectedTriggers),
-          emotions: typeof window.getSelectedWillcoxEmotions === 'function' ? window.getSelectedWillcoxEmotions() : [],
-          emotionDetails: typeof window.getSelectedWillcoxDetail === 'function' ? window.getSelectedWillcoxDetail() : [],
+          emotions: (() => {
+            const ws = typeof window.getSelectedWillcoxEmotions === 'function' ? window.getSelectedWillcoxEmotions() : [];
+            const fw = typeof window.__anchorFaceWord === 'function' ? window.__anchorFaceWord() : '';
+            return fw ? [`${fw} (face)`, ...ws] : ws;
+          })(),
+          emotionDetails: (() => {
+            const ds = typeof window.getSelectedWillcoxDetail === 'function' ? window.getSelectedWillcoxDetail() : [];
+            const fw = typeof window.__anchorFaceWord === 'function' ? window.__anchorFaceWord() : '';
+            return fw ? [{ word: fw, ring: 'face', core: null, middle: null, outer: null, path: 'face' }, ...ds] : ds;
+          })(),
           text: isQuickMoodOnly ? 'Quick mood check-in' : text,
           aiFeedback: null,
         };
@@ -7921,8 +7939,29 @@
           },
         ];
 
+        // Colors sampled from the Feelings Wheel image: [inner ring, middle ring, outer ring]
+        const PALETTE = {
+          Fearful: ['#0AA3BC', '#14BECC', '#09A3BB'], Angry: ['#7474B6', '#8B8EC5', '#7473B5'],
+          Disgusted: ['#AB7BB8', '#B38CC1', '#AC7CB5'], Sad: ['#CB7D8A', '#E199A7', '#CD7D8A'],
+          Happy: ['#E2886E', '#F19885', '#E2886E'], Surprised: ['#E7A64E', '#EBB562', '#E6A64E'],
+          Bad: ['#2ABA9F', '#5AC3B2', '#2ABA9F'],
+        };
+        const hexRgb = (x) => [1, 3, 5].map((i) => parseInt(x.slice(i, i + 2), 16));
+        const mixHex = (a, b, t) => {
+          const A = hexRgb(a), B = hexRgb(b);
+          return '#' + A.map((v, i) => Math.round(v + (B[i] - v) * t).toString(16).padStart(2, '0')).join('');
+        };
+        WILLCOX_WHEEL.forEach((f) => {
+          const p = PALETTE[f.core];
+          if (!p) return;
+          f.fill = p[0]; f.mid = p[1]; f.outer = p[2];
+          f.border = mixHex(p[0], '#000000', 0.18);
+          f.text = mixHex(p[0], '#000000', 0.55);
+          f.softBg = mixHex(p[1], '#FFFFFF', 0.8);
+        });
+
         let activeSliceIdx = 0;
-        let viewMode = 'slice';
+        let viewMode = 'wheel';
         const selected = []; // { label, path, fill, text, border }
 
         const modeSliceBtn = document.getElementById('ww-mode-slice');
@@ -8001,93 +8040,40 @@
         function renderSearch() {
           if (!resultsEl || !searchEl) return;
           const q = searchEl.value.trim();
-          const azEl = document.getElementById('ww-view-az');
           if (!q) {
             resultsEl.classList.add('hidden');
             resultsEl.innerHTML = '';
-            setMode(viewMode);
             return;
           }
-          viewSliceEl?.classList.add('hidden');
-          viewAllEl?.classList.add('hidden');
-          azEl?.classList.add('hidden');
-          const hits = searchWords(q);
+          const hits = searchWords(q).slice(0, 12);
           resultsEl.classList.remove('hidden');
           if (!hits.length) {
-            resultsEl.innerHTML = '<p class="rounded-xl bg-[#F4F6F3] px-3 py-2 text-xs text-[#59655D]">No match for \u201c' + q.replace(/[<>&"]/g, '') + '\u201d. Try a simpler word like sad, scared, angry or tired, or clear this box and browse the wheel.</p>';
+            resultsEl.innerHTML = '<p class="rounded-xl bg-[#F4F6F3] px-3 py-2 text-xs text-[#59655D]">No match for \u201c' + q.replace(/[<>&"]/g, '') + '\u201d. Try a simpler word like sad, scared, angry or tired, or browse the wheel below.</p>';
             return;
           }
           resultsEl.innerHTML = hits.map((f) => {
             const fam = WILLCOX_WHEEL[f.fi];
             const sel = isSelected(f.path);
             const where = f.ring === 'core' ? fam.core + ' (inner ring)' : f.ring === 'middle' ? fam.core + ' \u00b7 middle ring' : f.path.split(' \u2192 ').reverse().slice(0, 3).join(' \u2190 ') + ' \u00b7 outer ring';
-            return '<button type="button" data-ww-pick=\'' + JSON.stringify(pickPayload(f)) + '\' class="flex w-full items-center justify-between rounded-xl border px-3 py-2 text-left" style="background:' + (sel ? fam.fill : fam.softBg) + ';border-color:' + fam.border + ';color:' + fam.text + '"><span><span class="block text-sm font-bold">' + f.label + '</span><span class="block text-[11px] opacity-80">' + where + '</span></span><span class="text-xs font-bold">' + (sel ? '\u2713 Selected' : '+ Select') + '</span></button>';
+            return '<button type="button" data-ww-pick=\'' + JSON.stringify(pickPayload(f)) + '\' class="flex w-full items-center justify-between rounded-xl border px-3 py-2 text-left" style="background:' + (sel ? fam.fill : fam.softBg) + ';border-color:' + fam.border + ';color:' + (sel ? '#fff' : fam.text) + '"><span><span class="block text-sm font-bold">' + f.label + '</span><span class="block text-[11px] opacity-80">' + where + '</span></span><span class="text-xs font-bold">' + (sel ? '\u2713 Selected' : '+ Select') + '</span></button>';
           }).join('');
-          bindPicks(resultsEl);
+          resultsEl.querySelectorAll('[data-ww-pick]').forEach((btn) => {
+            btn.addEventListener('click', () => {
+              const item = JSON.parse(btn.getAttribute('data-ww-pick'));
+              toggleSelection(item);
+              if (isSelected(item.path) && typeof focusPath === 'function') focusPath(item.path);
+            });
+          });
         }
         searchEl?.addEventListener('input', renderSearch);
 
-        // ---- Faces <-> wheel ----
-        const FACE_FAMILIES = {
-          7: ['Angry'], 1: ['Fearful', 'Bad', 'Sad'], 2: ['Fearful', 'Sad', 'Bad'], 3: ['Bad', 'Sad', 'Disgusted'],
-          4: ['Happy'], 5: ['Happy'], 6: ['Happy', 'Surprised'],
-        };
-        const CORE_FACES = {
-          Angry: [7, 2], Fearful: [2, 1], Sad: [2, 1], Bad: [2, 3, 1], Disgusted: [3, 7], Surprised: [3, 5], Happy: [5, 4, 6],
-        };
-        const FACE_NAMES = { 7: '\ud83d\ude21 Angry / Heated', 1: '\ud83c\udf0a Spiraling / Overwhelmed', 2: '\ud83c\udf27\ufe0f Struggling / Tense', 3: '\ud83c\udf2b\ufe0f Flat / Guarded', 4: '\ud83c\udf3f Steady / Calm', 5: '\u2600\ufe0f Happy / Good', 6: '\u2728 Great / Grateful' };
-        let faceTouched = false;
-        function renderSuggest() {
-          if (!suggestEl) return;
-          const face = typeof window.__anchorGetMood === 'function' ? window.__anchorGetMood() : null;
-          let html = '';
-          if (face && faceTouched && FACE_FAMILIES[face.id]) {
-            const fams = FACE_FAMILIES[face.id];
-            html += '<p class="font-semibold">You picked ' + (FACE_NAMES[face.id] || face.label) + '. Words in these families often fit. Tap one to open it, and the whole wheel stays open.</p><div class="mt-1.5 flex flex-wrap gap-1.5">' +
-              fams.map((c) => {
-                const fi = WILLCOX_WHEEL.findIndex((f) => f.core === c);
-                const fam = WILLCOX_WHEEL[fi];
-                return '<button type="button" data-ww-family="' + fi + '" class="rounded-full border px-3 py-1 text-xs font-bold" style="background:' + fam.fill + ';color:' + fam.text + ';border-color:' + fam.border + '">' + c + '</button>';
-              }).join('') + '</div>';
-          }
-          const last = selected[selected.length - 1];
-          if (last && face) {
-            const core = last.path.split(' \u2192 ')[0];
-            const faces = CORE_FACES[core] || [];
-            if (faces.length && faces.indexOf(face.id) === -1) {
-              html += '<p class="' + (html ? 'mt-2 ' : '') + 'font-semibold">\u201c' + last.label + '\u201d is in the ' + core + ' family. A closer face might be ' + FACE_NAMES[faces[0]] + '.</p><button type="button" data-ww-face="' + faces[0] + '" class="mt-1.5 rounded-full border border-[#19382B] bg-white px-3 py-1 text-xs font-bold text-[#19382B]">Switch my face</button>';
-            }
-          }
-          suggestEl.innerHTML = html;
-          suggestEl.classList.toggle('hidden', !html);
-          suggestEl.querySelectorAll('[data-ww-family]').forEach((b) => b.addEventListener('click', () => {
-            activeSliceIdx = Number(b.getAttribute('data-ww-family'));
-            if (searchEl) searchEl.value = '';
-            renderSearch();
-            setMode('slice');
-            renderSvgWheel();
-            renderWedge();
-          }));
-          suggestEl.querySelectorAll('[data-ww-face]').forEach((b) => b.addEventListener('click', () => {
-            if (typeof window.__anchorSetMood === 'function') window.__anchorSetMood(Number(b.getAttribute('data-ww-face')));
-          }));
-        }
-        window.addEventListener('anchor:mood', (e) => {
-          faceTouched = !(e.detail && e.detail.reset);
-          const fams = FACE_FAMILIES[e.detail && e.detail.id];
-          if (fams && !selected.length) {
-            const fi = WILLCOX_WHEEL.findIndex((f) => f.core === fams[0]);
-            if (fi >= 0) { activeSliceIdx = fi; renderSvgWheel(); renderWedge(); }
-          }
-          renderSuggest();
-        });
         function afterChange() {
           renderSelectedBar();
           renderWedge();
           if (viewMode === 'all') renderAllWords();
           if (viewMode === 'az') renderAz();
           if (searchEl && searchEl.value.trim()) renderSearch();
-          renderSuggest();
+          if (typeof refreshDive === 'function') refreshDive();
         }
 
         function toggleSelection(item) {
@@ -8107,7 +8093,8 @@
 
         function renderSelectedBar() {
           if (!selectedBar) return;
-          if (!selected.length) {
+          const faceWord = typeof window.__anchorFaceWord === 'function' ? window.__anchorFaceWord() : '';
+          if (!selected.length && !faceWord) {
             selectedBar.classList.add('hidden');
             selectedBar.classList.remove('flex');
             selectedBar.innerHTML = '';
@@ -8115,7 +8102,8 @@
           }
           selectedBar.classList.remove('hidden');
           selectedBar.classList.add('flex');
-          selectedBar.innerHTML = selected
+          const faceChip = faceWord ? '<span class="inline-flex items-center gap-1 rounded-full border border-[#C6CFC3] bg-white px-2.5 py-1 text-xs font-semibold text-[#1C332B]" title="Your face counts as one of your feeling words">Face: ' + faceWord + '</span>' : '';
+          selectedBar.innerHTML = faceChip + selected
             .map(
               (s, i) => `<button type="button" data-ww-remove="${i}" style="background:${s.softBg};border-color:${s.border};color:${s.text}" class="inline-flex items-center gap-1 rounded-full border px-2.5 py-1 text-xs font-semibold shadow-xs transition hover:opacity-80"><span>${s.label}</span><span class="text-[10px] opacity-75">(${s.parentTrail})</span><span class="ml-0.5 font-bold">×</span></button>`
             )
@@ -8251,21 +8239,23 @@
 
         function setMode(mode) {
           viewMode = mode;
-          const q = (searchEl && searchEl.value || '').trim();
+          const wheelEl = document.getElementById('ww-view-wheel');
           const azEl = document.getElementById('ww-view-az');
-          viewSliceEl?.classList.toggle('hidden', mode !== 'slice' || Boolean(q));
-          viewAllEl?.classList.toggle('hidden', mode !== 'all' || Boolean(q));
-          azEl?.classList.toggle('hidden', mode !== 'az' || Boolean(q));
+          wheelEl?.classList.toggle('hidden', mode !== 'wheel');
+          viewSliceEl?.classList.toggle('hidden', mode !== 'slice');
+          viewAllEl?.classList.toggle('hidden', mode !== 'all');
+          azEl?.classList.toggle('hidden', mode !== 'az');
           const on = 'rounded-full bg-[#19382B] px-3 py-1 text-[#FFFCF6] transition';
           const off = 'rounded-full px-3 py-1 text-[#1C332B] transition hover:bg-[#DFEBDD]';
-          if (modeSliceBtn) modeSliceBtn.className = mode === 'slice' ? on : off;
-          if (modeAllBtn) modeAllBtn.className = mode === 'all' ? on : off;
-          const azBtn = document.getElementById('ww-mode-az');
-          if (azBtn) azBtn.className = mode === 'az' ? on : off;
+          [['ww-mode-wheel', 'wheel'], ['ww-mode-slice', 'slice'], ['ww-mode-all', 'all'], ['ww-mode-az', 'az']].forEach(([id, m]) => {
+            const b = document.getElementById(id);
+            if (b) b.className = mode === m ? on : off;
+          });
           if (mode === 'all') renderAllWords();
           if (mode === 'az') renderAz();
         }
 
+        document.getElementById('ww-mode-wheel')?.addEventListener('click', () => setMode('wheel'));
         modeSliceBtn?.addEventListener('click', () => setMode('slice'));
         modeAllBtn?.addEventListener('click', () => setMode('all'));
         document.getElementById('ww-mode-az')?.addEventListener('click', () => setMode('az'));
@@ -8297,6 +8287,230 @@
               path: s.path,
             };
           });
+
+        // ================= Dive wheel =================
+        const DIVE_ORDER = ['Fearful', 'Angry', 'Disgusted', 'Sad', 'Happy', 'Surprised', 'Bad'];
+        const DIVE_REVERSE = { Happy: true, Surprised: true, Bad: true };
+        const R1 = 30, R2 = 58, R3 = 100;
+        const NS = 'http://www.w3.org/2000/svg';
+        const diveSvg = document.getElementById('ww-dive');
+        const diveDock = document.getElementById('ww-dock');
+        let dLayout = [];
+        let dive = { fi: null, mi: null };
+        let view = { rot: 0, s: 1, rc: 0 };
+        let animId = 0;
+        let diveG = null;
+        const labelEls = [];
+        const wedgeEls = [];
+
+        const polar = (r, a) => { const t = (a * Math.PI) / 180; return [r * Math.cos(t), r * Math.sin(t)]; };
+        const f2 = (n) => n.toFixed(2);
+        function wedgeD(r0, r1, a0, a1) {
+          const [x1, y1] = polar(r1, a0), [x2, y2] = polar(r1, a1), [x3, y3] = polar(r0, a1), [x4, y4] = polar(r0, a0);
+          const big = a1 - a0 > 180 ? 1 : 0;
+          if (r0 <= 0) return 'M0 0 L' + f2(x1) + ' ' + f2(y1) + ' A' + r1 + ' ' + r1 + ' 0 ' + big + ' 1 ' + f2(x2) + ' ' + f2(y2) + ' Z';
+          return 'M' + f2(x1) + ' ' + f2(y1) + ' A' + r1 + ' ' + r1 + ' 0 ' + big + ' 1 ' + f2(x2) + ' ' + f2(y2) + ' L' + f2(x3) + ' ' + f2(y3) + ' A' + r0 + ' ' + r0 + ' 0 ' + big + ' 0 ' + f2(x4) + ' ' + f2(y4) + ' Z';
+        }
+
+        function buildLayout() {
+          const fams = DIVE_ORDER.map((c) => WILLCOX_WHEEL.find((f) => f.core === c));
+          const total = fams.reduce((s, f) => s + f.mids.reduce((n, m) => n + m.outer.length, 0), 0);
+          const step = 360 / total;
+          let a = -90;
+          dLayout = fams.map((fam) => {
+            const rev = Boolean(DIVE_REVERSE[fam.core]);
+            const mids = rev ? fam.mids.slice().reverse() : fam.mids;
+            const f = { fam, a0: a, mids: [] };
+            mids.forEach((m) => {
+              const outs = rev ? m.outer.slice().reverse() : m.outer;
+              const mm = { name: m.name, a0: a, outs: [] };
+              outs.forEach((o) => {
+                mm.outs.push({ label: o, a0: a, a1: a + step, path: fam.core + ' \u2192 ' + m.name + ' \u2192 ' + o });
+                a += step;
+              });
+              mm.a1 = a;
+              f.mids.push(mm);
+            });
+            f.a1 = a;
+            return f;
+          });
+        }
+
+        function mk(tag, attrs) {
+          const el = document.createElementNS(NS, tag);
+          Object.keys(attrs || {}).forEach((k) => el.setAttribute(k, attrs[k]));
+          return el;
+        }
+        function addWedge(g, d, fill, meta, onTap) {
+          const p = mk('path', { d, fill, stroke: '#FFFFFF', 'stroke-width': '0.45', style: 'cursor:pointer' });
+          p.addEventListener('click', onTap);
+          g.appendChild(p);
+          wedgeEls.push(Object.assign({ el: p }, meta));
+        }
+        function addLabel(g, text, r, a0, a1, size, meta) {
+          const base = (a0 + a1) / 2;
+          const t = mk('text', { 'text-anchor': 'middle', 'dominant-baseline': 'central', fill: '#FFFFFF', 'font-size': size, 'font-weight': '600', stroke: 'rgba(0,0,0,0.30)', 'stroke-width': '0.45', style: 'paint-order:stroke;pointer-events:none' });
+          t.textContent = text;
+          g.appendChild(t);
+          labelEls.push(Object.assign({ el: t, base, r, text }, meta));
+        }
+
+        function buildDive() {
+          if (!diveSvg) return;
+          diveSvg.innerHTML = '';
+          wedgeEls.length = 0; labelEls.length = 0;
+          diveG = mk('g', {});
+          diveSvg.appendChild(diveG);
+          dLayout.forEach((f, fi) => {
+            const fam = f.fam;
+            const labelSize = Math.max(4.4, Math.min(5.4, (f.a1 - f.a0) / 9));
+            addWedge(diveG, wedgeD(0, R1, f.a0, f.a1), fam.fill, { fi, kind: 'core', path: fam.core }, () => diveTo(fi, null));
+            addLabel(diveG, fam.core, 17, f.a0, f.a1, labelSize, { fi, kind: 'core', path: fam.core });
+            f.mids.forEach((m, mi) => {
+              addWedge(diveG, wedgeD(R1, R2, m.a0, m.a1), fam.mid, { fi, mi, kind: 'mid', path: fam.core + ' \u2192 ' + m.name }, () => diveTo(fi, mi));
+              addLabel(diveG, m.name, 44, m.a0, m.a1, 3.9, { fi, mi, kind: 'mid', path: fam.core + ' \u2192 ' + m.name });
+              m.outs.forEach((o, oi) => {
+                addWedge(diveG, wedgeD(R2, R3, o.a0, o.a1), fam.outer, { fi, mi, kind: 'outer', path: o.path }, () => outerTap(fi, mi, oi));
+                addLabel(diveG, o.label, 79, o.a0, o.a1, 3.3, { fi, mi, kind: 'outer', path: o.path });
+              });
+            });
+          });
+          applyView();
+          paintDim();
+          renderDock();
+        }
+
+        function placeLabels() {
+          labelEls.forEach((L) => {
+            let eff = (L.base + view.rot) % 360;
+            if (eff < 0) eff += 360;
+            const flip = eff > 90 && eff < 270;
+            const [x, y] = polar(L.r, L.base);
+            L.el.setAttribute('transform', 'translate(' + f2(x) + ' ' + f2(y) + ') rotate(' + f2(L.base + (flip ? 180 : 0)) + ')');
+          });
+        }
+        function applyView() {
+          if (!diveG) return;
+          diveG.setAttribute('transform', 'scale(' + view.s.toFixed(4) + ') translate(' + (-view.rc).toFixed(3) + ' 0) rotate(' + view.rot.toFixed(3) + ')');
+          placeLabels();
+        }
+
+        function targetFor(fi, mi) {
+          if (fi == null) return { rot: 0, s: 1, rc: 0 };
+          const f = dLayout[fi];
+          if (mi == null) {
+            const w = f.a1 - f.a0;
+            const phi = (f.a0 + f.a1) / 2;
+            const half = 100 * Math.sin((Math.min(w / 2, 80) * Math.PI) / 180) + 4;
+            return { rot: -phi, s: Math.max(1.2, Math.min(2.2, 110 / half)), rc: 62 };
+          }
+          const m = f.mids[mi];
+          return { rot: -((m.a0 + m.a1) / 2), s: 3.9, rc: 79 };
+        }
+        function animateTo(t) {
+          const from = { rot: view.rot, s: view.s, rc: view.rc };
+          let rotT = t.rot;
+          while (rotT - from.rot > 180) rotT -= 360;
+          while (rotT - from.rot < -180) rotT += 360;
+          const reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+          const my = ++animId;
+          if (reduce) { view = { rot: rotT, s: t.s, rc: t.rc }; applyView(); return; }
+          const t0 = performance.now();
+          const dur = 750;
+          function step(now) {
+            if (my !== animId) return;
+            const p = Math.min(1, (now - t0) / dur);
+            const e = p < 0.5 ? 4 * p * p * p : 1 - Math.pow(-2 * p + 2, 3) / 2;
+            view.rot = from.rot + (rotT - from.rot) * e;
+            view.s = from.s * Math.pow(t.s / from.s, e);
+            view.rc = from.rc + (t.rc - from.rc) * e;
+            applyView();
+            if (p < 1) requestAnimationFrame(step);
+          }
+          requestAnimationFrame(step);
+        }
+
+        function paintDim() {
+          const lvl = dive.fi == null ? 0 : dive.mi == null ? 1 : 2;
+          wedgeEls.forEach((w) => {
+            let o = 1;
+            if (lvl === 1 && w.fi !== dive.fi) o = 0.3;
+            if (lvl === 2 && (w.fi !== dive.fi || (w.kind !== 'core' && w.mi !== dive.mi))) o = 0.3;
+            w.el.setAttribute('opacity', String(o));
+          });
+          labelEls.forEach((L) => {
+            let o = 1;
+            if (lvl === 1 && L.fi !== dive.fi) o = 0.3;
+            if (lvl === 2 && (L.fi !== dive.fi || (L.kind !== 'core' && L.mi !== dive.mi))) o = 0.3;
+            L.el.setAttribute('opacity', String(o));
+          });
+        }
+        function paintSel() {
+          wedgeEls.forEach((w) => {
+            const on = isSelected(w.path);
+            w.el.setAttribute('stroke', on ? '#102A1F' : '#FFFFFF');
+            w.el.setAttribute('stroke-width', on ? '1.3' : '0.45');
+          });
+          labelEls.forEach((L) => { L.el.textContent = (isSelected(L.path) ? '\u2713 ' : '') + L.text; });
+        }
+
+        function itemByPath(path) { return FLAT.find((x) => x.path === path); }
+        function diveTo(fi, mi) {
+          dive = { fi, mi };
+          animateTo(targetFor(fi, mi));
+          paintDim();
+          renderDock();
+        }
+        function outerTap(fi, mi, oi) {
+          const o = dLayout[fi].mids[mi].outs[oi];
+          if (dive.fi === fi && dive.mi === mi) {
+            const it = itemByPath(o.path);
+            if (it) toggleSelection(pickPayload(it));
+          } else {
+            diveTo(fi, mi);
+          }
+        }
+        function focusPath(path) {
+          const parts = String(path).split(' \u2192 ');
+          const fi = dLayout.findIndex((f) => f.fam.core === parts[0]);
+          if (fi < 0) return;
+          if (parts.length === 1) { diveTo(fi, null); return; }
+          const mi = dLayout[fi].mids.findIndex((m) => m.name === parts[1]);
+          diveTo(fi, mi >= 0 ? mi : null);
+        }
+
+        function renderDock() {
+          if (!diveDock) return;
+          const lvl = dive.fi == null ? 0 : dive.mi == null ? 1 : 2;
+          const f = lvl ? dLayout[dive.fi] : null;
+          const m = lvl === 2 ? f.mids[dive.mi] : null;
+          const btn = 'rounded-full border border-[#C6CFC3] bg-white px-3 py-1 text-xs font-bold text-[#1C332B]';
+          let crumbs = '<button type="button" data-wz="0" class="' + btn + '">Whole wheel</button>';
+          if (f) crumbs += ' <span class="text-xs">\u203a</span> <button type="button" data-wz="1" class="' + btn + '" style="background:' + f.fam.fill + ';color:#fff;border-color:' + f.fam.border + '">' + f.fam.core + '</button>';
+          if (m) crumbs += ' <span class="text-xs">\u203a</span> <span class="' + btn + '" style="background:' + f.fam.mid + ';color:#fff;border-color:' + f.fam.border + '">' + m.name + '</span>';
+          const hint = lvl === 0 ? 'Tap a color to dive in. Or search for a word above.' : lvl === 1 ? 'Tap a slice to zoom in more.' : 'Tap the word that fits best. You can pick up to 3.';
+          let pick = '';
+          if (lvl >= 1) {
+            const path = lvl === 1 ? f.fam.core : f.fam.core + ' \u2192 ' + m.name;
+            const label = lvl === 1 ? f.fam.core : m.name;
+            const sel = isSelected(path);
+            pick = '<button type="button" data-wpick="' + path + '" class="w-full rounded-xl border-2 px-3 py-2 text-sm font-bold" style="background:' + (sel ? f.fam.fill : '#fff') + ';color:' + (sel ? '#fff' : f.fam.text) + ';border-color:' + f.fam.border + '">' + (sel ? '\u2713 Picked ' : 'Pick ') + '\u201c' + label + '\u201d' + (lvl === 1 ? ' as the whole feeling' : ' as the feeling') + '</button>';
+          }
+          diveDock.innerHTML = '<div class="flex flex-wrap items-center gap-1.5">' + crumbs + '</div><p class="text-[11px] text-[#59655D]">' + hint + '</p>' + pick;
+          diveDock.querySelectorAll('[data-wz]').forEach((b) => b.addEventListener('click', () => diveTo(b.getAttribute('data-wz') === '0' ? null : dive.fi, null)));
+          diveDock.querySelectorAll('[data-wpick]').forEach((b) => b.addEventListener('click', () => {
+            const it = itemByPath(b.getAttribute('data-wpick'));
+            if (it) toggleSelection(pickPayload(it));
+          }));
+        }
+        function refreshDive() { paintSel(); renderDock(); }
+        window.addEventListener('anchor:mood', () => renderSelectedBar());
+
+        buildLayout();
+        buildDive();
+        paintSel();
+        setMode('wheel');
+        renderSelectedBar();
 
         renderSvgWheel();
         renderWedge();
@@ -11175,7 +11389,7 @@
     try { if (typeof state !== 'undefined' && state.selectedMood) mood = { id: state.selectedMood.id, label: state.selectedMood.label, mood: state.selectedMood.mood }; } catch {}
     const suds = Number($('as-prev-suds').value);
     let emotions = []; let emotionDetails = [];
-    try { if (typeof window.getSelectedWillcoxEmotions === 'function') emotions = window.getSelectedWillcoxEmotions(); if (typeof window.getSelectedWillcoxDetail === 'function') emotionDetails = window.getSelectedWillcoxDetail(); } catch {}
+    try { if (typeof window.getSelectedWillcoxEmotions === 'function') emotions = window.getSelectedWillcoxEmotions(); if (typeof window.getSelectedWillcoxDetail === 'function') emotionDetails = window.getSelectedWillcoxDetail(); const fw = typeof window.__anchorFaceWord === 'function' ? window.__anchorFaceWord() : ''; if (fw) { emotions = [fw + ' (face)'].concat(emotions); emotionDetails = [{ word: fw, ring: 'face', core: null, middle: null, outer: null, path: 'face' }].concat(emotionDetails); } } catch {}
     const now = new Date();
     const entry = {
       id: 'preview_' + Date.now(), __preview: true, timestamp: now.toISOString(), mode: 'thought',
