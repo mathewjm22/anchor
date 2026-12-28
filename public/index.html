@@ -10522,8 +10522,38 @@
   }
   function logThink(suds, canThink) {
     if (!canThink) return;
-    const log = readThinkLog(); log.push({ suds, canThink, at: Date.now() });
+    const log = readThinkLog(); log.push({ suds, canThink, at: Date.now(), synced: false });
     try { localStorage.setItem(THINK_KEY, JSON.stringify(log.slice(-40))); } catch {}
+    syncThinkLog();
+  }
+  // The learned line is saved to your account through the same skill-results store as your worksheets.
+  function thinkRec(e) {
+    return { id: 'tl_' + e.at, skillKey: '_think', skillName: 'Thinking-clearly check', worksheetRef: '', source: 'think-log', sudsBefore: e.suds, sudsAfter: e.suds,
+      data: { suds: e.suds, canThink: e.canThink, at: e.at }, createdAt: new Date(e.at).toISOString() };
+  }
+  let thinkSyncing = false;
+  async function syncThinkLog() {
+    if (thinkSyncing || !localStorage.getItem('anchor_access_token_v1')) return;
+    thinkSyncing = true;
+    try {
+      const log = readThinkLog(); let changed = false;
+      for (const e of log) { if (!e.synced) { try { if (await pushOne(thinkRec(e))) { e.synced = true; changed = true; } } catch {} } }
+      try {
+        const res = await api('/api/skill-results?days=365', { method: 'GET' });
+        if (res.ok) {
+          const data = await res.json(); const have = new Set(log.map((x) => x.at));
+          (data.results || []).forEach((r) => {
+            if (r.skillKey !== '_think') return;
+            const d = r.data || {}; const at = Number(d.at) || Date.parse(r.createdAt);
+            if (!at || have.has(at) || (d.canThink !== 'yes' && d.canThink !== 'no') || !Number.isFinite(Number(d.suds))) return;
+            log.push({ suds: Number(d.suds), canThink: d.canThink, at, synced: true }); have.add(at); changed = true;
+          });
+        }
+      } catch {}
+      if (changed) { log.sort((a, b) => a.at - b.at); try { localStorage.setItem(THINK_KEY, JSON.stringify(log.slice(-40))); } catch {} }
+      refreshLine();
+    } finally { thinkSyncing = false; }
+    try { refreshIfOn(['land']); } catch {}
   }
   const REFRAME = {
     anger: ['I care about fairness and being treated with respect', 'I am standing up for something that matters to me', 'I notice when a line gets crossed', 'I have energy to protect myself or people I love'],
@@ -10652,11 +10682,110 @@
     return items;
   }
 
+
+  // ----- Values tilt the plan -----
+  let VALUE_TILT = [];
+  function tiltForValues(items, fb, g) {
+    VALUE_TILT = [];
+    const vals = ((fb && fb.relatedValues) || []).filter(Boolean).slice(0, 3);
+    const align = (fb && fb.valueAlignment) || 'neutral';
+    if (!vals.length || (g && g.positive)) return;
+    const vtxt = vals.join(', ');
+    items.forEach((it) => {
+      if (it.checkType === 'reframe') { it.rule += ' Your values in play today: ' + vtxt + '. Ask what this feeling says you are trying to protect.'; it.whyNow = it.rule; VALUE_TILT.push('The reframe checkpoint now points at ' + vtxt + '.'); }
+      if (it.checkType === 'fit') { it.rule += ' Add one more question when you choose: does the action I am about to take fit ' + vals[0] + '?'; it.whyNow = it.rule; VALUE_TILT.push('The fit-the-facts decision now includes a check against ' + vals[0] + '.'); }
+    });
+    if ((align === 'threatened' || align === 'clashing') && !items.some((x) => x.skill && x.skill.key === 'clarify-goals')) {
+      const why = align === 'threatened'
+        ? 'Something you care about (' + vtxt + ') feels threatened. Before reacting, sort out what you want from this situation, the relationship, and your self-respect. (Interpersonal Effectiveness Handouts 4 and 5, pp. 124-125)'
+        : 'What happened or what you want to do pulls against ' + vtxt + '. Sorting your priorities first helps you act in a way you can respect afterward. (Interpersonal Effectiveness Handouts 4 and 5, pp. 124-125)';
+      items.push(mkItem('clarify-goals', 4, why));
+      VALUE_TILT.push('Added Clarifying Your Goals because a value of yours is ' + (align === 'threatened' ? 'threatened' : 'in tension') + '.');
+    }
+  }
+  // ----- History: what tended to go with relief before -----
+  let HIST_CACHE = null;
+  function loadHistInsights() { return loadHistory().then((rows) => { HIST_CACHE = rows; refreshIfOn(['plan']); }).catch(() => {}); }
+  function histInsights() {
+    if (!HIST_CACHE) return [];
+    const by = {};
+    HIST_CACHE.forEach((r) => {
+      const k = r.skillKey || '';
+      if (!k || /^(_think|checkin-session|abc-worksheet|book-lens)/.test(k)) return;
+      if (typeof r.sudsBefore !== 'number' || typeof r.sudsAfter !== 'number') return;
+      if (S && S.entry && r.entryId && String(r.entryId) === String(S.entry.id)) return;
+      (by[k] = by[k] || []).push(r);
+    });
+    const avg = (a) => a.reduce((x, y) => x + y, 0) / a.length;
+    return Object.keys(by).map((k) => { const a = by[k]; const b = avg(a.map((r) => r.sudsBefore)); const c = avg(a.map((r) => r.sudsAfter)); return { key: k, name: a[0].skillName || k, n: a.length, before: Math.round(b), after: Math.round(c), drop: Math.round(b - c) }; })
+      .filter((x) => x.n >= 2).sort((p, q) => q.drop - p.drop);
+  }
+  function planInsightsHtml() {
+    let out = '';
+    if (VALUE_TILT.length) out += '<div class="as-card" style="--cardbg:#F3ECFA;--ac:#6B3FA0"><h3>\u2696\ufe0f YOUR VALUES TILTED THIS PLAN</h3>' + VALUE_TILT.filter((x, i, a) => a.indexOf(x) === i).map((x) => '<p style="font-size:14px">\u2022 ' + esc(x) + '</p>').join('') + '</div>';
+    const hs = histInsights();
+    if (hs.length) {
+      const keys = S.stack.filter((s) => s.kind === 'skill').map((s) => s.skill.key);
+      const inPlan = hs.filter((x) => keys.indexOf(x.key) >= 0 && x.drop > 0).slice(0, 3);
+      const other = hs.filter((x) => keys.indexOf(x.key) < 0 && x.drop >= 10).slice(0, 2);
+      if (inPlan.length || other.length) {
+        out += '<div class="as-card" style="--cardbg:#E6F4EE;--ac:#2F6F5E"><h3>\ud83d\udcc8 WHAT HELPED BEFORE</h3>' +
+          inPlan.map((x) => '<p style="font-size:14px">\u2022 <b>' + esc(x.name) + '</b>: in ' + x.n + ' past check-ins where you used it, distress went from about ' + x.before + ' to ' + x.after + '.</p>').join('') +
+          other.map((x) => '<p style="font-size:14px">\u2022 Not in today\u2019s plan, but worth remembering: <b>' + esc(x.name) + '</b> (' + x.n + ' times, about ' + x.before + ' to ' + x.after + ').</p>').join('') +
+          '<p style="font-size:12px;color:#666">Distress is rated for the whole check-in, so this shows what went along with relief, not proof of what caused it.</p></div>';
+      }
+    }
+    return out;
+  }
+  // ----- Book lenses (optional) -----
+  const WIEST_LENS = {
+    anger: 'Anger often marks a boundary or something that feels unfair. What line was crossed here, and what is one small action that would honor it without hurting anyone?',
+    sadness: 'Sadness fits a loss. What did you lose or miss here, and what would honoring that look like today?',
+    guilt: 'Is this guilt about one specific thing you did, or an old general feeling of being in the way? If it is specific, what repair is possible? If it is general, where did you learn it?',
+    shame: 'Shame turns \u201cI did something I am not proud of\u201d into \u201cI am bad.\u201d What did you actually do, and what is one thing you can do differently next time?',
+    jealousy: 'Jealousy can point at something you want but are not letting yourself go after. What do you want that this person has, and what is one small step toward it?',
+    envy: 'Envy can point at something you want but are not letting yourself go after. What is it, and what is one small step toward it?',
+    fear: 'If this fear were a metaphor, what would it be about? What do you want to protect, or need more of right now?',
+    other: 'What might this feeling be trying to tell you, and what small thing would you do if you listened to it?',
+  };
+  const BURNS_LENS = {
+    friend: 'Friend test: imagine a close friend came to you with this exact thought about themselves. What would you say to them, in your own words? Would you say the same thing to yourself?',
+    evidence: 'Examine the evidence: write the facts that support this thought and the facts that do not. Set the feeling aside and ask what a fair, neutral judge would conclude.',
+    costben: 'Cost and benefit: what does acting on this urge give you right now, and what does it cost you later? Which side is heavier?',
+    ear: 'Listen first: say back what the other person said in your own words, ask one curious question, and find one thing you can honestly agree with or respect.',
+  };
+  function lensPick() {
+    const g = S.sig || {}; const fb = S.fb || {};
+    const fam = (g.dbt || []).find((f) => WIEST_LENS[f]) || 'other';
+    const d = (fb.distortions || []).join(' ');
+    let b = 'evidence';
+    if (/emotional reasoning/i.test(d)) b = 'evidence';
+    else if (/label|should|personaliz|blame/i.test(d) || fam === 'shame' || fam === 'guilt') b = 'friend';
+    else if (g.actionUrge) b = 'costben';
+    else if (g.people) b = 'ear';
+    return { burnsKey: b, burns: BURNS_LENS[b], wiestKey: fam, wiest: WIEST_LENS[fam] };
+  }
+  function lensHtml() {
+    const p = lensPick(); S.lens = S.lens || {};
+    S.lens.burnsPrompt = p.burns; S.lens.wiestPrompt = p.wiest;
+    return '<details class="as-card" style="--cardbg:#fff;--ac:#7A5A2E"><summary style="font-weight:800;color:var(--ac);cursor:pointer;font-size:13px">\ud83d\udcda BOOK LENSES (OPTIONAL)</summary>' +
+      '<p style="font-size:13px;color:#666;margin-top:8px">Two extra ways to look at this. Skip them if you are done. Your answers save with this check-in.</p>' +
+      '<p style="font-weight:700;margin:10px 0 4px">From Feeling Great (David Burns)</p><p style="font-size:14px">' + esc(p.burns) + '</p><textarea id="as-lens-b" class="as-ta" style="min-height:80px" placeholder="Your answer...">' + esc(S.lens.burns || '') + '</textarea>' +
+      '<p style="font-weight:700;margin:12px 0 4px">From The Mountain Is You (Brianna Wiest)</p><p style="font-size:14px">' + esc(p.wiest) + '</p><textarea id="as-lens-w" class="as-ta" style="min-height:80px" placeholder="Your answer...">' + esc(S.lens.wiest || '') + '</textarea></details>';
+  }
+  function wireLens() {
+    const b = $('as-lens-b'), w = $('as-lens-w');
+    if (b) b.addEventListener('input', () => { S.lens.burns = b.value; });
+    if (w) w.addEventListener('input', () => { S.lens.wiest = w.value; });
+  }
+
   function lastSigHolder() { return lastSigHolder.v; }
   function buildStack(entry, fb) {
     const g = analyzeEntry(entry, fb);
     lastSigHolder.v = g;
-    return planFromSignals(g);
+    const items = planFromSignals(g);
+    tiltForValues(items, fb, g);
+    return items;
   }
 
   function insertAfter(idx, items) {
@@ -11235,7 +11364,7 @@
       '<p style="font-size:14px;color:#555">Be honest. If your mind is racing, blank or flooded, your body needs help first. That is not failure, it is how the brain works. (Emotion Regulation Handout 23, p. 265)</p>' +
       '<button type="button" class="as-tool" data-think="yes" style="' + (S.canThink === 'yes' ? 'background:var(--ac);color:#fff' : '') + '">Yes, I can think</button>' +
       '<button type="button" class="as-tool" data-think="no" style="' + (S.canThink === 'no' ? 'background:var(--ac);color:#fff' : '') + '">No, I am flooded</button>' +
-      '<p style="font-size:12px;color:#666;margin-top:6px">Your breakdown line right now: about ' + refreshLine().line + (refreshLine().learned ? ' (learned from you)' : ' (a starting estimate, it adjusts as you answer)') + '</p></div>';
+      '<p style="font-size:12px;color:#666;margin-top:6px">Your breakdown line right now: about ' + refreshLine().line + (refreshLine().learned ? ' (learned from you, ' + (localStorage.getItem('anchor_access_token_v1') ? 'saved to your account' : 'on this device only') + ')' : ' (a starting estimate, it adjusts as you answer)') + '</p></div>';
     $('as-suds').addEventListener('input', (e) => { S.sudsStart = Number(e.target.value); $('as-suds-v').textContent = e.target.value; });
     bodyEl.querySelectorAll('[data-think]').forEach((b) => b.addEventListener('click', () => { S.canThink = b.getAttribute('data-think'); const keep = bodyEl.scrollTop; renderLand(); bodyEl.scrollTop = keep; }));
     wireGuideRetry();
@@ -11291,6 +11420,7 @@
         signalLines(S.sig).map((x) => '<p style="font-size:14px">\u2022 ' + esc(x) + '</p>').join('') +
         '<p style="font-size:14px;margin-top:8px"><b>The logic.</b> 1) If distress is very high, thinking skills stop working, so calm the body first with crisis skills. 2) Then name the feeling. 3) Then check whether the feeling fits the facts, and whether acting on it would help. 4) That answer, not a guess, picks the next skill: solve the problem, act opposite to the urge, or accept what cannot change. Crisis skills are for crises, not everyday problems. (Distress Tolerance Handout 3, p. 326; Emotion Regulation Handouts 9 and 23, pp. 230 and 265)</p></details>';
     }
+    html += planInsightsHtml();
     if (!total) {
       html += '<div class="as-card" style="--cardbg:#E6F4EE"><p>Noticing how you feel is already a skill. You can keep going to the thought worksheet, or finish here and open the Worksheets area any time to practice.</p></div>';
     }
@@ -11587,7 +11717,9 @@
     if (fb.ifsRelevant && fb.ifsQuestion1 && fb.ifsQuestion2) {
       html += '<div class="as-card" style="--cardbg:#F3ECFA;--ac:#6B3FA0"><h3>\ud83e\udef6 TWO QUESTIONS TO SIT WITH</h3><p>1. ' + esc(fb.ifsQuestion1) + '</p><p>2. ' + esc(fb.ifsQuestion2) + '</p></div>';
     }
+    html += lensHtml();
     bodyEl.innerHTML = html;
+    wireLens();
     const ls = $('as-listen');
     if (ls) ls.addEventListener('click', () => { if (typeof window.playTextAudio === 'function') window.playTextAudio(listenText, ls); });
     const again = $('as-friend-again'); if (again) again.addEventListener('click', loadFriend);
@@ -11881,7 +12013,7 @@
       await saveResult({
         entryId: S.entry.id, skillKey: 'checkin-session', skillName: 'Check-In Session', worksheetRef: '',
         sudsBefore: S.sudsStart, sudsAfter: S.sudsEnd,
-        data: { takeaway: S.takeaway, nextStep: S.nextStep, skills: S.stack.filter((s) => s.kind !== 'check').map((s) => s.skill.name), planner: { signals: signalLines(S.sig || { suds: S.sudsStart, dbt: [] }), decisions: S.decisions || [], breakdownLine: BREAKDOWN, canThink: S.canThink || '' }, emotions: S.entry.emotions || [], emotionDetails: S.entry.emotionDetails || [], entryText: String(S.entry.text || '').slice(0, 1000) },
+        data: { lens: S.lens || null, takeaway: S.takeaway, nextStep: S.nextStep, skills: S.stack.filter((s) => s.kind !== 'check').map((s) => s.skill.name), planner: { signals: signalLines(S.sig || { suds: S.sudsStart, dbt: [] }), decisions: S.decisions || [], breakdownLine: BREAKDOWN, canThink: S.canThink || '' }, emotions: S.entry.emotions || [], emotionDetails: S.entry.emotionDetails || [], entryText: String(S.entry.text || '').slice(0, 1000) },
       });
     } catch {}
     btn.disabled = false;
@@ -11926,6 +12058,8 @@
     render();
     loadGuide();
     loadWsDb().then(() => { try { const cur = steps()[S.i]; if (S && cur && cur.type === 'skill') render(); } catch {} });
+    syncThinkLog();
+    loadHistInsights();
     if (S.entry && S.entry.text && !S.standalone) loadFriend();
   }
   function openWorksheet() {
@@ -11989,6 +12123,7 @@
         }
       } catch {}
     }
+    rows = rows.filter((r) => r.skillKey !== '_think');
     rows.sort((a, b) => String(b.createdAt).localeCompare(String(a.createdAt)));
     return rows;
   }
@@ -12007,6 +12142,7 @@
     add('Sentence starter', dt.starterPrompt);
     add('Their answer', dt.starterAnswer);
     add('Notes', dt.notes);
+    if (dt.lens) { if (dt.lens.burns) add('Book lens (Feeling Great): ' + dt.lens.burnsPrompt, dt.lens.burns); if (dt.lens.wiest) add('Book lens (The Mountain Is You): ' + dt.lens.wiestPrompt, dt.lens.wiest); }
     add('Takeaway', dt.takeaway);
     add('Next step', dt.nextStep);
     return L;
