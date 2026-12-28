@@ -10670,6 +10670,215 @@
     S.stack.splice(idx + 1, 0, ...items);
   }
 
+  // ================= In-app worksheets (paraphrased from the manual's worksheets; answers are saved) =================
+  const T = (id, label, o) => Object.assign({ id, label, type: 'text' }, o || {});
+  const A = (id, label, o) => Object.assign({ id, label, type: 'area' }, o || {});
+  const SC = (id, label, o) => Object.assign({ id, label, type: 'scale' }, o || {});
+  const CH = (id, label, options, o) => Object.assign({ id, label, type: 'choice', options }, o || {});
+  const CK = (id, label, options, o) => Object.assign({ id, label, type: 'checks', options }, o || {});
+  const LS = (id, label, n, o) => Object.assign({ id, label, type: 'list', n }, o || {});
+  const N = (text, o) => Object.assign({ id: 'n' + Math.random().toString(36).slice(2, 7), type: 'note', text }, o || {});
+  const FL = (src) => ({ id: 'fl_' + src, type: 'flags', src });
+  const CP = (src, dest, label) => ({ id: 'cp_' + dest, type: 'copy', src, dest, label });
+  const FACTS_FIT = () => ({ id: 'ff', type: 'factsfit' });
+  const FLAG_RE = /\b(always|never|everyone|everybody|no ?one|nobody|nothing|everything|all the time|completely|totally|ruin(?:ed)?|terrible|awful|horrible|stupid|idiot|selfish|rude|disrespect\w*|should(?:n'?t)?|must|obviously|clearly|on purpose|deliberately|hate[sd]?|worst|failure|useless|ignor\w+)\b/gi;
+  const WORKSHEETS = {
+    'check-the-facts': { title: 'Check the Facts', sheet: 'EMOTION REGULATION WORKSHEET 5 \u00b7 p. 1 of 2 and p. 2 of 2', ref: 'Emotion Regulation Worksheet 5 \u00b7 pp. 285\u2013286 (Handouts 8 and 8a)', sections: [
+      { intro: 'It is hard to solve an emotional situation if you do not have the facts straight. This worksheet helps you see whether the feeling comes from the event, from your interpretation of it, or from both. Use observing and describing: first observe the facts, then describe only what you observed.', fields: [] },
+      { step: 'Step 1', ask: 'What emotion do I want to change?', fields: [T('emotion', 'Emotion name', { pre: 'emotion' }), SC('before', 'Intensity BEFORE checking the facts (0 = none, 100 = the most)', { pre: 'suds' }), SC('after', 'Intensity AFTER checking the facts (set this at the end)', { pre: 'suds' })] },
+      { step: 'Step 2', ask: 'What is the prompting event for my emotional reaction?', fields: [
+        N('Describe the prompting event. What happened that led to this feeling? Who did what to whom? What led up to what? What about this event is a problem for you? Be very specific.'),
+        A('event', 'Describe the prompting event'), FL('event') ] },
+      { step: 'Step 2', box: 'check', title: 'Check the facts!', fields: [
+        N('Look for extremes and judgments in the way you described the event. Rewrite it so a camera could have recorded it.'),
+        CP('event', 'facts2', 'Start from my description'), A('facts2', 'Facts: the event, rewritten to be more accurate'), FL('facts2')] },
+      { step: 'Step 3', ask: 'What are my interpretations, thoughts and beliefs about the facts?', fields: [
+        N('What am I assuming? Am I adding my own interpretations to the description of the event?'),
+        A('thoughts', 'My interpretations, thoughts and assumptions')] },
+      { step: 'Step 3', box: 'check', title: 'Check the facts!', fields: [
+        N('Think of other possible interpretations. Look at all sides of the situation and all points of view. Test your assumptions against the facts.'),
+        LS('alts', 'Other possible interpretations', 3), A('test', 'What facts support or do not support each interpretation?'), A('facts3', 'Facts: my interpretation, rewritten to fit the facts')] },
+      { step: 'Step 4', ask: 'Am I assuming a threat?', fields: [
+        CH('threat', 'Am I assuming a threat?', ['Yes', 'No']),
+        A('threatWhat', 'What is the threat? What about this event is threatening to me? What worrisome consequences or outcomes am I expecting?', { showIf: (v) => v.threat === 'Yes' }),
+        SC('likely', 'How likely is that outcome really? (0\u2013100%)', { showIf: (v) => v.threat === 'Yes' })] },
+      { step: 'Step 4', box: 'check', title: 'Check the facts!', showIf: (v) => v.threat === 'Yes', fields: [
+        LS('outcomes', 'List as many other possible outcomes as you can, given the facts', 3),
+        A('facts4', 'Facts: rewrite what you expect so it fits the facts. If you cannot check the odds, write a likely, non-catastrophic outcome.')] },
+      { step: 'Step 5', ask: 'What is the catastrophe, even if the outcome I am worrying about does happen?', fields: [
+        A('worst', 'Describe, in detail, the worst outcome I can reasonably expect'),
+        CK('copeWays', 'Ways I could cope if the worst did happen', ['Problem solving', 'Coping ahead', 'Radical acceptance', 'Asking someone for help', 'Taking care of my body first']),
+        A('cope', 'Describe how I would cope')] },
+      { step: 'Step 6', ask: 'Does my emotion, or its intensity or duration, fit the facts?', fields: [
+        FACTS_FIT(),
+        CH('fit', 'How sure am I that it fits? (0 = not at all, 5 = completely certain)', ['0', '1', '2', '3', '4', '5']),
+        N('You are not sure if you answered 2, 3 or 4. Keep checking the facts. Be as creative as you can: ask other people for their opinions, or run an experiment to see if your predictions or interpretations are right.', { tone: 'warn', showIf: (v) => ['2', '3', '4'].indexOf(v.fit) >= 0 }),
+        N('You rated it low, so the feeling may be bigger than the facts. Try opposite action, acting against the urge all the way, until the feeling changes.', { tone: 'good', showIf: (v) => v.fit === '0' || v.fit === '1' }),
+        N('You rated it high, so the feeling fits. Now check Wise Mind: would acting on the urge help? If yes, solve the problem. If no, act opposite to the urge. Your plan will use this answer.', { tone: 'good', showIf: (v) => v.fit === '5' }),
+        A('howChecked', 'Describe what I did to check the facts')] },
+    ] },
+    'opposite-action': { title: 'Opposite Action', ref: 'Emotion Regulation Worksheet 7 \u00b7 p. 288 (Handouts 10 and 11)', sections: [
+      { title: '1 \u00b7 The feeling', fields: [T('emotion', 'Feeling I want to change', { pre: 'emotion' }), SC('before', 'Intensity before (0\u2013100)', { pre: 'suds' }), A('event', 'What set it off? (who, what, when, where)')] },
+      { title: '2 \u00b7 Does it fit the facts?', hint: 'Look at the feeling, how strong it is, and how long it lasts. A feeling can be justified and still not be effective to act on.', fields: [A('factsFor', 'Facts that justify the feeling'), A('factsAgainst', 'Facts that do not'), CH('justified', 'Overall', ['Justified and acting on it helps', 'Justified, but acting on it would not help', 'Not justified'])] },
+      { title: '3 \u00b7 Urges and opposite actions', fields: [A('urges', 'What do I feel like doing or saying?'), A('opposite', 'What is the opposite? What am I not doing because of the feeling?', { suggest: true })] },
+      { title: '4 \u00b7 Doing it all the way', fields: [A('didWhat', 'What I did, in detail'), A('didHow', 'How I did it: face, posture, gestures, voice and thoughts'), A('aftereffect', 'What happened to my feelings, thoughts and body afterward?'), SC('after', 'Intensity after (0\u2013100)', { pre: 'suds' })] },
+    ] },
+    'problem-solving': { title: 'Problem Solving', ref: 'Emotion Regulation Worksheet 8 \u00b7 pp. 289\u2013290 (Handout 12)', sections: [
+      { title: '1 \u00b7 The problem', fields: [T('emotion', 'Feeling it triggers', { pre: 'emotion' }), SC('before', 'Intensity before (0\u2013100)', { pre: 'suds' }), A('problem', 'What is the problem? What makes this situation a problem?'), A('facts', 'How did I check the facts to be sure it is the right problem? Rewrite it if needed.')] },
+      { title: '2 \u00b7 Goal and ideas', hint: 'Brainstorm first, judge later. Write down every idea, even silly ones.', fields: [A('goal', 'What is a realistic short-term goal? What would tell me I am making progress?'), LS('ideas', 'Brainstorm: solutions and ways to cope', 5)] },
+      { title: '3 \u00b7 Choose', fields: [A('pick1', 'Idea 1 (likely to meet the goal and possible to do): pros and cons'), A('pick2', 'Idea 2: pros and cons')] },
+      { title: '4 \u00b7 Plan and try it', hint: 'Actually taking the steps matters most for changing the feeling.', fields: [LS('steps', 'Steps for the solution I chose', 4, { withDone: true }), A('result', 'What happened? Did I reach my goal?'), CH('newProblem', 'Is there a new problem to solve?', ['No', 'Yes, I will problem-solve again']), SC('after', 'Intensity after (0\u2013100)', { pre: 'suds' })] },
+    ] },
+    'describe-emotions': { title: 'Observing and Describing the Emotion', ref: 'Emotion Regulation Worksheet 4a \u00b7 p. 282, and Worksheet 15 \u00b7 p. 311', sections: [
+      { title: '1 \u00b7 Name it', fields: [T('emotion', 'Emotion', { pre: 'emotion' }), SC('before', 'Intensity (0\u2013100)', { pre: 'suds' }), A('event', 'What set it off? Only the moments just before.'), A('vulnerability', 'What made me more vulnerable? Sleep, food, illness, substances, stress in the last day, or the story leading up to it.')] },
+      { title: '2 \u00b7 The parts of the emotion', fields: [A('interpretation', 'Interpretations: thoughts, beliefs, assumptions'), A('body', 'Face and body changes. What am I feeling in my body?'), A('urges', 'Action urges. What do I feel like doing or saying?'), A('showing', 'Face and body language. Expression, posture, gestures.'), A('said', 'What I said'), A('did', 'What I did'), A('after', 'Aftereffects on my mood, thoughts, behavior or body')] },
+      { title: '3 \u00b7 Riding the wave', hint: 'Mindfulness of a current emotion means noticing it without pushing it away, holding on to it, or making it bigger.', fields: [CK('wave', 'What did I practice?', ['Stepped back and noticed the feeling', 'Experienced it like a wave that comes and goes', 'Let go of judging the feeling', 'Noticed where it sits in my body', 'Watched how long it took to ease', 'Reminded myself I am not my emotion', 'Noticed the urge without acting on it', 'Remembered times I felt differently', 'Practiced willingness and acceptance']), SC('afterWave', 'Intensity after (0\u2013100)', { pre: 'suds' })] },
+    ] },
+    'stop': { title: 'Practicing STOP', ref: 'Distress Tolerance Worksheet 2 \u00b7 p. 372 (Handout 4)', sections: [
+      { title: 'The situation', fields: [A('situation', 'What was happening, and what was my urge?'), SC('before', 'Intensity before (0\u2013100)', { pre: 'suds' })] },
+      { title: 'S, T, O, P', fields: [A('s', 'Stop: what did I do to freeze and not react?'), A('t', 'Take a step back: how did I get space? (a breath, a pause, a step away)'), A('o', 'Observe: what is going on inside me and around me? Facts only.'), A('p', 'Proceed mindfully: what did I decide to do, thinking of my goals and Wise Mind?'), SC('after', 'Intensity after (0\u2013100)', { pre: 'suds' })] },
+    ] },
+    'tipp': { title: 'Changing Body Chemistry with TIPP', ref: 'Distress Tolerance Worksheet 4 \u00b7 p. 376 (Handout 6)', sections: [
+      { title: 'What I tried', hint: 'If you have a heart or medical condition, get medical approval before using cold water or hard exercise.', fields: [SC('before', 'Intensity before (0\u2013100)', { pre: 'suds' }), CK('tipp', 'Which did I use?', ['Temperature: cold water on my face', 'Intense exercise for a few minutes', 'Paced breathing: out longer than in', 'Paired muscle relaxation: relax as I breathe out']), A('notes', 'What I did, and how my body responded'), SC('after', 'Intensity after (0\u2013100)', { pre: 'suds' })] },
+    ] },
+    'self-soothe': { title: 'Self-Soothing', ref: 'Distress Tolerance Worksheet 6 \u00b7 p. 382 (Handout 8)', sections: [
+      { title: 'Five senses', fields: [SC('before', 'Intensity before (0\u2013100)', { pre: 'suds' }), A('see', 'Vision: something I looked at that felt soothing'), A('hear', 'Hearing: sounds or music'), A('smell', 'Smell'), A('taste', 'Taste: slowly and mindfully'), A('touch', 'Touch: warmth, softness, pressure'), A('notes', 'What helped most? Did I stay gentle with myself?'), SC('after', 'Intensity after (0\u2013100)', { pre: 'suds' })] },
+    ] },
+    'accepts': { title: 'Distracting with Wise Mind ACCEPTS', ref: 'Distress Tolerance Worksheet 5 \u00b7 p. 379 (Handout 7)', sections: [
+      { title: 'What I tried', hint: 'Distraction gives your mind a rest. It is not avoiding forever. Plan to come back to the problem.', fields: [SC('before', 'Intensity before (0\u2013100)', { pre: 'suds' }), CK('accepts', 'Which did I use?', ['Activities', 'Contributing to someone', 'Comparisons with times that were harder', 'Emotions that are different from this one', 'Pushing away for a while', 'Thoughts that fill the mind', 'Sensations that are strong']), A('notes', 'What exactly did I do, and for how long?'), SC('after', 'Intensity after (0\u2013100)', { pre: 'suds' })] },
+    ] },
+    'improve': { title: 'IMPROVE the Moment', ref: 'Distress Tolerance Worksheet 7 \u00b7 p. 386 (Handout 9)', sections: [
+      { title: 'What I tried', fields: [SC('before', 'Intensity before (0\u2013100)', { pre: 'suds' }), CK('improve', 'Which did I use?', ['Imagery: a safe or calming picture', 'Meaning: finding purpose in the pain', 'Prayer or opening to something larger', 'Relaxing actions', 'One thing in the moment', 'Vacation: a short break', 'Encouragement: cheering myself on']), A('notes', 'What I did, and what I said to myself'), SC('after', 'Intensity after (0\u2013100)', { pre: 'suds' })] },
+    ] },
+    'radical-acceptance': { title: 'Radical Acceptance', ref: 'Distress Tolerance Worksheet 9 \u00b7 p. 394 (Handouts 11 and 11b)', sections: [
+      { title: 'What needs accepting', hint: 'Acceptance is not approval. It means letting reality be what it is, so you stop adding suffering on top of the pain.', fields: [A('fighting', 'What facts am I fighting or wishing were different?'), A('causes', 'What led to this being the way it is? Every fact has causes, even painful ones.'), A('costs', 'What does not accepting cost me?')] },
+      { title: 'Practicing it', fields: [A('how', 'What would acceptance look like in my body and in my actions?'), A('ahead', 'What will I do next time I catch myself fighting it?'), SC('after', 'Intensity now (0\u2013100)', { pre: 'suds' })] },
+    ] },
+    'clarify-goals': { title: 'Clarify What I Want', ref: 'Interpersonal Effectiveness Handout 4 \u00b7 p. 124', sections: [
+      { title: 'Three goals in any conversation', fields: [A('objective', 'Objective: what do I want from the other person or the situation?'), A('relationship', 'Relationship: how do I want them to feel about me afterward?'), A('respect', 'Self-respect: how do I want to feel about myself afterward?'), CH('priority', 'Which matters most here?', ['The objective', 'The relationship', 'My self-respect'])] },
+    ] },
+    'dear-man': { title: 'DEAR MAN Script', ref: 'Interpersonal Effectiveness Handout 5 \u00b7 p. 125', sections: [
+      { title: 'Plan what to say', hint: 'Write it out first. Practice out loud if you can.', fields: [A('d', 'Describe: the facts of the situation, without judging'), A('e', 'Express: how I feel or what I think about it, using \u201cI\u201d statements'), A('a', 'Assert: exactly what I am asking for, or saying no to'), A('r', 'Reinforce: what good will come for them or us if they agree'), A('m', 'Mindful: how I will stay on topic if they change the subject'), A('ap', 'Appear confident: voice, eye contact, posture'), A('n', 'Negotiate: what I can give or accept instead')] },
+    ] },
+    'wise-mind': { title: 'Wise Mind', ref: 'Mindfulness Handout 3 \u00b7 p. 50', sections: [
+      { title: 'Both sides', fields: [A('emotionMind', 'What does my Emotion Mind want right now?'), A('reasonMind', 'What does my Reasonable Mind say?'), A('wise', 'After a few slow breaths, what does the part of me that sees both sides know?')] },
+    ] },
+  };
+
+  function wsInit(i) {
+    const st = S.stack[i];
+    const def = WORKSHEETS[st.skill.key];
+    if (!def) return null;
+    S.ws = S.ws || {};
+    if (S.ws[i]) return S.ws[i];
+    let saved = null;
+    try { saved = JSON.parse(localStorage.getItem('anchorWs:' + String(S.entry.id) + ':' + st.skill.key) || 'null'); } catch {}
+    const emo = (() => {
+      const d = (S.entry.emotionDetails || []).filter((x) => x.ring !== 'face');
+      return d.length ? d.map((x) => x.word).join(', ') : ((S.entry.emotions || [])[0] || '');
+    })();
+    const vals = saved || {};
+    def.sections.forEach((s) => s.fields.forEach((f) => {
+      if (['note', 'flags', 'copy', 'factsfit'].indexOf(f.type) >= 0) return;
+      if (vals[f.id] !== undefined) return;
+      if (f.pre === 'emotion') vals[f.id] = emo;
+      else if (f.pre === 'suds') vals[f.id] = f.id === 'before' ? S.sudsStart : (S.sudsMid != null ? S.sudsMid : S.sudsStart);
+      else if (f.type === 'checks') vals[f.id] = [];
+      else if (f.type === 'list') vals[f.id] = Array.from({ length: f.n }, () => (f.withDone ? { t: '', d: false } : ''));
+      else vals[f.id] = '';
+    }));
+    S.ws[i] = vals;
+    return vals;
+  }
+  function wsPersist(i) {
+    try { localStorage.setItem('anchorWs:' + String(S.entry.id) + ':' + S.stack[i].skill.key, JSON.stringify(S.ws[i])); } catch {}
+  }
+  const WS_CSS = '<style>.ws-sheet{background:#fffdf7;border:2px solid #cfc7b2;border-radius:8px;padding:14px;margin-bottom:14px;box-shadow:0 2px 0 #e6dfca}.ws-head{border-bottom:3px double #8a7f5a;margin-bottom:8px;padding-bottom:8px}.ws-kicker{font-size:11px;letter-spacing:.08em;font-weight:800;color:#6b6140}.ws-head h2{font-size:22px;margin:2px 0}.ws-meta{font-size:13px;color:#555}.ws-sec{border-top:1px solid #ddd3b8;padding:12px 0}.ws-stephead{font-size:16px;font-weight:700;margin-bottom:6px}.ws-badge{background:#2D5A9B;color:#fff;border-radius:999px;padding:2px 10px;font-weight:800;font-size:12px;margin-right:6px;white-space:nowrap}.ws-check{border:2px dashed #2F6F5E;background:#EEF7F2;border-radius:10px;padding:10px;margin:10px 0}.ws-checkhead{font-weight:900;color:#2F6F5E;letter-spacing:.04em;margin-bottom:6px}.ws-note{font-size:14px;color:#444;margin:6px 0}.ws-note.warn{background:#FFF1D6;border-left:4px solid #D98E00;padding:8px}.ws-note.good{background:#E6F4EE;border-left:4px solid #2F6F5E;padding:8px}.ws-flag{font-size:13px;color:#9A3412;margin:4px 0}.ws-h{font-size:13px;font-weight:900;letter-spacing:.05em;margin:0 0 6px}.ws-intro{font-size:14px;color:#444;margin:4px 0 8px}.ws-lbl{font-weight:800;margin:12px 0 4px;font-size:15px}.ws-8a{font-size:13px;background:#FFF8D6;border-radius:8px;padding:8px;margin:6px 0}</style>';
+  function wsHtml(i) {
+    const st = S.stack[i]; const def = WORKSHEETS[st.skill.key]; const v = wsInit(i);
+    const ac = theme(st.skill.key)[3] || '#2F6F5E';
+    const optBtn = (f, o, on, extra) => '<button type="button" class="as-tool" data-wsf="' + f.id + '" data-wsv="' + esc(o) + '" ' + (extra || '') + ' style="' + (on ? 'background:' + ac + ';color:#fff' : '') + '">' + esc(o) + '</button>';
+    const sug = (S.sig && S.sig.dbt || []).slice(0, 2).map((k) => EMO_INFO[k]).filter(Boolean).map((e) => e.name + ': ' + e.opposite).join(' ');
+    const today = new Date().toLocaleDateString(undefined, { month: 'short', day: 'numeric', year: 'numeric' });
+    const fieldHtml = (f) => {
+      if (f.showIf && !f.showIf(v)) return '';
+      const val = v[f.id];
+      if (f.type === 'note') return '<p class="ws-note ' + (f.tone || '') + '">' + esc(f.text) + '</p>';
+      if (f.type === 'flags') return '<div class="ws-flag" data-wsflag="' + f.src + '"></div>';
+      if (f.type === 'copy') return '<button type="button" class="as-link" data-wscopy="' + f.src + '>' + f.dest + '">\u21b3 ' + esc(f.label) + '</button>';
+      if (f.type === 'factsfit') {
+        const emos = (S.sig && S.sig.dbt || []).slice(0, 2).map((k) => EMO_INFO[k]).filter(Boolean);
+        return '<details class="ws-8a"><summary style="font-weight:800;cursor:pointer">What would the facts need to look like? (Handout 8a, p. 229)</summary>' +
+          (emos.length ? emos.map((e) => '<p>' + esc(e.fits) + '</p>').join('') : '<p>Look up your feeling in Handout 8a. Each emotion has facts that justify it.</p>') +
+          '<p>Strength and length are justified by: how likely the outcome is, how big or important it would be, and how well the emotion is working for you right now.</p></details>';
+      }
+      let inner = '';
+      if (f.type === 'text') inner = '<input class="as-ta" style="min-height:0;height:44px" data-wsi="' + f.id + '" value="' + esc(val || '') + '">';
+      else if (f.type === 'area') inner = '<textarea class="as-ta" style="min-height:84px" data-wsi="' + f.id + '">' + esc(val || '') + '</textarea>' + (f.suggest && sug ? '<p style="font-size:13px;color:#8A2D6B;margin-top:4px">\ud83d\udca1 ' + esc(sug) + '</p>' : '');
+      else if (f.type === 'scale') inner = '<div style="display:flex;align-items:center;gap:12px"><input class="as-range" type="range" min="0" max="100" value="' + (Number(val) || 0) + '" data-wsr="' + f.id + '"><strong id="wsv-' + f.id + '" style="min-width:42px;text-align:right;font-size:20px">' + (Number(val) || 0) + '</strong></div>';
+      else if (f.type === 'choice') inner = f.options.map((o) => optBtn(f, o, val === o)).join('');
+      else if (f.type === 'checks') inner = f.options.map((o) => optBtn(f, o, (val || []).indexOf(o) >= 0, 'data-wsc="1"')).join('');
+      else if (f.type === 'list') inner = (val || []).map((x, n) => f.withDone
+        ? '<div style="display:flex;gap:8px;align-items:center;margin-bottom:6px"><button type="button" class="as-tool" data-wsd="' + f.id + ':' + n + '" style="' + (x.d ? 'background:' + ac + ';color:#fff' : '') + '">' + (x.d ? '\u2713 Done' : 'Do it') + '</button><input class="as-ta" style="min-height:0;height:44px;flex:1" data-wsl="' + f.id + ':' + n + '" value="' + esc(x.t || '') + '" placeholder="Step ' + (n + 1) + '"></div>'
+        : '<input class="as-ta" style="min-height:0;height:44px;margin-bottom:6px" data-wsl="' + f.id + ':' + n + '" value="' + esc(x || '') + '" placeholder="' + (n + 1) + '.">').join('') +
+        '<button type="button" class="as-link" data-wsadd="' + f.id + '">+ add another</button>';
+      return '<p class="ws-lbl">' + esc(f.label) + '</p>' + inner;
+    };
+    return WS_CSS + '<div class="ws-sheet"><div class="ws-head"><div class="ws-kicker">' + esc(def.sheet || def.ref) + '</div><h2>' + esc(def.title) + '</h2>' +
+      '<div class="ws-meta">Date: ' + esc(today) + ' \u00b7 ' + esc(def.ref) + ' \u00b7 answers save automatically</div></div>' +
+      def.sections.map((sec) => {
+        if (sec.showIf && !sec.showIf(v)) return '';
+        const head = sec.step ? (sec.box === 'check' ? '<div class="ws-checkhead">\u2714 ' + esc(String(sec.title || 'Check the facts!').toUpperCase()) + ' <span style="font-weight:600;color:#555">(' + esc(sec.step) + ')</span></div>' : '<div class="ws-stephead"><span class="ws-badge">' + esc(sec.step.toUpperCase()) + '</span><b>Ask:</b> ' + esc(sec.ask) + '</div>')
+          : (sec.title ? '<h3 class="ws-h">' + esc(sec.title.toUpperCase()) + '</h3>' : '');
+        const intro = sec.intro ? '<p class="ws-intro">' + esc(sec.intro) + '</p>' : (sec.hint ? '<p class="ws-note">' + esc(sec.hint) + '</p>' : '');
+        return '<div class="ws-sec' + (sec.box === 'check' ? ' ws-check' : '') + '">' + head + intro + sec.fields.map(fieldHtml).join('') + '</div>';
+      }).join('') + '</div>';
+  }
+  function wsWire(i) {
+    const v = wsInit(i); const def = WORKSHEETS[S.stack[i].skill.key];
+    const fields = {}; def.sections.forEach((s) => s.fields.forEach((f) => { fields[f.id] = f; }));
+    const save = () => wsPersist(i);
+    const updFlags = () => bodyEl.querySelectorAll('[data-wsflag]').forEach((el) => {
+      const m = String(v[el.getAttribute('data-wsflag')] || '').match(FLAG_RE);
+      const u = m ? Array.from(new Set(m.map((x) => x.toLowerCase()))) : [];
+      el.innerHTML = u.length ? '\u26a0\ufe0f <b>Words to look at:</b> ' + esc(u.join(', ')) + '. Could a camera record that, or is it a judgment or an extreme?' : '';
+    });
+    updFlags();
+    bodyEl.querySelectorAll('[data-wsi]').forEach((el) => el.addEventListener('input', () => { v[el.getAttribute('data-wsi')] = el.value; save(); updFlags(); }));
+    bodyEl.querySelectorAll('[data-wsr]').forEach((el) => el.addEventListener('input', () => { const id = el.getAttribute('data-wsr'); v[id] = Number(el.value); const o = $('wsv-' + id); if (o) o.textContent = el.value; save(); }));
+    bodyEl.querySelectorAll('[data-wsl]').forEach((el) => el.addEventListener('input', () => { const [id, n] = el.getAttribute('data-wsl').split(':'); if (fields[id].withDone) v[id][n].t = el.value; else v[id][n] = el.value; save(); }));
+    const redraw = () => { const k = bodyEl.scrollTop; renderSkill(i); bodyEl.scrollTop = k; };
+    bodyEl.querySelectorAll('[data-wsf]').forEach((el) => el.addEventListener('click', () => {
+      const id = el.getAttribute('data-wsf'); const o = el.getAttribute('data-wsv');
+      if (el.hasAttribute('data-wsc')) { const k = v[id].indexOf(o); if (k >= 0) v[id].splice(k, 1); else v[id].push(o); } else v[id] = o;
+      save(); redraw();
+    }));
+    bodyEl.querySelectorAll('[data-wsd]').forEach((el) => el.addEventListener('click', () => { const [id, n] = el.getAttribute('data-wsd').split(':'); v[id][n].d = !v[id][n].d; save(); redraw(); }));
+    bodyEl.querySelectorAll('[data-wscopy]').forEach((el) => el.addEventListener('click', () => { const [s, d] = el.getAttribute('data-wscopy').split('>'); if (!v[d] || confirm('Replace what you wrote there with a copy of your description?')) { v[d] = v[s] || ''; save(); redraw(); } }));
+    bodyEl.querySelectorAll('[data-wsadd]').forEach((el) => el.addEventListener('click', () => { const id = el.getAttribute('data-wsadd'); v[id].push(fields[id].withDone ? { t: '', d: false } : ''); save(); redraw(); }));
+  }
+  function wsRecordData(i) {
+    const st = S.stack[i]; const def = WORKSHEETS[st.skill.key];
+    if (!def || !S.ws || !S.ws[i]) return null;
+    const v = S.ws[i];
+    return { key: st.skill.key, title: def.title, ref: def.ref, sections: def.sections.map((sec) => ({ title: sec.step ? (sec.step + (sec.box === 'check' ? ' \u00b7 Check the facts' : ' \u00b7 ' + sec.ask)) : sec.title, fields: sec.fields.filter((f) => ['note', 'flags', 'copy', 'factsfit'].indexOf(f.type) < 0).map((f) => ({ id: f.id, label: f.label, value: v[f.id] })) })).filter((s) => s.fields.length) };
+  }
+  function wsHasContent(i) {
+    const v = S.ws && S.ws[i]; if (!v) return false;
+    return Object.keys(v).some((k) => { const x = v[k]; if (Array.isArray(x)) return x.some((y) => (typeof y === 'object' ? (y.t || y.d) : y)) ; return typeof x === 'string' && x.trim() && k !== 'emotion'; });
+  }
+  function skillRecord(i) {
+    const st = S.stack[i]; const g = guideFor(st);
+    const ws = wsRecordData(i);
+    const eid = String(S.entry.id || 'x').replace(/[^A-Za-z0-9_-]/g, '');
+    return {
+      id: 'sr_' + eid + '_' + st.skill.key + '_' + (ws ? 'ws' : 'n'),
+      entryId: S.entry.id, skillKey: st.skill.key, skillName: st.skill.name, worksheetRef: (ws && ws.ref) || st.skill.ref,
+      sudsBefore: S.sudsStart, sudsAfter: S.sudsEnd,
+      data: { rule: st.rule || '', phase: st.phase || null, notes: S.notes[i] || '', starterPrompt: (g && g.starter) || '', starterAnswer: S.starter[i] || '', why: (g && g.why) || st.whyNow || '', worksheet: ws, stage: 'guided-session-v3' },
+    };
+  }
+
   function renderCheck(i) {
     const st = S.stack[i];
     const g = S.sig || {};
@@ -10709,6 +10918,11 @@
       $('rf-text').addEventListener('input', (e) => { c.text = e.target.value; });
       return;
     }
+    if (!c.fit) {
+      const wi = S.stack.findIndex((s) => s.kind === 'skill' && s.skill.key === 'check-the-facts');
+      const sc = wi >= 0 && S.ws && S.ws[wi] ? S.ws[wi].fit : '';
+      if (sc !== '' && sc !== undefined) { c.fit = sc === '5' ? 'yes' : (sc === '0' || sc === '1') ? 'no' : 'partly'; c.autoFit = true; }
+    }
     const emos = (g.dbt || []).slice(0, 2).map((k) => EMO_INFO[k]).filter(Boolean);
     const fitsHtml = emos.length ? emos.map((e) => '<p style="font-size:14px"><b>' + esc(e.name.charAt(0).toUpperCase() + e.name.slice(1)) + '.</b> ' + esc(e.fits) + '</p>').join('') : '<p style="font-size:14px">Ask: is there a real event that would make most people feel this way?</p>';
     const urgeHtml = emos.length ? '<p style="font-size:14px;color:#555">The urge that goes with ' + esc(emos[0].name) + ' is to <b>' + esc(emos[0].urge) + '</b>.</p>' : '';
@@ -10717,7 +10931,7 @@
       '<div class="as-hero"><div class="as-emoji">\ud83d\udea6</div><h1 class="as-title">Does it fit the facts?</h1><span class="as-ref">' + esc(st.skill.ref) + '</span>' +
       '<p class="as-sub">This is the fork in the road. Your answers choose your next skills.</p></div>' +
       '<div class="as-card" style="--cardbg:#fff;--ac:#2D5A9B"><h3>\ud83d\udcd6 WHY THIS QUESTION</h3><p>' + esc(st.rule) + '</p></div>' +
-      '<div class="as-card" style="--cardbg:#FFF8D6;--ac:#8A6D00"><h3>1 \u00b7 DOES THE FEELING FIT THE FACTS?</h3>' + fitsHtml +
+      '<div class="as-card" style="--cardbg:#FFF8D6;--ac:#8A6D00"><h3>1 \u00b7 DOES THE FEELING FIT THE FACTS?</h3>' + (c.autoFit ? '<p style="font-size:13px;color:#2F6F5E;font-weight:700">\u2714 Pre-filled from your Check the Facts rating. Change it if you like.</p>' : '') + fitsHtml +
       '<p style="font-size:14px;color:#555">The strength and the length of a feeling also need to fit: how likely the outcome is, how big it would be, and how well the feeling is working for you right now.</p>' +
       opt('fit', 'yes', 'Yes, it fits') + opt('fit', 'partly', 'Partly, it is bigger than the facts') + opt('fit', 'no', 'No, it does not fit') + opt('fit', 'unsure', 'Not sure') + '</div>' +
       '<div class="as-card" style="--cardbg:#E6F4EE;--ac:#2F6F5E"><h3>2 \u00b7 WOULD ACTING ON THE URGE HELP?</h3>' + urgeHtml + '<p style="font-size:14px;color:#555">Check Wise Mind. Would doing what the feeling wants get you closer to what you really want?</p>' +
@@ -11035,14 +11249,16 @@
       (st.extra ? '<div class="as-card" style="--cardbg:#FDE6F0;--ac:#B0316B"><h3>\ud83d\udca1 FOR YOUR FEELING</h3>' + String(st.extra).split(/\n\n/).map((x) => '<p style="font-size:15px">' + esc(x) + '</p>').join('') + '</div>' : '') +
       '<div class="as-card" style="--cardbg:' + t[1] + '"><h3>\ud83d\udca1 IN PLAIN WORDS</h3><p>' + esc(sk.what) + '</p></div>' +
       (sk.when ? '<div class="as-card" style="--cardbg:#EAF6EC;--ac:#2E7D32"><h3>\u23f0 WHEN TO REACH FOR IT</h3><p>' + esc(sk.when) + '</p></div>' : '') +
-      (stepsHtml ? '<div class="as-card" style="--cardbg:#fff"><h3>\ud83d\udc63 ' + (personalized ? 'YOUR STEPS, FOR THIS SITUATION' : 'THE STEPS') + '</h3>' + stepsHtml + '</div>' : '') +
-      (g && g.starter ? '<div class="as-card" style="--cardbg:#FFF6E0;--ac:#9A6200"><h3>\u270d\ufe0f FINISH THIS SENTENCE</h3><p style="font-style:italic">' + esc(g.starter) + '</p><textarea id="as-starter" class="as-ta" style="min-height:80px" placeholder="Write it in your own words...">' + esc(starterAns) + '</textarea></div>' : '') +
+      (WORKSHEETS[sk.key] ? wsHtml(i) + (stepsHtml ? '<details class="as-card" style="--cardbg:#fff"><summary style="font-weight:800;cursor:pointer;font-size:13px">\ud83d\udc63 COACH HINTS FOR THIS SITUATION (TAP)</summary>' + stepsHtml + '</details>' : '')
+        : (stepsHtml ? '<div class="as-card" style="--cardbg:#fff"><h3>\ud83d\udc63 ' + (personalized ? 'YOUR STEPS, FOR THIS SITUATION' : 'THE STEPS') + '</h3>' + stepsHtml + '</div>' : '')) +
+      (g && g.starter && !WORKSHEETS[sk.key] ? '<div class="as-card" style="--cardbg:#FFF6E0;--ac:#9A6200"><h3>\u270d\ufe0f FINISH THIS SENTENCE</h3><p style="font-style:italic">' + esc(g.starter) + '</p><textarea id="as-starter" class="as-ta" style="min-height:80px" placeholder="Write it in your own words...">' + esc(starterAns) + '</textarea></div>' : '') +
       '<div class="as-card" style="--cardbg:#F3ECFA;--ac:#6B3FA0"><h3>\ud83d\udcac ASK ANCHOR</h3><p style="font-size:14px;color:#555">Stuck, or want it explained differently? Ask in your own words, or leave it blank and I will walk you through it.</p>' +
       '<textarea id="as-q-' + i + '" class="as-ta" style="min-height:70px" placeholder="Optional: type a question..."></textarea>' +
       '<button type="button" class="as-btn pri" id="as-ask-' + i + '" style="width:100%;margin-top:10px">Ask Anchor</button><div id="as-coach-out-' + i + '">' + (S.replies[i] ? '<div class="as-card" style="--cardbg:#fff;margin-top:10px"><p style="white-space:pre-wrap">' + esc(S.replies[i]) + '</p></div>' : '') + '</div></div>' +
       '<div class="as-card" style="--cardbg:#fff"><h3>\ud83d\udcd3 YOUR NOTES</h3><textarea id="as-notes" class="as-ta" placeholder="What did you try, and what did you notice? A few words is fine.">' + esc(saved) + '</textarea></div>' +
       '<button type="button" id="as-skip" class="as-btn" style="width:100%;margin-bottom:8px">Skip this skill</button>';
     $('as-notes').addEventListener('input', (e) => { S.notes[i] = e.target.value; });
+    if (WORKSHEETS[sk.key]) wsWire(i);
     const sa = $('as-starter'); if (sa) sa.addEventListener('input', (e) => { S.starter[i] = e.target.value; });
     $('as-skip').addEventListener('click', () => { S.skipped[i] = true; S.done[i] = false; S.justDone = null; closeDrawer(); S.i = 1; render(); });
     $('as-ask-' + i).addEventListener('click', () => askCoach(i));
@@ -11537,13 +11753,9 @@
       for (let i = 0; i < S.stack.length; i++) {
         if (S.stack[i].kind === 'check') continue;
         if (S.skipped[i] || !(S.done[i] || S.notes[i] || S.starter[i] || S.replies[i])) continue;
-        const st = S.stack[i];
-        const g = guideFor(st);
-        await saveResult({
-          entryId: S.entry.id, skillKey: st.skill.key, skillName: st.skill.name, worksheetRef: st.skill.ref,
-          sudsBefore: S.sudsStart, sudsAfter: S.sudsEnd,
-          data: { rule: st.rule || '', phase: st.phase || null, notes: S.notes[i] || '', starterPrompt: (g && g.starter) || '', starterAnswer: S.starter[i] || '', why: (g && g.why) || st.whyNow || '', stage: 'guided-session-v2' },
-        });
+        const rec = skillRecord(i);
+        if (S.savedSig && S.savedSig[i] === JSON.stringify(rec.data)) continue;
+        await saveResult(rec);
       }
       await saveResult({
         entryId: S.entry.id, skillKey: 'checkin-session', skillName: 'Check-In Session', worksheetRef: '',
@@ -11564,6 +11776,7 @@
     closeDrawer();
     if (cur.type === 'skill') {
       if (S.stack[cur.idx].kind === 'check') finalizeCheck(cur.idx);
+      else if (!S.preview && (wsHasContent(cur.idx) || S.notes[cur.idx])) { const rec = skillRecord(cur.idx); S.savedSig = S.savedSig || {}; S.savedSig[cur.idx] = JSON.stringify(rec.data); saveResult(rec).catch(() => {}); }
       S.done[cur.idx] = true; S.skipped[cur.idx] = false; S.justDone = cur.idx;
       S.i = 1; render(); return;
     }
