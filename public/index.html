@@ -859,12 +859,19 @@
           <div class="flex flex-wrap items-center justify-between gap-2">
             <div>
               <p class="text-[15px] font-semibold text-[#1C332B]">Feelings Wheel</p>
-              <p class="text-[11px] text-[#59655D]">Scan visually by slice or all words · pick up to 3</p>
+              <p class="text-[11px] text-[#59655D]">Start from a face, search any word, or browse the wheel · pick up to 3</p>
             </div>
             <div class="inline-flex rounded-full border border-[#D8D6CA] bg-[#F4F6F3] p-0.5 text-[11px] font-semibold">
               <button id="ww-mode-slice" type="button" class="rounded-full bg-[#19382B] px-3 py-1 text-[#FFFCF6] transition">By Slice</button>
               <button id="ww-mode-all" type="button" class="rounded-full px-3 py-1 text-[#1C332B] transition hover:bg-[#DFEBDD]">All Words</button>
+              <button id="ww-mode-az" type="button" class="rounded-full px-3 py-1 text-[#1C332B] transition hover:bg-[#DFEBDD]">A–Z</button>
             </div>
+          </div>
+
+          <div id="ww-suggest" class="hidden rounded-xl border border-[#E5BC35]/60 bg-[#FEF9E7] px-3 py-2 text-xs text-[#4A3B00]"></div>
+          <div>
+            <input id="ww-search" type="search" inputmode="search" autocomplete="off" placeholder="Search any feeling word (try: worried, ignored, numb)" class="w-full rounded-xl border border-[#C6CFC3] bg-white px-3 py-2.5 text-[16px] text-[#1C332B]" />
+            <div id="ww-search-results" class="mt-2 hidden space-y-1.5"></div>
           </div>
 
           <!-- Selected Emotions Bar -->
@@ -885,6 +892,7 @@
 
           <!-- MODE 2: ALL WORDS (Outside-In Color-Coded Visual Scan; Mobile 1-col, Desktop 2-3 col) -->
           <div id="ww-view-all" class="hidden grid grid-cols-1 gap-3 md:grid-cols-2 lg:grid-cols-3"></div>
+          <div id="ww-view-az" class="hidden flex flex-wrap gap-1.5"></div>
         </section>
 
         <!-- On-Demand Interpersonal Effectiveness Coach (Replaces Text Quarantine) -->
@@ -2820,6 +2828,7 @@
             state.selectedMood = m;
             document.getElementById('selected-mood-readout').textContent = m.label;
             renderMoods();
+            window.dispatchEvent(new CustomEvent('anchor:mood', { detail: { id: m.id } }));
             if (typeof window.updateBreathingPrompt === 'function') {
               window.updateBreathingPrompt(m.suds);
             }
@@ -2827,6 +2836,18 @@
           grid.appendChild(btn);
         });
       }
+
+      window.__anchorSetMood = (id) => {
+        const m = MOODS.find((x) => x.id === id);
+        if (!m) return;
+        state.selectedMood = m;
+        const r = document.getElementById('selected-mood-readout');
+        if (r) r.textContent = m.label;
+        renderMoods();
+        if (typeof window.updateBreathingPrompt === 'function') window.updateBreathingPrompt(m.suds);
+        window.dispatchEvent(new CustomEvent('anchor:mood', { detail: { id: m.id } }));
+      };
+      window.__anchorGetMood = () => state.selectedMood;
 
       let otherTriggerChecked = false;
 
@@ -2940,6 +2961,7 @@
           affirmations: [1,2,3,4].map(i => (document.getElementById('aff-' + i)?.value || '').trim()).filter(Boolean),
           triggers: Array.from(state.selectedTriggers),
           emotions: typeof window.getSelectedWillcoxEmotions === 'function' ? window.getSelectedWillcoxEmotions() : [],
+          emotionDetails: typeof window.getSelectedWillcoxDetail === 'function' ? window.getSelectedWillcoxDetail() : [],
           text: isQuickMoodOnly ? 'Quick mood check-in' : text,
           aiFeedback: null,
         };
@@ -3045,6 +3067,7 @@
         if (customInput) customInput.value = '';
         state.selectedMood = MOODS[2];
         renderMoods();
+        window.dispatchEvent(new CustomEvent('anchor:mood', { detail: { id: MOODS[2].id, reset: true } }));
         renderTriggers();
         if (typeof window.updateBreathingPrompt === 'function') {
           window.updateBreathingPrompt(0);
@@ -7910,6 +7933,163 @@
         const selectedBar = document.getElementById('ww-selected-bar');
         const activeCoreLabel = document.getElementById('ww-active-core-label');
 
+        const FLAT = [];
+        WILLCOX_WHEEL.forEach((fam, fi) => {
+          FLAT.push({ label: fam.core, ring: 'core', fi, path: fam.core, trail: 'Core' });
+          fam.mids.forEach((m) => {
+            FLAT.push({ label: m.name, ring: 'middle', fi, path: fam.core + ' \u2192 ' + m.name, trail: fam.core });
+            m.outer.forEach((o) => {
+              FLAT.push({ label: o, ring: 'outer', fi, path: fam.core + ' \u2192 ' + m.name + ' \u2192 ' + o, trail: m.name + ' \u00b7 ' + fam.core });
+            });
+          });
+        });
+        const RING_LABEL = { core: 'inner ring', middle: 'middle ring', outer: 'outer ring' };
+        const searchEl = document.getElementById('ww-search');
+        const resultsEl = document.getElementById('ww-search-results');
+        const suggestEl = document.getElementById('ww-suggest');
+
+        function pickPayload(f) {
+          const fam = WILLCOX_WHEEL[f.fi];
+          return { label: f.label, path: f.path, parentTrail: f.trail, softBg: fam.softBg, border: fam.border, text: fam.text };
+        }
+        function chipHtml(f, strong, withFamily) {
+          const fam = WILLCOX_WHEEL[f.fi];
+          const sel = isSelected(f.path);
+          const ringDot = f.ring === 'core' ? '\u25cf ' : f.ring === 'middle' ? '\u25d0 ' : '';
+          const style = sel
+            ? 'background:' + fam.border + ';color:#fff;border-color:' + fam.border
+            : strong
+              ? 'background:' + fam.fill + ';color:' + fam.text + ';border-color:' + fam.border
+              : 'background:#fff;color:#1F2421;border-color:' + fam.border + '88';
+          const suffix = withFamily ? ' <span style="opacity:.65;font-weight:500">' + fam.core + '</span>' : '';
+          return '<button type="button" data-ww-pick=\'' + JSON.stringify(pickPayload(f)) + '\' class="rounded-full border px-2.5 py-1 text-[11px] ' + (strong ? 'font-bold' : 'font-semibold') + ' transition" style="' + style + '">' + (sel ? '\u2713 ' : ringDot) + f.label + suffix + '</button>';
+        }
+        function bindPicks(root) {
+          root.querySelectorAll('[data-ww-pick]').forEach((btn) => {
+            btn.addEventListener('click', () => toggleSelection(JSON.parse(btn.getAttribute('data-ww-pick'))));
+          });
+        }
+
+        // ---- Search (outside-in): find the word you already have ----
+        const SYNONYMS = {
+          ignored: ['Excluded', 'Rejected', 'Withdrawn', 'Isolated'], left: ['Abandoned', 'Excluded', 'Isolated'],
+          nervous: ['Nervous', 'Worried', 'Anxious'], scared: ['Frightened', 'Scared', 'Helpless'],
+          mad: ['Furious', 'Mad', 'Annoyed'], upset: ['Hurt', 'Disappointed', 'Frustrated'],
+          jealous: ['Jealous', 'Insecure', 'Inadequate'], guilty: ['Guilty', 'Remorseful', 'Ashamed'],
+          embarrassed: ['Embarrassed', 'Ashamed'], lonely: ['Lonely', 'Isolated', 'Abandoned'],
+          numb: ['Numb', 'Apathetic', 'Indifferent'], tired: ['Tired', 'Sleepy', 'Unfocused'], exhausted: ['Tired', 'Sleepy', 'Overwhelmed'],
+          stressed: ['Stressed', 'Overwhelmed', 'Pressured'], hopeless: ['Despair', 'Powerless', 'Worthless'],
+          sad: ['Sad', 'Hurt', 'Depressed'], angry: ['Angry', 'Mad', 'Frustrated'], judged: ['Judgmental', 'Humiliated', 'Disrespected', 'Insecure'],
+          disrespected: ['Disrespected', 'Humiliated'], betrayed: ['Betrayed', 'Let down'], worried: ['Worried', 'Anxious', 'Nervous'],
+          afraid: ['Frightened', 'Scared', 'Threatened'], happy: ['Happy', 'Joyful', 'Content'], calm: ['Peaceful', 'Content'],
+          proud: ['Proud', 'Successful', 'Confident'], bored: ['Bored', 'Indifferent'], rejected: ['Rejected', 'Excluded'], ashamed: ['Ashamed', 'Guilty', 'Embarrassed'],
+        };
+        function searchWords(q) {
+          const needle = q.trim().toLowerCase();
+          if (!needle) return [];
+          const out = [];
+          const add = (f) => { if (!out.some((x) => x.path === f.path)) out.push(f); };
+          FLAT.filter((f) => f.label.toLowerCase().indexOf(needle) === 0).forEach(add);
+          FLAT.filter((f) => f.label.toLowerCase().indexOf(needle) > 0).forEach(add);
+          Object.keys(SYNONYMS).forEach((k) => {
+            if (k.indexOf(needle) === 0 || needle.indexOf(k) === 0) {
+              SYNONYMS[k].forEach((lab) => FLAT.filter((f) => f.label.toLowerCase() === lab.toLowerCase()).forEach(add));
+            }
+          });
+          return out.slice(0, 24);
+        }
+        function renderSearch() {
+          if (!resultsEl || !searchEl) return;
+          const q = searchEl.value.trim();
+          const azEl = document.getElementById('ww-view-az');
+          if (!q) {
+            resultsEl.classList.add('hidden');
+            resultsEl.innerHTML = '';
+            setMode(viewMode);
+            return;
+          }
+          viewSliceEl?.classList.add('hidden');
+          viewAllEl?.classList.add('hidden');
+          azEl?.classList.add('hidden');
+          const hits = searchWords(q);
+          resultsEl.classList.remove('hidden');
+          if (!hits.length) {
+            resultsEl.innerHTML = '<p class="rounded-xl bg-[#F4F6F3] px-3 py-2 text-xs text-[#59655D]">No match for \u201c' + q.replace(/[<>&"]/g, '') + '\u201d. Try a simpler word like sad, scared, angry or tired, or clear this box and browse the wheel.</p>';
+            return;
+          }
+          resultsEl.innerHTML = hits.map((f) => {
+            const fam = WILLCOX_WHEEL[f.fi];
+            const sel = isSelected(f.path);
+            const where = f.ring === 'core' ? fam.core + ' (inner ring)' : f.ring === 'middle' ? fam.core + ' \u00b7 middle ring' : f.path.split(' \u2192 ').reverse().slice(0, 3).join(' \u2190 ') + ' \u00b7 outer ring';
+            return '<button type="button" data-ww-pick=\'' + JSON.stringify(pickPayload(f)) + '\' class="flex w-full items-center justify-between rounded-xl border px-3 py-2 text-left" style="background:' + (sel ? fam.fill : fam.softBg) + ';border-color:' + fam.border + ';color:' + fam.text + '"><span><span class="block text-sm font-bold">' + f.label + '</span><span class="block text-[11px] opacity-80">' + where + '</span></span><span class="text-xs font-bold">' + (sel ? '\u2713 Selected' : '+ Select') + '</span></button>';
+          }).join('');
+          bindPicks(resultsEl);
+        }
+        searchEl?.addEventListener('input', renderSearch);
+
+        // ---- Faces <-> wheel ----
+        const FACE_FAMILIES = {
+          7: ['Angry'], 1: ['Fearful', 'Bad', 'Sad'], 2: ['Fearful', 'Sad', 'Bad'], 3: ['Bad', 'Sad', 'Disgusted'],
+          4: ['Happy'], 5: ['Happy'], 6: ['Happy', 'Surprised'],
+        };
+        const CORE_FACES = {
+          Angry: [7, 2], Fearful: [2, 1], Sad: [2, 1], Bad: [2, 3, 1], Disgusted: [3, 7], Surprised: [3, 5], Happy: [5, 4, 6],
+        };
+        const FACE_NAMES = { 7: '\ud83d\ude21 Angry / Heated', 1: '\ud83c\udf0a Spiraling / Overwhelmed', 2: '\ud83c\udf27\ufe0f Struggling / Tense', 3: '\ud83c\udf2b\ufe0f Flat / Guarded', 4: '\ud83c\udf3f Steady / Calm', 5: '\u2600\ufe0f Happy / Good', 6: '\u2728 Great / Grateful' };
+        let faceTouched = false;
+        function renderSuggest() {
+          if (!suggestEl) return;
+          const face = typeof window.__anchorGetMood === 'function' ? window.__anchorGetMood() : null;
+          let html = '';
+          if (face && faceTouched && FACE_FAMILIES[face.id]) {
+            const fams = FACE_FAMILIES[face.id];
+            html += '<p class="font-semibold">You picked ' + (FACE_NAMES[face.id] || face.label) + '. Words in these families often fit. Tap one to open it, and the whole wheel stays open.</p><div class="mt-1.5 flex flex-wrap gap-1.5">' +
+              fams.map((c) => {
+                const fi = WILLCOX_WHEEL.findIndex((f) => f.core === c);
+                const fam = WILLCOX_WHEEL[fi];
+                return '<button type="button" data-ww-family="' + fi + '" class="rounded-full border px-3 py-1 text-xs font-bold" style="background:' + fam.fill + ';color:' + fam.text + ';border-color:' + fam.border + '">' + c + '</button>';
+              }).join('') + '</div>';
+          }
+          const last = selected[selected.length - 1];
+          if (last && face) {
+            const core = last.path.split(' \u2192 ')[0];
+            const faces = CORE_FACES[core] || [];
+            if (faces.length && faces.indexOf(face.id) === -1) {
+              html += '<p class="' + (html ? 'mt-2 ' : '') + 'font-semibold">\u201c' + last.label + '\u201d is in the ' + core + ' family. A closer face might be ' + FACE_NAMES[faces[0]] + '.</p><button type="button" data-ww-face="' + faces[0] + '" class="mt-1.5 rounded-full border border-[#19382B] bg-white px-3 py-1 text-xs font-bold text-[#19382B]">Switch my face</button>';
+            }
+          }
+          suggestEl.innerHTML = html;
+          suggestEl.classList.toggle('hidden', !html);
+          suggestEl.querySelectorAll('[data-ww-family]').forEach((b) => b.addEventListener('click', () => {
+            activeSliceIdx = Number(b.getAttribute('data-ww-family'));
+            if (searchEl) searchEl.value = '';
+            renderSearch();
+            setMode('slice');
+            renderSvgWheel();
+            renderWedge();
+          }));
+          suggestEl.querySelectorAll('[data-ww-face]').forEach((b) => b.addEventListener('click', () => {
+            if (typeof window.__anchorSetMood === 'function') window.__anchorSetMood(Number(b.getAttribute('data-ww-face')));
+          }));
+        }
+        window.addEventListener('anchor:mood', (e) => {
+          faceTouched = !(e.detail && e.detail.reset);
+          const fams = FACE_FAMILIES[e.detail && e.detail.id];
+          if (fams && !selected.length) {
+            const fi = WILLCOX_WHEEL.findIndex((f) => f.core === fams[0]);
+            if (fi >= 0) { activeSliceIdx = fi; renderSvgWheel(); renderWedge(); }
+          }
+          renderSuggest();
+        });
+        function afterChange() {
+          renderSelectedBar();
+          renderWedge();
+          if (viewMode === 'all') renderAllWords();
+          if (viewMode === 'az') renderAz();
+          if (searchEl && searchEl.value.trim()) renderSearch();
+          renderSuggest();
+        }
+
         function toggleSelection(item) {
           const idx = selected.findIndex((s) => s.path === item.path);
           if (idx !== -1) {
@@ -7918,9 +8098,7 @@
             if (selected.length >= 3) selected.shift();
             selected.push(item);
           }
-          renderSelectedBar();
-          renderWedge();
-          if (viewMode === 'all') renderAllWords();
+          afterChange();
         }
 
         function isSelected(path) {
@@ -7945,9 +8123,7 @@
           selectedBar.querySelectorAll('[data-ww-remove]').forEach((btn) => {
             btn.addEventListener('click', () => {
               selected.splice(Number(btn.dataset.wwRemove), 1);
-              renderSelectedBar();
-              renderWedge();
-              if (viewMode === 'all') renderAllWords();
+              afterChange();
             });
           });
         }
@@ -8047,48 +8223,52 @@
 
         function renderAllWords() {
           if (!viewAllEl) return;
-          viewAllEl.innerHTML = WILLCOX_WHEEL.map((fam) => {
-            const chips = fam.mids.flatMap((m) =>
-              m.outer.map((o) => {
-                const oPath = `${fam.core} → ${m.name} → ${o}`;
-                const oSel = isSelected(oPath);
-                return `<button type="button" data-ww-pick='${JSON.stringify({ label: o, path: oPath, parentTrail: `${m.name} · ${fam.core}`, softBg: fam.softBg, border: fam.border, text: fam.text })}' class="rounded-full border px-2.5 py-1 text-[11px] font-semibold transition" style="${oSel ? `background:${fam.border};color:#fff;border-color:${fam.border}` : `background:#fff;color:#1F2421;border-color:${fam.border}88`}">${oSel ? '✓ ' : ''}${o}</button>`;
-              })
-            );
+          viewAllEl.innerHTML = WILLCOX_WHEEL.map((fam, fi) => {
+            const coreItem = FLAT.find((f) => f.fi === fi && f.ring === 'core');
+            const groups = fam.mids.map((m) => {
+              const mid = FLAT.find((f) => f.fi === fi && f.ring === 'middle' && f.label === m.name);
+              const outs = FLAT.filter((f) => f.fi === fi && f.ring === 'outer' && f.path.indexOf(' \u2192 ' + m.name + ' \u2192 ') > -1);
+              return '<div class="space-y-1"><div>' + chipHtml(mid, true) + '</div><div class="flex flex-wrap gap-1.5 pl-3">' + outs.map((o) => chipHtml(o, false)).join('') + '</div></div>';
+            });
             return `<div class="rounded-xl border p-3 space-y-2" style="background:${fam.softBg};border-color:${fam.border}">
               <div class="flex items-center justify-between">
-                <span class="text-xs font-bold uppercase tracking-wider" style="color:${fam.text}">${fam.core}</span>
+                <span>${chipHtml(coreItem, true)}</span>
                 <span class="h-2.5 w-2.5 rounded-full" style="background:${fam.fill};border:1px solid ${fam.border}"></span>
               </div>
-              <div class="flex flex-wrap gap-1.5">${chips.join('')}</div>
+              <div class="space-y-2">${groups.join('')}</div>
             </div>`;
           }).join('');
+          bindPicks(viewAllEl);
+        }
 
-          viewAllEl.querySelectorAll('[data-ww-pick]').forEach((btn) => {
-            btn.addEventListener('click', () => {
-              toggleSelection(JSON.parse(btn.getAttribute('data-ww-pick')));
-            });
-          });
+        function renderAz() {
+          const azEl = document.getElementById('ww-view-az');
+          if (!azEl) return;
+          const sorted = FLAT.slice().sort((a, b) => a.label.localeCompare(b.label) || a.path.localeCompare(b.path));
+          azEl.innerHTML = sorted.map((f) => chipHtml(f, false, true)).join('');
+          bindPicks(azEl);
         }
 
         function setMode(mode) {
           viewMode = mode;
-          const isSlice = mode === 'slice';
-          viewSliceEl?.classList.toggle('hidden', !isSlice);
-          viewAllEl?.classList.toggle('hidden', isSlice);
-          if (modeSliceBtn && modeAllBtn) {
-            modeSliceBtn.className = isSlice
-              ? 'rounded-full bg-[#19382B] px-3 py-1 text-[#FFFCF6] transition'
-              : 'rounded-full px-3 py-1 text-[#1C332B] transition hover:bg-[#DFEBDD]';
-            modeAllBtn.className = !isSlice
-              ? 'rounded-full bg-[#19382B] px-3 py-1 text-[#FFFCF6] transition'
-              : 'rounded-full px-3 py-1 text-[#1C332B] transition hover:bg-[#DFEBDD]';
-          }
-          if (!isSlice) renderAllWords();
+          const q = (searchEl && searchEl.value || '').trim();
+          const azEl = document.getElementById('ww-view-az');
+          viewSliceEl?.classList.toggle('hidden', mode !== 'slice' || Boolean(q));
+          viewAllEl?.classList.toggle('hidden', mode !== 'all' || Boolean(q));
+          azEl?.classList.toggle('hidden', mode !== 'az' || Boolean(q));
+          const on = 'rounded-full bg-[#19382B] px-3 py-1 text-[#FFFCF6] transition';
+          const off = 'rounded-full px-3 py-1 text-[#1C332B] transition hover:bg-[#DFEBDD]';
+          if (modeSliceBtn) modeSliceBtn.className = mode === 'slice' ? on : off;
+          if (modeAllBtn) modeAllBtn.className = mode === 'all' ? on : off;
+          const azBtn = document.getElementById('ww-mode-az');
+          if (azBtn) azBtn.className = mode === 'az' ? on : off;
+          if (mode === 'all') renderAllWords();
+          if (mode === 'az') renderAz();
         }
 
         modeSliceBtn?.addEventListener('click', () => setMode('slice'));
         modeAllBtn?.addEventListener('click', () => setMode('all'));
+        document.getElementById('ww-mode-az')?.addEventListener('click', () => setMode('az'));
         document.getElementById('ww-prev-slice')?.addEventListener('click', () => {
           activeSliceIdx = (activeSliceIdx - 1 + WILLCOX_WHEEL.length) % WILLCOX_WHEEL.length;
           renderSvgWheel();
@@ -8103,10 +8283,20 @@
         window.getSelectedWillcoxEmotions = () => selected.map((s) => `${s.label} (${s.parentTrail})`);
         window.clearWillcoxEmotions = () => {
           selected.length = 0;
-          renderSelectedBar();
-          renderWedge();
-          if (viewMode === 'all') renderAllWords();
+          afterChange();
         };
+        window.getSelectedWillcoxDetail = () =>
+          selected.map((s) => {
+            const parts = String(s.path).split(' \u2192 ');
+            return {
+              word: s.label,
+              ring: ['core', 'middle', 'outer'][parts.length - 1] || 'outer',
+              core: parts[0] || null,
+              middle: parts[1] || null,
+              outer: parts[2] || null,
+              path: s.path,
+            };
+          });
 
         renderSvgWheel();
         renderWedge();
@@ -10453,7 +10643,7 @@
       await saveResult({
         entryId: S.entry.id, skillKey: 'checkin-session', skillName: 'Check-In Session', worksheetRef: '',
         sudsBefore: S.sudsStart, sudsAfter: S.sudsEnd,
-        data: { takeaway: S.takeaway, nextStep: S.nextStep, skills: S.stack.map((s) => s.skill.name), emotions: S.entry.emotions || [], entryText: String(S.entry.text || '').slice(0, 1000) },
+        data: { takeaway: S.takeaway, nextStep: S.nextStep, skills: S.stack.map((s) => s.skill.name), emotions: S.entry.emotions || [], emotionDetails: S.entry.emotionDetails || [], entryText: String(S.entry.text || '').slice(0, 1000) },
       });
     } catch {}
     btn.disabled = false;
@@ -10586,12 +10776,12 @@
     let mood = { id: 2, label: 'Struggling / Tense', mood: 3.5 };
     try { if (typeof state !== 'undefined' && state.selectedMood) mood = { id: state.selectedMood.id, label: state.selectedMood.label, mood: state.selectedMood.mood }; } catch {}
     const suds = Number($('as-prev-suds').value);
-    let emotions = [];
-    try { if (typeof window.getSelectedWillcoxEmotions === 'function') emotions = window.getSelectedWillcoxEmotions(); } catch {}
+    let emotions = []; let emotionDetails = [];
+    try { if (typeof window.getSelectedWillcoxEmotions === 'function') emotions = window.getSelectedWillcoxEmotions(); if (typeof window.getSelectedWillcoxDetail === 'function') emotionDetails = window.getSelectedWillcoxDetail(); } catch {}
     const now = new Date();
     const entry = {
       id: 'preview_' + Date.now(), __preview: true, timestamp: now.toISOString(), mode: 'thought',
-      moodId: mood.id, moodLabel: mood.label, mood: mood.mood, suds, text, emotions, triggers: [],
+      moodId: mood.id, moodLabel: mood.label, mood: mood.mood, suds, text, emotions, emotionDetails, triggers: [],
     };
     let fb = {};
     try {
