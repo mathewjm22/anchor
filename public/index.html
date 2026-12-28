@@ -2571,6 +2571,7 @@
         celebrationRaf = requestAnimationFrame(tick);
       }
 
+      window.__anchorCelebrate = showSuccessCelebration;
       function showSuccessCelebration({
         title = 'Great job!',
         subtitle = 'Your session has been recorded.',
@@ -4135,6 +4136,7 @@
         updateNostrilPills('Ready', 'Ready', null);
       }
 
+      window.__anchorOpenBreath = openBreathModal;
       function openBreathModal() {
         bModal.classList.remove('hidden');
         bModal.classList.add('flex');
@@ -5127,6 +5129,7 @@
         window.speechSynthesis.speak(utter);
       }
 
+      window.playTextAudio = playTextAudio;
       async function playTextAudio(text, btn) {
         const clean = (text || '').trim();
         if (!clean) return;
@@ -9744,9 +9747,14 @@
   #as-overlay.open{display:flex}
   #as-overlay *{box-sizing:border-box}
   #as-head{padding:calc(env(safe-area-inset-top,0px) + 10px) 14px 10px;background:rgba(255,255,255,.55);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);flex:none}
-  #as-head .row{display:flex;align-items:center;justify-content:space-between;gap:8px}
-  #as-bar{height:8px;border-radius:99px;background:rgba(0,0,0,.08);margin-top:10px;overflow:hidden}
-  #as-bar i{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,#7BC8A4,#F6B756,#F08A7A);transition:width .35s}
+  #as-head .row{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:8px}
+  #as-head .row > :first-child{justify-self:start}
+  #as-head .row > :last-child{justify-self:end}
+  #as-bar{display:flex;gap:6px;margin-top:10px}
+  #as-bar i{display:block;flex:1;height:9px;border-radius:5px;background:rgba(0,0,0,.1);transition:background .3s,transform .3s}
+  #as-bar i.on{background:var(--seg,#7BC8A4)}
+  #as-bar i.cur{transform:scaleY(1.45);box-shadow:0 0 0 2px rgba(255,255,255,.9)}
+  #as-tag{text-align:center;font-size:11px;font-weight:800;letter-spacing:.08em;color:#B0316B;margin-top:6px;display:none}
   #as-body{flex:1;overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;padding:18px 16px 28px}
   #as-foot{flex:none;display:flex;gap:10px;padding:10px 14px calc(env(safe-area-inset-bottom,0px) + 12px);background:rgba(255,255,255,.7);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)}
   .as-btn{min-height:50px;border-radius:16px;padding:0 18px;font-weight:700;font-size:16px;border:2px solid var(--ac,#2F6F5E);background:#fff;color:var(--ac,#2F6F5E);cursor:pointer}
@@ -9762,7 +9770,7 @@
   .as-card{border-radius:22px;padding:16px;margin-bottom:14px;background:var(--cardbg,#fff);box-shadow:0 4px 14px rgba(0,0,0,.06)}
   .as-card h3{font-size:13px;letter-spacing:.04em;font-weight:800;margin:0 0 8px;color:var(--ac,#2F6F5E);display:flex;align-items:center;gap:8px}
   .as-card p{font-size:16px;line-height:1.55;margin:0 0 6px}
-  .as-quote{font-style:italic;font-size:14px;color:#555;background:rgba(255,255,255,.75);border-left:4px solid var(--ac,#2F6F5E);padding:8px 10px;border-radius:10px;margin:0 0 10px}
+  .as-quote{font-style:italic;font-size:15px;color:#3b3a44;background:var(--c1,#FFF3E0);border-left:5px solid var(--ac,#2F6F5E);padding:10px 12px;border-radius:12px;margin:0 0 12px}
   .as-step{display:flex;gap:12px;align-items:flex-start;margin:0 0 12px}
   .as-step b{flex:none;width:30px;height:30px;border-radius:50%;background:var(--ac,#2F6F5E);color:#fff;display:flex;align-items:center;justify-content:center;font-size:15px}
   .as-step span{font-size:16px;line-height:1.5;padding-top:3px}
@@ -9774,6 +9782,16 @@
   .as-load{display:flex;align-items:center;gap:10px;font-size:15px;color:#666}
   .as-dot{width:10px;height:10px;border-radius:50%;background:var(--ac,#2F6F5E);animation:asp 1s infinite ease-in-out}
   @keyframes asp{0%,100%{opacity:.25;transform:scale(.7)}50%{opacity:1;transform:scale(1.15)}}
+  .as-start{flex:none;align-self:center;min-height:44px;padding:0 16px;border-radius:99px;border:0;background:var(--ac,#2F6F5E);color:#fff;font-weight:800;font-size:15px;cursor:pointer;box-shadow:0 4px 10px rgba(0,0,0,.15)}
+  .as-link{background:none;border:0;padding:0;font:inherit;font-weight:800;color:var(--ac,#2F6F5E);text-decoration:underline;cursor:pointer}
+  .as-tool{display:inline-flex;align-items:center;gap:6px;margin:6px 8px 2px 0;min-height:40px;padding:0 14px;border-radius:99px;border:2px solid var(--ac,#2F6F5E);background:#fff;color:var(--ac,#2F6F5E);font-weight:700;font-size:14px;cursor:pointer;text-decoration:none}
+  #as-drawer{position:fixed;top:0;bottom:0;right:0;width:min(92vw,440px);z-index:47;display:none;background:#fff;box-shadow:-10px 0 30px rgba(0,0,0,.25);flex-direction:row}
+  #as-drawer.open{display:flex}
+  #as-drag{flex:none;width:22px;cursor:ew-resize;touch-action:none;background:#EDE7DD;display:flex;align-items:center;justify-content:center}
+  #as-drag::after{content:"";width:4px;height:48px;border-radius:4px;background:#9A927F}
+  #as-drawer .in{flex:1;min-width:0;display:flex;flex-direction:column}
+  #as-drawer .top{display:flex;justify-content:space-between;align-items:center;padding:calc(env(safe-area-inset-top,0px) + 10px) 12px 8px;font-weight:800}
+  #as-drawer .pic{flex:1;overflow:auto;-webkit-overflow-scrolling:touch;padding:0 10px 20px}
   .as-modal{position:fixed;inset:0;z-index:60;background:rgba(20,35,29,.78);display:none;align-items:center;justify-content:center;padding:20px}
   .as-modal.open{display:flex}
   .as-modal .box{background:#FFFCF6;border-radius:24px;padding:20px;max-width:420px;width:100%;max-height:92vh;overflow-y:auto}
@@ -9784,16 +9802,24 @@
 <div id="as-overlay" role="dialog" aria-modal="true" aria-label="Guided session">
   <div id="as-head">
     <div class="row">
-      <button type="button" id="as-exit" class="as-btn ghost">Exit</button>
-      <span id="as-count" style="font-size:12px;font-weight:700;color:#555"></span>
+      <button type="button" id="as-back" class="as-btn ghost">‹ Back</button>
       <button type="button" id="as-calm" class="as-btn calm">I need to calm down</button>
+      <button type="button" id="as-exit" class="as-btn ghost">Exit</button>
     </div>
-    <div id="as-bar"><i style="width:0%"></i></div>
+    <div id="as-bar"></div>
+    <div id="as-tag">PRACTICE RUN · NOTHING IS SAVED</div>
   </div>
   <div id="as-body"></div>
   <div id="as-foot">
-    <button type="button" id="as-back" class="as-btn" style="flex:0 0 36%">Back</button>
     <button type="button" id="as-next" class="as-btn pri" style="flex:1">Next</button>
+  </div>
+</div>
+
+<div id="as-drawer" aria-label="Original handout">
+  <div id="as-drag" title="Drag to resize"></div>
+  <div class="in">
+    <div class="top"><span id="as-drawer-title">Handout</span><button type="button" id="as-drawer-close" class="as-btn ghost">Close</button></div>
+    <div class="pic"><img id="as-drawer-img" alt="" style="width:100%;border-radius:12px;background:#fff"><p style="font-size:12px;color:#777;margin-top:8px">Drag the bar on the left edge to make this wider. Pinch to zoom.</p></div>
   </div>
 </div>
 
@@ -10045,6 +10071,7 @@
   function steps() {
     const arr = [{ type: 'land' }, { type: 'plan' }];
     S.stack.forEach((s, i) => arr.push({ type: 'skill', idx: i }));
+    arr.push({ type: 'reflect' });
     arr.push({ type: 'close' });
     return arr;
   }
@@ -10092,19 +10119,34 @@
     overlay.style.cssText = themeVars(key) + 'background:linear-gradient(180deg,' + t[1] + ' 0%,#FFF8EE 55%);--tx:#2B2A33;';
   }
 
+  const SEG_COLORS = ['#7BC8A4', '#9CCB8A', '#C5CB6F', '#F2C14E', '#F4A259', '#F08A7A', '#E7728F'];
+  function renderBar(total, idx) {
+    const bar = $('as-bar');
+    let html = '';
+    for (let n = 0; n < total; n++) {
+      const col = SEG_COLORS[Math.min(SEG_COLORS.length - 1, Math.round((n / Math.max(1, total - 1)) * (SEG_COLORS.length - 1)))];
+      html += '<i class="' + (n <= idx ? 'on ' : '') + (n === idx ? 'cur' : '') + '" style="--seg:' + col + '"></i>';
+    }
+    bar.innerHTML = html;
+  }
+
   function render(keepScroll) {
     const list = steps();
     const cur = list[S.i];
-    const pct = Math.round(((S.i + 1) / list.length) * 100);
-    overlay.querySelector('#as-bar i').style.width = pct + '%';
-    $('as-count').textContent = (S.preview ? 'PRACTICE \u00b7 ' : '') + 'Step ' + (S.i + 1) + ' of ' + list.length;
+    renderBar(list.length, S.i);
+    $('as-tag').style.display = S.preview ? 'block' : 'none';
     $('as-back').style.visibility = S.i === 0 ? 'hidden' : 'visible';
-    const key = cur.type === 'skill' ? S.stack[cur.idx].skill.key : cur.type === 'close' ? 'wise-mind' : cur.type === 'plan' ? 'dear-man' : 'wise-mind';
+    const key = cur.type === 'skill' ? S.stack[cur.idx].skill.key : cur.type === 'close' ? 'wise-mind' : cur.type === 'plan' ? 'dear-man' : cur.type === 'reflect' ? 'check-the-facts' : 'wise-mind';
     applyTheme(key);
-    $('as-next').textContent = cur.type === 'close' ? 'Save & finish \u2728' : cur.type === 'skill' ? 'Done with this skill' : 'Next';
+    let label = 'Next';
+    if (cur.type === 'skill') label = cur.idx < S.stack.length - 1 ? 'Move to next skill \u203a' : 'Continue \u203a';
+    else if (cur.type === 'close') label = 'Save & finish \u2728';
+    else if (cur.type === 'reflect') label = 'Continue \u203a';
+    $('as-next').textContent = label;
     if (cur.type === 'land') renderLand();
     else if (cur.type === 'plan') renderPlan();
     else if (cur.type === 'skill') renderSkill(cur.idx);
+    else if (cur.type === 'reflect') renderReflect();
     else renderClose();
     if (!keepScroll) bodyEl.scrollTop = 0;
   }
@@ -10151,12 +10193,13 @@
       const g = guideFor(st);
       const t = theme(st.skill.key);
       const why = (g && g.why) || st.whyNow || st.skill.when || '';
-      html += '<div class="as-card" style="--cardbg:' + t[1] + ';--ac:' + t[3] + '"><h3>' + t[0] + ' STEP ' + (i + 1) + (st.module ? ' \u00b7 ' + esc(st.module.toUpperCase()) : '') + '</h3>' +
+      html += '<div class="as-card" style="--cardbg:' + t[1] + ';--ac:' + t[3] + ';display:flex;gap:12px;align-items:stretch"><div style="flex:1;min-width:0"><h3>' + t[0] + ' STEP ' + (i + 1) + (st.module ? ' \u00b7 ' + esc(st.module.toUpperCase()) : '') + '</h3>' +
         '<p style="font-size:20px;font-weight:800;margin-bottom:4px">' + esc(st.skill.name) + '</p>' +
         (st.skill.ref ? '<p style="font-size:12px;color:#666">' + esc(st.skill.ref) + '</p>' : '') +
-        (why ? '<p>' + esc(why) + '</p>' : '') + '</div>';
+        (why ? '<p>' + esc(why) + '</p>' : '') + '</div><button type="button" class="as-start" data-start="' + i + '">Start \u203a</button></div>';
     });
     bodyEl.innerHTML = html;
+    bodyEl.querySelectorAll('[data-start]').forEach((b) => b.addEventListener('click', () => { S.i = 2 + Number(b.getAttribute('data-start')); render(); }));
     wireGuideRetry();
   }
 
@@ -10177,11 +10220,11 @@
     const snippet = String(S.entry.text || '').replace(/\s+/g, ' ').trim().slice(0, 140);
     const saved = S.notes[i] || '';
     const starterAns = (S.starter[i] || '');
-    const stepsHtml = stepsList.map((x, n) => '<div class="as-step"><b>' + (n + 1) + '</b><span>' + esc(x) + '</span></div>').join('');
+    const stepsHtml = stepsList.map((x, n) => '<div class="as-step"><b>' + (n + 1) + '</b><span>' + esc(x) + toolsHtml(x) + '</span></div>').join('');
     bodyEl.innerHTML =
       '<div class="as-hero"><div class="as-emoji">' + t[0] + '</div><h1 class="as-title">' + esc(sk.name) + '</h1>' +
       (sk.ref ? '<span class="as-ref">' + esc(sk.ref) + '</span>' : '') +
-      '<p class="as-sub">Prefer paper? Use the pages above.</p></div>' +
+      '<p class="as-sub">Prefer paper? Use the pages above' + (sk.img ? ' <button type="button" class="as-link" id="as-open-handout">(see handout here)</button>' : '') + '.</p></div>' +
       guideStatusHtml() +
       (why ? '<div class="as-card" style="--cardbg:#fff;border:3px solid ' + t[2] + '"><h3>\ud83d\udc9b WHY THIS FITS YOU RIGHT NOW</h3>' +
         (snippet ? '<div class="as-quote">\u201c' + esc(snippet) + (S.entry.text && S.entry.text.length > 140 ? '\u2026' : '') + '\u201d</div>' : '') +
@@ -10194,12 +10237,12 @@
       '<textarea id="as-q-' + i + '" class="as-ta" style="min-height:70px" placeholder="Optional: type a question..."></textarea>' +
       '<button type="button" class="as-btn pri" id="as-ask-' + i + '" style="width:100%;margin-top:10px">Ask Anchor</button><div id="as-coach-out-' + i + '">' + (S.replies[i] ? '<div class="as-card" style="--cardbg:#fff;margin-top:10px"><p style="white-space:pre-wrap">' + esc(S.replies[i]) + '</p></div>' : '') + '</div></div>' +
       '<div class="as-card" style="--cardbg:#fff"><h3>\ud83d\udcd3 YOUR NOTES</h3><textarea id="as-notes" class="as-ta" placeholder="What did you try, and what did you notice? A few words is fine.">' + esc(saved) + '</textarea></div>' +
-      (sk.img ? '<details class="as-card" style="--cardbg:#fff"><summary style="font-weight:800;color:var(--ac);cursor:pointer;font-size:14px">\ud83d\udcc4 SEE THE ORIGINAL HANDOUT</summary><img class="as-img" src="/handouts/' + sk.img + '" alt="' + esc(sk.name) + ' handout" loading="lazy"></details>' : '') +
       '<button type="button" id="as-skip" class="as-btn" style="width:100%;margin-bottom:8px">Skip this skill</button>';
     $('as-notes').addEventListener('input', (e) => { S.notes[i] = e.target.value; });
     const sa = $('as-starter'); if (sa) sa.addEventListener('input', (e) => { S.starter[i] = e.target.value; });
     $('as-skip').addEventListener('click', () => { S.skipped[i] = true; goNext(); });
     $('as-ask-' + i).addEventListener('click', () => askCoach(i));
+    const oh = $('as-open-handout'); if (oh) oh.addEventListener('click', () => openDrawer(sk));
     wireGuideRetry();
   }
 
@@ -10240,6 +10283,138 @@
     } finally { btn.disabled = false; }
   }
 
+  // ---- Built-in and outside tools attached to matching steps ----
+  const TOOL_LINKS = {
+    ucla: { label: '\ud83c\udfa7 Free guided meditations (UCLA)', url: 'https://www.uclahealth.org/uclamindful/guided-meditations' },
+    observe: { label: '\ud83c\udfa5 Observing video lesson (DBT)', url: 'https://dialecticalbehaviortherapy.com/mindfulness/observing/' },
+  };
+  function toolsFor(text) {
+    const t = String(text || '');
+    const out = [];
+    if (/breath/i.test(t)) out.push({ k: 'breath', label: '\ud83c\udf2c\ufe0f Open guided breathing' });
+    if (/observe|notice what|inside you|sensation|ground|scan/i.test(t)) {
+      out.push({ k: 'bodyscan', label: '\ud83c\udf99\ufe0f Guided body scan (built in)' });
+      out.push({ k: 'link:ucla', label: TOOL_LINKS.ucla.label });
+      out.push({ k: 'link:observe', label: TOOL_LINKS.observe.label });
+    }
+    if (/tense|muscle|relax/i.test(t)) out.push({ k: 'pmr', label: '\ud83d\udcaa Guided muscle relaxation (built in)' });
+    return out;
+  }
+  function toolsHtml(text) {
+    const list = toolsFor(text);
+    if (!list.length) return '';
+    return '<div>' + list.map((x) => '<button type="button" class="as-tool" data-tool="' + x.k + '">' + esc(x.label) + '</button>').join('') + '</div>';
+  }
+  bodyEl.addEventListener('click', (e) => {
+    const b = e.target.closest && e.target.closest('[data-tool]');
+    if (!b) return;
+    const k = b.getAttribute('data-tool');
+    if (k === 'breath') {
+      if (typeof window.__anchorOpenBreath === 'function') window.__anchorOpenBreath();
+    } else if (k === 'bodyscan' || k === 'pmr') {
+      if (typeof window.openAudioModal === 'function') window.openAudioModal(k);
+    } else if (k.indexOf('link:') === 0) {
+      const l = TOOL_LINKS[k.slice(5)];
+      if (l) window.open(l.url, '_blank', 'noopener');
+    }
+  });
+
+  // ---- Handout side drawer (drag the left edge to resize) ----
+  const drawer = $('as-drawer');
+  function openDrawer(sk) {
+    $('as-drawer-title').textContent = sk.name + ' handout';
+    const img = $('as-drawer-img');
+    img.src = '/handouts/' + sk.img;
+    img.alt = sk.name + ' handout';
+    let w = Number(localStorage.getItem('anchor_drawer_w') || 0);
+    if (!w) w = Math.min(window.innerWidth * 0.92, 440);
+    drawer.style.width = Math.max(260, Math.min(window.innerWidth, w)) + 'px';
+    drawer.classList.add('open');
+  }
+  function closeDrawer() { drawer.classList.remove('open'); }
+  $('as-drawer-close').addEventListener('click', closeDrawer);
+  (function () {
+    const drag = $('as-drag');
+    let dragging = false;
+    drag.addEventListener('pointerdown', (e) => { dragging = true; try { drag.setPointerCapture(e.pointerId); } catch {} e.preventDefault(); });
+    drag.addEventListener('pointermove', (e) => {
+      if (!dragging) return;
+      const w = Math.max(260, Math.min(window.innerWidth, window.innerWidth - e.clientX));
+      drawer.style.width = w + 'px';
+    });
+    const end = () => {
+      if (!dragging) return;
+      dragging = false;
+      try { localStorage.setItem('anchor_drawer_w', String(Math.round(drawer.getBoundingClientRect().width))); } catch {}
+    };
+    drag.addEventListener('pointerup', end);
+    drag.addEventListener('pointercancel', end);
+  })();
+
+  // ---- Coach's reflection page (the Gemini feedback) ----
+  const DIST_DEFS = [
+    [/all[-\s]*or[-\s]*(nothing|none)/i, 'Seeing things in two extremes, with no middle ground.'],
+    [/overgeneral/i, 'Treating one event as a pattern that always happens.'],
+    [/mental filter|filter/i, 'Zooming in on one negative detail and ignoring the rest.'],
+    [/disqualif|discount/i, 'Brushing off good things as if they do not count.'],
+    [/mind[-\s]*read/i, 'Assuming you know what someone else is thinking without evidence.'],
+    [/fortune|jump.*conclusion/i, 'Predicting how things will turn out with little or no evidence.'],
+    [/catastroph/i, 'Seeing only the worst possible outcome.'],
+    [/magnif|minimi/i, 'Blowing things up, or shrinking them down, out of proportion.'],
+    [/emotional reason/i, 'Believing something is true because it feels true.'],
+    [/should/i, 'Rigid rules about how you or others must behave.'],
+    [/label/i, 'Calling yourself or someone else a harsh name instead of describing the behavior.'],
+    [/personaliz|blame/i, 'Taking responsibility for things outside your control, or blaming others for everything.'],
+    [/magical/i, 'Believing thoughts or feelings can cause unrelated events.'],
+  ];
+  function distDef(name) {
+    const hit = DIST_DEFS.find((d) => d[0].test(String(name)));
+    return hit ? hit[1] : '';
+  }
+  const STUCK_LABELS = {
+    self_blame: 'Stuck point: self-blame', esteem_shame: 'Stuck point: esteem and shame', safety: 'Stuck point: safety',
+    trust_intimacy: 'Stuck point: trust and closeness', power_control: 'Stuck point: power and control',
+  };
+
+  function renderReflect() {
+    const fb = S.fb || {};
+    const reflection = fb.reflection || [fb.emergencyCheck, fb.distortionCallout, fb.groundedNextStep, fb.positivePerspective].filter(Boolean).join(' ');
+    const paras = String(reflection || '').split(/\n{2,}|\n/).map((x) => x.trim()).filter(Boolean);
+    const dists = (fb.distortions || []).filter((d) => d && !/balanced appraisal|self-observation|^none$/i.test(String(d)));
+    const align = fb.valueAlignment || 'neutral';
+    const prefix = align === 'clashing' ? 'At odds: ' : align === 'threatened' ? 'Value touched: ' : align === 'aligned' ? 'Aligned: ' : '';
+    let html = '<div class="as-hero"><div class="as-emoji">\ud83e\udded</div><h1 class="as-title">Your Coach\u2019s Corner</h1><p class="as-sub">Here is the bigger picture from your entry.</p></div>';
+    if (!reflection && !dists.length) {
+      html += '<div class="as-card" style="--cardbg:#fff"><p>No written reflection came back for this entry. Your skills are still saved.</p></div>';
+    }
+    if (paras.length) {
+      html += '<div class="as-card" style="--cardbg:#fff;--ac:#2F6F5E"><h3>\ud83d\udc9a COACH FEEDBACK</h3>' + paras.map((p) => '<p>' + esc(p) + '</p>').join('') +
+        '<button type="button" class="as-btn" id="as-listen" style="min-height:40px;font-size:14px;margin-top:6px">\ud83d\udd0a Listen</button></div>';
+    }
+    if (dists.length) {
+      html += '<div class="as-card" style="--cardbg:#FFF8D6;--ac:#8A6D00"><h3>\ud83e\udde0 THINKING PATTERNS I SPOTTED</h3><p style="font-size:14px;color:#555">These are habits of thought that most people fall into. Spotting them is the first step.</p>' +
+        dists.map((d) => '<p><strong>' + esc(d) + '.</strong> ' + esc(distDef(d)) + '</p>').join('') + '</div>';
+    }
+    const vals = (fb.relatedValues || []);
+    if (vals.length || (fb.valueInsight && fb.valueInsight.trim())) {
+      html += '<div class="as-card" style="--cardbg:#E6F4EE;--ac:#2F6F5E"><h3>\ud83e\udded YOUR VALUES</h3>' +
+        vals.map((v) => '<span class="as-pill">' + esc(prefix + v) + '</span>').join('') +
+        (fb.valueInsight ? '<p>' + esc(fb.valueInsight) + '</p>' : '') + '</div>';
+    }
+    if (fb.stuckPointTheme && fb.stuckPointTheme !== 'none' && fb.stuckPointNote) {
+      html += '<div class="as-card" style="--cardbg:#FDE9E4;--ac:#C0432E"><h3>\ud83e\udea8 ' + esc((STUCK_LABELS[fb.stuckPointTheme] || 'Stuck point').toUpperCase()) + '</h3><p>' + esc(fb.stuckPointNote) + '</p></div>';
+    }
+    if (fb.dbtLearningNote) {
+      html += '<div class="as-card" style="--cardbg:#EAF0FB;--ac:#2D5A9B"><h3>\ud83c\udf93 LEARNING NOTE</h3><p>' + esc(fb.dbtLearningNote) + '</p></div>';
+    }
+    if (fb.ifsRelevant && fb.ifsQuestion1 && fb.ifsQuestion2) {
+      html += '<div class="as-card" style="--cardbg:#F3ECFA;--ac:#6B3FA0"><h3>\ud83e\udef6 TWO QUESTIONS TO SIT WITH</h3><p>1. ' + esc(fb.ifsQuestion1) + '</p><p>2. ' + esc(fb.ifsQuestion2) + '</p></div>';
+    }
+    bodyEl.innerHTML = html;
+    const ls = $('as-listen');
+    if (ls) ls.addEventListener('click', () => { if (typeof window.playTextAudio === 'function') window.playTextAudio(paras.join(' '), ls); });
+  }
+
   function renderClose() {
     bodyEl.innerHTML =
       '<div class="as-hero"><div class="as-emoji">\ud83c\udf24\ufe0f</div><h1 class="as-title">How do you feel now?</h1><p class="as-sub">Checking again shows you whether the skills helped. Any answer is okay.</p></div>' +
@@ -10256,7 +10431,11 @@
     const btn = $('as-next');
     if (S.preview) {
       closeSession();
-      alert('Practice finished. Nothing was saved.');
+      if (typeof window.__anchorCelebrate === 'function') {
+        window.__anchorCelebrate({ title: 'Great job!', subtitle: 'Practice run finished. Nothing was saved.', synced: false, onClose: null });
+      } else {
+        alert('Practice finished. Nothing was saved.');
+      }
       return;
     }
     btn.disabled = true; btn.textContent = 'Saving\u2026';
@@ -10286,6 +10465,7 @@
   function goNext() {
     const list = steps();
     if (list[S.i].type === 'close') { finish(); return; }
+    closeDrawer();
     S.i = Math.min(S.i + 1, list.length - 1);
     render();
   }
@@ -10305,12 +10485,13 @@
     loadGuide();
   }
   function closeSession() {
+    closeDrawer();
     overlay.classList.remove('open');
     document.body.style.overflow = '';
   }
 
   $('as-next').addEventListener('click', () => goNext());
-  $('as-back').addEventListener('click', () => { if (S && S.i > 0) { S.i--; render(); } });
+  $('as-back').addEventListener('click', () => { if (S && S.i > 0) { closeDrawer(); S.i--; render(); } });
   $('as-exit').addEventListener('click', () => { if (confirm('Leave this session? Your check-in is already saved.')) closeSession(); });
 
   $('as-calm').addEventListener('click', () => {
