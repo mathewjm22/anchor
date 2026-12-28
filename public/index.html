@@ -9973,6 +9973,23 @@
   .as-dot{width:10px;height:10px;border-radius:50%;background:var(--ac,#2F6F5E);animation:asp 1s infinite ease-in-out}
   @keyframes asp{0%,100%{opacity:.25;transform:scale(.7)}50%{opacity:1;transform:scale(1.15)}}
   .as-start{flex:none;align-self:center;min-height:44px;padding:0 16px;border-radius:99px;border:0;background:var(--ac,#2F6F5E);color:#fff;font-weight:800;font-size:15px;cursor:pointer;box-shadow:0 4px 10px rgba(0,0,0,.15)}
+  .as-plan{display:flex;gap:12px;align-items:center;transition:transform .3s,box-shadow .3s,opacity .3s}
+  .as-plan.fin{opacity:.78}
+  .as-plan.glow{border:3px solid var(--ac);animation:asglow 1.8s infinite ease-in-out}
+  @keyframes asglow{0%,100%{box-shadow:0 0 0 0 rgba(255,255,255,0),0 4px 14px rgba(0,0,0,.08)}50%{box-shadow:0 0 0 6px var(--c2,#ffd),0 8px 22px rgba(0,0,0,.14)}}
+  .as-check{flex:none;width:34px;height:34px;border-radius:50%;border:3px solid var(--ac);color:var(--ac);display:flex;align-items:center;justify-content:center;font-weight:900;font-size:16px;background:#fff}
+  .as-check.done{background:#2E9E5B;border-color:#2E9E5B;color:#fff}
+  .as-check.skip{background:#eee;border-color:#bbb;color:#888}
+  .as-check.pop{animation:aspop .6s ease-out}
+  @keyframes aspop{0%{transform:scale(.2)}60%{transform:scale(1.35)}100%{transform:scale(1)}}
+  .as-start.pulse{animation:aspulse 1.3s infinite ease-in-out}
+  @keyframes aspulse{0%,100%{transform:scale(1)}50%{transform:scale(1.07)}}
+  .as-start.ghostb{background:#fff;color:var(--ac);border:2px solid var(--ac);box-shadow:none}
+  .as-toast{text-align:center;font-weight:800;font-size:17px;background:#E6F6EA;color:#1F6B3A;border-radius:16px;padding:12px;margin-bottom:12px;animation:astoast .5s ease-out}
+  @keyframes astoast{from{transform:translateY(-12px);opacity:0}to{transform:none;opacity:1}}
+  .as-burst{position:absolute;inset:0;pointer-events:none;overflow:hidden;z-index:5}
+  .as-burst span{position:absolute;bottom:-30px;animation:asrise 1.8s ease-out forwards}
+  @keyframes asrise{0%{transform:translateY(0) rotate(0);opacity:1}100%{transform:translateY(-90vh) rotate(40deg);opacity:0}}
   .as-link{background:none;border:0;padding:0;font:inherit;font-weight:800;color:var(--ac,#2F6F5E);text-decoration:underline;cursor:pointer}
   .as-tool{display:inline-flex;align-items:center;gap:6px;margin:6px 8px 2px 0;min-height:40px;padding:0 14px;border-radius:99px;border:2px solid var(--ac,#2F6F5E);background:#fff;color:var(--ac,#2F6F5E);font-weight:700;font-size:14px;cursor:pointer;text-decoration:none}
   #as-drawer{position:fixed;top:0;bottom:0;right:0;width:min(92vw,440px);z-index:47;display:none;background:#fff;box-shadow:-10px 0 30px rgba(0,0,0,.25);flex-direction:row}
@@ -10326,12 +10343,14 @@
   function render(keepScroll) {
     const list = steps();
     const cur = list[S.i];
-    renderBar(list.length, S.i);
+    const barIdx = cur.type === 'plan' ? Math.min(list.length - 1, 1 + handledCount()) : S.i;
+    renderBar(list.length, barIdx);
     $('as-tag').style.display = S.preview ? 'block' : 'none';
     $('as-back').style.visibility = S.i === 0 ? 'hidden' : 'visible';
     const key = cur.type === 'skill' ? S.stack[cur.idx].skill.key : cur.type === 'close' ? 'wise-mind' : cur.type === 'plan' ? 'dear-man' : cur.type === 'reflect' ? 'check-the-facts' : cur.type === 'abc' ? 'abc' : 'wise-mind';
     applyTheme(key);
     let label = 'Next';
+    if (cur.type === 'plan') label = !S.stack.length ? 'Continue \u203a' : nextPending() < 0 ? 'Continue \u203a' : handledCount() === 0 ? 'Start first skill \u203a' : 'Start this next \u203a';
     if (cur.type === 'skill') label = cur.idx < S.stack.length - 1 ? 'Move to next skill \u203a' : 'Continue \u203a';
     else if (cur.type === 'close') label = 'Save & finish \u2728';
     else if (cur.type === 'reflect') label = 'Continue \u203a';
@@ -10368,34 +10387,76 @@
     const intro = (S.guide && S.guide.state === 'ready' && S.guide.data && S.guide.data.intro) || fb.reflection || '';
     bodyEl.innerHTML = crisis +
       '<div class="as-hero"><div class="as-emoji">\ud83c\udf31</div><h1 class="as-title">Let\u2019s slow down together</h1><p class="as-sub">You showed up. That is the hardest part.</p></div>' +
-      '<div class="as-card" style="--cardbg:#FFF3E0;--ac:#A8541A"><h3>\ud83d\udcdd WHAT YOU SHARED</h3><p>' + esc(String(S.entry.text || '').slice(0, 600)) + '</p>' +
+      '<div class="as-card" style="--cardbg:#FFF3E0;--ac:#A8541A"><h3>\ud83d\udcdd WHAT YOU SHARED</h3><p style="white-space:pre-wrap">' + esc(String(S.entry.text || '')) + '</p>' +
       (S.entry.moodLabel ? '<span class="as-pill">' + esc(S.entry.moodLabel) + '</span>' : '') + emotionChips() + '</div>' +
-      (intro ? '<div class="as-card" style="--cardbg:#E6F4EE;--ac:#2F6F5E"><h3>\ud83d\udc9a WHAT I HEARD</h3><p>' + esc(intro) + '</p></div>' : '') +
       guideStatusHtml() +
-      '<div class="as-card" style="--cardbg:#EAF0FB;--ac:#2D5A9B"><h3>\ud83c\udf21\ufe0f HOW INTENSE IS IT RIGHT NOW?</h3><p style="font-size:14px;color:#555">SUDS means Subjective Units of Distress. 0 is totally calm and 100 is the worst you can imagine.</p>' +
+      '<div class="as-card" style="--cardbg:#E6F4EE;--ac:#2F6F5E"><h3>\ud83d\udc9a WHAT I HEARD</h3>' + (intro ? '<p>' + esc(intro) + '</p>' : '') +
+      '<div style="border-top:2px dashed rgba(47,111,94,.25);margin:12px 0 10px"></div>' +
+      '<p style="font-weight:800;margin-bottom:2px">\ud83c\udf21\ufe0f How intense is it right now?</p>' +
+      '<p style="font-size:14px;color:#555">Rate your distress from 0 (completely calm) to 100 (the worst you can imagine). Therapists call this a SUDS rating.</p>' +
       '<div style="display:flex;align-items:center;gap:12px"><input id="as-suds" class="as-range" type="range" min="0" max="100" value="' + S.sudsStart + '"><strong id="as-suds-v" style="min-width:38px;text-align:right;font-size:22px">' + S.sudsStart + '</strong></div></div>';
     $('as-suds').addEventListener('input', (e) => { S.sudsStart = Number(e.target.value); $('as-suds-v').textContent = e.target.value; });
     wireGuideRetry();
   }
 
+  function skillStatus(i) { return S.skipped[i] ? 'skipped' : S.done[i] ? 'done' : 'pending'; }
+  function handledCount() { return S.stack.filter((s, i) => skillStatus(i) !== 'pending').length; }
+  function nextPending() { for (let i = 0; i < S.stack.length; i++) if (skillStatus(i) === 'pending') return i; return -1; }
+
+  function burst() {
+    try {
+      if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+      const wrap = document.createElement('div');
+      wrap.className = 'as-burst';
+      const bits = ['\ud83c\udf89', '\u2728', '\ud83d\udc9a', '\u2b50', '\ud83c\udf1f'];
+      for (let n = 0; n < 16; n++) {
+        const s = document.createElement('span');
+        s.textContent = bits[n % bits.length];
+        s.style.left = (5 + Math.random() * 90) + '%';
+        s.style.animationDelay = (Math.random() * 0.35) + 's';
+        s.style.fontSize = (18 + Math.random() * 18) + 'px';
+        wrap.appendChild(s);
+      }
+      overlay.appendChild(wrap);
+      setTimeout(() => { if (wrap.parentNode) wrap.parentNode.removeChild(wrap); }, 2200);
+    } catch {}
+  }
+
   function renderPlan() {
-    let html = '<div class="as-hero"><div class="as-emoji">\ud83d\uddfa\ufe0f</div><h1 class="as-title">Your plan for right now</h1><p class="as-sub">These skills are in this order on purpose. Each one gets you ready for the next.</p></div>';
+    const total = S.stack.length;
+    const handled = handledCount();
+    const nxt = nextPending();
+    const allDone = total > 0 && nxt === -1;
+    let html = '<div class="as-hero"><div class="as-emoji">' + (allDone ? '\ud83c\udfc6' : '\ud83d\uddfa\ufe0f') + '</div><h1 class="as-title">' + (allDone ? 'All skills done!' : 'Your plan for right now') + '</h1><p class="as-sub">' +
+      (allDone ? 'You did the work. Let\u2019s look at the thoughts underneath next.' : total ? handled + ' of ' + total + ' done. These skills are in this order on purpose, so each one gets you ready for the next.' : 'Nothing needs fixing right now.') + '</p></div>';
+    if (S.justDone != null && S.stack[S.justDone]) {
+      html += '<div class="as-toast">\ud83c\udf89 Nice work! ' + esc(S.stack[S.justDone].skill.name) + ' is done.</div>';
+    }
     html += guideStatusHtml();
-    if (!S.stack.length) {
-      html += '<div class="as-card" style="--cardbg:#E6F4EE"><p>Nothing needs fixing right now. Noticing how you feel is already a skill. You can finish here, or open the Worksheets area any time to practice.</p></div>';
+    if (!total) {
+      html += '<div class="as-card" style="--cardbg:#E6F4EE"><p>Noticing how you feel is already a skill. You can keep going to the thought worksheet, or finish here and open the Worksheets area any time to practice.</p></div>';
     }
     S.stack.forEach((st, i) => {
       const g = guideFor(st);
       const t = theme(st.skill.key);
+      const status = skillStatus(i);
+      const isNext = i === nxt;
       const why = (g && g.why) || st.whyNow || st.skill.when || '';
-      html += '<div class="as-card" style="--cardbg:' + t[1] + ';--ac:' + t[3] + ';display:flex;gap:12px;align-items:stretch"><div style="flex:1;min-width:0"><h3>' + t[0] + ' STEP ' + (i + 1) + (st.module ? ' \u00b7 ' + esc(st.module.toUpperCase()) : '') + '</h3>' +
+      const circle = status === 'done' ? '<span class="as-check done' + (S.justDone === i ? ' pop' : '') + '">\u2713</span>' : status === 'skipped' ? '<span class="as-check skip">\u2013</span>' : '<span class="as-check">' + (i + 1) + '</span>';
+      const btn = status === 'done' ? '<button type="button" class="as-start ghostb" data-start="' + i + '">Review</button>'
+        : status === 'skipped' ? '<button type="button" class="as-start ghostb" data-start="' + i + '">Do it</button>'
+        : isNext ? '<button type="button" class="as-start pulse" data-start="' + i + '">Start this next \u203a</button>'
+        : '<button type="button" class="as-start" data-start="' + i + '">Start \u203a</button>';
+      html += '<div class="as-card as-plan' + (isNext ? ' glow' : '') + (status !== 'pending' ? ' fin' : '') + '" style="--cardbg:' + t[1] + ';--ac:' + t[3] + '">' + circle +
+        '<div style="flex:1;min-width:0"><h3>' + t[0] + ' STEP ' + (i + 1) + (st.module ? ' \u00b7 ' + esc(st.module.toUpperCase()) : '') + (status === 'done' ? ' \u00b7 DONE' : status === 'skipped' ? ' \u00b7 SKIPPED' : '') + '</h3>' +
         '<p style="font-size:20px;font-weight:800;margin-bottom:4px">' + esc(st.skill.name) + '</p>' +
         (st.skill.ref ? '<p style="font-size:12px;color:#666">' + esc(st.skill.ref) + '</p>' : '') +
-        (why ? '<p>' + esc(why) + '</p>' : '') + '</div><button type="button" class="as-start" data-start="' + i + '">Start \u203a</button></div>';
+        (status === 'pending' && why ? '<p>' + esc(why) + '</p>' : '') + '</div>' + btn + '</div>';
     });
     bodyEl.innerHTML = html;
     bodyEl.querySelectorAll('[data-start]').forEach((b) => b.addEventListener('click', () => { S.i = 2 + Number(b.getAttribute('data-start')); render(); }));
     wireGuideRetry();
+    if (S.justDone != null) { burst(); S.justDone = null; }
   }
 
   function failsafeHtml(sk, st) {
@@ -10435,7 +10496,7 @@
       '<button type="button" id="as-skip" class="as-btn" style="width:100%;margin-bottom:8px">Skip this skill</button>';
     $('as-notes').addEventListener('input', (e) => { S.notes[i] = e.target.value; });
     const sa = $('as-starter'); if (sa) sa.addEventListener('input', (e) => { S.starter[i] = e.target.value; });
-    $('as-skip').addEventListener('click', () => { S.skipped[i] = true; goNext(); });
+    $('as-skip').addEventListener('click', () => { S.skipped[i] = true; S.done[i] = false; S.justDone = null; closeDrawer(); S.i = 1; render(); });
     $('as-ask-' + i).addEventListener('click', () => askCoach(i));
     const oh = $('as-open-handout'); if (oh) oh.addEventListener('click', () => openDrawer(sk));
     wireGuideRetry();
@@ -10571,6 +10632,28 @@
     trust_intimacy: 'Stuck point: trust and closeness', power_control: 'Stuck point: power and control',
   };
 
+  async function loadFriend() {
+    if (!S) return;
+    const fb = S.fb || {};
+    const prev = S.friend || {};
+    S.friend = { state: 'loading', tries: prev.tries || 0 };
+    refreshIfOn(['reflect']);
+    try {
+      const res = await api('/api/friend-reflection', { method: 'POST', body: JSON.stringify({
+        entryId: S.preview ? null : S.entry.id, entryText: S.entry.text || '', moodLabel: S.entry.moodLabel || '', suds: S.sudsStart,
+        emotions: S.entry.emotions || [], coreValues: coreValues(), relatedValues: fb.relatedValues || [], valueInsight: fb.valueInsight || '',
+        distortions: (fb.distortions || []).filter((d) => !/balanced appraisal|self-observation/i.test(String(d))), stuckPointNote: fb.stuckPointNote || '',
+      }), timeout: 45000 });
+      if (res.status === 401) throw new Error('auth');
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok || !data.reflection) throw new Error(data.error || 'bad');
+      S.friend = { state: 'ready', text: data.reflection, source: data.source, model: data.modelUsed, tries: 0 };
+    } catch (e) {
+      S.friend = { state: 'failed', tries: (prev.tries || 0) + 1 };
+    }
+    refreshIfOn(['reflect']);
+  }
+
   function renderReflect() {
     const fb = S.fb || {};
     const reflection = fb.reflection || [fb.emergencyCheck, fb.distortionCallout, fb.groundedNextStep, fb.positivePerspective].filter(Boolean).join(' ');
@@ -10582,10 +10665,24 @@
     if (!reflection && !dists.length) {
       html += '<div class="as-card" style="--cardbg:#fff"><p>No written reflection came back for this entry. Your skills are still saved.</p></div>';
     }
-    if (paras.length) {
-      html += '<div class="as-card" style="--cardbg:#fff;--ac:#2F6F5E"><h3>\ud83d\udc9a COACH FEEDBACK</h3>' + paras.map((p) => '<p>' + esc(p) + '</p>').join('') +
-        '<button type="button" class="as-btn" id="as-listen" style="min-height:40px;font-size:14px;margin-top:6px">\ud83d\udd0a Listen</button></div>';
+    const fr = S.friend || { state: 'loading' };
+    const friendParas = fr.state === 'ready' ? String(fr.text || '').split(/\n{2,}|\n/).map((x) => x.trim()).filter(Boolean) : [];
+    const listenText = (friendParas.length ? friendParas : paras).join(' ');
+    if (fr.state === 'loading') {
+      html += '<div class="as-card" style="--cardbg:#fff;--ac:#2F6F5E"><h3>\ud83d\udc9a FROM A FRIEND WHO GETS IT</h3><div class="as-load"><span class="as-dot"></span>Writing you something real\u2026</div></div>';
+    } else if (fr.state === 'ready' && friendParas.length) {
+      html += '<div class="as-card" style="--cardbg:#fff;--ac:#2F6F5E;border:3px solid #BFE3C0"><h3>\ud83d\udc9a FROM A FRIEND WHO GETS IT</h3>' + friendParas.map((p) => '<p style="font-size:17px;line-height:1.6">' + esc(p) + '</p>').join('') +
+        '<button type="button" class="as-btn" id="as-listen" style="min-height:40px;font-size:14px;margin-top:6px">\ud83d\udd0a Listen</button> <button type="button" class="as-btn" id="as-friend-again" style="min-height:40px;font-size:14px;margin-top:6px">\u21bb Say it another way</button>' +
+        '<p style="font-size:11px;color:#999;margin-top:8px">Written by ' + esc(fr.source === 'gemini' ? 'Gemini' : fr.source === 'workers-ai' ? 'Cloudflare AI' : fr.source || 'AI') + (fr.model ? ' \u00b7 ' + esc(fr.model) : '') + '</p></div>';
+      if (paras.length) html += '<details class="as-card" style="--cardbg:#fff"><summary style="font-weight:800;color:var(--ac);cursor:pointer;font-size:13px">SHOW THE MORE CLINICAL VERSION</summary>' + paras.map((p) => '<p style="margin-top:8px">' + esc(p) + '</p>').join('') + '</details>';
+    } else {
+      html += '<div class="as-err">I could not write the friendly version just now.<button type="button" class="as-btn" id="as-friend-again" style="width:100%;margin-top:8px;min-height:44px">Retry</button></div>';
+      if (paras.length) {
+        html += '<div class="as-card" style="--cardbg:#fff;--ac:#2F6F5E"><h3>\ud83d\udc9a COACH FEEDBACK</h3>' + paras.map((p) => '<p>' + esc(p) + '</p>').join('') +
+          '<button type="button" class="as-btn" id="as-listen" style="min-height:40px;font-size:14px;margin-top:6px">\ud83d\udd0a Listen</button></div>';
+      }
     }
+
     if (dists.length) {
       html += '<div class="as-card" style="--cardbg:#FFF8D6;--ac:#8A6D00"><h3>\ud83e\udde0 THINKING PATTERNS I SPOTTED</h3><p style="font-size:14px;color:#555">These are habits of thought that most people fall into. Spotting them is the first step.</p>' +
         dists.map((d) => '<p><strong>' + esc(d) + '.</strong> ' + esc(distDef(d)) + '</p>').join('') + '</div>';
@@ -10607,7 +10704,8 @@
     }
     bodyEl.innerHTML = html;
     const ls = $('as-listen');
-    if (ls) ls.addEventListener('click', () => { if (typeof window.playTextAudio === 'function') window.playTextAudio(paras.join(' '), ls); });
+    if (ls) ls.addEventListener('click', () => { if (typeof window.playTextAudio === 'function') window.playTextAudio(listenText, ls); });
+    const again = $('as-friend-again'); if (again) again.addEventListener('click', loadFriend);
   }
 
   // ================= ABC stuck-point worksheet (CPT Handouts 6.3 and 6.4) =================
@@ -10643,7 +10741,7 @@
     const base = Number(entry && entry.suds);
     const start = Number.isFinite(base) ? base : 50;
     return {
-      event: text.slice(0, 500), feelings: feelingNames(entry).map((n) => ({ name: n, before: start, after: start })),
+      event: text.slice(0, 1500), feelings: feelingNames(entry).map((n) => ({ name: n, before: start, after: start })),
       stuckPoint: '', beliefBefore: 70, beliefAfter: 70, distortions: [], realistic: '', alternative: '',
       candidates: [], rejected: [], agreed: [], questions: [], suggestedEvent: '', state: 'idle', tries: 0, skipped: false, standalone: Boolean(standalone),
     };
@@ -10889,7 +10987,7 @@
       const abcRec = abcRecord();
       if (abcRec) await saveResult(abcRec);
       for (let i = 0; i < S.stack.length; i++) {
-        if (S.skipped[i]) continue;
+        if (S.skipped[i] || !(S.done[i] || S.notes[i] || S.starter[i] || S.replies[i])) continue;
         const st = S.stack[i];
         const g = guideFor(st);
         await saveResult({
@@ -10912,8 +11010,18 @@
 
   function goNext() {
     const list = steps();
-    if (list[S.i].type === 'close' || S.standalone) { finish(); return; }
+    const cur = list[S.i];
+    if (cur.type === 'close' || S.standalone) { finish(); return; }
     closeDrawer();
+    if (cur.type === 'skill') {
+      S.done[cur.idx] = true; S.skipped[cur.idx] = false; S.justDone = cur.idx;
+      S.i = 1; render(); return;
+    }
+    if (cur.type === 'plan') {
+      const n = nextPending();
+      S.i = n >= 0 ? 2 + n : 2 + S.stack.length;
+      render(); return;
+    }
     S.i = Math.min(S.i + 1, list.length - 1);
     render();
   }
@@ -10924,17 +11032,18 @@
       entry: entry || { id: String(Date.now()), text: '', suds: 50 }, fb: fb || {}, i: 0,
       stack: buildStack(entry, fb), notes: {}, starter: {}, replies: {}, hist: {}, skipped: {}, fails: {},
       sudsStart: s0, sudsEnd: s0, takeaway: '', nextStep: '', sosPending: false,
-      preview: Boolean(entry && entry.__preview), guide: null, standalone: false, abc: newAbc(entry, false),
+      preview: Boolean(entry && entry.__preview), guide: null, done: {}, justDone: null, friend: null, standalone: false, abc: newAbc(entry, false),
     };
     overlay.classList.add('open');
     document.body.style.overflow = 'hidden';
     flushQueue();
     render();
     loadGuide();
+    if (S.entry && S.entry.text && !S.standalone) loadFriend();
   }
   function openWorksheet() {
     const entry = { id: 'ws_' + Date.now(), text: '', suds: 50, emotions: [] };
-    S = { entry, fb: {}, i: 0, stack: [], notes: {}, starter: {}, replies: {}, hist: {}, skipped: {}, fails: {}, sudsStart: 50, sudsEnd: 50, takeaway: '', nextStep: '', sosPending: false, preview: false, guide: { state: 'ready', data: { skills: [] }, tries: 0 }, standalone: true, abc: newAbc(entry, true) };
+    S = { entry, fb: {}, i: 0, stack: [], notes: {}, starter: {}, replies: {}, hist: {}, skipped: {}, fails: {}, sudsStart: 50, sudsEnd: 50, takeaway: '', nextStep: '', sosPending: false, preview: false, guide: { state: 'ready', data: { skills: [] }, tries: 0 }, done: {}, justDone: null, friend: null, standalone: true, abc: newAbc(entry, true) };
     overlay.classList.add('open');
     document.body.style.overflow = 'hidden';
     flushQueue();
@@ -10947,7 +11056,14 @@
   }
 
   $('as-next').addEventListener('click', () => goNext());
-  $('as-back').addEventListener('click', () => { if (S && S.i > 0) { closeDrawer(); S.i--; render(); } });
+  $('as-back').addEventListener('click', () => {
+    if (!S || S.i <= 0) return;
+    closeDrawer();
+    const cur = steps()[S.i];
+    S.justDone = null;
+    S.i = cur && cur.type === 'skill' ? 1 : S.i - 1;
+    render();
+  });
   $('as-exit').addEventListener('click', () => { if (confirm('Leave this session? Your check-in is already saved.')) closeSession(); });
 
   $('as-calm').addEventListener('click', () => {
