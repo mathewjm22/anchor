@@ -38,6 +38,9 @@ label.q{display:block;font-weight:600;margin:14px 0 6px}
 .toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(86px + env(safe-area-inset-bottom));background:#222;color:#fff;padding:10px 16px;border-radius:12px;z-index:9;max-width:90%;font-size:14px}
 .qa{border-top:1px solid var(--line);padding:10px 0}.qa .qq{font-size:13px;color:var(--mute)}.qa .aa{white-space:pre-wrap;font-weight:500}
 .sec{font-weight:700;margin:16px 0 4px;color:var(--accent)}
+svg.chart{width:100%;height:auto;display:block}.legend{display:flex;gap:14px;flex-wrap:wrap;font-size:13px;color:var(--mute);margin:4px 0}.legend i{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:5px}
+.bars .br{margin:8px 0}.bars .bl{font-size:13px;display:flex;justify-content:space-between;gap:8px}.bars .bt{height:10px;background:var(--chip);border-radius:6px;overflow:hidden}.bars .bf{height:100%;background:var(--accent)}
+.stat{display:flex;gap:10px;flex-wrap:wrap}.stat div{flex:1;min-width:90px;background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:10px}.stat b{display:block;font-size:22px}
 a.pdf{display:inline-block;margin:6px 0 0;color:var(--accent);font-weight:600}
 </style>
 </head>
@@ -152,10 +155,98 @@ function allHistory(){
 
 /* ---------- views ---------- */
 function setTitle(t,backHash){titleEl.textContent=t;}
+function navRow(active){
+ var row=h('div',{class:'chips'});
+ [['#/','Worksheets','lib'],['#/history','History','hist'],['#/progress','Progress','prog']].forEach(function(x){
+  row.appendChild(h('button',{type:'button',class:'chip'+(active===x[2]?' on':''),text:x[1],onclick:function(){location.hash=x[0];}}));});
+ return row;
+}
+var NS='http://www.w3.org/2000/svg';
+function sv(tag,attrs,text){var e=document.createElementNS(NS,tag);for(var k in attrs)e.setAttribute(k,attrs[k]);if(text!=null)e.textContent=text;return e;}
+function shortDate(t){var d=new Date(t);return (d.getMonth()+1)+'/'+d.getDate();}
+function lineChart(series,opt){
+ opt=opt||{};var W=340,Ht=180,L=34,R=12,T=14,B=26;
+ var all=[];series.forEach(function(s){s.pts.forEach(function(p){all.push(p);});});
+ var svg=sv('svg',{viewBox:'0 0 '+W+' '+Ht,class:'chart',role:'img','aria-label':opt.label||'Trend chart'});
+ if(!all.length){svg.appendChild(sv('text',{x:W/2,y:Ht/2,'text-anchor':'middle',fill:'currentColor','font-size':'13'},'No data yet'));return svg;}
+ var vs=all.map(function(p){return p.v;}),lo=opt.min!=null?opt.min:Math.min.apply(null,vs),hi=opt.max!=null?opt.max:Math.max.apply(null,vs);
+ if(lo===hi){lo=lo-1;hi=hi+1;}
+ var ts=all.map(function(p){return p.t;}),t0=Math.min.apply(null,ts),t1=Math.max.apply(null,ts);
+ function X(t){return t1===t0?(L+(W-L-R)/2):L+(t-t0)/(t1-t0)*(W-L-R);}
+ function Y(v){return T+(1-(v-lo)/(hi-lo))*(Ht-T-B);}
+ for(var i=0;i<=4;i++){var gv=lo+(hi-lo)*i/4,gy=Y(gv);
+  svg.appendChild(sv('line',{x1:L,x2:W-R,y1:gy,y2:gy,stroke:'currentColor','stroke-opacity':'.15'}));
+  svg.appendChild(sv('text',{x:L-5,y:gy+4,'text-anchor':'end','font-size':'10',fill:'currentColor','fill-opacity':'.7'},String(Math.round(gv*10)/10)));}
+ svg.appendChild(sv('text',{x:L,y:Ht-6,'font-size':'10',fill:'currentColor','fill-opacity':'.7'},shortDate(t0)));
+ if(t1!==t0)svg.appendChild(sv('text',{x:W-R,y:Ht-6,'text-anchor':'end','font-size':'10',fill:'currentColor','fill-opacity':'.7'},shortDate(t1)));
+ series.forEach(function(s){
+  var pts=s.pts.slice().sort(function(a,b){return a.t-b.t;});
+  if(pts.length>1)svg.appendChild(sv('polyline',{points:pts.map(function(p){return X(p.t)+','+Y(p.v);}).join(' '),fill:'none',stroke:s.color,'stroke-width':'2.5','stroke-linejoin':'round'}));
+  pts.forEach(function(p){var c=sv('circle',{cx:X(p.t),cy:Y(p.v),r:'4',fill:s.color});c.appendChild(sv('title',{},s.name+': '+p.v+' ('+new Date(p.t).toLocaleDateString()+')'));svg.appendChild(c);
+   if(pts.length<=10)svg.appendChild(sv('text',{x:X(p.t),y:Y(p.v)-8,'text-anchor':'middle','font-size':'10',fill:s.color},String(Math.round(p.v*10)/10)));});
+ });
+ return svg;
+}
+function legend(series){var l=h('div',{class:'legend'});series.forEach(function(s){var i=h('i');i.style.background=s.color;l.appendChild(h('span',{},i,s.name));});return l;}
+function isNum(a){return /^-?\d+(\.\d+)?$/.test(String(a).trim());}
+function measuresFor(records){
+ var M={};
+ records.forEach(function(r){
+  var t=new Date(r.createdAt).getTime(),tmp={};
+  ((r.data&&r.data.qa)||[]).forEach(function(x){
+   if(!isNum(x.a))return;var id=String(x.id||'');var gk,label;
+   if(id.indexOf('|')>-1){var p=id.split('|');gk=p[0]+'||'+p[3];var parts=x.q.split(' — ');label=parts[0]+(parts.length>1?' — '+parts[parts.length-1]:'');}
+   else{gk=id;label=x.q;}
+   (tmp[gk]=tmp[gk]||{label:label,vals:[]}).vals.push(Number(x.a));
+  });
+  Object.keys(tmp).forEach(function(gk){var vals=tmp[gk].vals,avg=vals.reduce(function(a,b){return a+b;},0)/vals.length;
+   (M[gk]=M[gk]||{label:tmp[gk].label,pts:[]}).pts.push({t:t,v:Math.round(avg*100)/100});});
+ });
+ return M;
+}
+async function viewProgress(){
+ setTitle('Progress');app.textContent='';app.appendChild(h('p',{class:'muted',text:'Loading…'}));
+ await loadServer();
+ var items=allHistory(),box=h('div');box.appendChild(navRow('prog'));
+ if(!items.length){box.appendChild(h('div',{class:'card'},h('p',{text:'Nothing saved yet. Finish a worksheet and your trends will show up here.'})));app.textContent='';app.appendChild(box);return;}
+ var now=Date.now(),d7=now-7*864e5,d30=now-30*864e5;
+ var c7=items.filter(function(r){return new Date(r.createdAt).getTime()>=d7;}).length,c30=items.filter(function(r){return new Date(r.createdAt).getTime()>=d30;}).length;
+ var kinds={};items.forEach(function(r){kinds[r.k]=1;});
+ var stat=h('div',{class:'stat'});[[items.length,'saved'],[c7,'last 7 days'],[c30,'last 30 days'],[Object.keys(kinds).length,'different worksheets']].forEach(function(s){stat.appendChild(h('div',{},h('b',{text:String(s[0])}),s[1]));});
+ box.appendChild(h('div',{class:'card'},h('h2',{text:'Your practice'}),stat));
+ // before/after across all worksheets
+ var bef=[],aft=[],drops=[];
+ items.forEach(function(r){var t=new Date(r.createdAt).getTime();
+  if(r.sudsBefore!=null&&r.sudsBefore!=='')bef.push({t:t,v:Number(r.sudsBefore)});
+  if(r.sudsAfter!=null&&r.sudsAfter!=='')aft.push({t:t,v:Number(r.sudsAfter)});
+  if(r.sudsBefore!=null&&r.sudsAfter!=null&&r.sudsBefore!==''&&r.sudsAfter!=='')drops.push(Number(r.sudsBefore)-Number(r.sudsAfter));});
+ var s1=[{name:'Intensity before',color:'#d9822b',pts:bef},{name:'Intensity after',color:'#2f7d6d',pts:aft}];
+ var c1=h('div',{class:'card'},h('h2',{text:'Intensity before and after (all worksheets)'}),legend(s1),lineChart(s1,{min:0,max:100,label:'Intensity before and after'}));
+ if(drops.length){var avg=drops.reduce(function(a,b){return a+b;},0)/drops.length;c1.appendChild(h('p',{class:'muted',text:'Average change: '+(avg>=0?'−':'+')+Math.abs(Math.round(avg*10)/10)+' points across '+drops.length+' worksheet(s) that recorded both.'}));}
+ box.appendChild(c1);
+ // per-question tracker
+ var wsel=h('select',{onchange:function(){drawMeasure();}}),msel=h('select',{onchange:function(){drawChart();}}),chartBox=h('div');
+ var counts={};items.forEach(function(r){counts[r.k]=(counts[r.k]||0)+1;});
+ Object.keys(counts).sort(function(a,b){return counts[b]-counts[a];}).forEach(function(k){var w=BYKEY[k];wsel.appendChild(h('option',{value:k,text:(w?w.t+' ('+w.m+' '+w.n+')':k)+' · '+counts[k]+'×'}));});
+ var cur={};
+ function drawMeasure(){var recs=items.filter(function(r){return r.k===wsel.value;});cur=measuresFor(recs);msel.textContent='';
+  var keys=Object.keys(cur).sort(function(a,b){return cur[b].pts.length-cur[a].pts.length;});
+  keys.forEach(function(k){msel.appendChild(h('option',{value:k,text:cur[k].label+' ('+cur[k].pts.length+')'}));});
+  if(!keys.length)msel.appendChild(h('option',{value:'',text:'No number questions answered yet'}));drawChart();}
+ function drawChart(){chartBox.textContent='';var m=cur[msel.value];if(!m){chartBox.appendChild(h('p',{class:'muted',text:'This worksheet has no numeric answers to chart yet. Open History to read the written answers.'}));return;}
+  var sr=[{name:m.label,color:'#2f7d6d',pts:m.pts}];chartBox.appendChild(lineChart(sr,{label:m.label}));
+  if(m.pts.length<2)chartBox.appendChild(h('p',{class:'muted',text:'Do this worksheet again to see a trend line.'}));}
+ box.appendChild(h('div',{class:'card'},h('h2',{text:'Track one question over time'}),wsel,h('div',{style:'height:8px'}),msel,chartBox));
+ // most used
+ var top=Object.keys(counts).sort(function(a,b){return counts[b]-counts[a];}).slice(0,8),mx=counts[top[0]]||1,bars=h('div',{class:'bars'});
+ top.forEach(function(k){var w=BYKEY[k],f=h('div',{class:'bf'});f.style.width=Math.round(counts[k]/mx*100)+'%';bars.appendChild(h('div',{class:'br'},h('div',{class:'bl'},h('span',{text:w?w.t:k}),h('span',{text:counts[k]+'×'})),h('div',{class:'bt'},f)));});
+ box.appendChild(h('div',{class:'card'},h('h2',{text:'Most-used worksheets'}),bars));
+ app.textContent='';app.appendChild(box);drawMeasure();
+}
 function viewLibrary(){
  setTitle('Worksheets');
  var hist=allHistory(),last={};hist.forEach(function(r){if(!last[r.k])last[r.k]=r.createdAt;});
- var box=h('div');
+ var box=h('div');box.appendChild(navRow('lib'));
  var search=h('input',{type:'search',placeholder:'Search 99 worksheets (e.g. check the facts, DEAR MAN)',value:state.q,oninput:function(e){state.q=e.target.value;renderList();}});
  var chips=h('div',{class:'chips'});
  ['All'].concat(MODS).forEach(function(m){chips.appendChild(h('button',{type:'button',class:'chip'+(state.filter===m?' on':''),text:m,onclick:function(){state.filter=m;viewLibrary();}}));});
@@ -284,7 +375,7 @@ async function viewHistory(){
  setTitle('History');app.textContent='';app.appendChild(h('p',{class:'muted',text:'Loading…'}));
  await loadServer();
  var items=allHistory(),pending=items.filter(function(r){return !r.synced;});
- var box=h('div');
+ var box=h('div');box.appendChild(navRow('hist'));
  if(state.serverOk===false)box.appendChild(h('div',{class:'card bad',text:'Could not reach your saved results ('+state.serverErr+'). Showing what is on this device.'}));
  if(pending.length){box.appendChild(h('div',{class:'card'},h('p',{text:pending.length+' worksheet(s) saved only on this device.'}),h('button',{class:'btn',type:'button',text:'Sync now',onclick:async function(){var ok=0;for(var i=0;i<pending.length;i++){try{await sendRecord(pending[i]);ok++;}catch(e){toast(e.message);break;}}toast(ok+' synced.');viewHistory();}})));}
  var sel=h('select',{onchange:function(e){fl=e.target.value;draw();}},h('option',{value:'',text:'All worksheets'}));
@@ -320,6 +411,7 @@ function route(){
  if((m=hsh.match(/^#\/w\/(.+)$/)))return viewWorksheet(decodeURIComponent(m[1]));
  if((m=hsh.match(/^#\/h\/(.+)$/)))return viewDetail(decodeURIComponent(m[1]));
  if(hsh==='#/history')return viewHistory();
+ if(hsh==='#/progress')return viewProgress();
  viewLibrary();
 }
 document.getElementById('histBtn').addEventListener('click',function(){location.hash='#/history';});
