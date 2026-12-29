@@ -3,6 +3,11 @@
   "name": "anchor",
   "main": "src/index.ts",
   "compatibility_date": "2026-01-01",
+  // Rebuild public/tailwind.css from the classes in public/index.html before each deploy.
+  // If the build step can't run, the committed public/tailwind.css is used, so a deploy never fails because of it.
+  "build": {
+    "command": "npx --yes tailwindcss@3.4.17 -c tailwind.config.js -i src/tailwind.css -o public/tailwind.css --minify || echo Tailwind build skipped, using committed public/tailwind.css"
+  },
   "vars": {
     "GEMINI_MODEL": "gemini-3.5-flash-lite"
   },
