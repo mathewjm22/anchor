@@ -479,6 +479,20 @@
         border-radius: 999px;
       }
     </style>
+  <style>
+    /* Narrow phones: keep the header, tabs and home tiles inside the screen so full-screen
+       overlays (guided session, Skills Breakdown) line up with the visible viewport. */
+    @media (max-width: 419px) {
+      nav .tab-btn { font-size: 13px; padding-left: 6px; padding-right: 6px; gap: 4px; }
+      nav .tab-btn svg { display: none; }
+      #btn-quick-log .text-\[19px\], #btn-quick-breathe .text-\[19px\], #btn-worksheets .text-\[19px\] { font-size: 13px; letter-spacing: -0.01em; -webkit-hyphens: auto; hyphens: auto; }
+      #btn-quick-log, #btn-quick-breathe, #btn-worksheets { padding-left: 8px; padding-right: 8px; }
+      header h1 { font-size: 20px; }
+    }
+    @media (max-width: 389px) {
+      header h1 { display: none; }
+    }
+  </style>
 </head>
 <body class="min-h-[100dvh] overflow-x-hidden bg-[#F5F1E8] text-[#1C332B] antialiased">
 
@@ -567,7 +581,7 @@
 
     <!-- Top Header -->
     <header class="no-print mb-5 flex items-center justify-between gap-2 px-0.5">
-      <div class="flex items-center gap-2.5">
+      <div class="flex min-w-0 items-center gap-2.5">
         <div
           id="anchor-theme-logo"
           aria-label="Anchor logo"
@@ -594,11 +608,11 @@
             <path d="M44 39L48 35.5L51 40" stroke="url(#anchorClayMetal)" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round" />
           </svg>
         </div>
-        <h1 class="font-serif text-[26px] font-semibold leading-none tracking-tight text-[#1C332B]">
-          Anchor Daily Coach
+        <h1 class="min-w-0 font-serif text-[22px] sm:text-[26px] font-semibold leading-none tracking-tight text-[#1C332B]">
+          Anchor<span class="hidden sm:inline"> Daily Coach</span>
         </h1>
       </div>
-      <div class="flex items-center gap-2">
+      <div class="flex shrink-0 items-center gap-1.5 sm:gap-2">
         <button
           id="btn-sos-open"
           type="button"
@@ -627,7 +641,7 @@
           <svg class="h-4 w-4 text-[#1C332B]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
             <circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.6.85 1 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1Z"/>
           </svg>
-          <span>Sync &amp; Data</span>
+          <span class="hidden sm:inline">Sync &amp; Data</span>
         </button>
       </div>
     </header>
@@ -3030,21 +3044,35 @@
         }
 
         let feedback = null;
+        // Phones on weak signal can leave this request hanging; give up after 45s instead of
+        // leaving the button stuck on "Getting Coached…".
+        const rcCtrl = typeof AbortController === 'function' ? new AbortController() : null;
+        const rcTimer = rcCtrl ? setTimeout(() => rcCtrl.abort(), 45000) : null;
         try {
           const res = await apiFetch('/api/reality-check', {
             method: 'POST',
             body: JSON.stringify({ ...entry, coreValues: getCoreValues() }),
+            ...(rcCtrl ? { signal: rcCtrl.signal } : {}),
           });
           if (res.ok) feedback = await res.json();
         } catch {}
+        if (rcTimer) clearTimeout(rcTimer);
 
         entry.aiFeedback = feedback || null;
-        if (!feedback) {
-          showToast('Entry saved — live AI models are temporarily unavailable. Please try again in a moment.');
-        }
         state.entries.unshift(entry);
         saveLocalEntries();
-        if (feedback) renderFeedbackCard(feedback, entry);
+        if (feedback) {
+          renderFeedbackCard(feedback, entry);
+        } else {
+          // The live coach is unreachable. The entry is saved; still walk through the built-in
+          // skills plan so the check-in never dead-ends.
+          showToast('Entry saved. The live coach is unavailable, so you will get the built-in plan.');
+          const crisisRe = /\b(kill myself|end my life|suicid(e|al)|want to die|hurt myself|self[- ]harm|overdose)\b/i;
+          const offlineFb = { source: 'offline', distortions: [], reflection: '', crisisAlert: crisisRe.test(text) || Number(entry.selfHarmUrge || 0) >= 4 };
+          try {
+            if (window.AnchorSession && entry.mode !== 'quarantine') window.AnchorSession.open(entry, offlineFb);
+          } catch (e) { console.warn('Guided session unavailable', e); }
+        }
 
         let cloudSynced = false;
         lastEntryCloudSynced = false;
@@ -6306,7 +6334,7 @@
             <p class="text-[11px] font-semibold uppercase tracking-[0.2em] text-[#B8D5C5]">Skills Breakdown Point · Handout 23</p>
             <p class="text-xs text-white/70">Body first. One simple step at a time.</p>
           </div>
-          <button id="btn-close-sbp" type="button" class="rounded-full border border-white/25 bg-white/10 px-3 py-1 text-xs font-semibold text-white hover:bg-white/20">
+          <button id="btn-close-sbp" type="button" class="shrink-0 min-h-[40px] rounded-full border border-white/25 bg-white/10 px-4 py-1 text-xs font-semibold text-white hover:bg-white/20">
             Exit
           </button>
         </div>
@@ -6423,6 +6451,7 @@
             <span id="sbp-suds-now-val" class="font-bold text-[#DFEBDD]">75</span>
           </div>
           <span class="text-[11px] text-white/65">Under 70? You're ready for Emotion Regulation.</span>
+          <button id="sbp-continue" type="button" class="w-full min-h-[44px] rounded-xl bg-[#DFEBDD] px-4 py-2.5 text-sm font-bold text-[#19382B] hover:bg-white">I'm calmer · Continue to my plan →</button>
         </div>
       </div>
     </div>
@@ -7042,6 +7071,10 @@
         };
 
         document.getElementById('btn-close-sbp')?.addEventListener('click', () => {
+          overlay.classList.add('hidden');
+          overlay.classList.remove('flex');
+        });
+        document.getElementById('sbp-continue')?.addEventListener('click', () => {
           overlay.classList.add('hidden');
           overlay.classList.remove('flex');
         });

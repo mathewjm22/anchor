@@ -5,6 +5,11 @@
   var MODS = { 'mindfulness': 'mind', 'distress tolerance': 'dt', 'emotion regulation': 'er', 'interpersonal effectiveness': 'ie', 'general': 'gen' };
   var LABEL = /(mindfulness|distress tolerance|emotion regulation|interpersonal effectiveness|general)\s+worksheet\s+(\d+[a-z]?)\s*[\u00b7\u2022\-]\s*p\.\s*\d+/i;
   var skip = /[?&]old=1/.test(location.search);
+  // The guided check-in session draws the real worksheet pages itself (and saves answers on them).
+  // Never redirect images or links that live inside it, or the session is lost mid-skill.
+  var KEEP = '#as-overlay, #as-drawer, #as-history, .wp, .wpm';
+  function inSession(el) { return !!(el && el.closest && el.closest(KEEP)); }
+  function sessionOpen() { var o = document.getElementById('as-overlay'); return !!(o && o.classList.contains('open')); }
 
   function formUrl(src) {
     var m = OLD.exec(String(src || ''));
@@ -18,6 +23,7 @@
   document.addEventListener('click', function (e) {
     if (skip) return;
     var a = e.target && e.target.closest ? e.target.closest('a[href]') : null;
+    if (inSession(a)) return;
     var u = a && formUrl(a.getAttribute('href'));
     if (u) { e.preventDefault(); e.stopPropagation(); location.assign(u); }
   }, true);
@@ -25,25 +31,25 @@
   // 2) window.open of an old image
   var realOpen = window.open;
   window.open = function (url) {
-    var u = !skip && formUrl(url);
+    var u = !skip && !sessionOpen() && formUrl(url);
     if (u) { location.assign(u); return null; }
     return realOpen.apply(window, arguments);
   };
 
   // 3) An old page image shown full size inside the app
   function check(img) {
-    if (skip || !img || img.tagName !== 'IMG') return;
+    if (skip || !img || img.tagName !== 'IMG' || inSession(img)) return;
     var u = formUrl(img.getAttribute('src') || img.currentSrc);
     if (!u) return;
     setTimeout(function () {
-      if (img.isConnected && img.getBoundingClientRect().width >= 200) location.assign(u);
+      if (img.isConnected && !inSession(img) && !sessionOpen() && img.getBoundingClientRect().width >= 200) location.assign(u);
     }, 150);
   }
   // 4) The in-app "actual worksheet" viewer, found by its visible label
   var timer = null;
   function textCheck() {
     timer = null;
-    if (skip || !document.body) return;
+    if (skip || !document.body || sessionOpen()) return;
     var txt = document.body.innerText || '';
     if (!/actual worksheet/i.test(txt)) return;
     var m = LABEL.exec(txt);
