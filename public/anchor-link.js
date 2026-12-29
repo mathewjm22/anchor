@@ -82,13 +82,16 @@
     a.className = 'no-print';
     a.title = 'Worksheets';
     a.setAttribute('aria-label', 'Worksheets');
-    a.textContent = '\uD83D\uDCDD';
-    a.style.cssText = 'display:inline-flex;align-items:center;justify-content:center;min-width:40px;min-height:36px;padding:0 10px;border-radius:999px;border:1px solid #D8D6CA;background:#FFFCF6;box-shadow:0 1px 2px rgba(0,0,0,.06);font-size:16px;text-decoration:none;color:#1C332B';
+    // A line icon that matches the other header buttons (it used to be a 📝 emoji).
+    a.innerHTML = '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="3" width="14" height="18" rx="2"/><path d="M9 8h6M9 12h6M9 16h4"/></svg>';
     var anchor = document.getElementById('btn-settings-modal');
     if (anchor && anchor.parentNode) {
+      // Borrow the settings button's classes so theme colors, borders and size stay identical.
+      a.className = (anchor.className || '') + ' no-print';
+      a.style.cssText = 'text-decoration:none;justify-content:center';
       anchor.parentNode.insertBefore(a, anchor);
     } else {
-      a.style.cssText += ';position:fixed;right:14px;bottom:calc(14px + env(safe-area-inset-bottom));z-index:40;min-width:48px;min-height:48px;box-shadow:0 4px 14px rgba(0,0,0,.2)';
+      a.style.cssText = 'display:inline-flex;align-items:center;justify-content:center;position:fixed;right:14px;bottom:calc(14px + env(safe-area-inset-bottom));z-index:40;min-width:48px;min-height:48px;border-radius:999px;border:1px solid #D8D6CA;background:#FFFCF6;box-shadow:0 4px 14px rgba(0,0,0,.2);text-decoration:none;color:#1C332B';
       document.body.appendChild(a);
     }
   }
