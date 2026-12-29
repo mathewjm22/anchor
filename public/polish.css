@@ -205,3 +205,70 @@ html.anchor-dark #streak-modal .text-\[\#1C332B\], html.anchor-dark #streak-moda
 html.anchor-dark #success-celebration-overlay .text-\[\#1C332B\], html.anchor-dark #success-celebration-overlay .text-\[\#1B3022\],
 html.anchor-dark #success-celebration-overlay .text-\[\#19382B\] { color: #1C332B !important; }
 html.anchor-dark #streak-modal .bg-\[\#F4F6F3\] { background-color: #F4F6F3 !important; }
+
+/* ---------- 5. Check-in numbers: collapsible section ---------- */
+.anchor-collapse > summary { list-style: none; cursor: pointer; display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 44px; }
+.anchor-collapse > summary::-webkit-details-marker { display: none; }
+.anchor-collapse-head { display: flex; flex-direction: column; gap: 3px; min-width: 0; }
+.anchor-collapse-vals { font-size: 13px; font-weight: 500; color: color-mix(in srgb, var(--clay-ink, #2C302E) 78%, transparent); }
+.anchor-collapse[open] .anchor-collapse-vals { display: none; }
+.anchor-collapse-chev { flex: none; width: 30px; height: 30px; border-radius: 50%; background: var(--clay-surface-soft, #F6EFE6); position: relative; transition: transform 0.2s ease; }
+.anchor-collapse-chev::before { content: ""; position: absolute; left: 50%; top: 45%; width: 8px; height: 8px; margin: -4px 0 0 -4px;
+  border-right: 2px solid var(--clay-ink, #2C302E); border-bottom: 2px solid var(--clay-ink, #2C302E); transform: rotate(45deg); }
+.anchor-collapse[open] .anchor-collapse-chev { transform: rotate(180deg); }
+
+/* ---------- 6. Feedback card stepper ---------- */
+.fb-stepper { padding: 12px 14px; border-radius: 18px; background: var(--clay-surface-soft, #F6EFE6); border: 1px solid color-mix(in srgb, var(--clay-ink, #2C302E) 7%, transparent); }
+.fb-stepper-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+.fb-stepper-count { display: flex; flex-direction: column; min-width: 0; color: var(--clay-ink, #2C302E); }
+.fb-stepper-count b { font-size: 15px; font-weight: 700; }
+.fb-stepper-count span { font-size: 12px; opacity: 0.8; }
+.fb-stepper-dots { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 2px; }
+.fb-dot { width: 26px; height: 26px; border: 0; padding: 0; background: transparent; cursor: pointer; position: relative; }
+.fb-dot::after { content: ""; position: absolute; left: 50%; top: 50%; width: 9px; height: 9px; margin: -4.5px 0 0 -4.5px; border-radius: 50%;
+  background: color-mix(in srgb, var(--clay-ink, #2C302E) 18%, transparent); transition: transform 0.2s ease, background 0.2s ease; }
+.fb-dot.done::after { background: color-mix(in srgb, var(--clay-ink, #2C302E) 45%, transparent); }
+.fb-dot.on::after { background: var(--clay-cta, var(--clay-ink, #2C302E)); transform: scale(1.35); }
+.fb-stepper-bar { margin-top: 8px; height: 6px; border-radius: 999px; overflow: hidden; background: color-mix(in srgb, var(--clay-ink, #2C302E) 10%, transparent); }
+.fb-stepper-bar i { display: block; height: 100%; width: 0; border-radius: 999px; background: linear-gradient(90deg, var(--clay-blue, #8BAEA9), var(--clay-peach, #E8B8A4)); transition: width 0.35s ease; }
+.fb-nav-btn { min-height: 46px; padding: 0 18px; border-radius: 999px; font-size: 15px; font-weight: 600; cursor: pointer;
+  background: var(--clay-surface, #FCF9F4); color: var(--clay-ink, #2C302E); border: 1px solid color-mix(in srgb, var(--clay-ink, #2C302E) 18%, transparent); }
+.fb-nav-next { flex: 1; background: var(--clay-cta, var(--clay-ink, #2C302E)); color: #fff; border-color: transparent; box-shadow: var(--clay-shadow-btn); }
+
+/* ---------- 7. Past Sessions: each entry as a card on phones (printing keeps the table) ---------- */
+@media screen and (max-width: 639px) {
+  .anchor-brief-table thead { display: none; }
+  .anchor-brief-table, .anchor-brief-table tbody { display: block; width: 100%; }
+  .anchor-brief-table tr { display: block; margin: 0 0 12px; padding: 12px 14px; border-radius: 18px !important;
+    background: var(--clay-surface-soft, #F6EFE6); border: 1px solid color-mix(in srgb, var(--clay-ink, #2C302E) 8%, transparent) !important; }
+  .anchor-brief-table td { display: block; max-width: none !important; white-space: normal !important; padding: 6px 0 !important; font-size: 14px; }
+  .anchor-brief-table td + td { border-top: 1px dashed color-mix(in srgb, var(--clay-ink, #2C302E) 12%, transparent); }
+  .anchor-brief-table td[data-label]::before { content: attr(data-label); display: block; font-size: 11px; font-weight: 700; letter-spacing: 0.03em;
+    text-transform: uppercase; margin-bottom: 3px; color: color-mix(in srgb, var(--clay-ink, #2C302E) 70%, transparent); }
+  .anchor-brief-table td[colspan] { text-align: center; }
+  .anchor-brief-table td .max-w-\[140px\] { max-width: none; }
+  .anchor-brief-table + *, .overflow-x-auto:has(> .anchor-brief-table) { overflow: visible; }
+}
+
+/* ---------- 8. Feelings wheel: a little more room on phones ---------- */
+@media (max-width: 479px) {
+  #willcox-wheel-card { padding: 14px !important; }
+  #ww-view-wheel > .relative { margin-left: -6px; margin-right: -6px; width: calc(100% + 12px); }
+}
+
+/* "Recommended Somatic Reset" tile: the card theme gives it a light surface, so its white text
+   disappeared in light mode. Use the theme's text color instead (works in both modes). */
+#fb-tool-rec, #fb-tool-rec .text-\[\#FFFCF6\], #fb-tool-rec .text-\[\#DFEBDD\], #fb-tool-rec .text-\[\#FFFCF6\]\/90 { color: var(--clay-ink, #2C302E) !important; }
+#fb-tool-rec .bg-\[\#FFFCF6\]\/15, #fb-tool-rec .bg-\[\#DFEBDD\]\/20 { background-color: var(--clay-surface-soft, #F6EFE6) !important; }
+#fb-tool-rec .border-\[\#FFFCF6\]\/15 { border-color: color-mix(in srgb, var(--clay-ink, #2C302E) 12%, transparent) !important; }
+
+/* Stepper: label on top, then the bar, then the dots */
+.fb-stepper-row { flex-wrap: wrap; }
+.fb-stepper-count { flex-direction: row; align-items: baseline; justify-content: space-between; width: 100%; gap: 10px; }
+.fb-stepper-dots { order: 3; width: 100%; justify-content: center; margin-top: 6px; flex-wrap: nowrap; }
+.fb-stepper { display: flex; flex-direction: column; }
+.fb-stepper-row { order: 1; }
+.fb-stepper-bar { order: 2; }
+
+/* Header logo: zoom past the icon's soft margin so the anchor fills the tile */
+#anchor-theme-logo img { transform: scale(1.28); }

@@ -237,7 +237,7 @@
     <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&family=Plus+Jakarta+Sans:wght@400;500;600&display=swap" rel="stylesheet" />
     <style>
       .sbp-serif { font-family: 'Cormorant Garamond', Georgia, 'Times New Roman', serif; letter-spacing: 0.01em; }
-      .sbp-sans { font-family: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif; }
+      .sbp-sans { font-family: 'Inter', system-ui, -apple-system, sans-serif; }
       @keyframes sbpBreatheBg {
         0%, 100% { background-position: 0% 50%; }
         50% { background-position: 100% 50%; }
@@ -455,7 +455,7 @@
 
       /* Signature Warm-Matte Wellness Aesthetic (inspired by reference) */
       body, h1, h2, h3, .font-serif {
-        font-family: 'Plus Jakarta Sans', 'Inter', system-ui, -apple-system, sans-serif !important;
+        font-family: 'Inter', system-ui, -apple-system, sans-serif !important;
         letter-spacing: -0.015em;
       }
       main > section,
@@ -655,28 +655,10 @@
         <div
           id="anchor-theme-logo"
           aria-label="Anchor logo"
-          class="flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl shadow-md"
+          class="flex h-10 w-10 shrink-0 items-center justify-center overflow-hidden rounded-2xl shadow-md"
           style="background: linear-gradient(150deg, var(--clay-surface, #FFFBF7) 0%, var(--clay-surface-soft, #FAF3EC) 100%); box-shadow: var(--clay-shadow-tile, 0 8px 18px rgba(128,98,84,0.12)); border: 1px solid rgba(255,255,255,0.85);"
         >
-          <svg viewBox="0 0 64 64" class="h-8 w-8" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
-            <defs>
-              <linearGradient id="anchorClayWave" x1="0" y1="0" x2="64" y2="64" gradientUnits="userSpaceOnUse">
-                <stop offset="0%" stop-color="var(--clay-peach, #EFA990)" stop-opacity="0.45" />
-                <stop offset="100%" stop-color="var(--clay-blue, #6F9EC2)" stop-opacity="0.45" />
-              </linearGradient>
-              <linearGradient id="anchorClayMetal" x1="16" y1="10" x2="48" y2="54" gradientUnits="userSpaceOnUse">
-                <stop offset="0%" stop-color="var(--clay-blue, #7BA8CC)" />
-                <stop offset="100%" stop-color="var(--clay-blue-deep, #4A789C)" />
-              </linearGradient>
-            </defs>
-            <rect x="4" y="4" width="56" height="56" rx="16" fill="url(#anchorClayWave)" />
-            <circle cx="32" cy="17" r="4.5" stroke="url(#anchorClayMetal)" stroke-width="4" />
-            <path d="M32 21.5V48" stroke="url(#anchorClayMetal)" stroke-width="4.5" stroke-linecap="round" />
-            <path d="M22 28H42" stroke="url(#anchorClayMetal)" stroke-width="4.5" stroke-linecap="round" />
-            <path d="M16 37C16 45.5 23 50 32 50C41 50 48 45.5 48 37" stroke="url(#anchorClayMetal)" stroke-width="4.5" stroke-linecap="round" />
-            <path d="M13 40L16 35.5L20 39" stroke="url(#anchorClayMetal)" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round" />
-            <path d="M44 39L48 35.5L51 40" stroke="url(#anchorClayMetal)" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round" />
-          </svg>
+          <img src="/icon-192.png" alt="" width="40" height="40" class="h-10 w-10 rounded-2xl object-cover" decoding="async" />
         </div>
         <h1 class="min-w-0 font-serif text-[22px] sm:text-[26px] font-semibold leading-none tracking-tight text-[#1C332B]">
           Anchor<span class="hidden sm:inline"> Daily Coach</span>
@@ -1005,12 +987,16 @@
           </button>
         </div>
 
-        <!-- Explicit DBT Check-In Metrics (SUDS, Quality of Life, Urge Safety) -->
-        <div class="rounded-2xl border border-[#D8D6CA] bg-[#FFFCF6] p-4 space-y-3.5">
-          <div class="flex items-center justify-between">
-            <p class="text-[15px] font-semibold text-[#1C332B]">Check-In Numbers (You Tell Me)</p>
-            <span class="text-[11px] font-medium text-[#59655D]">DBT Triage</span>
-          </div>
+        <!-- Explicit DBT Check-In Metrics (SUDS, Quality of Life, Urge Safety) — collapsible -->
+        <details id="checkin-numbers" class="anchor-collapse rounded-2xl border border-[#D8D6CA] bg-[#FFFCF6] p-4">
+          <summary class="anchor-collapse-sum">
+            <span class="anchor-collapse-head">
+              <span class="text-[15px] font-semibold text-[#1C332B]">Check-In Numbers (You Tell Me)</span>
+              <span id="checkin-numbers-summary" class="anchor-collapse-vals"></span>
+            </span>
+            <span class="anchor-collapse-chev" aria-hidden="true"></span>
+          </summary>
+          <div class="space-y-3.5 pt-3.5">
 
           <div class="grid grid-cols-1 gap-3 sm:grid-cols-2">
             <div>
@@ -1082,7 +1068,33 @@
           </div>
 
           <div id="checkin-safety-banner" class="hidden rounded-xl border border-[#9B2C2C]/40 bg-[#FFF5F5] px-3.5 py-2.5 text-xs font-medium text-[#742A2A]"></div>
-        </div>
+          </div>
+        </details>
+        <script>
+          (function () {
+            const box = document.getElementById('checkin-numbers');
+            const sum = document.getElementById('checkin-numbers-summary');
+            if (!box || !sum) return;
+            const KEY = 'anchor_checkin_numbers_open';
+            try { box.open = localStorage.getItem(KEY) === '1'; } catch (e) {}
+            box.addEventListener('toggle', () => { try { localStorage.setItem(KEY, box.open ? '1' : '0'); } catch (e) {} });
+            const v = (id) => { const el = document.getElementById(id); return el ? el.value : ''; };
+            const paint = () => {
+              const sh = Number(v('checkin-sh-input')) || 0, ho = Number(v('checkin-ho-input')) || 0;
+              sum.textContent = 'Distress ' + v('checkin-suds-input') + ' · Life ' + v('checkin-qol-input') + '/10 · Sleep ' + v('checkin-sleep-input') + 'h' +
+                (sh || ho ? ' · Urges ' + sh + '/' + ho : ' · No urges');
+            };
+            ['checkin-suds-input', 'checkin-qol-input', 'checkin-sh-input', 'checkin-ho-input', 'checkin-sleep-input', 'checkin-meals-input'].forEach((id) => {
+              const el = document.getElementById(id); if (el) { el.addEventListener('input', paint); el.addEventListener('change', paint); }
+            });
+            // Never hide a safety message: open the section whenever the safety banner appears.
+            const banner = document.getElementById('checkin-safety-banner');
+            if (banner) new MutationObserver(() => { if (!banner.classList.contains('hidden')) box.open = true; }).observe(banner, { attributes: true, attributeFilter: ['class'] });
+            paint();
+            window.addEventListener('load', paint);
+            setInterval(paint, 2000);
+          })();
+        </script>
 
         <!-- 4 Gratitude & 4 Affirmations (with Socratic "Help Me" Coach) -->
         <div class="rounded-2xl border border-[#D8D6CA] bg-[#FFFCF6] p-4 space-y-4">
@@ -3803,7 +3815,7 @@
             <p><strong>Stuck Points Observed:</strong> ${escapeHtml(topStuck)}</p>
           </div>
           <div class="mt-4 overflow-x-auto">
-            <table class="w-full border-collapse text-left text-xs">
+            <table class="anchor-brief-table w-full border-collapse text-left text-xs">
               <thead>
                 <tr class="border-b border-[#A3B18A]/60 text-[11px] uppercase text-[#3A5A40]">
                   <th class="py-2 pr-3">Date &amp; Tags</th>
@@ -3821,7 +3833,7 @@
                         .map(
                           (e) => `
                   <tr class="border-b border-[#A3B18A]/25 align-top">
-                    <td class="py-2.5 pr-3 whitespace-nowrap">
+                    <td data-label="Date" class="py-2.5 pr-3 whitespace-nowrap">
                       <div class="font-medium text-[#1B3022]">${e.dateStr}</div>
                       <div class="text-[10px] text-[#3A5A40]">${escapeHtml(e.moodLabel || '')}</div>
                       ${
@@ -3832,7 +3844,7 @@
                           : ''
                       }
                     </td>
-                    <td class="py-2.5 pr-3 max-w-[280px]">
+                    <td data-label="Entry" class="py-2.5 pr-3 max-w-[280px]">
                       <div class="text-[#1F2421]">${e.mode === 'quarantine' ? '🛡️ ' : ''}${escapeHtml(e.text)}</div>
                       ${
                         e.aiFeedback?.reflection
@@ -3840,9 +3852,9 @@
                           : ''
                       }
                     </td>
-                    <td class="py-2.5 pr-3 whitespace-nowrap">${e.mood}/10 · ${e.suds}</td>
-                    <td class="py-2.5 pr-3 max-w-[230px]">${formatRowPatterns(e.aiFeedback)}</td>
-                    <td class="py-2.5 max-w-[200px]">${formatRowSteps(e.aiFeedback)}</td>
+                    <td data-label="Mood / distress" class="py-2.5 pr-3 whitespace-nowrap">${e.mood}/10 · ${e.suds}</td>
+                    <td data-label="Patterns" class="py-2.5 pr-3 max-w-[230px]">${formatRowPatterns(e.aiFeedback)}</td>
+                    <td data-label="Reframe / action" class="py-2.5 max-w-[200px]">${formatRowSteps(e.aiFeedback)}</td>
                   </tr>`
                         )
                         .join('')
@@ -9122,15 +9134,15 @@
         // Create Tile Stepper header + Navigation footer inside #feedback-card
         const navTop = document.createElement('div');
         navTop.id = 'fb-tile-stepper';
-        navTop.className = 'mb-4 flex flex-wrap items-center justify-between gap-2 rounded-2xl border border-white/80 bg-[#FAF3EC] px-3.5 py-2.5 shadow-sm';
-        navTop.innerHTML = '<div id="fb-tile-dots" class="flex flex-wrap gap-1.5"></div><span id="fb-tile-counter" class="text-xs font-bold text-[#5B5056]"></span>';
+        navTop.className = 'fb-stepper mb-4';
+        navTop.innerHTML = '<div class="fb-stepper-row"><span id="fb-tile-counter" class="fb-stepper-count"></span></div><div class="fb-stepper-bar"><i id="fb-tile-fill"></i></div><div id="fb-tile-dots" class="fb-stepper-dots"></div>';
 
         const navBot = document.createElement('div');
         navBot.id = 'fb-tile-nav';
         navBot.className = 'mt-4 flex items-center justify-between gap-2';
         navBot.innerHTML = `
-          <button id="btn-tile-prev" type="button" class="rounded-full border border-[#D8D6CA] bg-white px-4 py-2.5 text-xs font-semibold text-[#1C332B] shadow-xs transition hover:bg-[#F4F6F3]">← Previous Tile</button>
-          <button id="btn-tile-next" type="button" class="flex-1 rounded-full px-5 py-2.5 text-xs font-semibold text-white" style="background: var(--clay-ink, #5B5056); shadow-sm transition hover:opacity-90">Next Tile →</button>
+          <button id="btn-tile-prev" type="button" class="fb-nav-btn">← Back</button>
+          <button id="btn-tile-next" type="button" class="fb-nav-btn fb-nav-next">Next →</button>
         `;
 
         const continueBtn = document.getElementById('btn-feedback-continue');
@@ -9146,16 +9158,16 @@
         function getCandidateTiles() {
           const geminiBox = document.getElementById('fb-reflection')?.closest('div.rounded-xl');
           return [
-            { el: document.getElementById('fb-tool-rec'), label: 'Body Reset' },
-            { el: document.getElementById('ifs-details'), label: 'Protective Part' },
-            { el: geminiBox, label: 'Gemini Coach' },
+            { el: document.getElementById('fb-tool-rec'), label: 'Body reset' },
+            { el: document.getElementById('ifs-details'), label: 'Protective part' },
+            { el: geminiBox, label: 'Coach\u2019s reflection' },
             { el: document.getElementById('distortion-coach-tile'), label: 'Distortions' },
-            { el: document.getElementById('reframe-details'), label: 'Positive Reframe' },
-            { el: document.getElementById('fb-dbt-stack-wrap'), label: 'DBT Stack' },
-            { el: document.getElementById('tile-check-facts'), label: 'Check Facts' },
+            { el: document.getElementById('reframe-details'), label: 'Positive reframe' },
+            { el: document.getElementById('fb-dbt-stack-wrap'), label: 'DBT skills' },
+            { el: document.getElementById('tile-check-facts'), label: 'Check the facts' },
             { el: document.getElementById('tile-dear-man'), label: 'DEAR MAN' },
-            { el: document.getElementById('tile-chain-analysis'), label: 'Chain Analysis' },
-            { el: document.getElementById('values-action-card'), label: 'Core Values' },
+            { el: document.getElementById('tile-chain-analysis'), label: 'Chain analysis' },
+            { el: document.getElementById('values-action-card'), label: 'Core values' },
           ];
         }
 
@@ -9173,16 +9185,14 @@
           });
 
           if (counterEl) {
-            counterEl.textContent = activeTiles.length ? `Tile ${currentIdx + 1} of ${activeTiles.length}` : '';
+            const cur = activeTiles[currentIdx];
+            counterEl.innerHTML = activeTiles.length ? `<b>${cur ? cur.label : ''}</b><span>${currentIdx + 1} of ${activeTiles.length}</span>` : '';
           }
+          const fillEl = document.getElementById('fb-tile-fill');
+          if (fillEl) fillEl.style.width = activeTiles.length ? Math.round(((currentIdx + 1) / activeTiles.length) * 100) + '%' : '0';
           if (dotsEl) {
             dotsEl.innerHTML = activeTiles
-              .map((t, i) => {
-                const active = i === currentIdx;
-                return `<button type="button" data-deck-idx="${i}" class="rounded-full px-2.5 py-1 text-[11px] font-semibold transition ${
-                  active ? 'text-white shadow-xs' : 'bg-white border border-[#D8D6CA]'
-                }" style="${active ? 'background: var(--clay-ink, #5B5056);' : 'color: var(--clay-ink, #5B5056);'}">${i + 1}. ${t.label}</button>`;
-              })
+              .map((t, i) => `<button type="button" data-deck-idx="${i}" class="fb-dot${i === currentIdx ? ' on' : ''}${i < currentIdx ? ' done' : ''}" aria-label="${i + 1}. ${t.label}" title="${t.label}"></button>`)
               .join('');
             dotsEl.querySelectorAll('[data-deck-idx]').forEach((b) => {
               b.addEventListener('click', () => {
