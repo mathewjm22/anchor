@@ -1,0 +1,207 @@
+/* =====================================================================
+   Anchor visual polish
+   1. Shared bits (icons, loading placeholders, empty states, Daily Balance)
+   2. Guided session: same soft palette as the rest of the app
+   3. Readability: darker small gray text
+   4. Night mode (html.anchor-dark, set from the phone's dark-mode setting)
+   ===================================================================== */
+
+/* ---------- 1. Shared ---------- */
+.anchor-ico { display: inline-block; flex: none; vertical-align: -0.2em; }
+#btn-sos-open .anchor-ico { vertical-align: -0.15em; }
+#sbp-overlay .sbp-quickbar > button,
+#sbp-overlay [id^="sbp-btn-"] { display: inline-flex; align-items: center; gap: 0.45rem; }
+
+/* Loading placeholders (soft shimmer instead of "Loading…" text) */
+.anchor-skel-line, .as-skel i {
+  display: inline-block; height: 0.8em; border-radius: 999px; vertical-align: middle;
+  background: linear-gradient(90deg,
+    color-mix(in srgb, var(--clay-ink, #2C302E) 9%, transparent) 0%,
+    color-mix(in srgb, var(--clay-ink, #2C302E) 17%, transparent) 50%,
+    color-mix(in srgb, var(--clay-ink, #2C302E) 9%, transparent) 100%);
+  background-size: 200% 100%;
+  animation: anchorShimmer 1.4s ease-in-out infinite;
+}
+.as-skel { display: flex; flex-direction: column; gap: 10px; padding: 4px 0; }
+.as-skel i { display: block; height: 12px; width: 100%; }
+.as-skel-note { font-size: 13px !important; margin: 10px 0 0 !important; opacity: 0.75; }
+@keyframes anchorShimmer { 0% { background-position: 100% 0; } 100% { background-position: -100% 0; } }
+
+/* Gentle step transition in the guided session */
+#as-body.as-enter > * { animation: anchorStepIn 0.28s cubic-bezier(0.22, 1, 0.36, 1) both; }
+@keyframes anchorStepIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
+
+/* Softer celebration dots */
+.as-burst .as-dotfx { position: absolute; bottom: -20px; border-radius: 50%; opacity: 0.9; animation: asrise 1.6s ease-out forwards; }
+
+/* Daily Balance: distress ring + 7-day strip */
+.anchor-suds-ring { transition: background 0.4s ease; }
+.anchor-week { margin-top: 14px; padding-top: 12px; border-top: 1px solid color-mix(in srgb, var(--clay-ink, #2C302E) 10%, transparent); }
+.anchor-week-title { font-size: 11px; font-weight: 600; letter-spacing: 0.02em; opacity: 0.8; margin: 0 0 6px; }
+.anchor-week-row { display: grid; grid-template-columns: repeat(7, 1fr); gap: 8px; align-items: end; }
+.anchor-week-day { display: flex; flex-direction: column; align-items: center; gap: 4px; }
+.anchor-week-bar { position: relative; width: 100%; max-width: 26px; height: 38px; border-radius: 8px; overflow: hidden;
+  background: color-mix(in srgb, var(--clay-ink, #2C302E) 7%, transparent); display: flex; align-items: flex-end; }
+.anchor-week-bar i { display: block; width: 100%; border-radius: 8px; transition: height 0.4s ease; }
+.anchor-week-bar b { position: absolute; left: 50%; bottom: 6px; width: 4px; height: 4px; margin-left: -2px; border-radius: 50%;
+  background: color-mix(in srgb, var(--clay-ink, #2C302E) 30%, transparent); }
+.anchor-week-day span { font-size: 11px; font-weight: 600; opacity: 0.75; }
+.anchor-week-day.is-today span { opacity: 1; text-decoration: underline; text-underline-offset: 3px; }
+
+/* Friendly empty states */
+.anchor-empty { text-align: center; padding: 1.75rem 1.25rem !important; }
+.anchor-empty-ico { width: 56px; height: 56px; margin: 0 auto 12px; border-radius: 50%; display: flex; align-items: center; justify-content: center;
+  background: var(--clay-surface-soft, #F6EFE6); color: var(--clay-ink, #2C302E); }
+.anchor-empty h3 { font-size: 1.05rem; font-weight: 700; margin: 0 0 6px; color: var(--clay-ink, #2C302E); }
+.anchor-empty p { font-size: 0.9rem; line-height: 1.5; margin: 0 auto 14px; max-width: 30rem; color: color-mix(in srgb, var(--clay-ink, #2C302E) 82%, transparent); }
+.anchor-empty-btn { min-height: 44px; padding: 0 20px; border-radius: 999px; border: 0; font-weight: 700; font-size: 0.95rem; cursor: pointer;
+  background: var(--clay-cta, var(--clay-ink, #2C302E)); color: #fff; box-shadow: var(--clay-shadow-btn); }
+
+/* ---------- 2. Guided session: soft palette, one accent, calmer type ---------- */
+#as-overlay {
+  background: var(--clay-bg, #F3ECE2) !important;
+  color: var(--clay-ink, #2C302E) !important;
+  --tx: var(--clay-ink, #2C302E) !important;
+}
+#as-overlay, #as-overlay * {
+  --ac: var(--clay-ink, #2C302E) !important;
+  --cardbg: var(--clay-surface, #FCF9F4) !important;
+  --c1: var(--clay-surface-soft, #F6EFE6) !important;
+  --c2: var(--clay-surface-soft, #F6EFE6) !important;
+}
+#as-head, #as-foot { background: color-mix(in srgb, var(--clay-surface, #FCF9F4) 82%, transparent) !important; }
+#as-bar .as-prog-row { color: var(--clay-ink, #2C302E) !important; }
+#as-bar .as-prog-row span:last-child { color: color-mix(in srgb, var(--clay-ink, #2C302E) 70%, transparent) !important; }
+#as-bar .as-prog { background: color-mix(in srgb, var(--clay-ink, #2C302E) 10%, transparent) !important; }
+#as-bar .as-prog i { background: linear-gradient(90deg, var(--clay-blue, #8BAEA9), var(--clay-peach, #E8B8A4)) !important; }
+#as-overlay .as-title { font-weight: 700; letter-spacing: -0.01em; font-size: 30px; }
+#as-overlay .as-sub { color: color-mix(in srgb, var(--clay-ink, #2C302E) 78%, transparent); }
+#as-overlay .as-emoji { width: 72px; height: 72px; background: var(--clay-surface-soft, #F6EFE6) !important; color: var(--clay-ink, #2C302E);
+  box-shadow: none; border: 1px solid color-mix(in srgb, var(--clay-ink, #2C302E) 8%, transparent); }
+#as-overlay .as-card { border: 1px solid color-mix(in srgb, var(--clay-ink, #2C302E) 8%, transparent) !important; box-shadow: var(--clay-shadow-tile) !important; }
+#as-overlay .as-card h3 { font-size: 14px; letter-spacing: 0; font-weight: 700; color: color-mix(in srgb, var(--clay-ink, #2C302E) 78%, transparent); }
+#as-overlay .as-card.as-accent { border: 1px solid color-mix(in srgb, var(--clay-ink, #2C302E) 8%, transparent) !important; border-left: 5px solid var(--clay-peach, #E8B8A4) !important; }
+#as-overlay .as-card.as-accent h3 { color: var(--clay-ink, #2C302E); }
+#as-overlay .as-quote { background: var(--clay-surface-soft, #F6EFE6) !important; border-left-color: var(--clay-blue, #8BAEA9) !important; color: var(--clay-ink, #2C302E); }
+#as-overlay .as-ref, #as-overlay .as-pill { background: var(--clay-surface-soft, #F6EFE6) !important; color: var(--clay-ink, #2C302E) !important; font-weight: 600; }
+#as-overlay .as-btn { border-color: color-mix(in srgb, var(--clay-ink, #2C302E) 22%, transparent) !important; background: var(--clay-surface, #FCF9F4); color: var(--clay-ink, #2C302E); font-weight: 600; }
+#as-overlay .as-btn.pri, #as-overlay .as-start { background: var(--clay-cta, var(--clay-ink, #2C302E)) !important; border-color: transparent !important; color: #fff !important; font-weight: 700; box-shadow: var(--clay-shadow-btn) !important; }
+#as-overlay .as-start.ghostb { background: transparent !important; color: var(--clay-ink, #2C302E) !important; border: 2px solid color-mix(in srgb, var(--clay-ink, #2C302E) 30%, transparent) !important; box-shadow: none !important; }
+#as-overlay .as-btn.calm { background: var(--clay-peach, #E8B8A4) !important; border-color: transparent !important; color: #2B2422 !important; font-weight: 700; }
+#as-overlay .as-btn.ghost { background: var(--clay-surface, #FCF9F4) !important; color: var(--clay-ink, #2C302E) !important; }
+#as-overlay .as-step b { background: var(--clay-surface-soft, #F6EFE6) !important; color: var(--clay-ink, #2C302E) !important; font-weight: 700;
+  border: 1px solid color-mix(in srgb, var(--clay-ink, #2C302E) 15%, transparent); }
+#as-overlay .as-ta { background: var(--clay-surface-soft, #F6EFE6) !important; color: var(--clay-ink, #2C302E) !important; border: 1px solid color-mix(in srgb, var(--clay-ink, #2C302E) 14%, transparent) !important; }
+#as-overlay .as-tool { background: var(--clay-surface, #FCF9F4) !important; color: var(--clay-ink, #2C302E) !important; border: 1.5px solid color-mix(in srgb, var(--clay-ink, #2C302E) 25%, transparent) !important; font-weight: 600; }
+#as-overlay .as-check { background: var(--clay-surface, #FCF9F4) !important; font-weight: 700; }
+#as-overlay .as-check.done { background: #6FA58A !important; border-color: #6FA58A !important; color: #fff !important; }
+#as-overlay .as-plan.glow { border: 2px solid var(--clay-peach, #E8B8A4) !important; animation: none !important; }
+#as-overlay .as-start.pulse { animation: none !important; }
+#as-overlay .as-toast { background: var(--clay-surface-soft, #F6EFE6) !important; color: var(--clay-ink, #2C302E) !important; font-weight: 700; }
+#as-overlay .as-link { color: var(--clay-ink, #2C302E) !important; font-weight: 700; }
+#as-overlay #as-tag { color: var(--clay-ink, #2C302E); }
+#as-overlay [style*="background:var(--ac);color:#fff"] { color: var(--clay-bg, #fff) !important; }
+#as-overlay summary { color: var(--clay-ink, #2C302E) !important; font-size: 14px !important; font-weight: 700 !important; }
+#as-history { background: var(--clay-bg, #F3ECE2) !important; color: var(--clay-ink, #2C302E); }
+#as-drawer { background: var(--clay-surface, #fff) !important; color: var(--clay-ink, #2C302E); }
+
+/* ---------- 3. Readability: darker small gray text ---------- */
+#as-overlay [style*="color:#555"], #as-overlay [style*="color:#666"], #as-overlay [style*="color:#777"],
+#as-overlay [style*="color:#59655D"], #as-overlay [style*="color: #59655D"] {
+  color: color-mix(in srgb, var(--clay-ink, #2C302E) 80%, transparent) !important;
+}
+.text-\[\#59655D\], .text-\[\#556B5E\] { color: color-mix(in srgb, var(--clay-ink, #2C302E) 84%, transparent) !important; }
+.text-\[\#1F2421\]\/45, .text-\[\#1F2421\]\/60 { color: color-mix(in srgb, var(--clay-ink, #2C302E) 72%, transparent) !important; }
+.text-\[\#1F2421\]\/70, .text-\[\#1F2421\]\/75 { color: color-mix(in srgb, var(--clay-ink, #2C302E) 80%, transparent) !important; }
+#calm-ring-panel .opacity-60, #calm-ring-panel .opacity-70, #calm-ring-panel .opacity-75 { opacity: 0.85 !important; }
+
+/* ---------- 4. Night mode ---------- */
+html.anchor-dark {
+  color-scheme: dark;
+  --clay-shadow-card: 0 12px 32px rgba(0, 0, 0, 0.35), 0 2px 6px rgba(0, 0, 0, 0.25) !important;
+  --clay-shadow-tile: 0 8px 20px rgba(0, 0, 0, 0.3), 0 1px 4px rgba(0, 0, 0, 0.2) !important;
+  --clay-shadow-pill: 0 4px 12px rgba(0, 0, 0, 0.3) !important;
+  --clay-shadow-btn: 0 6px 16px rgba(0, 0, 0, 0.4) !important;
+  --anchor-line: rgba(255, 255, 255, 0.12);
+  --anchor-high: #C9725F; --anchor-mid: #C2A060; --anchor-low: #6F9E86;
+}
+html.anchor-dark body { background: var(--clay-bg) !important; color: var(--clay-ink) !important; }
+
+/* Light surfaces -> dark surfaces */
+html.anchor-dark .bg-white, html.anchor-dark .bg-\[\#FFFCF6\], html.anchor-dark .bg-\[\#FAF9F6\], html.anchor-dark .bg-\[\#FDF7F3\],
+html.anchor-dark .bg-\[\#FCF9F4\], html.anchor-dark .bg-\[\#FFFDF8\] { background-color: var(--clay-surface) !important; }
+html.anchor-dark .bg-\[\#F4F6F3\], html.anchor-dark .bg-\[\#F5F1E8\], html.anchor-dark .bg-\[\#FAF3EC\], html.anchor-dark .bg-\[\#FDF3EE\],
+html.anchor-dark .bg-\[\#E5EBE2\], html.anchor-dark .bg-\[\#E7EFE5\], html.anchor-dark .bg-\[\#E6F0FA\], html.anchor-dark .bg-\[\#F5F1E8\]\/60,
+html.anchor-dark .bg-mist { background-color: var(--clay-surface-soft) !important; }
+html.anchor-dark .bg-\[\#DFEBDD\], html.anchor-dark .bg-\[\#DFEBDD\]\/40, html.anchor-dark .bg-\[\#DFEBDD\]\/50,
+html.anchor-dark .bg-\[\#F3E8D0\] { background-color: color-mix(in srgb, var(--clay-peach) 22%, var(--clay-surface)) !important; }
+html.anchor-dark [class*="bg-white/"] { background-color: color-mix(in srgb, var(--clay-surface) 85%, transparent) !important; }
+html.anchor-dark .bg-\[\#B55D4C\]\/10 { background-color: rgba(201, 114, 95, 0.16) !important; }
+
+/* Dark text -> light text */
+html.anchor-dark .text-\[\#1C332B\], html.anchor-dark .text-\[\#1B3022\], html.anchor-dark .text-\[\#1F2421\], html.anchor-dark .text-\[\#19382B\],
+html.anchor-dark .text-\[\#14231D\], html.anchor-dark .text-\[\#181D1A\], html.anchor-dark .text-ink, html.anchor-dark .text-forest,
+html.anchor-dark .text-\[\#1F2421\]\/85 { color: var(--clay-ink) !important; }
+html.anchor-dark .text-\[\#3A5A40\], html.anchor-dark .text-\[\#588157\], html.anchor-dark .text-moss, html.anchor-dark .text-sage { color: color-mix(in srgb, var(--clay-ink) 78%, var(--clay-blue)) !important; }
+html.anchor-dark .text-\[\#8A3B1B\], html.anchor-dark .text-\[\#7F2D1E\], html.anchor-dark .text-\[\#7A3E36\], html.anchor-dark .text-\[\#9B2C2C\],
+html.anchor-dark .text-\[\#6B2D14\], html.anchor-dark .text-\[\#B55D4C\], html.anchor-dark .text-terracotta { color: #F0A898 !important; }
+html.anchor-dark .text-\[\#1C4366\] { color: #A9C8E8 !important; }
+
+/* Borders */
+html.anchor-dark .border-\[\#D8D6CA\], html.anchor-dark .border-\[\#E5E3D8\], html.anchor-dark .border-\[\#858D80\], html.anchor-dark .border-\[\#C6CFC3\],
+html.anchor-dark .border-\[\#8FA893\], html.anchor-dark [class*="border-[#A3B18A]"], html.anchor-dark [class*="border-[#B58934]"],
+html.anchor-dark [class*="border-[#B86B4B]"], html.anchor-dark [class*="border-[#3A5A40]"], html.anchor-dark [class*="border-black/"],
+html.anchor-dark .border-white\/80 { border-color: var(--anchor-line) !important; }
+html.anchor-dark .divide-y > * + * { border-color: var(--anchor-line) !important; }
+
+/* Primary dark buttons stay "solid" but use the night CTA color with white text */
+html.anchor-dark .bg-\[\#19382B\], html.anchor-dark .bg-\[\#1B3022\], html.anchor-dark .bg-\[\#3A5A40\], html.anchor-dark .bg-forest, html.anchor-dark .bg-moss {
+  background-color: var(--clay-cta) !important; color: #fff !important;
+}
+html.anchor-dark .border-\[\#19382B\], html.anchor-dark .border-\[\#1B3022\] { border-color: var(--clay-cta) !important; }
+html.anchor-dark nav button[aria-selected="true"], html.anchor-dark nav button.active-tab, html.anchor-dark nav button.bg-\[\#19382B\],
+html.anchor-dark #btn-submit, html.anchor-dark #btn-submit-entry, html.anchor-dark #btn-feedback-continue, html.anchor-dark #btn-open-dearman-ondemand,
+html.anchor-dark #btn-open-dbt-ws, html.anchor-dark #btn-dm-open-inapp, html.anchor-dark #btn-listen-feedback, html.anchor-dark #btn-coach-reframe,
+html.anchor-dark #btn-dist-tile-send, html.anchor-dark #btn-dm-coach, html.anchor-dark #btn-ca-analyze {
+  background: var(--clay-cta) !important; border-color: var(--clay-cta) !important; color: #fff !important;
+}
+html.anchor-dark [style*="background: var(--clay-ink"], html.anchor-dark [style*="background:var(--clay-ink"] { background: var(--clay-cta) !important; color: #fff !important; }
+
+/* Cards, inputs and soft fills that hard-code light colors */
+html.anchor-dark main > section, html.anchor-dark section.rounded-2xl, html.anchor-dark #feedback-card, html.anchor-dark details.anchor-acc,
+html.anchor-dark .anchor-launchpad > button.rounded-2xl, html.anchor-dark a.rounded-2xl, html.anchor-dark nav button {
+  border-color: var(--anchor-line) !important;
+}
+html.anchor-dark .anchor-launchpad > button.lp-selected { background: linear-gradient(165deg, #4F7069 0%, #6B635C 52%, #8E6157 100%) !important; }
+html.anchor-dark input[type="range"]::-webkit-slider-thumb { background: var(--clay-surface); border-color: var(--clay-ink); }
+html.anchor-dark input, html.anchor-dark textarea, html.anchor-dark select { color: var(--clay-ink); }
+html.anchor-dark ::placeholder { color: color-mix(in srgb, var(--clay-ink) 55%, transparent); }
+html.anchor-dark .shadow-sm, html.anchor-dark .shadow-md, html.anchor-dark .shadow-lg { --tw-shadow-color: rgba(0, 0, 0, 0.4); }
+
+/* Guided session extras in night mode */
+html.anchor-dark #as-overlay .as-err { background: rgba(201, 114, 95, 0.16); border-color: rgba(240, 168, 152, 0.45); color: #F6C3B8; }
+html.anchor-dark #as-overlay .as-btn.calm { background: #C98A78 !important; color: #1E1715 !important; }
+html.anchor-dark #as-overlay .as-check.done { background: #4F8A6D !important; border-color: #4F8A6D !important; }
+html.anchor-dark .wp, html.anchor-dark .as-img { filter: brightness(0.92); }
+
+/* The calm-down and SOS screens are already dark: keep their own colors in night mode. */
+html.anchor-dark #sbp-overlay .bg-\[\#DFEBDD\], html.anchor-dark #sos-overlay .bg-\[\#DFEBDD\] { background-color: #DFEBDD !important; color: #19382B !important; }
+html.anchor-dark #sbp-overlay .text-\[\#19382B\], html.anchor-dark #sos-overlay .text-\[\#19382B\],
+html.anchor-dark #sbp-overlay .text-\[\#1C332B\], html.anchor-dark #sos-overlay .text-\[\#1C332B\] { color: #19382B !important; }
+html.anchor-dark #sos-overlay .bg-white, html.anchor-dark #sbp-overlay .bg-white { background-color: #fff !important; }
+
+/* Buttons the guided session adds to the Calendar tab (history, practice run, ABC, library) */
+.as-btn { border-color: color-mix(in srgb, var(--clay-ink, #2C302E) 22%, transparent) !important; background: var(--clay-surface, #FCF9F4) !important; color: var(--clay-ink, #2C302E) !important; font-weight: 600 !important; }
+.as-btn.pri { background: var(--clay-cta, var(--clay-ink, #2C302E)) !important; border-color: transparent !important; color: #fff !important; }
+.as-modal .box { background: var(--clay-surface, #FFFCF6) !important; color: var(--clay-ink, #2C302E); }
+
+/* Narrow phones: leave room for the header buttons */
+@media (max-width: 399px) { header h1 { display: none; } }
+
+/* Streak and celebration screens are dark in both modes: keep their light buttons and text. */
+html.anchor-dark #streak-modal .bg-white, html.anchor-dark #success-celebration-overlay .bg-white { background-color: #fff !important; }
+html.anchor-dark #streak-modal [class*="bg-white/"], html.anchor-dark #success-celebration-overlay [class*="bg-white/"] { background-color: rgba(255, 255, 255, 0.12) !important; }
+html.anchor-dark #streak-modal .text-\[\#1C332B\], html.anchor-dark #streak-modal .text-\[\#1B3022\], html.anchor-dark #streak-modal .text-\[\#19382B\],
+html.anchor-dark #success-celebration-overlay .text-\[\#1C332B\], html.anchor-dark #success-celebration-overlay .text-\[\#1B3022\],
+html.anchor-dark #success-celebration-overlay .text-\[\#19382B\] { color: #1C332B !important; }
+html.anchor-dark #streak-modal .bg-\[\#F4F6F3\] { background-color: #F4F6F3 !important; }

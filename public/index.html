@@ -3,6 +3,37 @@
 <head>
   <script src="/anchor-link.js" defer></script>
   <meta charset="UTF-8" />
+<script>
+  /* Night mode (follows the phone's dark-mode setting), shared line icons and a light haptic tap. */
+  (function () {
+    var root = document.documentElement;
+    var mq = window.matchMedia ? window.matchMedia('(prefers-color-scheme: dark)') : null;
+    function apply() {
+      var dark = !!(mq && mq.matches);
+      root.classList.toggle('anchor-dark', dark);
+      root.style.colorScheme = dark ? 'dark' : 'light';
+    }
+    apply();
+    function changed() { apply(); try { window.dispatchEvent(new CustomEvent('anchor:colorscheme')); } catch (e) {} }
+    if (mq) { if (mq.addEventListener) mq.addEventListener('change', changed); else if (mq.addListener) mq.addListener(changed); }
+    window.AnchorIsDark = function () { return root.classList.contains('anchor-dark'); };
+    window.AnchorHaptic = function (ms) {
+      try {
+        if (!navigator.vibrate) return;
+        if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+        navigator.vibrate(ms || 8);
+      } catch (e) {}
+    };
+    var P = {"alert": "<path d=\"M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z\"/><path d=\"M12 9v4\"/><path d=\"M12 17h.01\"/>", "stop": "<polygon points=\"7.86 2 16.14 2 22 7.86 22 16.14 16.14 22 7.86 22 2 16.14 2 7.86 7.86 2\"/><path d=\"M8 12h8\"/>", "droplet": "<path d=\"M12 2.69l5.66 5.66a8 8 0 1 1-11.31 0z\"/>", "eye": "<path d=\"M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z\"/><circle cx=\"12\" cy=\"12\" r=\"3\"/>", "wind": "<path d=\"M9.59 4.59A2 2 0 1 1 11 8H2\"/><path d=\"M12.59 19.41A2 2 0 1 0 14 16H2\"/><path d=\"M17.73 7.73A2.5 2.5 0 1 1 19.5 12H2\"/>", "activity": "<polyline points=\"22 12 18 12 15 21 9 3 6 12 2 12\"/>", "user": "<path d=\"M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2\"/><circle cx=\"12\" cy=\"7\" r=\"4\"/>", "waves": "<path d=\"M2 7c2-2 4-2 6 0s4 2 6 0 4-2 6 0\"/><path d=\"M2 12c2-2 4-2 6 0s4 2 6 0 4-2 6 0\"/><path d=\"M2 17c2-2 4-2 6 0s4 2 6 0 4-2 6 0\"/>", "chat": "<path d=\"M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z\"/>", "palette": "<path d=\"M12 2a10 10 0 1 0 0 20c1.1 0 2-.9 2-2 0-.5-.2-1-.5-1.3-.3-.4-.5-.8-.5-1.3 0-1.1.9-2 2-2h2.4A4.6 4.6 0 0 0 22 10.8C22 5.9 17.5 2 12 2z\"/><circle cx=\"7.5\" cy=\"10.5\" r=\"1.1\"/><circle cx=\"12\" cy=\"7\" r=\"1.1\"/><circle cx=\"16.5\" cy=\"10.5\" r=\"1.1\"/>", "leaf": "<path d=\"M20.24 12.24a6 6 0 0 0-8.49-8.49L5 10.5V19h8.5z\"/><path d=\"M16 8L2 22\"/><path d=\"M17.5 15H9\"/>", "map": "<polygon points=\"1 6 1 22 8 18 16 22 23 18 23 2 16 6 8 2 1 6\"/><path d=\"M8 2v16\"/><path d=\"M16 6v16\"/>", "shield": "<path d=\"M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z\"/>", "target": "<circle cx=\"12\" cy=\"12\" r=\"10\"/><circle cx=\"12\" cy=\"12\" r=\"6\"/><circle cx=\"12\" cy=\"12\" r=\"2\"/>", "users": "<path d=\"M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2\"/><circle cx=\"9\" cy=\"7\" r=\"4\"/><path d=\"M23 21v-2a4 4 0 0 0-3-3.87\"/><path d=\"M16 3.13a4 4 0 0 1 0 7.75\"/>", "compass": "<circle cx=\"12\" cy=\"12\" r=\"10\"/><polygon points=\"16.24 7.76 14.12 14.12 7.76 16.24 9.88 9.88 16.24 7.76\"/>", "pencil": "<path d=\"M12 20h9\"/><path d=\"M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z\"/>", "heart": "<path d=\"M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z\"/>", "check": "<path d=\"M22 11.08V12a10 10 0 1 1-5.93-9.14\"/><polyline points=\"22 4 12 14.01 9 11.01\"/>", "book": "<path d=\"M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z\"/><path d=\"M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z\"/>", "sparkle": "<path d=\"M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9z\"/><path d=\"M19 15l.8 2.2L22 18l-2.2.8L19 21l-.8-2.2L16 18l2.2-.8z\"/>", "calendar": "<rect x=\"3\" y=\"4\" width=\"18\" height=\"18\" rx=\"2\"/><path d=\"M16 2v4\"/><path d=\"M8 2v4\"/><path d=\"M3 10h18\"/>", "clipboard": "<path d=\"M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2\"/><rect x=\"8\" y=\"2\" width=\"8\" height=\"4\" rx=\"1\"/>"};
+    window.AnchorIcons = {
+      has: function (n) { return Object.prototype.hasOwnProperty.call(P, n); },
+      svg: function (n, size, cls) {
+        var z = size || 20;
+        return '<svg class="anchor-ico' + (cls ? ' ' + cls : '') + '" width="' + z + '" height="' + z + '" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + (P[n] || P.sparkle) + '</svg>';
+      },
+    };
+  })();
+</script>
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
@@ -530,6 +561,8 @@
   </style>
   <!-- Prebuilt Tailwind (see tailwind.config.js). Loaded last in <head>, where the old CDN put its styles. -->
   <link rel="stylesheet" href="/tailwind.css" />
+  <!-- Night mode, guided-session styling, loading placeholders, empty states (see polish.css). -->
+  <link rel="stylesheet" href="/polish.css" />
 </head>
 <body class="min-h-[100dvh] overflow-x-hidden bg-[#F5F1E8] text-[#1C332B] antialiased">
 
@@ -656,7 +689,7 @@
           title="Emergency Pause / SOS Mode"
           class="flex items-center gap-1 rounded-full border border-rose-300 bg-rose-50 px-2.5 py-1.5 text-xs font-semibold text-rose-700 shadow-sm hover:bg-rose-100 active:scale-95 transition"
         >
-          <span>🚨</span><span>SOS</span>
+          <svg class="anchor-ico" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><path d="M12 9v4"/><path d="M12 17h.01"/></svg><span>SOS</span>
         </button>
         <button
           id="btn-streak-pill"
@@ -710,22 +743,23 @@
           <div class="flex flex-col items-center gap-1.5">
             <div class="calm-ring-outer h-24 w-24 flex items-center justify-center shadow-sm">
               <div class="calm-ring-inner h-full w-full flex flex-col items-center justify-center">
-                <span id="calm-ring-mood" class="text-base font-bold" style="color: var(--clay-ink, #2C302E);">Calm</span>
-                <span class="text-[10px] opacity-60">State</span>
+                <span id="calm-ring-mood" class="px-1 text-center text-[13px] font-bold leading-tight" style="color: var(--clay-ink, #2C302E);">—</span>
+                <span class="text-[10px] font-medium opacity-80">latest</span>
               </div>
             </div>
-            <span class="text-xs font-medium opacity-75">Balanced</span>
+            <span class="text-xs font-semibold opacity-90">Mood today</span>
           </div>
           <div class="flex flex-col items-center gap-1.5">
-            <div class="calm-ring-outer h-24 w-24 flex items-center justify-center shadow-sm">
+            <div id="calm-ring-suds-outer" class="calm-ring-outer anchor-suds-ring h-24 w-24 flex items-center justify-center shadow-sm">
               <div class="calm-ring-inner h-full w-full flex flex-col items-center justify-center">
-                <span id="calm-ring-streak" class="text-xl font-bold" style="color: var(--clay-ink, #2C302E);">0</span>
-                <span class="text-[10px] opacity-60">Days</span>
+                <span id="calm-ring-suds" class="text-xl font-bold" style="color: var(--clay-ink, #2C302E);">—</span>
+                <span class="text-[10px] font-medium opacity-80">of 100</span>
               </div>
             </div>
-            <span class="text-xs font-medium opacity-75">Daily Streak</span>
+            <span id="calm-ring-suds-label" class="text-xs font-semibold opacity-90">Distress today</span>
           </div>
         </div>
+        <div id="calm-week" class="anchor-week" aria-label="Average distress, last 7 days"></div>
       </section>
 
       <!-- Three-Action Launchpad -->
@@ -807,10 +841,10 @@
           </span>
           <div class="min-w-0 flex-1">
             <p id="banner-headline" class="text-[15px] font-bold leading-snug text-[#1C332B]">
-              Loading a fresh note…
+              <span class="anchor-skel-line" style="width:72%" aria-label="Loading a fresh note"></span>
             </p>
             <p class="mt-0.5 text-[14px] leading-snug text-[#59655D]">
-              <span id="banner-subline">Checking in with Anchor.</span>
+              <span id="banner-subline"><span class="anchor-skel-line" style="width:48%"></span></span>
               <span id="pep-talk-arrow" class="ml-1 font-semibold text-[#19382B] underline decoration-[#19382B]/40 underline-offset-2">Need a Pep Talk? →</span>
             </p>
           </div>
@@ -1604,6 +1638,12 @@
 
     <!-- ================= TAB 2: CBT CALENDAR ================= -->
     <main id="tab-calendar" class="hidden space-y-5">
+      <section id="cal-empty" class="anchor-empty hidden" aria-live="polite">
+        <div class="anchor-empty-ico" data-icon="calendar"></div>
+        <h3>Your calendar fills in as you check in</h3>
+        <p>Each check-in adds a day to your mood heat map and your 21-day trend. One check-in is enough to get started.</p>
+        <button type="button" class="anchor-empty-btn" data-goto-checkin>Do a check-in</button>
+      </section>
       <!-- DBT Skills Log (Grouped by Skill & Date) -->
       <section id="dbt-skills-log-card" class="rounded-2xl border border-[#A3B18A]/50 bg-white p-4 shadow-sm space-y-3">
         <div class="flex items-center justify-between gap-2">
@@ -1683,6 +1723,12 @@
 
     <!-- ================= TAB 3: SESSION BRIEF ================= -->
     <main id="tab-brief" class="hidden space-y-5">
+      <section id="brief-empty" class="anchor-empty hidden" aria-live="polite">
+        <div class="anchor-empty-ico" data-icon="clipboard"></div>
+        <h3>Nothing to brief yet</h3>
+        <p>After a few check-ins, this page sums up your moods, triggers and patterns, ready to bring to your therapist.</p>
+        <button type="button" class="anchor-empty-btn" data-goto-checkin>Do a check-in</button>
+      </section>
       <div class="no-print flex flex-wrap items-center justify-between gap-2">
         <div class="flex gap-1.5">
           <button data-range="14" class="range-btn rounded-full bg-[#1B3022] px-3 py-1.5 text-xs font-medium text-white">14 Days</button>
@@ -2999,6 +3045,7 @@
       entryTextEl.addEventListener('input', updateSubmitLabel);
 
       submitBtnEl.addEventListener('click', async () => {
+        if (window.AnchorHaptic) window.AnchorHaptic(12);
         const text = entryTextEl.value.trim();
         const isQuickMoodOnly = !text;
         const btn = submitBtnEl;
@@ -3431,7 +3478,21 @@
       });
 
       // ---- Calendar Tab Rendering ----
+      function updateEmptyStates() {
+        const none = getActiveEntries(false).length === 0;
+        ['cal-empty', 'brief-empty'].forEach((id) => { const el = document.getElementById(id); if (el) el.classList.toggle('hidden', !none); });
+      }
+      document.querySelectorAll('.anchor-empty-ico[data-icon]').forEach((el) => {
+        if (window.AnchorIcons) el.innerHTML = window.AnchorIcons.svg(el.getAttribute('data-icon'), 28);
+      });
+      document.querySelectorAll('[data-goto-checkin]').forEach((b) => b.addEventListener('click', () => {
+        const tab = document.querySelector('[data-tab="checkin"]');
+        if (tab) tab.click();
+        setTimeout(() => { const t = document.getElementById('entry-text'); if (t) { t.scrollIntoView({ block: 'center' }); t.focus({ preventScroll: true }); } }, 250);
+      }));
+
       function renderCalendar() {
+        updateEmptyStates();
         const entries = getActiveEntries(true);
         renderTrajectoryBanner(entries);
         render21DaySvgChart(entries);
@@ -3637,6 +3698,7 @@
       };
 
       function renderBrief() {
+        updateEmptyStates();
         const realEntries = getActiveEntries(false);
         const cutoff = new Date();
         cutoff.setDate(cutoff.getDate() - state.briefRangeDays);
@@ -4530,6 +4592,11 @@
 
         const hr = new Date().getHours();
         const timeOfDay = hr < 12 ? 'morning' : hr < 17 ? 'afternoon' : 'evening';
+        // If the note takes too long (or fails), swap the shimmer for a friendly default.
+        setTimeout(() => {
+          if (headEl.querySelector('.anchor-skel-line')) headEl.textContent = 'Anchor is ready when you are.';
+          if (subEl.querySelector('.anchor-skel-line')) subEl.textContent = 'Check in whenever you like.';
+        }, 12000);
         const token = getToken();
         if (!token) {
           headEl.textContent = 'Welcome back to Anchor.';
@@ -4566,6 +4633,9 @@
           if (data.headline && data.subline) {
             headEl.textContent = data.headline;
             subEl.textContent = data.subline;
+          } else {
+            headEl.textContent = 'Anchor is ready when you are.';
+            subEl.textContent = 'Check in whenever you like.';
           }
           const bannerIconEl = document.getElementById('banner-dynamic-icon');
             if (bannerIconEl) {
@@ -4614,7 +4684,7 @@
               <div id="banner-chat-wrap" class="mt-2 border-t border-[#B58934]/30 pt-2">
                 <button type="button" id="banner-chat-toggle"
                   class="inline-flex items-center gap-1.5 rounded-full border border-[#19382B]/30 bg-white/85 px-3 py-1 text-[11px] font-semibold text-[#19382B] hover:bg-white">
-                  💬 Talk to Anchor Coach
+                  ${window.AnchorIcons ? window.AnchorIcons.svg('chat', 14) : ''} Talk to Anchor Coach
                 </button>
                 <div id="banner-chat-box" class="mt-2 hidden space-y-2 rounded-xl border border-[#B58934]/40 bg-white/90 p-2.5">
                   <div id="banner-chat-log" class="max-h-44 space-y-1.5 overflow-y-auto text-xs"></div>
@@ -6379,14 +6449,14 @@
 
         <!-- Persistent One-Tap Quick-Switch Bar -->
         <div class="sbp-quickbar flex flex-wrap gap-1.5 rounded-2xl border border-white/15 bg-black/20 p-2">
-          <button data-sbp-tab="stop" type="button" class="sbp-tab-btn rounded-xl bg-white/15 px-3 py-2 text-xs font-semibold text-white hover:bg-white/25">🛑 STOP</button>
-          <button data-sbp-tab="cold" type="button" class="sbp-tab-btn rounded-xl bg-white/10 px-3 py-2 text-xs font-semibold text-white hover:bg-white/25">💧 Cold Water</button>
-          <button data-sbp-tab="soothe" type="button" class="sbp-tab-btn rounded-xl bg-white/10 px-3 py-2 text-xs font-semibold text-white hover:bg-white/25">✨ 5 Senses</button>
-          <button id="sbp-btn-breath" type="button" class="rounded-xl bg-white/10 px-3 py-2 text-xs font-semibold text-white hover:bg-white/25">🌿 Paced Breathing</button>
-          <button id="sbp-btn-pmr" type="button" class="rounded-xl bg-white/10 px-3 py-2 text-xs font-semibold text-white hover:bg-white/25">💪 PMR Audio</button>
-          <button id="sbp-btn-bodyscan" type="button" class="rounded-xl bg-white/10 px-3 py-2 text-xs font-semibold text-white hover:bg-white/25">🧘 Body Scan</button>
-          <button data-sbp-tab="wave" type="button" class="sbp-tab-btn rounded-xl bg-white/10 px-3 py-2 text-xs font-semibold text-white hover:bg-white/25">🌊 Ride the Wave</button>
-          <button data-sbp-tab="coach" type="button" class="sbp-tab-btn rounded-xl bg-white/10 px-3 py-2 text-xs font-semibold text-[#F3E8D0] hover:bg-white/25">💬 Talk to Coach</button>
+          <button data-sbp-tab="stop" type="button" class="sbp-tab-btn rounded-xl bg-white/15 px-3 py-2 text-xs font-semibold text-white hover:bg-white/25"><svg class="anchor-ico" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="7.86 2 16.14 2 22 7.86 22 16.14 16.14 22 7.86 22 2 16.14 2 7.86 7.86 2"/><path d="M8 12h8"/></svg><span>STOP</span></button>
+          <button data-sbp-tab="cold" type="button" class="sbp-tab-btn rounded-xl bg-white/10 px-3 py-2 text-xs font-semibold text-white hover:bg-white/25"><svg class="anchor-ico" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2.69l5.66 5.66a8 8 0 1 1-11.31 0z"/></svg><span>Cold Water</span></button>
+          <button data-sbp-tab="soothe" type="button" class="sbp-tab-btn rounded-xl bg-white/10 px-3 py-2 text-xs font-semibold text-white hover:bg-white/25"><svg class="anchor-ico" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg><span>5 Senses</span></button>
+          <button id="sbp-btn-breath" type="button" class="rounded-xl bg-white/10 px-3 py-2 text-xs font-semibold text-white hover:bg-white/25"><svg class="anchor-ico" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9.59 4.59A2 2 0 1 1 11 8H2"/><path d="M12.59 19.41A2 2 0 1 0 14 16H2"/><path d="M17.73 7.73A2.5 2.5 0 1 1 19.5 12H2"/></svg><span>Paced Breathing</span></button>
+          <button id="sbp-btn-pmr" type="button" class="rounded-xl bg-white/10 px-3 py-2 text-xs font-semibold text-white hover:bg-white/25"><svg class="anchor-ico" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg><span>PMR Audio</span></button>
+          <button id="sbp-btn-bodyscan" type="button" class="rounded-xl bg-white/10 px-3 py-2 text-xs font-semibold text-white hover:bg-white/25"><svg class="anchor-ico" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg><span>Body Scan</span></button>
+          <button data-sbp-tab="wave" type="button" class="sbp-tab-btn rounded-xl bg-white/10 px-3 py-2 text-xs font-semibold text-white hover:bg-white/25"><svg class="anchor-ico" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 7c2-2 4-2 6 0s4 2 6 0 4-2 6 0"/><path d="M2 12c2-2 4-2 6 0s4 2 6 0 4-2 6 0"/><path d="M2 17c2-2 4-2 6 0s4 2 6 0 4-2 6 0"/></svg><span>Ride the Wave</span></button>
+          <button data-sbp-tab="coach" type="button" class="sbp-tab-btn rounded-xl bg-white/10 px-3 py-2 text-xs font-semibold text-[#F3E8D0] hover:bg-white/25"><svg class="anchor-ico" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/></svg><span>Talk to Coach</span></button>
         </div>
 
         <!-- Dynamic Center Tile -->
@@ -7146,6 +7216,7 @@
         });
 
         document.getElementById('sbp-cold-next')?.addEventListener('click', () => {
+          if (window.AnchorHaptic) window.AnchorHaptic(8);
           if (!coldLoc) return;
           if (coldIdx < COLD_SCRIPTS[coldLoc].length - 1) { coldIdx++; renderCold(); pulseTile(); }
           else { showTab('wave'); }
@@ -7156,6 +7227,7 @@
           renderWave(); pulseTile();
         });
         document.getElementById('sbp-wave-next')?.addEventListener('click', () => {
+          if (window.AnchorHaptic) window.AnchorHaptic(8);
           waveIdx = (waveIdx + 1) % WAVE_TILES.length;
           renderWave(); pulseTile();
         });
@@ -7164,6 +7236,7 @@
           renderStop(); pulseTile();
         });
         document.getElementById('sbp-stop-next')?.addEventListener('click', () => {
+          if (window.AnchorHaptic) window.AnchorHaptic(8);
           if (stopIdx < STOP_TILES.length - 1) { stopIdx++; renderStop(); pulseTile(); }
           else { showTab('cold'); }
         });
@@ -7172,6 +7245,7 @@
           renderSoothe(); pulseTile();
         });
         document.getElementById('sbp-soothe-next')?.addEventListener('click', () => {
+          if (window.AnchorHaptic) window.AnchorHaptic(8);
           if (sootheIdx < SOOTHE_TILES.length - 1) { sootheIdx++; renderSoothe(); pulseTile(); }
           else { showTab('coach'); }
         });
@@ -8950,22 +9024,29 @@
 
     <script>
       (function initCuratedClayThemes() {
-        const CLAY_THEMES = [{"name": "Original Peach & Sky", "canvas": "#D9C7C2", "card": "#F9F1E8", "pill": "#FCFAF8", "primary": "#E4B9A8", "secondary": "#89B0C9", "ink": "#5B5056"}, {"name": "Sage & Buttercream", "canvas": "#CFD8CE", "card": "#F6F5EE", "pill": "#FCFDFB", "primary": "#A9C3A8", "secondary": "#E2C391", "ink": "#47544A"}, {"name": "Lavender & Pistachio", "canvas": "#D5CFE0", "card": "#F5F3F9", "pill": "#FDFCFE", "primary": "#C2B4DC", "secondary": "#B7D3B8", "ink": "#4E485C"}, {"name": "Mint & Apricot", "canvas": "#C8DBD8", "card": "#F2F8F6", "pill": "#FBFEFD", "primary": "#9EC9C2", "secondary": "#F0BEA3", "ink": "#415654"}, {"name": "Periwinkle & Rosewater", "canvas": "#CDD5E4", "card": "#F3F5FA", "pill": "#FCFDFE", "primary": "#A7B9DC", "secondary": "#E6B8C2", "ink": "#464F63"}, {"name": "Coral & Seafoam", "canvas": "#DECAC7", "card": "#FAF3F1", "pill": "#FEFCFB", "primary": "#E8AFA6", "secondary": "#9BC8C0", "ink": "#5E4C4A"}, {"name": "Lilac & Lemon", "canvas": "#D9D0DF", "card": "#F8F5FA", "pill": "#FEFCFF", "primary": "#C8B3D9", "secondary": "#EAE0A8", "ink": "#53495B"}, {"name": "Sky & Marigold", "canvas": "#CBD7E0", "card": "#F2F7FA", "pill": "#FBFDFF", "primary": "#9EC0D9", "secondary": "#EBC991", "ink": "#44525D"}, {"name": "Matcha & Strawberry", "canvas": "#D0D9CC", "card": "#F5F8F3", "pill": "#FCFDFB", "primary": "#AEC4A3", "secondary": "#E8B5BD", "ink": "#495446"}, {"name": "Terracotta & Glacier", "canvas": "#DAC8C0", "card": "#F9F3EF", "pill": "#FDFBF9", "primary": "#DCA894", "secondary": "#A5C4D4", "ink": "#5B4B44"}, {"name": "Blush & Eucalyptus", "canvas": "#DFCFD3", "card": "#FAF4F6", "pill": "#FEFCFD", "primary": "#E4B6C1", "secondary": "#A6C4B8", "ink": "#5E4C51"}, {"name": "Chamomile & Slate", "canvas": "#DDD9CA", "card": "#FAF8F1", "pill": "#FEFDFB", "primary": "#E3D49E", "secondary": "#A3B4C4", "ink": "#585445"}, {"name": "Wisteria & Peach", "canvas": "#D2CEE0", "card": "#F4F3F9", "pill": "#FCFBFE", "primary": "#B8AED6", "secondary": "#EBBFA9", "ink": "#4C475C"}, {"name": "Aqua & Cantaloupe", "canvas": "#C7DBDD", "card": "#F1F8F8", "pill": "#FAFEFE", "primary": "#98C8CC", "secondary": "#EEBA9B", "ink": "#415658"}, {"name": "Dusty Rose & Oat", "canvas": "#DBCAC9", "card": "#F8F3F1", "pill": "#FDFBFA", "primary": "#D9A9AA", "secondary": "#DFCEB4", "ink": "#5B4A4A"}, {"name": "Cornflower & Honey", "canvas": "#CBD4E2", "card": "#F2F5FA", "pill": "#FBFDFF", "primary": "#9EB2D6", "secondary": "#E6CA96", "ink": "#454E5E"}, {"name": "Celadon & Plum", "canvas": "#CBD8D2", "card": "#F3F8F5", "pill": "#FBFDFC", "primary": "#A3C4B6", "secondary": "#C7A6B9", "ink": "#44534D"}, {"name": "Apricot & Denim", "canvas": "#DFCFC4", "card": "#FAF4EE", "pill": "#FEFCF9", "primary": "#E8B899", "secondary": "#95B0C9", "ink": "#5D4D42"}, {"name": "Orchid & Mint", "canvas": "#DBD0DC", "card": "#F8F4F8", "pill": "#FEFCFE", "primary": "#CFAEC9", "secondary": "#A5CEBE", "ink": "#564957"}, {"name": "Powder Blue & Sand", "canvas": "#CCD7DF", "card": "#F3F6F9", "pill": "#FBFDFF", "primary": "#A3BDD0", "secondary": "#DFCCA9", "ink": "#465159"}, {"name": "Mauve & Sage", "canvas": "#D6CBD2", "card": "#F6F2F4", "pill": "#FDFBFC", "primary": "#C9A9BC", "secondary": "#AAC2AF", "ink": "#544950"}, {"name": "Buttercup & Iris", "canvas": "#DFDAC8", "card": "#FAF8F0", "pill": "#FEFDF9", "primary": "#E8D699", "secondary": "#AFA8D1", "ink": "#5A5442"}, {"name": "Sea Glass & Shell", "canvas": "#C8D8D6", "card": "#F2F7F6", "pill": "#FBFDFD", "primary": "#9CC2BC", "secondary": "#E7C0B5", "ink": "#435452"}, {"name": "Rose Quartz & Mist", "canvas": "#E0CFD2", "card": "#FAF4F5", "pill": "#FEFCFD", "primary": "#E5B4BE", "secondary": "#B0C2CE", "ink": "#5E4C50"}, {"name": "Pistachio & Lavender", "canvas": "#D2DBC9", "card": "#F5F8F1", "pill": "#FCFDFB", "primary": "#B5C99E", "secondary": "#C0B2D6", "ink": "#4B5443"}, {"name": "Clay & Teal", "canvas": "#D9C7BE", "card": "#F8F2EE", "pill": "#FDFBF9", "primary": "#D6A692", "secondary": "#92BFC0", "ink": "#5A4941"}, {"name": "Ice Blue & Blossom", "canvas": "#CBD8E0", "card": "#F2F7FA", "pill": "#FBFDFF", "primary": "#A1C3D8", "secondary": "#E6B8C6", "ink": "#44525B"}, {"name": "Fig & Cream", "canvas": "#D4C8CF", "card": "#F6F1F4", "pill": "#FDFBFC", "primary": "#C0A2B3", "secondary": "#E3D1B1", "ink": "#52454D"}, {"name": "Melon & Periwinkle", "canvas": "#DFCEC6", "card": "#FAF3F0", "pill": "#FEFCFA", "primary": "#EBB3A0", "secondary": "#A5B4D9", "ink": "#5D4C45"}, {"name": "Fern & Apricot", "canvas": "#CDD7CB", "card": "#F4F7F3", "pill": "#FBFDFB", "primary": "#A4BD9F", "secondary": "#E8BE9E", "ink": "#475245"}, {"name": "Mulberry & Pearl", "canvas": "#D6C9D1", "card": "#F6F2F5", "pill": "#FDFBFC", "primary": "#C4A1B8", "secondary": "#C7CFD6", "ink": "#54464F"}, {"name": "Sandstone & Lagoon", "canvas": "#DBD3C6", "card": "#F8F6F0", "pill": "#FDFCF9", "primary": "#D6C1A3", "secondary": "#95BEC4", "ink": "#574F43"}, {"name": "Peony & Sky", "canvas": "#DFCDD4", "card": "#FAF3F6", "pill": "#FEFCFD", "primary": "#E3AFC2", "secondary": "#9EC1D9", "ink": "#5D4B52"}, {"name": "Moss & Rose", "canvas": "#CFD6C9", "card": "#F5F7F2", "pill": "#FCFDFB", "primary": "#AAB89A", "secondary": "#DFB3BA", "ink": "#495043"}, {"name": "Heather & Butter", "canvas": "#D4CEDC", "card": "#F5F3F8", "pill": "#FDFCFE", "primary": "#BCB0CF", "secondary": "#E6D5A1", "ink": "#4E4857"}, {"name": "Turquoise & Peach", "canvas": "#C6D9DA", "card": "#F1F7F7", "pill": "#FAFEFE", "primary": "#92C5C7", "secondary": "#EBBCA6", "ink": "#405455"}, {"name": "Cinnamon & Fog", "canvas": "#D9CCC4", "card": "#F8F4F0", "pill": "#FDFBFA", "primary": "#D1AE9B", "secondary": "#B2BFC9", "ink": "#594B43"}, {"name": "Hyacinth & Lime", "canvas": "#CED2E0", "card": "#F3F5F9", "pill": "#FCFDFE", "primary": "#ABB4D6", "secondary": "#C2D49E", "ink": "#474B5A"}, {"name": "Hibiscus & Cream", "canvas": "#DFCBCF", "card": "#FAF3F4", "pill": "#FEFCFC", "primary": "#E0A6B2", "secondary": "#E6D5B8", "ink": "#5D484D"}, {"name": "Aloe & Coral", "canvas": "#CAD8D0", "card": "#F3F8F5", "pill": "#FBFDFC", "primary": "#A0C2AE", "secondary": "#E8B1A3", "ink": "#44534B"}, {"name": "Thistle & Gold", "canvas": "#D7CFD8", "card": "#F6F3F7", "pill": "#FDFCFD", "primary": "#C4B1C7", "secondary": "#E3C996", "ink": "#524953"}, {"name": "Glacier & Berry", "canvas": "#CBD6DF", "card": "#F2F6F9", "pill": "#FBFDFF", "primary": "#9FBBD0", "secondary": "#D9A7B8", "ink": "#455059"}, {"name": "Linen & Cobalt", "canvas": "#DBD7CE", "card": "#F9F7F3", "pill": "#FEFDFB", "primary": "#D6CCB6", "secondary": "#99B1D4", "ink": "#565249"}, {"name": "Flamingo & Mint", "canvas": "#E0CDD0", "card": "#FAF3F4", "pill": "#FEFCFD", "primary": "#E8AEB8", "secondary": "#A2CBBF", "ink": "#5E4A4E"}, {"name": "Olive & Lilac", "canvas": "#D2D6C7", "card": "#F6F7F1", "pill": "#FCFDFB", "primary": "#B5BD9B", "secondary": "#C5B4D4", "ink": "#4C5041"}, {"name": "Denim & Peach", "canvas": "#CCD4DD", "card": "#F3F5F8", "pill": "#FCFDFE", "primary": "#9EB2C9", "secondary": "#E9BCA7", "ink": "#464E58"}, {"name": "Carnation & Sage", "canvas": "#DFCFD1", "card": "#FAF4F5", "pill": "#FEFCFD", "primary": "#E2B3BA", "secondary": "#A9C2AE", "ink": "#5D4B4E"}, {"name": "Amber & Mist", "canvas": "#DED3C5", "card": "#FAF6F0", "pill": "#FEFDF9", "primary": "#E2BE96", "secondary": "#A9BFC9", "ink": "#5B4F41"}, {"name": "Violet & Seafoam", "canvas": "#D4CEE0", "card": "#F5F3F9", "pill": "#FDFCFE", "primary": "#BAADD6", "secondary": "#9EC9BF", "ink": "#4D475B"}, {"name": "Pearl & Terracotta", "canvas": "#D6D4D2", "card": "#F7F6F5", "pill": "#FDFDFC", "primary": "#C4BEB9", "secondary": "#DFA995", "ink": "#4F4D4B"}];
+        // Eight hand-picked palettes, each checked for readable contrast (ink on canvas at least 7:1).
+        // "dark" is the night-mode version, used when the phone is in dark mode.
+        const CLAY_THEMES = [{"name": "Original Peach & Sky", "canvas": "#D9C7C2", "card": "#F9F1E8", "pill": "#FCFAF8", "primary": "#E4B9A8", "secondary": "#89B0C9", "ink": "#3D363A", "dark": {"canvas": "#221B19", "pill": "#302724", "card": "#3B302D", "ink": "#E7E4E6", "primary": "#C78C75", "secondary": "#73A1BF", "cta": "#8A5742"}}, {"name": "Sage & Buttercream", "canvas": "#CFD8CE", "card": "#F6F5EE", "pill": "#FCFDFB", "primary": "#A9C3A8", "secondary": "#E2C391", "ink": "#39433B", "dark": {"canvas": "#1B211A", "pill": "#262F25", "card": "#303A2E", "ink": "#E3E8E4", "primary": "#8EB08C", "secondary": "#C2A370", "cta": "#537651"}}, {"name": "Lavender & Pistachio", "canvas": "#D5CFE0", "card": "#F5F3F9", "pill": "#FDFCFE", "primary": "#C2B4DC", "secondary": "#B7D3B8", "ink": "#3F3B4B", "dark": {"canvas": "#1C1922", "pill": "#282430", "card": "#322D3B", "ink": "#E4E2E9", "primary": "#947BC1", "secondary": "#80B282", "cta": "#5B428A"}}, {"name": "Periwinkle & Rosewater", "canvas": "#CDD5E4", "card": "#F3F5FA", "pill": "#FCFDFE", "primary": "#A7B9DC", "secondary": "#E6B8C2", "ink": "#373E4E", "dark": {"canvas": "#191C22", "pill": "#242830", "card": "#2D323B", "ink": "#E1E4EA", "primary": "#7591C7", "secondary": "#C27082", "cta": "#425B8A"}}, {"name": "Mint & Apricot", "canvas": "#C8DBD8", "card": "#F2F8F6", "pill": "#FBFEFD", "primary": "#9EC9C2", "secondary": "#F0BEA3", "ink": "#344543", "dark": {"canvas": "#192221", "pill": "#24302E", "card": "#2D3B39", "ink": "#E2E9E8", "primary": "#83BAB1", "secondary": "#C28D70", "cta": "#42766D"}}, {"name": "Cinnamon & Fog", "canvas": "#D9CCC4", "card": "#F8F4F0", "pill": "#FDFBFA", "primary": "#D1AE9B", "secondary": "#B2BFC9", "ink": "#453A34", "dark": {"canvas": "#221C19", "pill": "#302924", "card": "#3B332D", "ink": "#E9E4E2", "primary": "#C2937A", "secondary": "#879BAB", "cta": "#8A5B42"}}, {"name": "Sea Glass & Shell", "canvas": "#C8D8D6", "card": "#F2F7F6", "pill": "#FBFDFD", "primary": "#9CC2BC", "secondary": "#E7C0B5", "ink": "#354341", "dark": {"canvas": "#192221", "pill": "#24302E", "card": "#2D3B39", "ink": "#E3E8E8", "primary": "#87B5AE", "secondary": "#C28270", "cta": "#48756E"}}, {"name": "Sky & Marigold", "canvas": "#CBD7E0", "card": "#F2F7FA", "pill": "#FBFDFF", "primary": "#9EC0D9", "secondary": "#EBC991", "ink": "#37424B", "dark": {"canvas": "#191E22", "pill": "#242B30", "card": "#2D353B", "ink": "#E2E6E9", "primary": "#75A4C7", "secondary": "#C2A370", "cta": "#426B8A"}}];
         const STORAGE_KEY = 'anchor_clay_theme_v1';
         const DATE_KEY = 'anchor_clay_theme_date_v1';
 
         function applyClayTheme(theme) {
           if (!theme) return;
           const root = document.documentElement;
-          root.style.setProperty('--clay-bg', theme.canvas);
-          root.style.setProperty('--clay-surface', theme.pill);
-          root.style.setProperty('--clay-surface-soft', theme.card);
-          root.style.setProperty('--clay-peach', theme.primary);
-          root.style.setProperty('--clay-peach-soft', theme.card);
-          root.style.setProperty('--clay-blue', theme.secondary);
-          root.style.setProperty('--clay-blue-deep', theme.ink);
-          root.style.setProperty('--clay-ink', theme.ink);
-          document.body.style.backgroundColor = theme.canvas;
+          const dark = typeof window.AnchorIsDark === 'function' && window.AnchorIsDark() && theme.dark;
+          const t = dark ? Object.assign({}, theme, theme.dark) : theme;
+          root.style.setProperty('--clay-bg', t.canvas);
+          root.style.setProperty('--clay-surface', t.pill);
+          root.style.setProperty('--clay-surface-soft', t.card);
+          root.style.setProperty('--clay-peach', t.primary);
+          root.style.setProperty('--clay-peach-soft', t.card);
+          root.style.setProperty('--clay-blue', t.secondary);
+          root.style.setProperty('--clay-blue-deep', t.ink);
+          root.style.setProperty('--clay-ink', t.ink);
+          root.style.setProperty('--clay-cta', dark ? t.cta : t.ink);
+          document.body.style.backgroundColor = t.canvas;
+          const meta = document.querySelector('meta[name="theme-color"]');
+          if (meta) meta.setAttribute('content', t.canvas);
 
           const badge = document.getElementById('clay-theme-pill-label');
           if (badge) badge.textContent = theme.name;
@@ -8998,19 +9079,21 @@
         }
 
         applyClayTheme(active);
+        // Re-apply when the phone switches between light and dark mode.
+        window.addEventListener('anchor:colorscheme', () => applyClayTheme(active));
 
         // Add a clean floating Soft Clay theme-shuffle pill (replaces old Gemini daily theme call)
         const pill = document.createElement('button');
         pill.id = 'btn-clay-theme-shuffle';
         pill.type = 'button';
-        pill.title = 'Tap to shuffle from 50 Soft Clay 3D themes';
+        pill.title = 'Tap to shuffle the color theme';
         pill.setAttribute('aria-label', 'Shuffle color theme');
         // Small round button on phones (name shown from tablet width up); it steps aside while scrolling.
         pill.className = 'anchor-theme-fab no-print fixed left-4 z-40 inline-flex h-10 min-w-10 items-center justify-center gap-1.5 rounded-full border border-white/80 px-2.5 text-xs font-semibold shadow-lg active:scale-95 sm:px-3.5';
         pill.style.background = 'var(--clay-surface, #FCFAF8)';
         pill.style.color = 'var(--clay-ink, #5B5056)';
         pill.style.bottom = 'max(1rem, env(safe-area-inset-bottom))';
-        pill.innerHTML = '<span aria-hidden="true">🎨</span><span id="clay-theme-pill-label" class="hidden sm:inline">' + active.name + '</span>';
+        pill.innerHTML = (window.AnchorIcons ? window.AnchorIcons.svg('palette', 18) : '') + '<span id="clay-theme-pill-label" class="hidden sm:inline">' + active.name + '</span>';
         let fabTimer = null;
         window.addEventListener('scroll', () => {
           pill.classList.add('is-scrolling');
@@ -10197,21 +10280,66 @@
   
     <script>
       (function syncCalmRings() {
-        const streakSrc = document.getElementById('header-streak-count');
-        const streakDst = document.getElementById('calm-ring-streak');
+        // Daily Balance card: today's latest mood, today's average distress (ring fills to it),
+        // and a 7-day strip of average distress. The streak lives in the header pill only.
         const dateEl = document.getElementById('calm-ring-date');
         if (dateEl) {
           dateEl.textContent = new Date().toLocaleDateString(undefined, { weekday: 'short', month: 'short', day: 'numeric' });
         }
+        const dayKey = (d) => { const x = new Date(d); return x.getFullYear() + '-' + (x.getMonth() + 1) + '-' + x.getDate(); };
+        const level = (v) => (v >= 70 ? 'var(--anchor-high, #D9826F)' : v >= 40 ? 'var(--anchor-mid, #D9B26F)' : 'var(--anchor-low, #7FAE95)');
+        const entriesNow = () => {
+          // Entries are kept in localStorage by the check-in code (anchor_entries_v1), newest first after sorting.
+          let list = [];
+          try { list = JSON.parse(localStorage.getItem('anchor_entries_v1') || '[]'); } catch {}
+          if (!Array.isArray(list)) list = [];
+          return list.filter((e) => e && e.timestamp && !e.isSample && !e.deletedAt && Number.isFinite(Number(e.suds)))
+            .sort((a, b) => String(b.timestamp).localeCompare(String(a.timestamp)));
+        };
+        let lastSig = '';
         const update = () => {
-          if (streakSrc && streakDst) {
-            streakDst.textContent = (streakSrc.textContent || '0').replace(/d$/i, '');
+          const list = entriesNow();
+          const sig = list.length + ':' + (list[0] && list[0].id);
+          if (sig === lastSig) return;
+          lastSig = sig;
+          const todayK = dayKey(Date.now());
+          const today = list.filter((e) => dayKey(e.timestamp) === todayK);
+          const moodEl = document.getElementById('calm-ring-mood');
+          const sudsEl = document.getElementById('calm-ring-suds');
+          const ring = document.getElementById('calm-ring-suds-outer');
+          const lbl = document.getElementById('calm-ring-suds-label');
+          if (moodEl) moodEl.textContent = today.length ? String(today[0].moodLabel || '').split(' / ')[0] || '—' : '—';
+          if (today.length) {
+            const avg = Math.round(today.reduce((a, e) => a + Number(e.suds), 0) / today.length);
+            if (sudsEl) sudsEl.textContent = String(avg);
+            if (ring) ring.style.background = 'conic-gradient(' + level(avg) + ' ' + avg + '%, color-mix(in srgb, var(--clay-ink, #2C302E) 12%, transparent) 0)';
+            if (lbl) lbl.textContent = today.length > 1 ? 'Distress today (avg of ' + today.length + ')' : 'Distress today';
+          } else {
+            if (sudsEl) sudsEl.textContent = '—';
+            if (ring) ring.style.background = '';
+            if (lbl) lbl.textContent = 'No check-in yet today';
+          }
+          const week = document.getElementById('calm-week');
+          if (week) {
+            let html = '';
+            for (let i = 6; i >= 0; i--) {
+              const d = new Date(); d.setHours(12, 0, 0, 0); d.setDate(d.getDate() - i);
+              const k = dayKey(d);
+              const day = list.filter((e) => dayKey(e.timestamp) === k);
+              const avg = day.length ? Math.round(day.reduce((a, e) => a + Number(e.suds), 0) / day.length) : null;
+              const name = d.toLocaleDateString(undefined, { weekday: 'narrow' });
+              html += '<div class="anchor-week-day' + (i === 0 ? ' is-today' : '') + '" title="' + d.toLocaleDateString(undefined, { weekday: 'long' }) + (avg == null ? ': no check-ins' : ': average distress ' + avg) + '">' +
+                '<div class="anchor-week-bar"><i style="height:' + (avg == null ? 0 : Math.max(8, avg)) + '%;background:' + (avg == null ? 'transparent' : level(avg)) + '"></i>' + (avg == null ? '<b></b>' : '') + '</div>' +
+                '<span>' + name + '</span></div>';
+            }
+            week.innerHTML = '<p class="anchor-week-title">Last 7 days</p><div class="anchor-week-row">' + html + '</div>';
           }
         };
         update();
-        if (streakSrc) {
-          new MutationObserver(update).observe(streakSrc, { childList: true, characterData: true, subtree: true });
-        }
+        const streakSrc = document.getElementById('header-streak-count');
+        if (streakSrc) new MutationObserver(() => { lastSig = ''; update(); }).observe(streakSrc, { childList: true, characterData: true, subtree: true });
+        window.addEventListener('load', () => { lastSig = ''; update(); });
+        setInterval(update, 4000);
       })();
     </script>
   
@@ -11448,7 +11576,70 @@
     else if (cur.type === 'lib') renderLib();
     else renderClose();
     if (!keepScroll) bodyEl.scrollTop = 0;
+    polishStep(cur, keepScroll);
   }
+
+  // ---- Visual polish for every step: line icon in the hero circle, sentence-case headings without
+  // emoji, and a short fade/slide when moving to a new step (skipped with "reduce motion").
+  const MODULE_ICON = { 'Distress Tolerance': 'shield', 'Emotion Regulation': 'waves', 'Mindfulness': 'target', 'Interpersonal Effectiveness': 'users' };
+  function heroIconFor(cur) {
+    if (!cur) return 'sparkle';
+    if (cur.type === 'land') return 'leaf';
+    if (cur.type === 'plan') return 'map';
+    if (cur.type === 'abc') return 'pencil';
+    if (cur.type === 'reflect') return 'heart';
+    if (cur.type === 'close') return 'check';
+    if (cur.type === 'lib') return S && S.lib && S.lib.sel ? 'clipboard' : 'book';
+    if (cur.type === 'skill') {
+      const st = S.stack[cur.idx] || {};
+      if (st.kind === 'check') return 'compass';
+      return MODULE_ICON[st.module] || 'sparkle';
+    }
+    return 'sparkle';
+  }
+  const KEEP_CAPS = ['DBT', 'STOP', 'TIPP', 'TIP', 'ABC', 'ABCs', 'SUDS', 'DEAR', 'MAN', 'GIVE', 'FAST', 'PLEASE', 'ACCEPTS', 'IMPROVE', 'IFS', 'CBT', 'ACT', 'PMR', 'US', 'I', 'I\u2019m', "I'm", 'OK'];
+  const KEEP_TITLE = ['Distress Tolerance', 'Emotion Regulation', 'Interpersonal Effectiveness', 'Mindfulness', 'Wise Mind', 'Anchor'];
+  const EMOJI_LEAD = /^[\s\u200d\ufe0f\u2190-\u21ff\u2300-\u27bf\u2b00-\u2bff\u3030\u303d\u3297\u3299]*(?:[\ud83c-\ud83e][\udc00-\udfff][\s\u200d\ufe0f]*)*/;
+  function sentenceCase(txt) {
+    const raw = String(txt || '').replace(EMOJI_LEAD, '').trim();
+    if (!raw || raw !== raw.toUpperCase() || !/[A-Z]/.test(raw)) return raw;
+    let out = raw.toLowerCase().replace(/(^|[.!?:\u00b7]\s*)([a-z])/g, (m0, a, b) => a + b.toUpperCase());
+    KEEP_CAPS.forEach((w) => { out = out.replace(new RegExp('\\b' + w.toLowerCase().replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '\\b', 'g'), w); });
+    KEEP_TITLE.forEach((w) => { out = out.replace(new RegExp(w, 'gi'), w); });
+    return out;
+  }
+  function tidyHeadings(root) {
+    (root || bodyEl).querySelectorAll('.as-card h3, .as-card > summary, #as-body > h2, #as-body h2[style]').forEach((h) => {
+      if (h.getAttribute('data-tidy') === '1') return;
+      h.setAttribute('data-tidy', '1');
+      // Only touch plain-text headings, so links and inputs inside them keep working.
+      if (h.children.length) return;
+      const next = sentenceCase(h.textContent);
+      if (next && next !== h.textContent) h.textContent = next;
+    });
+    (root || bodyEl).querySelectorAll('.as-tool').forEach((b) => {
+      if (b.getAttribute('data-tidy') === '1' || b.children.length) return;
+      b.setAttribute('data-tidy', '1');
+      b.textContent = String(b.textContent).replace(EMOJI_LEAD, '').trim();
+    });
+  }
+  function polishStep(cur, keepScroll) {
+    try {
+      const hero = bodyEl.querySelector('.as-emoji');
+      if (hero && window.AnchorIcons) hero.innerHTML = window.AnchorIcons.svg(heroIconFor(cur), 34);
+      tidyHeadings(bodyEl);
+      const key = (cur && cur.type) + ':' + (cur && cur.idx != null ? cur.idx : '') + ':' + (S && S.i);
+      if (!keepScroll && polishStep.last !== key) {
+        bodyEl.classList.remove('as-enter');
+        void bodyEl.offsetWidth;
+        bodyEl.classList.add('as-enter');
+      }
+      polishStep.last = key;
+    } catch (e) {}
+  }
+  // Headings that arrive later (coach replies, worksheet sections) get the same treatment.
+  new MutationObserver(() => { if (!tidyHeadings.queued) { tidyHeadings.queued = true; Promise.resolve().then(() => { tidyHeadings.queued = false; tidyHeadings(bodyEl); }); } })
+    .observe(bodyEl, { childList: true, subtree: true });
 
   function emotionChips() {
     const em = Array.isArray(S.entry.emotions) ? S.entry.emotions : [];
@@ -11456,7 +11647,7 @@
   }
   function guideStatusHtml() {
     if (!S.guide || S.guide.state === 'ready') return '';
-    if (S.guide.state === 'loading') return '<div class="as-card" style="--cardbg:#fff"><div class="as-load"><span class="as-dot"></span>Personalizing this to what you wrote\u2026</div></div>';
+    if (S.guide.state === 'loading') return '<div class="as-card" style="--cardbg:#fff">' + '<div class="as-skel" role="status" aria-label="Personalizing this to what you wrote\u2026"><i></i><i></i><i style="width:62%"></i></div><p class="as-skel-note">Personalizing this to what you wrote\u2026</p>' + '</div>';
     const msg = S.guide.auth ? 'Your passphrase was rejected. Tap the key icon on the home screen to update it.' : 'I could not personalize this just yet.';
     return '<div class="as-err">' + esc(msg) + (S.guide.tries >= 3 ? ' Showing the built-in version.' : '') +
       '<button type="button" class="as-btn" id="as-guide-retry" style="width:100%;margin-top:8px;min-height:44px">Retry personalizing</button></div>';
@@ -11510,13 +11701,15 @@
       if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
       const wrap = document.createElement('div');
       wrap.className = 'as-burst';
-      const bits = ['\ud83c\udf89', '\u2728', '\ud83d\udc9a', '\u2b50', '\ud83c\udf1f'];
-      for (let n = 0; n < 16; n++) {
+      const cols = ['var(--clay-peach, #E8B8A4)', 'var(--clay-blue, #8BAEA9)', 'var(--clay-surface-soft, #F6EFE6)'];
+      for (let n = 0; n < 10; n++) {
         const s = document.createElement('span');
-        s.textContent = bits[n % bits.length];
-        s.style.left = (5 + Math.random() * 90) + '%';
-        s.style.animationDelay = (Math.random() * 0.35) + 's';
-        s.style.fontSize = (18 + Math.random() * 18) + 'px';
+        const z = 8 + Math.random() * 8;
+        s.className = 'as-dotfx';
+        s.style.left = (8 + Math.random() * 84) + '%';
+        s.style.width = z + 'px'; s.style.height = z + 'px';
+        s.style.background = cols[n % cols.length];
+        s.style.animationDelay = (Math.random() * 0.3) + 's';
         wrap.appendChild(s);
       }
       overlay.appendChild(wrap);
@@ -11598,7 +11791,7 @@
       (sk.ref ? '<span class="as-ref">' + esc(sk.ref) + '</span>' : '') +
       '<p class="as-sub">Prefer paper? Use the pages above' + (sk.img ? ' <button type="button" class="as-link" id="as-open-handout">(see handout here)</button>' : '') + '.</p></div>' +
       guideStatusHtml() +
-      (why ? '<div class="as-card" style="--cardbg:#fff;border:3px solid ' + t[2] + '"><h3>\ud83d\udc9b WHY THIS FITS YOU RIGHT NOW</h3>' +
+      (why ? '<div class="as-card as-accent" style="--cardbg:#fff;border:3px solid ' + t[2] + '"><h3>\ud83d\udc9b WHY THIS FITS YOU RIGHT NOW</h3>' +
         (snippet ? '<div class="as-quote">\u201c' + esc(snippet) + (S.entry.text && S.entry.text.length > 140 ? '\u2026' : '') + '\u201d</div>' : '') +
         '<p>' + esc(why) + '</p></div>' : '') +
       (st.rule ? '<div class="as-card" style="--cardbg:#EAF0FB;--ac:#2D5A9B"><h3>\ud83d\udcd6 THE DBT LOGIC BEHIND THIS PICK</h3><p style="font-size:15px">' + esc(st.rule) + '</p></div>' : '') +
@@ -11805,7 +11998,7 @@
     const friendParas = fr.state === 'ready' ? String(fr.text || '').split(/\n{2,}|\n/).map((x) => x.trim()).filter(Boolean) : [];
     const listenText = (friendParas.length ? friendParas : paras).join(' ');
     if (fr.state === 'loading') {
-      html += '<div class="as-card" style="--cardbg:#fff;--ac:#2F6F5E"><h3>\ud83d\udc9a FROM A FRIEND WHO GETS IT</h3><div class="as-load"><span class="as-dot"></span>Writing you something real\u2026</div></div>';
+      html += '<div class="as-card" style="--cardbg:#fff;--ac:#2F6F5E"><h3>\ud83d\udc9a FROM A FRIEND WHO GETS IT</h3>' + '<div class="as-skel" role="status" aria-label="Writing you something real\u2026"><i></i><i></i><i style="width:62%"></i></div><p class="as-skel-note">Writing you something real\u2026</p>' + '</div>';
     } else if (fr.state === 'ready' && friendParas.length) {
       html += '<div class="as-card" style="--cardbg:#fff;--ac:#2F6F5E;border:3px solid #BFE3C0"><h3>\ud83d\udc9a FROM A FRIEND WHO GETS IT</h3>' + friendParas.map((p) => '<p style="font-size:17px;line-height:1.6">' + esc(p) + '</p>').join('') +
         '<button type="button" class="as-btn" id="as-listen" style="min-height:40px;font-size:14px;margin-top:6px">\ud83d\udd0a Listen</button> <button type="button" class="as-btn" id="as-friend-again" style="min-height:40px;font-size:14px;margin-top:6px">\u21bb Say it another way</button>' +
@@ -11934,7 +12127,7 @@
   function paintCandidates() {
     const box = $('abc-cands'); if (!box) return;
     const a = abcRoot();
-    if (a.state === 'loading') { box.innerHTML = '<div class="as-load"><span class="as-dot"></span>Reading what you wrote\u2026</div>'; return; }
+    if (a.state === 'loading') { box.innerHTML = '<div class="as-skel" role="status" aria-label="Reading what you wrote\u2026"><i></i><i></i><i style="width:62%"></i></div><p class="as-skel-note">Reading what you wrote\u2026</p>'; return; }
     if (a.state === 'failed') {
       box.innerHTML = '<div class="as-err">I could not look for stuck points just now.' + (a.tries >= 3 ? ' You can still write your own below.' : '') + '<button type="button" class="as-btn" id="abc-retry" style="width:100%;margin-top:8px;min-height:44px">Retry</button></div>';
       $('abc-retry').addEventListener('click', loadAbc); return;
@@ -12272,8 +12465,9 @@
     document.body.style.overflow = '';
   }
 
-  $('as-next').addEventListener('click', () => goNext());
+  $('as-next').addEventListener('click', () => { if (window.AnchorHaptic) window.AnchorHaptic(10); goNext(); });
   $('as-back').addEventListener('click', () => {
+    if (window.AnchorHaptic) window.AnchorHaptic(6);
     if (S && S.lib && S.lib.sel) { closeDrawer(); S.lib.sel = null; render(); return; }
     if (!S || S.i <= 0) return;
     closeDrawer();
