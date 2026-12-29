@@ -5773,7 +5773,8 @@
     };
 
     document.getElementById('af-start-pmr').onclick = () => {
-      const audio = new Audio('/media/pmr.mp3');
+      // /media is not part of the Cloudflare assets folder (./public), so use the same hosted copy as the audio player.
+      const audio = new Audio('https://mathewjm22.github.io/anchor/media/pmr.mp3');
       audio.play().catch(() => {});
       const btn = document.getElementById('af-start-pmr');
       btn.querySelector('span').textContent = 'Playing…';
@@ -7164,7 +7165,7 @@
           if (!msg || !log) return;
           inp.value = '';
           sbpChatHistory.push({ role: 'user', content: msg });
-          log.innerHTML += `<div class="rounded-xl bg-white/15 p-2.5 text-white"><strong>You:</strong> ${msg}</div>`;
+          log.innerHTML += `<div class="rounded-xl bg-white/15 p-2.5 text-white"><strong>You:</strong> ${String(msg).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]))}</div>`;
           log.scrollTop = log.scrollHeight;
           sendBtn.disabled = true;
           try {
@@ -7183,7 +7184,7 @@
             const d = await res.json();
             const reply = d.reply || 'I am right here with you. Take one slow exhale and tell me what feels heaviest now.';
             sbpChatHistory.push({ role: 'assistant', content: reply });
-            log.innerHTML += `<div class="rounded-xl bg-[#DFEBDD]/20 p-2.5 text-[#F4F6F3]"><strong>Anchor:</strong> ${reply}</div>`;
+            log.innerHTML += `<div class="rounded-xl bg-[#DFEBDD]/20 p-2.5 text-[#F4F6F3]"><strong>Anchor:</strong> ${String(reply).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]))}</div>`;
             log.scrollTop = log.scrollHeight;
           } catch {}
           sendBtn.disabled = false;
