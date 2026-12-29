@@ -268,13 +268,15 @@ export default {
 
       try {
         if (url.pathname === '/api/sos-ping' && request.method === 'POST') {
-          const body = await request.json<{ minutes?: number }>().catch(() => ({}));
+          const body: { minutes?: number } = await request.json<{ minutes?: number }>().catch(() => ({}));
           const mins = Math.min(Math.max(Number(body.minutes) || 20, 5), 60);
           const dueAt = new Date(Date.now() + mins * 60 * 1000).toISOString();
+          await ensureRemindersTable(env.DB);
+          // Columns must match migrations/0005_reminders.sql (the old column names made this route fail).
           await env.DB.prepare(
-            `INSERT INTO reminders (entry_id, due_at, status, message_type, mood, suds, trigger_tag)
-             VALUES (NULL, ?, 'pending', 'followup_30m', 'Angry', 9, 'SOS Pause')`
-          ).bind(dueAt).run();
+            `INSERT INTO reminders (id, entry_id, mood_label, suds, entry_snippet, send_at)
+             VALUES (?, NULL, 'SOS Pause', 90, 'SOS pause check-in', ?)`
+          ).bind(crypto.randomUUID(), dueAt).run();
           return jsonResponse({ ok: true, due_at: dueAt, minutes: mins });
         }
 
@@ -1328,13 +1330,6 @@ export default {
 
         if (url.pathname === '/api/entries' && request.method === 'GET') {
           await ensureDbtCheckinColumns(env.DB);
-          for (const e of validEntries) {
-            const ageMs = Date.now() - Date.parse(e.timestamp || '');
-            if (Number.isFinite(ageMs) && ageMs >= -60000 && ageMs <= 10 * 60 * 1000) {
-              await maybeScheduleFollowUpReminder(env.DB, e);
-            }
-          }
-
           const { results } = await env.DB.prepare(
             'SELECT * FROM entries WHERE deleted_at IS NULL ORDER BY timestamp DESC'
           ).all();
@@ -1367,6 +1362,13 @@ export default {
           for (let i = 0; i < validEntries.length; i += BATCH_SIZE) {
             const chunk = validEntries.slice(i, i + BATCH_SIZE);
             await env.DB.batch(chunk.map((e) => buildUpsertStatement(env.DB, e)));
+          }
+          // Schedule follow-up reminders only for entries written in the last 10 minutes.
+          for (const e of validEntries) {
+            const ageMs = Date.now() - Date.parse(e.timestamp || '');
+            if (Number.isFinite(ageMs) && ageMs >= -60000 && ageMs <= 10 * 60 * 1000) {
+              await maybeScheduleFollowUpReminder(env.DB, e);
+            }
           }
 
           const { results } = await env.DB.prepare(
