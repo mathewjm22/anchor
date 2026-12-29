@@ -886,6 +886,10 @@ export default {
         }
 
         if (url.pathname === '/api/worksheets') {
+          // No migration creates this table, so make sure it exists (no-op if it already does).
+          await env.DB.prepare(
+            'CREATE TABLE IF NOT EXISTS worksheets (id TEXT PRIMARY KEY, created TEXT NOT NULL, title TEXT NOT NULL, first TEXT NOT NULL, second TEXT NOT NULL)'
+          ).run();
           if (request.method === 'GET') {
             const { results } = await env.DB.prepare('SELECT * FROM worksheets ORDER BY created DESC LIMIT 200').all();
             return jsonResponse({ worksheets: results });
