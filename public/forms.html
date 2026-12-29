@@ -42,7 +42,40 @@ svg.chart{width:100%;height:auto;display:block}.legend{display:flex;gap:14px;fle
 .bars .br{margin:8px 0}.bars .bl{font-size:13px;display:flex;justify-content:space-between;gap:8px}.bars .bt{height:10px;background:var(--chip);border-radius:6px;overflow:hidden}.bars .bf{height:100%;background:var(--accent)}
 .stat{display:flex;gap:10px;flex-wrap:wrap}.stat div{flex:1;min-width:90px;background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:10px}.stat b{display:block;font-size:22px}
 a.pdf{display:inline-block;margin:6px 0 0;color:var(--accent);font-weight:600}
+html{color-scheme:light dark}
+html,body{font-family:"Plus Jakarta Sans",Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif}
+.card{border-radius:20px;box-shadow:0 8px 20px rgba(0,0,0,.05)}
+.list button.item{border-radius:16px}
+.btn{border-radius:999px}
+.toast{background:var(--ink);color:var(--bg)}
+input:focus,textarea:focus,select:focus{outline:2px solid var(--accent);outline-offset:1px}
+input[type=search],input[type=text],input[type=number],input[type=date],textarea,select{background:var(--chip)}
+.stat div{background:var(--chip)}
 </style>
+<script>
+/* Match the main app: same color theme as today's pick in Anchor, light or night version
+   following the phone's dark-mode setting. The CSS above is the fallback if this can't run. */
+(function(){
+  var THEMES=[{"name": "Original Peach & Sky", "canvas": "#D9C7C2", "card": "#F9F1E8", "pill": "#FCFAF8", "primary": "#E4B9A8", "secondary": "#89B0C9", "ink": "#3D363A", "dark": {"canvas": "#221B19", "pill": "#302724", "card": "#3B302D", "ink": "#E7E4E6", "primary": "#C78C75", "secondary": "#73A1BF", "cta": "#8A5742"}}, {"name": "Sage & Buttercream", "canvas": "#CFD8CE", "card": "#F6F5EE", "pill": "#FCFDFB", "primary": "#A9C3A8", "secondary": "#E2C391", "ink": "#39433B", "dark": {"canvas": "#1B211A", "pill": "#262F25", "card": "#303A2E", "ink": "#E3E8E4", "primary": "#8EB08C", "secondary": "#C2A370", "cta": "#537651"}}, {"name": "Lavender & Pistachio", "canvas": "#D5CFE0", "card": "#F5F3F9", "pill": "#FDFCFE", "primary": "#C2B4DC", "secondary": "#B7D3B8", "ink": "#3F3B4B", "dark": {"canvas": "#1C1922", "pill": "#282430", "card": "#322D3B", "ink": "#E4E2E9", "primary": "#947BC1", "secondary": "#80B282", "cta": "#5B428A"}}, {"name": "Periwinkle & Rosewater", "canvas": "#CDD5E4", "card": "#F3F5FA", "pill": "#FCFDFE", "primary": "#A7B9DC", "secondary": "#E6B8C2", "ink": "#373E4E", "dark": {"canvas": "#191C22", "pill": "#242830", "card": "#2D323B", "ink": "#E1E4EA", "primary": "#7591C7", "secondary": "#C27082", "cta": "#425B8A"}}, {"name": "Mint & Apricot", "canvas": "#C8DBD8", "card": "#F2F8F6", "pill": "#FBFEFD", "primary": "#9EC9C2", "secondary": "#F0BEA3", "ink": "#344543", "dark": {"canvas": "#192221", "pill": "#24302E", "card": "#2D3B39", "ink": "#E2E9E8", "primary": "#83BAB1", "secondary": "#C28D70", "cta": "#42766D"}}, {"name": "Cinnamon & Fog", "canvas": "#D9CCC4", "card": "#F8F4F0", "pill": "#FDFBFA", "primary": "#D1AE9B", "secondary": "#B2BFC9", "ink": "#453A34", "dark": {"canvas": "#221C19", "pill": "#302924", "card": "#3B332D", "ink": "#E9E4E2", "primary": "#C2937A", "secondary": "#879BAB", "cta": "#8A5B42"}}, {"name": "Sea Glass & Shell", "canvas": "#C8D8D6", "card": "#F2F7F6", "pill": "#FBFDFD", "primary": "#9CC2BC", "secondary": "#E7C0B5", "ink": "#354341", "dark": {"canvas": "#192221", "pill": "#24302E", "card": "#2D3B39", "ink": "#E3E8E8", "primary": "#87B5AE", "secondary": "#C28270", "cta": "#48756E"}}, {"name": "Sky & Marigold", "canvas": "#CBD7E0", "card": "#F2F7FA", "pill": "#FBFDFF", "primary": "#9EC0D9", "secondary": "#EBC991", "ink": "#37424B", "dark": {"canvas": "#191E22", "pill": "#242B30", "card": "#2D353B", "ink": "#E2E6E9", "primary": "#75A4C7", "secondary": "#C2A370", "cta": "#426B8A"}}];
+  var root=document.documentElement, mq=window.matchMedia?matchMedia('(prefers-color-scheme: dark)'):null;
+  function pick(){var n='';try{n=localStorage.getItem('anchor_clay_theme_v1')||'';}catch(e){}
+    for(var i=0;i<THEMES.length;i++){if(THEMES[i].name===n)return THEMES[i];}return THEMES[0];}
+  function mix(a,b,w){a=a.replace('#','');b=b.replace('#','');var o='#';for(var i=0;i<6;i+=2){var x=Math.round(parseInt(a.substr(i,2),16)*w+parseInt(b.substr(i,2),16)*(1-w));o+=('0'+x.toString(16)).slice(-2);}return o;}
+  function apply(){
+    var t=pick(), dark=!!(mq&&mq.matches), c=dark?t.dark:t, r=root.style;
+    var bg=c.canvas, card=c.pill, soft=c.card, ink=c.ink, cta=dark?t.dark.cta:t.ink;
+    r.setProperty('--bg',bg); r.setProperty('--card',card); r.setProperty('--ink',ink);
+    r.setProperty('--mute',mix(ink,bg,0.74)); r.setProperty('--line',mix(ink,bg,dark?0.16:0.14));
+    r.setProperty('--brand',dark?soft:t.ink); r.setProperty('--accent',cta); r.setProperty('--chip',soft);
+    r.setProperty('--warn',dark?'#F0A898':'#9C4426'); r.setProperty('--chart1',dark?c.primary:mix(t.primary,'#000000',0.75)); r.setProperty('--chart2',dark?c.secondary:mix(t.secondary,'#000000',0.7));
+    root.style.colorScheme=dark?'dark':'light';
+    var m=document.querySelector('meta[name="theme-color"]'); if(m) m.setAttribute('content',dark?soft:t.ink);
+  }
+  apply();
+  if(mq){if(mq.addEventListener)mq.addEventListener('change',apply);else if(mq.addListener)mq.addListener(apply);}
+  window.addEventListener('storage',function(e){if(e.key==='anchor_clay_theme_v1')apply();});
+})();
+</script>
 </head>
 <body>
 <header class="top"><a href="/" id="homeLink">← Anchor</a><h1 id="title">Worksheets</h1><button id="histBtn" type="button">History</button></header>
@@ -220,7 +253,7 @@ async function viewProgress(){
   if(r.sudsBefore!=null&&r.sudsBefore!=='')bef.push({t:t,v:Number(r.sudsBefore)});
   if(r.sudsAfter!=null&&r.sudsAfter!=='')aft.push({t:t,v:Number(r.sudsAfter)});
   if(r.sudsBefore!=null&&r.sudsAfter!=null&&r.sudsBefore!==''&&r.sudsAfter!=='')drops.push(Number(r.sudsBefore)-Number(r.sudsAfter));});
- var s1=[{name:'Intensity before',color:'#d9822b',pts:bef},{name:'Intensity after',color:'#2f7d6d',pts:aft}];
+ var s1=[{name:'Intensity before',color:getComputedStyle(document.documentElement).getPropertyValue('--chart1').trim()||'#d9822b',pts:bef},{name:'Intensity after',color:getComputedStyle(document.documentElement).getPropertyValue('--chart2').trim()||'#2f7d6d',pts:aft}];
  var c1=h('div',{class:'card'},h('h2',{text:'Intensity before and after (all worksheets)'}),legend(s1),lineChart(s1,{min:0,max:100,label:'Intensity before and after'}));
  if(drops.length){var avg=drops.reduce(function(a,b){return a+b;},0)/drops.length;c1.appendChild(h('p',{class:'muted',text:'Average change: '+(avg>=0?'−':'+')+Math.abs(Math.round(avg*10)/10)+' points across '+drops.length+' worksheet(s) that recorded both.'}));}
  box.appendChild(c1);
@@ -234,7 +267,7 @@ async function viewProgress(){
   keys.forEach(function(k){msel.appendChild(h('option',{value:k,text:cur[k].label+' ('+cur[k].pts.length+')'}));});
   if(!keys.length)msel.appendChild(h('option',{value:'',text:'No number questions answered yet'}));drawChart();}
  function drawChart(){chartBox.textContent='';var m=cur[msel.value];if(!m){chartBox.appendChild(h('p',{class:'muted',text:'This worksheet has no numeric answers to chart yet. Open History to read the written answers.'}));return;}
-  var sr=[{name:m.label,color:'#2f7d6d',pts:m.pts}];chartBox.appendChild(lineChart(sr,{label:m.label}));
+  var sr=[{name:m.label,color:getComputedStyle(document.documentElement).getPropertyValue('--chart2').trim()||'#2f7d6d',pts:m.pts}];chartBox.appendChild(lineChart(sr,{label:m.label}));
   if(m.pts.length<2)chartBox.appendChild(h('p',{class:'muted',text:'Do this worksheet again to see a trend line.'}));}
  box.appendChild(h('div',{class:'card'},h('h2',{text:'Track one question over time'}),wsel,h('div',{style:'height:8px'}),msel,chartBox));
  // most used
