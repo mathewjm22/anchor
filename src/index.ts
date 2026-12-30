@@ -45,6 +45,7 @@ interface EntryPayload {
   affirmations?: string[];
   triggers: string[];
   emotions?: string[];
+  emotionDetails?: Array<Record<string, unknown>>;
   text: string;
   isSample?: boolean;
   aiFeedback?: Record<string, unknown> | null;
@@ -281,40 +282,84 @@ export default {
         }
 
         if (url.pathname === '/api/export' && request.method === 'GET') {
+          await ensureDbtCheckinColumns(env.DB);
           const daysParam = Number(url.searchParams.get('days') || '7');
           const days = daysParam === 30 ? 30 : 7;
           const sinceIso = new Date(Date.now() - days * 24 * 60 * 60 * 1000).toISOString();
 
           const entriesRes = await env.DB.prepare(
-            `SELECT id, created_at, mood, suds, suds_after, trigger_tag, note, ai_response
-             FROM entries WHERE created_at >= ? ORDER BY created_at DESC LIMIT 200`
+            `SELECT id, timestamp, date_str, mode, mood_id, mood_label, mood, suds,
+                    quality_of_life, self_harm_urge, harm_others_urge, sleep_hours, took_meds, meal_quality,
+                    gratitude_json, affirmations_json, triggers_json, emotions_json, emotion_details_json,
+                    text, ai_feedback_json, created_at
+             FROM entries WHERE deleted_at IS NULL AND COALESCE(timestamp, created_at) >= ? ORDER BY timestamp DESC LIMIT 200`
           ).bind(sinceIso).all();
 
           const cbwRes = await env.DB.prepare(
-            `SELECT id, created_at, situation, thought, thought_belief_before, emotions_before,
-                    alternative_thought, alt_belief, thought_belief_after, emotions_after, ai_feedback
+            `SELECT id, entry_id, situation, stuck_point, stuck_point_belief, emotions_before_json,
+                    challenging_answers_json, problematic_patterns_json, alt_thoughts_json,
+                    rerated_belief, emotions_after_json, ai_feedback_json, created_at
              FROM cbw_worksheets WHERE created_at >= ? ORDER BY created_at DESC LIMIT 50`
           ).bind(sinceIso).all();
 
-          const entries = (entriesRes.results || []) as any[];
-          const cbws = (cbwRes.results || []) as any[];
+          const rawEntries = (entriesRes.results || []) as Record<string, unknown>[];
+          const rawCbws = (cbwRes.results || []) as Record<string, unknown>[];
+
+          const entries = rawEntries.map((r) => ({
+            id: String(r.id),
+            timestamp: String(r.timestamp || r.created_at || ''),
+            created_at: String(r.created_at || r.timestamp || ''),
+            date_str: String(r.date_str || ''),
+            mode: String(r.mode || 'thought'),
+            mood_label: String(r.mood_label || ''),
+            mood: Number(r.mood),
+            suds: Number(r.suds),
+            quality_of_life: r.quality_of_life != null ? Number(r.quality_of_life) : null,
+            self_harm_urge: r.self_harm_urge != null ? Number(r.self_harm_urge) : 0,
+            harm_others_urge: r.harm_others_urge != null ? Number(r.harm_others_urge) : 0,
+            triggers: safeJsonParse<string[]>(r.triggers_json, []),
+            emotions: safeJsonParse<string[]>(r.emotions_json, []),
+            emotion_details: safeJsonParse<Array<Record<string, unknown>>>(r.emotion_details_json, []),
+            text: String(r.text || ''),
+            ai_feedback: safeJsonParse<Record<string, unknown> | null>(r.ai_feedback_json, null),
+          }));
+
+          const cbws = rawCbws.map((r) => ({
+            id: String(r.id),
+            entry_id: r.entry_id ? String(r.entry_id) : null,
+            created_at: String(r.created_at || ''),
+            situation: String(r.situation || ''),
+            stuck_point: String(r.stuck_point || ''),
+            stuck_point_belief: Number(r.stuck_point_belief ?? 50),
+            rerated_belief: Number(r.rerated_belief ?? 50),
+            emotions_before: safeJsonParse<Array<{ name?: string; intensity?: number }>>(r.emotions_before_json, []),
+            emotions_after: safeJsonParse<Array<{ name?: string; intensity?: number }>>(r.emotions_after_json, []),
+            problematic_patterns: safeJsonParse<string[]>(r.problematic_patterns_json, []),
+            alt_thoughts: safeJsonParse<Array<{ text?: string; belief?: number }>>(r.alt_thoughts_json, []),
+            ai_feedback: safeJsonParse<Record<string, unknown> | null>(r.ai_feedback_json, null),
+          }));
 
           const moodCounts: Record<string, number> = {};
           const triggerCounts: Record<string, number> = {};
-          let sudsBeforeSum = 0, sudsBeforeN = 0, sudsAfterSum = 0, sudsAfterN = 0;
+          const emotionCounts: Record<string, number> = {};
+          let sudsSum = 0, sudsN = 0, moodSum = 0, moodN = 0;
 
           for (const e of entries) {
-            if (e.mood) moodCounts[e.mood] = (moodCounts[e.mood] || 0) + 1;
-            if (e.trigger_tag) {
-              for (const t of String(e.trigger_tag).split(',').map((s: string) => s.trim()).filter(Boolean)) {
-                triggerCounts[t] = (triggerCounts[t] || 0) + 1;
-              }
+            if (e.mood_label) moodCounts[e.mood_label] = (moodCounts[e.mood_label] || 0) + 1;
+            for (const t of e.triggers) {
+              const trimmed = String(t || '').trim();
+              if (trimmed) triggerCounts[trimmed] = (triggerCounts[trimmed] || 0) + 1;
             }
-            if (typeof e.suds === 'number') { sudsBeforeSum += e.suds; sudsBeforeN++; }
-            if (typeof e.suds_after === 'number') { sudsAfterSum += e.suds_after; sudsAfterN++; }
+            for (const em of e.emotions) {
+              const trimmed = String(em || '').trim();
+              if (trimmed) emotionCounts[trimmed] = (emotionCounts[trimmed] || 0) + 1;
+            }
+            if (Number.isFinite(e.suds)) { sudsSum += e.suds; sudsN++; }
+            if (Number.isFinite(e.mood)) { moodSum += e.mood; moodN++; }
           }
 
           const topTriggers = Object.entries(triggerCounts).sort((a, b) => b[1] - a[1]).slice(0, 6);
+          const topEmotions = Object.entries(emotionCounts).sort((a, b) => b[1] - a[1]).slice(0, 8);
 
           return jsonResponse({
             ok: true,
@@ -323,10 +368,11 @@ export default {
             summary: {
               total_entries: entries.length,
               total_cbw: cbws.length,
-              avg_suds_before: sudsBeforeN ? Number((sudsBeforeSum / sudsBeforeN).toFixed(1)) : null,
-              avg_suds_after: sudsAfterN ? Number((sudsAfterSum / sudsAfterN).toFixed(1)) : null,
+              avg_suds: sudsN ? Number((sudsSum / sudsN).toFixed(1)) : null,
+              avg_mood: moodN ? Number((moodSum / moodN).toFixed(1)) : null,
               mood_counts: moodCounts,
               top_triggers: topTriggers,
+              top_emotions: topEmotions,
             },
             entries,
             cbw_worksheets: cbws,
@@ -1426,6 +1472,8 @@ async function ensureDbtCheckinColumns(db: D1Database): Promise<void> {
     if (!existing.has('sleep_hours')) alters.push('ALTER TABLE entries ADD COLUMN sleep_hours REAL');
     if (!existing.has('took_meds')) alters.push("ALTER TABLE entries ADD COLUMN took_meds TEXT DEFAULT 'yes'");
     if (!existing.has('meal_quality')) alters.push('ALTER TABLE entries ADD COLUMN meal_quality INTEGER');
+    if (!existing.has('emotions_json')) alters.push("ALTER TABLE entries ADD COLUMN emotions_json TEXT NOT NULL DEFAULT '[]'");
+    if (!existing.has('emotion_details_json')) alters.push("ALTER TABLE entries ADD COLUMN emotion_details_json TEXT NOT NULL DEFAULT '[]'");
     for (const sql of alters) {
       await db.prepare(sql).run();
     }
@@ -1521,8 +1569,8 @@ function buildUpsertStatement(db: D1Database, e: EntryPayload): D1PreparedStatem
       `INSERT INTO entries (
         id, timestamp, date_str, mode, mood_id, mood_label, mood, suds,
         quality_of_life, self_harm_urge, harm_others_urge, sleep_hours, took_meds, meal_quality, gratitude_json, affirmations_json,
-        triggers_json, text, ai_feedback_json, updated_at, deleted_at
-      ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+        triggers_json, emotions_json, emotion_details_json, text, ai_feedback_json, updated_at, deleted_at
+      ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
       ON CONFLICT(id) DO UPDATE SET
         timestamp = excluded.timestamp,
         date_str = excluded.date_str,
@@ -1540,6 +1588,8 @@ function buildUpsertStatement(db: D1Database, e: EntryPayload): D1PreparedStatem
         gratitude_json = excluded.gratitude_json,
         affirmations_json = excluded.affirmations_json,
         triggers_json = excluded.triggers_json,
+        emotions_json = excluded.emotions_json,
+        emotion_details_json = excluded.emotion_details_json,
         text = excluded.text,
         ai_feedback_json = excluded.ai_feedback_json,
         updated_at = excluded.updated_at,
@@ -1564,6 +1614,8 @@ function buildUpsertStatement(db: D1Database, e: EntryPayload): D1PreparedStatem
       JSON.stringify(Array.isArray(e.gratitude) ? e.gratitude : []),
       JSON.stringify(Array.isArray(e.affirmations) ? e.affirmations : []),
       JSON.stringify(e.triggers || []),
+      JSON.stringify(Array.isArray(e.emotions) ? e.emotions : []),
+      JSON.stringify(Array.isArray(e.emotionDetails) ? e.emotionDetails : []),
       e.text,
       e.aiFeedback ? JSON.stringify(e.aiFeedback) : null,
       now,
@@ -1590,6 +1642,8 @@ function mapRowToEntry(row: Record<string, unknown>): EntryPayload {
     gratitude: safeJsonParse<string[]>(row.gratitude_json, []),
     affirmations: safeJsonParse<string[]>(row.affirmations_json, []),
     triggers: safeJsonParse<string[]>(row.triggers_json, []),
+    emotions: safeJsonParse<string[]>(row.emotions_json, []),
+    emotionDetails: safeJsonParse<Array<Record<string, unknown>>>(row.emotion_details_json, []),
     text: String(row.text),
     aiFeedback: safeJsonParse<Record<string, unknown> | null>(row.ai_feedback_json, null),
     updatedAt: String(row.updated_at || row.timestamp),
