@@ -11130,7 +11130,7 @@
       x.s.forEach((sec, si) => {
         const fields = sec.f.map((f) => formField(s.id + '.', f)).filter(Boolean);
         if (!fields.length) return;
-        sections.push({ title: (multi ? s.title + ' \u00b7 ' : '') + sec.h, intro: si === 0 ? [x.i].concat(x.d || []).join('\n\n') : '', form: true, fields });
+        sections.push({ title: (multi ? s.title + ' \u00b7 ' : '') + sec.h, intro: si === 0 ? [x.i].concat(x.d || []).filter(Boolean).join('\n\n') : '', form: true, fields });
       });
     });
     return { title: sheets.map((s) => s.title).join(' + '), ref: sheets.map(wsRefOf).join('; '), sections };
