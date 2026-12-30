@@ -750,19 +750,24 @@
         <svg class="h-4 w-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
         <span>CBT Calendar</span>
       </button>
-      <button data-tab="brief" class="tab-btn inline-flex min-h-[44px] items-center justify-center gap-1.5 rounded-xl px-3 py-2 text-[15px] font-semibold text-[#1C332B] transition hover:bg-[#DFEBDD]/50">
+      <button data-tab="brief" class="tab-btn relative inline-flex min-h-[44px] items-center justify-center gap-1.5 rounded-xl px-3 py-2 text-[15px] font-semibold text-[#1C332B] transition hover:bg-[#DFEBDD]/50">
         <svg class="h-4 w-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20c4.5-2.5 7-6 7-10.5 0-1.5-.5-3-1.5-4-1.5 1-3 2.5-3.5 4-.5-2-1-4-2-5.5-1 1.5-1.5 3.5-2 5.5-.5-1.5-2-3-3.5-4-1 1-1.5 2.5-1.5 4C5 14 7.5 17.5 12 20Z"/></svg>
         <span>Past Sessions</span>
+        <span id="past-sessions-badge" class="hidden absolute -right-1 -top-1 inline-flex h-[18px] min-w-[18px] items-center justify-center rounded-full bg-[#1B3022] px-1 text-[10px] font-bold leading-none text-white shadow-sm">0</span>
       </button>
     </nav>
 
     <!-- ================= TAB 1: CHECK-IN ================= -->
     <main id="tab-checkin" class="space-y-4">
-      <section id="calm-ring-panel" class="no-print mb-5 rounded-[28px] p-5" style="background: var(--clay-surface, #FCF9F4); box-shadow: var(--clay-shadow-card);">
-        <div class="flex items-center justify-between mb-3">
-          <span class="text-xs font-semibold tracking-wide opacity-70">Daily Balance</span>
-          <span id="calm-ring-date" class="text-[11px] font-medium opacity-60">Today</span>
-        </div>
+      <details id="calm-ring-panel" class="no-print anchor-collapse mb-5 rounded-[28px] p-4 sm:p-5" style="background: var(--clay-surface, #FCF9F4); box-shadow: var(--clay-shadow-card);">
+        <summary class="anchor-collapse-sum flex items-center justify-between cursor-pointer list-none">
+          <span class="flex items-center gap-2">
+            <span class="text-xs font-semibold tracking-wide opacity-75">Daily Balance</span>
+            <span id="calm-ring-date" class="text-[11px] font-medium opacity-55">Today</span>
+          </span>
+          <span class="anchor-collapse-chev" aria-hidden="true"></span>
+        </summary>
+        <div class="pt-4">
         <div class="grid grid-cols-2 gap-4 items-center justify-items-center">
           <div class="flex flex-col items-center gap-1.5">
             <div class="calm-ring-outer h-24 w-24 flex items-center justify-center shadow-sm">
@@ -784,7 +789,8 @@
           </div>
         </div>
         <div id="calm-week" class="anchor-week" aria-label="Average distress, last 7 days"></div>
-      </section>
+        </div>
+      </details>
 
       <!-- Three-Action Launchpad -->
       <section class="anchor-launchpad grid grid-cols-3 gap-2 sm:gap-3">
@@ -856,15 +862,15 @@
         <button
           id="btn-pep-talk"
           type="button"
-          class="flex w-full items-center gap-3.5 rounded-2xl border border-[#B58934]/75 bg-[#F3E8D0] px-4 py-3.5 text-left text-[#1C332B] transition hover:brightness-[0.98] active:scale-[0.99]"
+          class="relative flex w-full items-start gap-3 rounded-2xl border border-[#B58934]/75 bg-[#F3E8D0] px-4 py-3.5 text-left text-[#1C332B] transition hover:brightness-[0.98] active:scale-[0.99]"
         >
-          <span id="banner-dynamic-icon" class="shrink-0 text-[#1C332B]">
+          <span id="banner-dynamic-icon" class="mt-0.5 shrink-0 text-[#1C332B]">
             <svg class="h-7 w-7" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
               <circle cx="12" cy="5" r="3"/><line x1="12" y1="22" x2="12" y2="8"/><path d="M5 12H2a10 10 0 0 0 20 0h-3"/>
             </svg>
           </span>
           <div class="min-w-0 flex-1">
-            <p id="banner-headline" class="text-[15px] font-bold leading-snug text-[#1C332B]">
+            <p id="banner-headline" class="pr-28 text-[15px] font-bold leading-snug text-[#1C332B]">
               <span class="anchor-skel-line" style="width:72%" aria-label="Loading a fresh note"></span>
             </p>
             <p class="mt-0.5 text-[14px] leading-snug text-[#59655D]">
@@ -954,6 +960,21 @@
           <span id="selected-mood-readout" class="sr-only">Flat / Guarded</span>
           <div id="mood-grid" class="grid grid-cols-7 gap-1 sm:gap-2"></div>
 
+        <!-- On-Demand Interpersonal Effectiveness Coach (Replaces Text Quarantine) -->
+        <div class="flex flex-wrap items-center justify-between gap-2 rounded-2xl border border-[#A3B18A]/50 bg-[#F4F6F3] px-4 py-3">
+          <div class="min-w-0">
+            <p class="text-xs font-bold text-[#1C332B]">💬 Need to handle a tough text or conversation?</p>
+            <p class="text-[11px] text-[#59655D]">Draft &amp; practice with DEAR MAN, GIVE, or FAST + 1-tap Copy</p>
+          </div>
+          <button
+            id="btn-open-dearman-ondemand"
+            type="button"
+            class="shrink-0 rounded-full bg-[#19382B] px-3.5 py-1.5 text-xs font-semibold text-[#FFFCF6] shadow-xs transition hover:brightness-110"
+          >
+            Draft Script →
+          </button>
+        </div>
+
           <!-- State-Aware Inline Somatic CTA -->
           <div
             id="checkin-breath-cta"
@@ -1014,20 +1035,7 @@
           <div id="ww-view-az" class="hidden flex flex-wrap gap-1.5"></div>
         </section>
 
-        <!-- On-Demand Interpersonal Effectiveness Coach (Replaces Text Quarantine) -->
-        <div class="flex flex-wrap items-center justify-between gap-2 rounded-2xl border border-[#A3B18A]/50 bg-[#F4F6F3] px-4 py-3">
-          <div class="min-w-0">
-            <p class="text-xs font-bold text-[#1C332B]">💬 Need to handle a tough text or conversation?</p>
-            <p class="text-[11px] text-[#59655D]">Draft &amp; practice with DEAR MAN, GIVE, or FAST + 1-tap Copy</p>
-          </div>
-          <button
-            id="btn-open-dearman-ondemand"
-            type="button"
-            class="shrink-0 rounded-full bg-[#19382B] px-3.5 py-1.5 text-xs font-semibold text-[#FFFCF6] shadow-xs transition hover:brightness-110"
-          >
-            Open Coach →
-          </button>
-        </div>
+
 
         <!-- Explicit DBT Check-In Metrics (SUDS, Quality of Life, Urge Safety) — collapsible -->
         <details id="checkin-numbers" class="anchor-collapse rounded-2xl border border-[#D8D6CA] bg-[#FFFCF6] p-4">
@@ -2466,11 +2474,17 @@
           .filter((e) => !e.isSample && e.dateStr === todayStr)
           .sort((a, b) => a.timestamp.localeCompare(b.timestamp));
 
-        if (todays.length === 0) {
-          card.classList.add('hidden');
-          return;
+        const badge = document.getElementById('past-sessions-badge');
+        if (badge) {
+          if (todays.length > 0) {
+            badge.textContent = String(todays.length);
+            badge.classList.remove('hidden');
+          } else {
+            badge.classList.add('hidden');
+          }
         }
-        card.classList.remove('hidden');
+        card.classList.add('hidden');
+        if (todays.length === 0) return;
 
         const moods = todays.map((e) => Number(e.mood));
         const minM = Math.min(...moods);
@@ -4773,10 +4787,10 @@
                 </div>`;
             }
             extraHtml += `
-              <div id="banner-chat-wrap" class="mt-2 border-t border-[#B58934]/30 pt-2">
+              <div id="banner-chat-wrap" class="mt-1">
                 <button type="button" id="banner-chat-toggle"
-                  class="inline-flex items-center gap-1.5 rounded-full border border-[#19382B]/30 bg-white/85 px-3 py-1 text-[11px] font-semibold text-[#19382B] hover:bg-white">
-                  ${window.AnchorIcons ? window.AnchorIcons.svg('chat', 14) : ''} Talk to Anchor Coach
+                  class="absolute right-3 top-3 inline-flex items-center gap-1.5 rounded-full border border-[#19382B]/30 bg-white/90 px-2.5 py-1 text-[11px] font-semibold text-[#19382B] shadow-xs hover:bg-white">
+                  ${window.AnchorIcons ? window.AnchorIcons.svg('chat', 13) : ''} Talk to Coach
                 </button>
                 <div id="banner-chat-box" class="mt-2 hidden space-y-2 rounded-xl border border-[#B58934]/40 bg-white/90 p-2.5">
                   <div id="banner-chat-log" class="max-h-44 space-y-1.5 overflow-y-auto text-xs"></div>
