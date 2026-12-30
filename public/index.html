@@ -2390,6 +2390,26 @@
         return fetch(path, { ...options, headers });
       }
 
+      const PENDING_DELETES_KEY = 'anchor_pending_deletes';
+      function getPendingDeletes() {
+        try {
+          const arr = JSON.parse(localStorage.getItem(PENDING_DELETES_KEY) || '[]');
+          return Array.isArray(arr) ? arr.filter((x) => typeof x === 'string' && x) : [];
+        } catch { return []; }
+      }
+      function addPendingDelete(id) {
+        if (!id) return;
+        const set = new Set(getPendingDeletes());
+        set.add(id);
+        try { localStorage.setItem(PENDING_DELETES_KEY, JSON.stringify(Array.from(set))); } catch {}
+      }
+      function removePendingDeletes(ids) {
+        if (!ids || !ids.length) return;
+        const drop = new Set(ids);
+        const next = getPendingDeletes().filter((x) => !drop.has(x));
+        try { localStorage.setItem(PENDING_DELETES_KEY, JSON.stringify(next)); } catch {}
+      }
+
       async function syncWithD1() {
         if (!getToken()) {
           setSyncStatus(`Local cache (${state.entries.length} records) · Tap 🔑 to connect Cloudflare D1`);
@@ -2397,9 +2417,13 @@
         }
         setSyncStatus('Syncing with Cloudflare D1…');
         try {
+          const pendingDeletes = getPendingDeletes();
           const res = await apiFetch('/api/sync', {
             method: 'POST',
-            body: JSON.stringify({ entries: state.entries.filter((e) => !e.isSample) }),
+            body: JSON.stringify({
+              entries: state.entries.filter((e) => !e.isSample && !pendingDeletes.includes(e.id)),
+              deletedIds: pendingDeletes,
+            }),
           });
           if (res.status === 401) {
             setSyncStatus('Invalid passphrase (401) · Tap 🔑 to update');
@@ -2407,6 +2431,7 @@
           }
           if (!res.ok) throw new Error(`HTTP ${res.status}`);
           const data = await res.json();
+          if (pendingDeletes.length) removePendingDeletes(pendingDeletes);
           if (Array.isArray(data.entries)) {
             const localById = new Map(state.entries.map((e) => [e.id, e]));
             state.entries = data.entries.map((srv) => {
@@ -4019,12 +4044,16 @@
             ev.preventDefault();
             ev.stopPropagation();
             const id = btn.getAttribute('data-delete-id');
+            addPendingDelete(id);
             state.entries = state.entries.filter((x) => x.id !== id);
             saveLocalEntries();
             renderBrief();
             renderCalendar();
             if (getToken()) {
-              await apiFetch(`/api/entries/${encodeURIComponent(id)}`, { method: 'DELETE' }).catch(() => {});
+              try {
+                const delRes = await apiFetch(`/api/entries/${encodeURIComponent(id)}`, { method: 'DELETE' });
+                if (delRes.ok) removePendingDeletes([id]);
+              } catch {}
             }
           });
         });
