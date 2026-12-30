@@ -335,3 +335,14 @@ html.anchor-dark #audio-reset-modal #audio-fwd-btn {
   border-color: #3D5448 !important;
   color: #EDF2EE !important;
 }
+
+/* === Forest-green Past Sessions badge & top-right Talk to Coach pill in Dark Mode === */
+html.anchor-dark #past-sessions-badge {
+  background-color: #34D399 !important;
+  color: #0E1914 !important;
+}
+html.anchor-dark #banner-chat-toggle {
+  background-color: #1F362B !important;
+  border-color: rgba(232, 196, 118, 0.45) !important;
+  color: #F4EFE6 !important;
+}
