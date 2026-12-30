@@ -10,6 +10,7 @@ export interface Env {
   TELEGRAM_TOKEN?: string;
   TELEGRAM_BOT_TOKEN?: string;
   TELEGRAM_CHAT_ID?: string;
+  TELEGRAM_WEBHOOK_SECRET?: string;
   ANCHOR_APP_URL?: string;
 }
 
@@ -107,7 +108,7 @@ interface RealityCheckResponse {
 }
 
 const CRISIS_REGEX =
-  /\b(kill myself|end my life|suicid(e|al)|want to die|hurt myself|self[- ]harm|overdose)\b/i;
+  /\b(kill(ing)?\s+myself|end(ing)?\s+(my\s+life|it\s+all)|suicid(e|al)|want(ing)?\s+to\s+die|wish\s+i\s+(was|were)\s+dead|better\s+off\s+dead|no\s+reason\s+to\s+live|don'?t\s+want\s+to\s+(live|be\s+here)|hurt(ing)?\s+myself|self[- ]harm(ing)?|overdos(e|ing))\b/i;
 
 function jsonResponse(data: unknown, status = 200): Response {
   return new Response(JSON.stringify(data), {
@@ -188,6 +189,12 @@ export default {
 
     if (url.pathname === '/api/telegram-webhook' && request.method === 'POST') {
       try {
+        if (env.TELEGRAM_WEBHOOK_SECRET) {
+          const suppliedSecret = request.headers.get('X-Telegram-Bot-Api-Secret-Token') || '';
+          if (suppliedSecret !== env.TELEGRAM_WEBHOOK_SECRET) {
+            return jsonResponse({ error: 'Unauthorized' }, 401);
+          }
+        }
         const update = (await request.json().catch(() => null)) as any;
         const msg = update?.message;
         const chatId = msg?.chat?.id ? String(msg.chat.id) : '';
@@ -542,6 +549,14 @@ export default {
             existingAffirmations?: string[];
             userNote?: string;
           };
+          const affCheck = `${body.userNote || ''} ${(Array.isArray(body.existingAffirmations) ? body.existingAffirmations.join(' ') : '')}`;
+          if (CRISIS_REGEX.test(affCheck)) {
+            return jsonResponse({
+              crisisAlert: true,
+              affirmation: 'Pause right here. If you feel like you might hurt yourself or are in immediate danger, please call or text 988 (US Suicide & Crisis Lifeline) or contact local emergency services right now.',
+              source: 'safety',
+            });
+          }
           const coached = await runAffirmationCoachWithFallback(
             body,
             env.GEMINI_API_KEY,
@@ -998,6 +1013,15 @@ export default {
             entries?: Partial<EntryPayload>[];
             coreValues?: string[];
           };
+          const tpEntries = Array.isArray(body.entries) ? body.entries : [];
+          const tpCrisis = tpEntries.some((e) => CRISIS_REGEX.test(String(e?.text || '')) || Number(e?.selfHarmUrge || 0) >= 4);
+          if (tpCrisis) {
+            return jsonResponse({
+              crisisAlert: true,
+              summary: 'One or more recent entries mention crisis language or high self-harm urges. If you are in immediate danger, please call or text 988 (US Suicide & Crisis Lifeline) or contact local emergency services right now, and bring this directly to your clinician.',
+              source: 'safety',
+            });
+          }
           const prep = await runTherapyPrepWithFallback(
             Number(body.rangeDays || 14),
             Array.isArray(body.entries) ? body.entries : [],
@@ -1343,6 +1367,14 @@ export default {
           if (!w || typeof w.stuckPoint !== 'string') {
             return jsonResponse({ error: 'Missing stuckPoint' }, 400);
           }
+          const cbwCombined = `${String(w.situation || '')} ${String(w.stuckPoint || '')}`;
+          if (CRISIS_REGEX.test(cbwCombined)) {
+            return jsonResponse({
+              crisisAlert: true,
+              suggestion: 'Pause right here. If you feel like you might hurt yourself or are in immediate danger, please call or text 988 (US Suicide & Crisis Lifeline) or contact local emergency services right now.',
+              source: 'safety',
+            });
+          }
           const res = await callLiveLlmText(
             'You are a concise CPT/CBT coach. Given a situation, stuck point, and challenging evidence, draft ONE realistic, non-toxic, balanced alternative thought (1-2 sentences max, first-person "I" statement) that protects the user\'s marriage and family with Kyra. Return ONLY the thought text, no quotes or preamble.',
             formatCbwForLlm(w),
@@ -1402,7 +1434,17 @@ export default {
 
         if (url.pathname === '/api/sync' && request.method === 'POST') {
           await ensureDbtCheckinColumns(env.DB);
-          const payload = (await request.json()) as { entries?: unknown };
+          const payload = (await request.json()) as { entries?: unknown; deletedIds?: unknown };
+          const deletedIds = Array.isArray(payload.deletedIds)
+            ? payload.deletedIds.filter((id): id is string => typeof id === 'string' && id.length > 0)
+            : [];
+          if (deletedIds.length > 0) {
+            const nowDel = new Date().toISOString();
+            const delStmts = deletedIds.map((id) =>
+              env.DB.prepare('UPDATE entries SET deleted_at = ?, updated_at = ? WHERE id = ?').bind(nowDel, nowDel, id)
+            );
+            await env.DB.batch(delStmts);
+          }
           const rawEntries = Array.isArray(payload.entries) ? payload.entries : [];
           const validEntries = rawEntries.filter(
             (e): e is EntryPayload => validateEntry(e) && !e.isSample
@@ -1808,7 +1850,7 @@ async function callLiveLlmJson<T>(
             'x-goog-api-key': geminiApiKey,
           },
           body: JSON.stringify(payload),
-          signal: AbortSignal.timeout(15000),
+          signal: AbortSignal.timeout(8000),
         });
         if (!res.ok) continue;
         const data = (await res.json()) as any;
@@ -2093,7 +2135,7 @@ Return ONLY valid JSON matching the required schema.`;
             'x-goog-api-key': geminiApiKey,
           },
           body: JSON.stringify(payload),
-          signal: AbortSignal.timeout(15000),
+          signal: AbortSignal.timeout(8000),
         });
 
         if (!res.ok) continue;
