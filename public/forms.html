@@ -365,6 +365,7 @@ function viewWorksheet(k){
  var wrap=h('div');
  var top=h('div',{class:'card'},h('div',{class:'muted',text:ws.m+' · Worksheet '+ws.n+' · printed p. '+ws.p.join('–')}));
  if(ws.i)top.appendChild(h('p',{text:ws.i}));
+ (ws.d||[]).forEach(function(p){var e=h('p',{text:p});e.style.whiteSpace='pre-line';top.appendChild(e);});
  if(ws.ho)top.appendChild(h('div',{class:'muted',text:'Related: '+ws.ho}));
  top.appendChild(h('a',{class:'pdf',href:PDF+'#page='+ws.pdf,target:'_blank',rel:'noopener',text:'Open original page (PDF page '+ws.pdf+') ↗'}));
  wrap.appendChild(top);
