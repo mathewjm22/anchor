@@ -570,7 +570,7 @@ export default {
         }
 
         if (url.pathname === '/api/pep-talk' && request.method === 'POST') {
-          const body = (await request.json()) as {
+          const body = (await request.json().catch(() => ({}))) as {
             streak?: number;
             repsToday?: number;
             moodLabel?: string;
@@ -956,7 +956,7 @@ export default {
             return jsonResponse({ worksheets: results });
           }
           if (request.method === 'POST') {
-            const w = await request.json() as Record<string, unknown> | null;
+            const w = (await request.json().catch(() => null)) as Record<string, unknown> | null;
             if (!w || typeof w.id !== 'string' || !/^[a-f0-9-]{36}$/i.test(w.id) ||
                 !['created', 'title', 'first', 'second'].every(k => typeof w[k] === 'string' && (w[k] as string).length <= 2000) ||
                 typeof w.created !== 'string' || !Number.isFinite(Date.parse(w.created))) {
@@ -1037,7 +1037,7 @@ export default {
         }
 
         if (url.pathname === '/api/streak-note' && request.method === 'POST') {
-          const body = (await request.json()) as {
+          const body = (await request.json().catch(() => ({}))) as {
             streak?: number;
             totalEntries?: number;
             breathingCount?: number;
@@ -1390,7 +1390,7 @@ export default {
         }
 
         if (url.pathname === '/api/reality-check' && request.method === 'POST') {
-          const body = (await request.json()) as Partial<EntryPayload> & { coreValues?: string[] };
+          const body = (await request.json().catch(() => ({}))) as Partial<EntryPayload> & { coreValues?: string[] };
           const recentHistory = await fetchRecentHistoryContext(env.DB, body.id);
           const learnedRules = await getActiveCoachRulesText(env.DB);
           const analysis = await runRealityCheckWithFallback(
@@ -1420,7 +1420,7 @@ export default {
 
         if (url.pathname === '/api/entries' && request.method === 'POST') {
           await ensureDbtCheckinColumns(env.DB);
-          const entry = await request.json();
+          const entry = await request.json().catch(() => null);
           if (!validateEntry(entry)) {
             return jsonResponse({ error: 'Invalid entry payload' }, 400);
           }
@@ -1434,7 +1434,7 @@ export default {
 
         if (url.pathname === '/api/sync' && request.method === 'POST') {
           await ensureDbtCheckinColumns(env.DB);
-          const payload = (await request.json()) as { entries?: unknown; deletedIds?: unknown };
+          const payload = (await request.json().catch(() => ({}))) as { entries?: unknown; deletedIds?: unknown };
           const deletedIds = Array.isArray(payload.deletedIds)
             ? payload.deletedIds.filter((id): id is string => typeof id === 'string' && id.length > 0)
             : [];
@@ -3008,16 +3008,20 @@ async function processDueReminders(env: Env): Promise<void> {
       const suds = Number(r.suds ?? 75);
       const snippet = String(r.entry_snippet || '');
 
+      const isSos = moodLabel === 'SOS Pause';
+      const delayLabel = isSos ? '20-minute' : '30-minute';
       const aiMsg = await callLiveLlmText(
-        'You are Anchor, a warm, steady CBT/ACT coach. Write a concise 30-minute follow-up Telegram check-in (2-3 short sentences max). Gently check how he is doing after a high-SUDS session, suggest a quick somatic reset (4-7-8 breathing or PMR) and another brief journal check-in in Anchor, and remind him he can reply right here in Telegram to talk it through. Keep his focus on Kyra and protecting his family warm and subtle.',
-        `30 minutes ago he logged: ${moodLabel} (SUDS ${suds}/100). Snippet: "${snippet}"`,
+        `You are Anchor, a warm, steady CBT/ACT coach. Write a concise ${delayLabel} follow-up Telegram check-in (2-3 short sentences max). Gently check how he is doing after ${isSos ? 'his SOS pause' : 'a high-SUDS session'}, suggest a quick somatic reset (4-7-8 breathing or PMR) and another brief journal check-in in Anchor, and remind him he can reply right here in Telegram to talk it through. Keep his focus on Kyra and protecting his family warm and subtle.`,
+        `${isSos ? '20 minutes ago he started an SOS Pause.' : `30 minutes ago he logged: ${moodLabel} (SUDS ${suds}/100). Snippet: "${snippet}"`}`,
         env.GEMINI_API_KEY,
         env.GEMINI_MODEL || 'gemini-3.5-flash-lite',
         env.AI,
         180
       );
 
-      const fallbackMsg = `Hey—checking in 30 minutes after your ${moodLabel} log (SUDS ${suds}). How is the intensity now? Try 2 minutes of 4-7-8 breathing or PMR, log a quick follow-up in Anchor, or just reply right here to talk it through with me.`;
+      const fallbackMsg = isSos
+        ? `Hey—checking in after your 20-minute SOS pause. How is your body feeling now? Take a slow breath, log a quick check-in in Anchor if you're ready, or reply right here to talk it through.`
+        : `Hey—checking in 30 minutes after your ${moodLabel} log (SUDS ${suds}). How is the intensity now? Try 2 minutes of 4-7-8 breathing or PMR, log a quick follow-up in Anchor, or just reply right here to talk it through with me.`;
       const finalMsg = aiMsg?.text || fallbackMsg;
 
       const sent = await sendTelegramMessage(tgToken, String(env.TELEGRAM_CHAT_ID).trim(), finalMsg);
