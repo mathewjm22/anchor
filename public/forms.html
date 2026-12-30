@@ -32,7 +32,7 @@ label.q{display:block;font-weight:600;margin:14px 0 6px}
 .opt{display:flex;gap:10px;align-items:flex-start;padding:10px 4px;min-height:44px}
 .opt input{width:22px;height:22px;margin-top:2px;flex:none}
 .rowcard{border:1px dashed var(--line);border-radius:12px;padding:10px 12px;margin:10px 0}
-.rowcard>.rt{font-weight:700;color:var(--accent);margin-bottom:2px}
+.rowcard>.rt{font-weight:700;color:var(--link,var(--accent));margin-bottom:2px}
 .bar{position:fixed;left:0;right:0;bottom:0;background:var(--card);border-top:1px solid var(--line);padding:10px 14px calc(10px + env(safe-area-inset-bottom));display:flex;gap:10px;align-items:center;z-index:6}
 .bar .grow{flex:1;font-size:13px;color:var(--mute)}
 .btn{background:var(--accent);color:#fff;border:0;border-radius:12px;padding:13px 18px;font:inherit;font-weight:700;cursor:pointer;min-height:48px}
@@ -40,12 +40,13 @@ label.q{display:block;font-weight:600;margin:14px 0 6px}
 .bad{color:var(--warn);font-size:13px}
 .toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(86px + env(safe-area-inset-bottom));background:#222;color:#fff;padding:10px 16px;border-radius:12px;z-index:9;max-width:90%;font-size:14px}
 .qa{border-top:1px solid var(--line);padding:10px 0}.qa .qq{font-size:13px;color:var(--mute)}.qa .aa{white-space:pre-wrap;font-weight:500}
-.sec{font-weight:700;margin:16px 0 4px;color:var(--accent)}
+.sec{font-weight:700;margin:16px 0 4px;color:var(--link,var(--accent))}
 svg.chart{width:100%;height:auto;display:block}.legend{display:flex;gap:14px;flex-wrap:wrap;font-size:13px;color:var(--mute);margin:4px 0}.legend i{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:5px}
 .bars .br{margin:8px 0}.bars .bl{font-size:13px;display:flex;justify-content:space-between;gap:8px}.bars .bt{height:10px;background:var(--chip);border-radius:6px;overflow:hidden}.bars .bf{height:100%;background:var(--accent)}
 .stat{display:flex;gap:10px;flex-wrap:wrap}.stat div{flex:1;min-width:90px;background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:10px}.stat b{display:block;font-size:22px}
-a.pdf{display:inline-block;margin:6px 0 0;color:var(--accent);font-weight:600}
+a.pdf{display:inline-block;margin:6px 0 0;color:var(--link,var(--accent));font-weight:600}
 html{color-scheme:light dark}
+html:not(.anchor-dark) [data-color-toggle] .i-sun{display:none}html.anchor-dark [data-color-toggle] .i-moon{display:none}[data-color-toggle] svg{pointer-events:none;display:block}#modeBtn{padding:8px 10px;min-width:40px}
 html,body{font-family:Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif}
 .card{border-radius:20px;box-shadow:0 8px 20px rgba(0,0,0,.05)}
 .list button.item{border-radius:16px}
@@ -65,23 +66,33 @@ input[type=search],input[type=text],input[type=number],input[type=date],textarea
     for(var i=0;i<THEMES.length;i++){if(THEMES[i].name===n)return THEMES[i];}return THEMES[0];}
   function mix(a,b,w){a=a.replace('#','');b=b.replace('#','');var o='#';for(var i=0;i<6;i+=2){var x=Math.round(parseInt(a.substr(i,2),16)*w+parseInt(b.substr(i,2),16)*(1-w));o+=('0'+x.toString(16)).slice(-2);}return o;}
   function apply(){
-    var t=pick(), dark=!!(mq&&mq.matches), c=dark?t.dark:t, r=root.style;
+    var t=pick(), mm='auto'; try{var q=localStorage.getItem('anchor_color_mode_v1'); if(q==='light'||q==='dark')mm=q;}catch(e){} var dark=mm==='dark'||(mm==='auto'&&!!(mq&&mq.matches)), c=dark?t.dark:t, r=root.style;
+    root.classList.toggle('anchor-dark',dark);
+    var tb=document.querySelectorAll('[data-color-toggle]'); for(var i=0;i<tb.length;i++){tb[i].setAttribute('aria-label',dark?'Switch to light mode':'Switch to dark mode');tb[i].setAttribute('title',(dark?'Switch to light mode':'Switch to dark mode')+' (press and hold to match your phone)');}
     var bg=c.canvas, card=c.pill, soft=c.card, ink=c.ink, cta=dark?t.dark.cta:t.ink;
     r.setProperty('--bg',bg); r.setProperty('--card',card); r.setProperty('--ink',ink);
     r.setProperty('--mute',mix(ink,bg,0.74)); r.setProperty('--line',mix(ink,bg,dark?0.16:0.14));
     r.setProperty('--brand',dark?soft:t.ink); r.setProperty('--accent',cta); r.setProperty('--chip',soft);
-    r.setProperty('--warn',dark?'#F0A898':'#9C4426'); r.setProperty('--chart1',dark?c.primary:mix(t.primary,'#000000',0.75)); r.setProperty('--chart2',dark?c.secondary:mix(t.secondary,'#000000',0.7));
+    r.setProperty('--link',dark?mix('#ffffff',cta,0.72):cta); r.setProperty('--warn',dark?'#F0A898':'#9C4426'); r.setProperty('--chart1',dark?c.primary:mix(t.primary,'#000000',0.75)); r.setProperty('--chart2',dark?c.secondary:mix(t.secondary,'#000000',0.7));
     root.style.colorScheme=dark?'dark':'light';
     var m=document.querySelector('meta[name="theme-color"]'); if(m) m.setAttribute('content',dark?soft:t.ink);
   }
   apply();
   if(mq){if(mq.addEventListener)mq.addEventListener('change',apply);else if(mq.addListener)mq.addListener(apply);}
-  window.addEventListener('storage',function(e){if(e.key==='anchor_clay_theme_v1')apply();});
+  window.addEventListener('storage',function(e){if(e.key==='anchor_clay_theme_v1'||e.key==='anchor_color_mode_v1')apply();});
+  window.AnchorFormsApplyMode=apply;
+  function toast(t){var d=document.createElement('div');d.textContent=t;d.setAttribute('role','status');d.style.cssText='position:fixed;left:50%;transform:translateX(-50%);bottom:calc(90px + env(safe-area-inset-bottom));z-index:99999;background:#222;color:#fff;padding:10px 16px;border-radius:14px;font:600 14px/1.3 system-ui,sans-serif;max-width:88%;text-align:center';document.body.appendChild(d);setTimeout(function(){d.remove();},2200);}
+  var timer=null,held=false;
+  function btnOf(e){return e.target&&e.target.closest?e.target.closest('[data-color-toggle]'):null;}
+  document.addEventListener('pointerdown',function(e){if(!btnOf(e))return;held=false;timer=setTimeout(function(){held=true;try{localStorage.removeItem('anchor_color_mode_v1');}catch(x){}apply();toast('Matching your phone\u2019s light/dark setting');},650);},true);
+  ['pointerup','pointercancel','pointerleave'].forEach(function(n){document.addEventListener(n,function(){clearTimeout(timer);},true);});
+  document.addEventListener('click',function(e){if(!btnOf(e))return;e.preventDefault();if(held){held=false;return;}var d=root.classList.contains('anchor-dark');try{localStorage.setItem('anchor_color_mode_v1',d?'light':'dark');}catch(x){}apply();toast(d?'Light mode':'Dark mode');},true);
+  document.addEventListener('DOMContentLoaded',apply);
 })();
 </script>
 </head>
 <body>
-<header class="top"><a href="/" id="homeLink">← Anchor</a><h1 id="title">Worksheets</h1><button id="histBtn" type="button">History</button></header>
+<header class="top"><a href="/" id="homeLink">← Anchor</a><h1 id="title">Worksheets</h1><button id="histBtn" type="button">History</button><button id="modeBtn" type="button" data-color-toggle aria-label="Switch light or dark mode"><svg class="i-moon" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg><svg class="i-sun" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg></button></header>
 <main id="app"></main>
 <script>
 (function(){

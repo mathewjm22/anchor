@@ -8,13 +8,47 @@
   (function () {
     var root = document.documentElement;
     var mq = window.matchMedia ? window.matchMedia('(prefers-color-scheme: dark)') : null;
+    var MODE_KEY = 'anchor_color_mode_v1';
+    function getMode() { try { var m = localStorage.getItem(MODE_KEY); return (m === 'light' || m === 'dark') ? m : 'auto'; } catch (e) { return 'auto'; } }
     function apply() {
-      var dark = !!(mq && mq.matches);
+      var m = getMode();
+      var dark = m === 'dark' || (m === 'auto' && !!(mq && mq.matches));
       root.classList.toggle('anchor-dark', dark);
       root.style.colorScheme = dark ? 'dark' : 'light';
+      var tc = document.querySelector('meta[name="theme-color"]');
+      if (tc && m !== 'auto') tc.setAttribute('content', dark ? '#1B1715' : '#F4ECE4');
+      var b = document.querySelectorAll('[data-color-toggle]');
+      for (var i = 0; i < b.length; i++) {
+        b[i].setAttribute('aria-label', dark ? 'Switch to light mode' : 'Switch to dark mode');
+        b[i].setAttribute('title', (dark ? 'Switch to light mode' : 'Switch to dark mode') + ' (press and hold to match your phone)');
+      }
     }
     apply();
     function changed() { apply(); try { window.dispatchEvent(new CustomEvent('anchor:colorscheme')); } catch (e) {} }
+    window.AnchorColorMode = getMode;
+    window.AnchorSetColorMode = function (m) { try { if (m === 'light' || m === 'dark') localStorage.setItem(MODE_KEY, m); else localStorage.removeItem(MODE_KEY); } catch (e) {} changed(); };
+    window.AnchorToggleColorMode = function () { window.AnchorSetColorMode(root.classList.contains('anchor-dark') ? 'light' : 'dark'); };
+    window.addEventListener('storage', function (e) { if (e.key === MODE_KEY) changed(); });
+    function toast(t) {
+      var d = document.createElement('div'); d.textContent = t; d.setAttribute('role', 'status');
+      d.style.cssText = 'position:fixed;left:50%;transform:translateX(-50%);bottom:calc(80px + env(safe-area-inset-bottom));z-index:99999;background:#222;color:#fff;padding:10px 16px;border-radius:14px;font:600 14px/1.3 system-ui,sans-serif;max-width:88%;text-align:center';
+      document.body.appendChild(d); setTimeout(function () { d.remove(); }, 2200);
+    }
+    (function () {
+      var timer = null, held = false;
+      function btnOf(e) { return e.target && e.target.closest ? e.target.closest('[data-color-toggle]') : null; }
+      document.addEventListener('pointerdown', function (e) {
+        if (!btnOf(e)) return; held = false;
+        timer = setTimeout(function () { held = true; window.AnchorSetColorMode('auto'); toast('Matching your phone\u2019s light/dark setting'); }, 650);
+      }, true);
+      ['pointerup', 'pointercancel', 'pointerleave'].forEach(function (n) { document.addEventListener(n, function () { clearTimeout(timer); }, true); });
+      document.addEventListener('click', function (e) {
+        if (!btnOf(e)) return; e.preventDefault(); e.stopPropagation();
+        if (held) { held = false; return; }
+        window.AnchorToggleColorMode(); toast(root.classList.contains('anchor-dark') ? 'Dark mode' : 'Light mode');
+      }, true);
+      document.addEventListener('DOMContentLoaded', apply);
+    })();
     if (mq) { if (mq.addEventListener) mq.addEventListener('change', changed); else if (mq.addListener) mq.addListener(changed); }
     window.AnchorIsDark = function () { return root.classList.contains('anchor-dark'); };
     window.AnchorHaptic = function (ms) {
@@ -684,6 +718,14 @@
           </svg>
           <span id="header-streak-count">0d</span>
         </button>
+        <button
+          id="btn-color-mode"
+          type="button"
+          data-color-toggle
+          aria-label="Switch light or dark mode"
+          class="inline-flex items-center justify-center rounded-full border border-[#D8D6CA] bg-[#FFFCF6] px-2.5 py-1.5 text-[#1C332B] shadow-sm transition hover:bg-[#DFEBDD]/50"
+          style="min-width:36px;min-height:34px"
+        ><svg class="i-moon" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg><svg class="i-sun" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg></button>
         <button
           id="btn-settings-modal"
           type="button"
@@ -10371,7 +10413,8 @@
   #as-overlay.open{display:flex}
   #as-overlay *{box-sizing:border-box}
   #as-head{padding:calc(env(safe-area-inset-top,0px) + 10px) 14px 10px;background:rgba(255,255,255,.55);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);flex:none}
-  #as-head .row{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:8px}
+  #as-head .row{display:grid;grid-template-columns:1fr auto auto 1fr;align-items:center;gap:6px}
+  #as-head .row .as-btn{padding-left:10px;padding-right:10px}#as-head .row #as-mode{padding:0;width:38px;min-width:38px;justify-content:center;display:inline-flex;align-items:center}#as-head .row .as-btn.calm{padding-left:12px;padding-right:12px}
   #as-head .row > :first-child{justify-self:start}
   #as-head .row > :last-child{justify-self:end}
   #as-bar{margin-top:10px}
@@ -10439,6 +10482,38 @@
   .as-modal .box{background:#FFFCF6;border-radius:24px;padding:20px;max-width:420px;width:100%;max-height:92vh;overflow-y:auto}
   #as-history{position:fixed;inset:0;z-index:46;display:none;flex-direction:column;height:100vh;height:100dvh;background:#FFF8EE}
   #as-history.open{display:flex}
+  html.anchor-dark .ws-sheet{background:#2A2420;border-color:#54483f;box-shadow:none;color:#F0E9E4}
+  html.anchor-dark .ws-head{border-bottom-color:#B5A878}
+  html.anchor-dark .ws-kicker{color:#D8CFA9}
+  html.anchor-dark .ws-meta,html.anchor-dark .ws-note,html.anchor-dark .ws-intro{color:#DDD5CD}
+  html.anchor-dark .ws-hint{color:#C2B8AF}
+  html.anchor-dark .ws-sec{border-top-color:#4a4038}
+  html.anchor-dark .ws-h,html.anchor-dark .ws-head h2,html.anchor-dark .ws-lbl,html.anchor-dark .ws-stephead{color:#F0E9E4}
+  html.anchor-dark .ws-badge{background:#8DB4EC;color:#0F1A2B}
+  html.anchor-dark .ws-check{background:#1F3A2F;border-color:#6FC0A0;color:#EAF5EF}
+  html.anchor-dark .ws-checkhead{color:#8FE0BF}
+  html.anchor-dark .ws-note.warn{background:#4A3A1A;border-left-color:#E0A030;color:#F5E6C8}
+  html.anchor-dark .ws-note.good{background:#1F3A2F;border-left-color:#6FC0A0;color:#EAF5EF}
+  html.anchor-dark .ws-flag{color:#FFB48A}
+  html.anchor-dark .ws-8a{background:#3A3418;color:#F0E6B8}
+  html.anchor-dark .ws-rowcard{border-color:#7a6f62}
+  html.anchor-dark .ws-rowcard>b{color:#8FD6BD}
+  html:not(.anchor-dark) #btn-quick-log,html:not(.anchor-dark) #btn-quick-log p,html:not(.anchor-dark) #btn-quick-log svg,html:not(.anchor-dark) #btn-quick-log span{color:#16231F !important}
+  html.anchor-dark #btn-export-md{background:#2D3B39 !important;color:#E2E9E8 !important;border-color:#6B7D6F !important}
+  html.anchor-dark #cal-grid button>span:not([class]){color:rgba(236,232,226,.85) !important}
+  html:not(.anchor-dark) #cal-grid button>span:not([class]){color:rgba(28,51,43,.85) !important}
+  html.anchor-dark [class*="bg-[#DFEBDD]/"],html.anchor-dark [class*="bg-[#F3E8D0]/"]{background-color:color-mix(in srgb,var(--clay-peach,#C98A78) 22%,var(--clay-surface,#2B2522)) !important}
+  html.anchor-dark #sos-overlay .text-\[\#14231D\]{color:#14231D !important}
+  html.anchor-dark #as-history>div:first-child,html.anchor-dark #as-history>div:last-child{background:rgba(25,22,20,.94) !important}
+  html.anchor-dark #as-history .as-card{background:#2A2523 !important;color:#ECE6E1 !important}
+  html.anchor-dark #as-history strong,html.anchor-dark #as-history p,html.anchor-dark #as-history h3{color:#ECE6E1}
+  html.anchor-dark #as-prev .as-title{color:#ECE6E1 !important}
+  html.anchor-dark #as-prev .as-sub{color:#CFC6BE !important}
+  html:not(.anchor-dark) .anchor-launchpad>button.lp-selected,html:not(.anchor-dark) .anchor-launchpad>button.lp-selected *{color:#16231F !important}
+  html.anchor-dark #streak-modal [class*="text-[#A3B18A]"],html.anchor-dark #streak-modal .text-softsage{color:#E6EED6 !important}
+  html.anchor-dark #streak-modal [class*="text-white/65"],html.anchor-dark #streak-modal [class*="text-white/70"]{color:rgba(255,255,255,.9) !important}
+  [data-color-toggle]{cursor:pointer}[data-color-toggle] svg{pointer-events:none;flex:none}
+  html:not(.anchor-dark) [data-color-toggle] .i-sun{display:none}html.anchor-dark [data-color-toggle] .i-moon{display:none}
 </style>
 
 <div id="as-overlay" role="dialog" aria-modal="true" aria-label="Guided session">
@@ -10446,6 +10521,7 @@
     <div class="row">
       <button type="button" id="as-back" class="as-btn ghost">‹ Back</button>
       <button type="button" id="as-calm" class="as-btn calm">I need to calm down</button>
+      <button type="button" id="as-mode" class="as-btn ghost" data-color-toggle aria-label="Switch light or dark mode" style="padding:0 10px;min-width:40px"><svg class="i-moon" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg><svg class="i-sun" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg></button>
       <button type="button" id="as-exit" class="as-btn ghost">Exit</button>
     </div>
     <div id="as-bar"></div>
@@ -11769,6 +11845,12 @@
       html += '<div class="as-toast">\ud83c\udf89 Nice work! ' + esc(S.stack[S.justDone].skill.name) + (S.stack[S.justDone].kind === 'check' ? ' is answered.' : ' is done.') + '</div>';
     }
     html += guideStatusHtml();
+    const wsCount = S.stack.filter((s0) => s0.kind !== 'check' && (WORKSHEETS[s0.skill.key] || WS_MAP[s0.skill.key])).length;
+    if (wsCount) {
+      html += '<div class="as-card" style="--cardbg:#fff;--ac:#2D5A9B"><h3>\ud83d\udccb WORKSHEETS FOR THIS CHECK-IN</h3><p style="font-size:14px">' +
+        (S.noWs ? 'Worksheets are skipped for this check-in. You will see the skill steps only.' : wsCount + ' of these steps come with a worksheet. Not up for them today? That is okay. You can skip them all here, or skip one at a time inside a step. This only affects this check-in.') +
+        '</p><button type="button" class="as-btn' + (S.noWs ? ' pri' : '') + '" id="as-ws-toggle" style="width:100%;margin-top:6px">' + (S.noWs ? 'Turn worksheets back on' : 'Skip all worksheets this check-in') + '</button></div>';
+    }
     if (S.sig && total) {
       html += '<details class="as-card" style="--cardbg:#fff;--ac:#2D5A9B"><summary style="font-weight:800;color:var(--ac);cursor:pointer;font-size:13px">\ud83e\udde0 HOW I CHOSE THESE (TAP TO LEARN)</summary>' +
         '<p style="margin-top:8px;font-size:14px">DBT does not hand everyone the same skills. It asks a few questions in a set order. This is what I noticed in your check-in:</p>' +
@@ -11800,10 +11882,12 @@
         '<div style="flex:1;min-width:0"><h3>' + t[0] + (isCheck ? ' CHECK-IN POINT' : ' ' + esc((st.module || '').toUpperCase())) + (status === 'done' ? ' \u00b7 DONE' : status === 'skipped' ? ' \u00b7 SKIPPED' : '') + '</h3>' +
         '<p style="font-size:20px;font-weight:800;margin-bottom:4px">' + esc(st.skill.name) + '</p>' +
         (st.skill.ref ? '<p style="font-size:12px;color:#666">' + esc(st.skill.ref) + '</p>' : '') +
+        (!isCheck && !S.noWs && !(S.wsSkip && S.wsSkip[i]) && (WORKSHEETS[st.skill.key] || WS_MAP[st.skill.key]) ? '<p style="font-size:12px;color:#666">\ud83d\udccb Includes a worksheet (you can skip it)</p>' : '') +
         (status === 'pending' && why ? '<p style="font-size:15px">' + esc(why) + '</p>' : '') + '</div>' + btn + '</div>';
     });
     bodyEl.innerHTML = html;
     bodyEl.querySelectorAll('[data-start]').forEach((b) => b.addEventListener('click', () => { S.i = 2 + Number(b.getAttribute('data-start')); render(); }));
+    const wsTg = $('as-ws-toggle'); if (wsTg) wsTg.addEventListener('click', () => { S.noWs = !S.noWs; S.wsSkip = {}; S.wsForce = {}; render(); });
     wireGuideRetry();
     if (S.justDone != null) { burst(); S.justDone = null; }
   }
@@ -11818,6 +11902,9 @@
     if (S.stack[i].kind === 'check') { renderCheck(i); return; }
     const st = S.stack[i];
     const sk = st.skill;
+    S.wsSkip = S.wsSkip || {}; S.wsForce = S.wsForce || {};
+    const wsAct = Boolean(WORKSHEETS[sk.key]) && (Boolean(S.wsForce[i]) || (!S.noWs && !S.wsSkip[i]));
+    const wsSkipped = Boolean(WORKSHEETS[sk.key]) && !wsAct;
     const g = guideFor(st);
     const t = theme(sk.key);
     const why = (g && g.why) || st.whyNow || '';
@@ -11839,16 +11926,18 @@
       (st.extra ? '<div class="as-card" style="--cardbg:#FDE6F0;--ac:#B0316B"><h3>\ud83d\udca1 FOR YOUR FEELING</h3>' + String(st.extra).split(/\n\n/).map((x) => '<p style="font-size:15px">' + esc(x) + '</p>').join('') + '</div>' : '') +
       '<div class="as-card" style="--cardbg:' + t[1] + '"><h3>\ud83d\udca1 IN PLAIN WORDS</h3><p>' + esc(sk.what) + '</p></div>' +
       (sk.when ? '<div class="as-card" style="--cardbg:#EAF6EC;--ac:#2E7D32"><h3>\u23f0 WHEN TO REACH FOR IT</h3><p>' + esc(sk.when) + '</p></div>' : '') +
-      ((WS_MAP[sk.key] && !WSDB && !WSFAIL) ? '<div class="as-card" style="--cardbg:#fff"><p>Loading the worksheet pages\u2026</p></div>' : WORKSHEETS[sk.key] ? wsHtml(i) + (stepsHtml ? '<details class="as-card" style="--cardbg:#fff"><summary style="font-weight:800;cursor:pointer;font-size:13px">\ud83d\udc63 COACH HINTS FOR THIS SITUATION (TAP)</summary>' + stepsHtml + '</details>' : '')
-        : (stepsHtml ? '<div class="as-card" style="--cardbg:#fff"><h3>\ud83d\udc63 ' + (personalized ? 'YOUR STEPS, FOR THIS SITUATION' : 'THE STEPS') + '</h3>' + stepsHtml + '</div>' : '')) +
-      (g && g.starter && !WORKSHEETS[sk.key] ? '<div class="as-card" style="--cardbg:#FFF6E0;--ac:#9A6200"><h3>\u270d\ufe0f FINISH THIS SENTENCE</h3><p style="font-style:italic">' + esc(g.starter) + '</p><textarea id="as-starter" class="as-ta" style="min-height:80px" placeholder="Write it in your own words...">' + esc(starterAns) + '</textarea></div>' : '') +
+      ((WS_MAP[sk.key] && !WSDB && !WSFAIL && !S.noWs && !S.wsSkip[i]) ? '<div class="as-card" style="--cardbg:#fff"><p>Loading the worksheet pages\u2026</p></div>' : wsAct ? '<div class="as-card" style="--cardbg:#fff"><p style="font-size:14px;margin:0 0 8px">Not up for the worksheet today? That is okay.</p><button type="button" class="as-btn" id="as-ws-skip" style="width:100%">Skip the worksheet for this check-in</button></div>' + wsHtml(i) + (stepsHtml ? '<details class="as-card" style="--cardbg:#fff"><summary style="font-weight:800;cursor:pointer;font-size:13px">\ud83d\udc63 COACH HINTS FOR THIS SITUATION (TAP)</summary>' + stepsHtml + '</details>' : '')
+        : (wsSkipped ? '<div class="as-card" style="--cardbg:#fff"><h3>\ud83d\udccb WORKSHEET SKIPPED</h3><p style="font-size:14px">You skipped the worksheet for this check-in. The steps are below.</p><button type="button" class="as-btn" id="as-ws-show" style="width:100%">Show the worksheet after all</button></div>' : '') + (stepsHtml ? '<div class="as-card" style="--cardbg:#fff"><h3>\ud83d\udc63 ' + (personalized ? 'YOUR STEPS, FOR THIS SITUATION' : 'THE STEPS') + '</h3>' + stepsHtml + '</div>' : '')) +
+      (g && g.starter && !wsAct ? '<div class="as-card" style="--cardbg:#FFF6E0;--ac:#9A6200"><h3>\u270d\ufe0f FINISH THIS SENTENCE</h3><p style="font-style:italic">' + esc(g.starter) + '</p><textarea id="as-starter" class="as-ta" style="min-height:80px" placeholder="Write it in your own words...">' + esc(starterAns) + '</textarea></div>' : '') +
       '<div class="as-card" style="--cardbg:#F3ECFA;--ac:#6B3FA0"><h3>\ud83d\udcac ASK ANCHOR</h3><p style="font-size:14px;color:#555">Stuck, or want it explained differently? Ask in your own words, or leave it blank and I will walk you through it.</p>' +
       '<textarea id="as-q-' + i + '" class="as-ta" style="min-height:70px" placeholder="Optional: type a question..."></textarea>' +
       '<button type="button" class="as-btn pri" id="as-ask-' + i + '" style="width:100%;margin-top:10px">Ask Anchor</button><div id="as-coach-out-' + i + '">' + (S.replies[i] ? '<div class="as-card" style="--cardbg:#fff;margin-top:10px"><p style="white-space:pre-wrap">' + esc(S.replies[i]) + '</p></div>' : '') + '</div></div>' +
       '<div class="as-card" style="--cardbg:#fff"><h3>\ud83d\udcd3 YOUR NOTES</h3><textarea id="as-notes" class="as-ta" placeholder="What did you try, and what did you notice? A few words is fine.">' + esc(saved) + '</textarea></div>' +
       '<button type="button" id="as-skip" class="as-btn" style="width:100%;margin-bottom:8px">Skip this skill</button>';
     $('as-notes').addEventListener('input', (e) => { S.notes[i] = e.target.value; });
-    if (WORKSHEETS[sk.key]) wsWire(i);
+    if (wsAct) wsWire(i);
+    const wsSk = $('as-ws-skip'); if (wsSk) wsSk.addEventListener('click', () => { S.wsSkip[i] = true; S.wsForce[i] = false; render(); });
+    const wsSh = $('as-ws-show'); if (wsSh) wsSh.addEventListener('click', () => { S.wsForce[i] = true; S.wsSkip[i] = false; render(); });
     const sa = $('as-starter'); if (sa) sa.addEventListener('input', (e) => { S.starter[i] = e.target.value; });
     $('as-skip').addEventListener('click', () => { S.skipped[i] = true; S.done[i] = false; S.justDone = null; closeDrawer(); S.i = 1; render(); });
     $('as-ask-' + i).addEventListener('click', () => askCoach(i));
