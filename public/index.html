@@ -692,7 +692,7 @@
           class="flex h-10 w-10 shrink-0 items-center justify-center overflow-hidden rounded-2xl shadow-md"
           style="background: linear-gradient(150deg, var(--clay-surface, #FFFBF7) 0%, var(--clay-surface-soft, #FAF3EC) 100%); box-shadow: var(--clay-shadow-tile, 0 8px 18px rgba(128,98,84,0.12)); border: 1px solid rgba(255,255,255,0.85);"
         >
-          <img src="/icon-192.png" alt="" width="40" height="40" class="h-10 w-10 rounded-2xl object-cover" decoding="async" />
+          <img src="/icon-192.png" alt="" width="40" height="40" class="h-10 w-10 object-cover scale-[1.28]" decoding="async" />
         </div>
         <h1 class="min-w-0 font-serif text-[22px] sm:text-[26px] font-semibold leading-none tracking-tight text-[#1C332B]">
           Anchor<span class="hidden sm:inline"> Daily Coach</span>
@@ -707,36 +707,38 @@
         >
           <svg class="anchor-ico" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><path d="M12 9v4"/><path d="M12 17h.01"/></svg><span>SOS</span>
         </button>
-        <button
-          id="btn-streak-pill"
-          type="button"
-          title="View Daily Streak"
-          class="inline-flex items-center gap-1.5 rounded-full border border-[#D8D6CA] bg-[#FFFCF6] px-3 py-1.5 text-[14px] font-semibold text-[#1C332B] shadow-sm transition hover:bg-[#DFEBDD]/50"
-        >
-          <svg class="h-4 w-4 text-[#BF791F]" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
-            <path d="M12.7 2.3a.75.75 0 0 0-1.18.23c-.9 1.65-2.05 2.75-3.2 3.85C6.75 7.88 5.25 9.32 5.25 13a6.75 6.75 0 1 0 13.5 0c0-2.66-1.15-4.7-2.4-6.48-.68-.97-1.36-1.88-1.7-2.97a.75.75 0 0 0-1.26-.3c-.36.38-.62.82-.81 1.24-.22-.8-.32-1.53-.12-2.19ZM12 18.25a3.25 3.25 0 0 1-3.25-3.25c0-1.58.78-2.47 1.75-3.44.45-.45.93-.93 1.38-1.52.39.67.92 1.28 1.4 1.84.88 1.02 1.97 2.28 1.97 3.12A3.25 3.25 0 0 1 12 18.25Z"/>
-          </svg>
-          <span id="header-streak-count">0d</span>
-        </button>
-        <button
-          id="btn-color-mode"
-          type="button"
-          data-color-toggle
-          aria-label="Switch light or dark mode"
-          class="inline-flex items-center justify-center rounded-full border border-[#D8D6CA] bg-[#FFFCF6] px-2.5 py-1.5 text-[#1C332B] shadow-sm transition hover:bg-[#DFEBDD]/50"
-          style="min-width:36px;min-height:34px"
-        ><svg class="i-moon" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg><svg class="i-sun" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg></button>
-        <button
-          id="btn-settings-modal"
-          type="button"
-          title="Sync &amp; Data Settings"
-          class="inline-flex items-center gap-1.5 rounded-full border border-[#D8D6CA] bg-[#FFFCF6] px-3 py-1.5 text-[13px] font-semibold text-[#1C332B] shadow-sm transition hover:bg-[#DFEBDD]/50"
-        >
-          <svg class="h-4 w-4 text-[#1C332B]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-            <circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.6.85 1 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1Z"/>
-          </svg>
-          <span class="hidden sm:inline">Sync &amp; Data</span>
-        </button>
+        <div id="header-utility-group" class="inline-flex items-center rounded-full border border-[#D8D6CA]/80 bg-[#FFFCF6]/80 p-0.5 text-[#1C332B]">
+          <button
+            id="btn-streak-pill"
+            type="button"
+            title="View Daily Streak"
+            class="inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-[13px] font-semibold text-[#1C332B] transition hover:bg-[#DFEBDD]/50"
+          >
+            <svg class="h-3.5 w-3.5 text-[#BF791F]" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+              <path d="M12.7 2.3a.75.75 0 0 0-1.18.23c-.9 1.65-2.05 2.75-3.2 3.85C6.75 7.88 5.25 9.32 5.25 13a6.75 6.75 0 1 0 13.5 0c0-2.66-1.15-4.7-2.4-6.48-.68-.97-1.36-1.88-1.7-2.97a.75.75 0 0 0-1.26-.3c-.36.38-.62.82-.81 1.24-.22-.8-.32-1.53-.12-2.19ZM12 18.25a3.25 3.25 0 0 1-3.25-3.25c0-1.58.78-2.47 1.75-3.44.45-.45.93-.93 1.38-1.52.39.67.92 1.28 1.4 1.84.88 1.02 1.97 2.28 1.97 3.12A3.25 3.25 0 0 1 12 18.25Z"/>
+            </svg>
+            <span id="header-streak-count">0d</span>
+          </button>
+          <button
+            id="btn-color-mode"
+            type="button"
+            data-color-toggle
+            aria-label="Switch light or dark mode"
+            class="inline-flex items-center justify-center rounded-full px-2 py-1 text-[#1C332B] transition hover:bg-[#DFEBDD]/50"
+            style="min-width:32px;min-height:30px"
+          ><svg class="i-moon" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg><svg class="i-sun" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg></button>
+          <button
+            id="btn-settings-modal"
+            type="button"
+            title="Sync &amp; Data Settings"
+            class="inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-[12px] font-semibold text-[#1C332B] transition hover:bg-[#DFEBDD]/50"
+          >
+            <svg class="h-4 w-4 text-[#1C332B]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.6.85 1 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1Z"/>
+            </svg>
+            <span class="hidden sm:inline">Sync</span>
+          </button>
+        </div>
       </div>
     </header>
 
@@ -759,11 +761,53 @@
 
     <!-- ================= TAB 1: CHECK-IN ================= -->
     <main id="tab-checkin" class="space-y-4">
+      <section>
+        <button
+          id="btn-pep-talk"
+          type="button"
+          style="background: var(--clay-surface, #FCF9F4); box-shadow: var(--clay-shadow-card);"
+          class="relative flex w-full items-start gap-3 rounded-2xl border border-[#D8D6CA]/80 px-4 py-3.5 text-left text-[#1C332B] transition hover:brightness-[0.98] active:scale-[0.99]"
+        >
+          <span id="banner-dynamic-icon" class="mt-0.5 shrink-0 text-[#1C332B]">
+            <svg class="h-7 w-7" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <circle cx="12" cy="5" r="3"/><line x1="12" y1="22" x2="12" y2="8"/><path d="M5 12H2a10 10 0 0 0 20 0h-3"/>
+            </svg>
+          </span>
+          <div class="min-w-0 flex-1">
+            <p id="banner-headline" class="pr-28 text-[15px] font-bold leading-snug text-[#1C332B]">
+              <span class="anchor-skel-line" style="width:72%" aria-label="Loading a fresh note"></span>
+            </p>
+            <p class="mt-0.5 text-[14px] leading-snug text-[#424E46]">
+              <span id="banner-subline"><span class="anchor-skel-line" style="width:48%"></span></span>
+              <span id="pep-talk-arrow" class="ml-1 font-semibold text-[#19382B] underline decoration-[#19382B]/40 underline-offset-2">Need a Pep Talk? →</span>
+            </p>
+          </div>
+        </button>
+
+        <div
+          id="pep-talk-card"
+          class="mt-3 hidden rounded-2xl border border-[#19382B] bg-[#19382B] p-4 text-[#FFFCF6] shadow-md"
+        >
+          <div class="flex items-center justify-between gap-2">
+            <span class="text-[11px] font-semibold uppercase tracking-wider text-[#DFEBDD]">Coach's Pep Talk</span>
+            <button
+              id="btn-pep-close"
+              type="button"
+              aria-label="Close pep talk"
+              class="flex h-6 w-6 items-center justify-center rounded-full bg-white/10 text-xs text-white hover:bg-white/20"
+            >
+              ×
+            </button>
+          </div>
+          <p id="pep-talk-text" class="mt-2 font-serif text-[15px] leading-relaxed text-[#FFFCF6]/95"></p>
+        </div>
+      </section>
+
       <details id="calm-ring-panel" class="no-print anchor-collapse mb-5 rounded-[28px] p-4 sm:p-5" style="background: var(--clay-surface, #FCF9F4); box-shadow: var(--clay-shadow-card);">
         <summary class="anchor-collapse-sum flex items-center justify-between cursor-pointer list-none">
           <span class="flex items-center gap-2">
-            <span class="text-xs font-semibold tracking-wide opacity-75">Daily Balance</span>
-            <span id="calm-ring-date" class="text-[11px] font-medium opacity-55">Today</span>
+            <span class="text-xs font-semibold tracking-wide opacity-85">Daily Balance</span>
+            <span id="calm-ring-date" class="text-[11px] font-medium opacity-80">Today</span>
           </span>
           <span class="anchor-collapse-chev" aria-hidden="true"></span>
         </summary>
@@ -804,7 +848,7 @@
           </svg>
           <div>
             <p class="text-[19px] font-bold leading-tight text-[#1C332B]">Quick Log</p>
-            <p id="sub-quick-log" class="mt-1 text-[13px] leading-snug text-[#59655D]">Track your mood, triggers, and what's on your mind.</p>
+            <p id="sub-quick-log" class="mt-1 text-[13px] leading-snug text-[#424E46]">Track your mood, triggers, and what's on your mind.</p>
           </div>
         </button>
 
@@ -819,14 +863,14 @@
             </svg>
             <div>
               <p class="text-[19px] font-bold leading-tight text-[#1C332B]">Somatic Reset</p>
-              <p id="sub-quick-breathe" class="mt-1 text-[13px] leading-snug text-[#59655D]">4·7·8, PMR &amp; Body Scan to release tension.</p>
+              <p id="sub-quick-breathe" class="mt-1 text-[13px] leading-snug text-[#424E46]">4·7·8, PMR &amp; Body Scan to release tension.</p>
             </div>
           </div>
           <span class="mt-1 text-[#1C332B]" aria-hidden="true">→</span>
         </button>
         <button id="btn-worksheets" type="button" aria-controls="practice-panel" aria-pressed="false" class="flex items-start gap-2 rounded-2xl border border-[#D8D6CA] bg-[#FFFCF6] p-4 text-left text-[#1C332B] transition hover:bg-[#DFEBDD]/40">
           <svg class="h-6 w-6 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="3" width="14" height="18" rx="2"/><path d="M9 8h6m-6 4h6m-6 4h4"/></svg>
-          <div><p class="text-[19px] font-bold leading-tight">Worksheets</p><p class="mt-1 text-[13px] leading-snug text-[#59655D]">All DBT worksheets · Paper page #s &amp; in-app versions.</p></div>
+          <div><p class="text-[19px] font-bold leading-tight">Worksheets</p><p class="mt-1 text-[13px] leading-snug text-[#424E46]">All DBT worksheets · Paper page #s &amp; in-app versions.</p></div>
         </button>
       </section>
 
@@ -836,7 +880,7 @@
             <div>
               <p class="text-[11px] font-bold uppercase tracking-wider text-[#3A5A40]">DBT Skills Manual Library</p>
               <h3 class="text-lg font-bold text-[#1C332B]">All DBT Worksheets</h3>
-              <p class="text-xs text-[#59655D]">Do on paper using the manual page # or tap <strong>Open In-App</strong> to complete step by step.</p>
+              <p class="text-xs text-[#424E46]">Do on paper using the manual page # or tap <strong>Open In-App</strong> to complete step by step.</p>
             </div>
           </div>
           <div id="dbt-library-list" class="space-y-3"></div>
@@ -846,7 +890,7 @@
           <div class="mt-3 space-y-3">
             <label class="block">What are you noticing? <select id="practice-choice" class="mt-1 block w-full rounded-lg border p-2"></select></label>
             <h3 id="practice-title" class="font-semibold"></h3>
-            <p id="practice-purpose" class="text-sm text-[#59655D]"></p>
+            <p id="practice-purpose" class="text-sm text-[#424E46]"></p>
             <label class="block"><span id="practice-q1"></span><textarea id="practice-a1" maxlength="2000" class="block w-full rounded-lg border p-2"></textarea></label>
             <label class="block"><span id="practice-q2"></span><textarea id="practice-a2" maxlength="2000" class="block w-full rounded-lg border p-2"></textarea></label>
             <button type="button" id="practice-save" class="rounded-lg bg-[#19382B] p-3 text-white">Save to Past Sessions</button>
@@ -858,56 +902,17 @@
       </section>
 
       <!-- 4-Hour Rotating Encouragement Banner + 1-Tap Coach Pep Talk -->
-      <section>
-        <button
-          id="btn-pep-talk"
-          type="button"
-          class="relative flex w-full items-start gap-3 rounded-2xl border border-[#B58934]/75 bg-[#F3E8D0] px-4 py-3.5 text-left text-[#1C332B] transition hover:brightness-[0.98] active:scale-[0.99]"
-        >
-          <span id="banner-dynamic-icon" class="mt-0.5 shrink-0 text-[#1C332B]">
-            <svg class="h-7 w-7" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-              <circle cx="12" cy="5" r="3"/><line x1="12" y1="22" x2="12" y2="8"/><path d="M5 12H2a10 10 0 0 0 20 0h-3"/>
-            </svg>
-          </span>
-          <div class="min-w-0 flex-1">
-            <p id="banner-headline" class="pr-28 text-[15px] font-bold leading-snug text-[#1C332B]">
-              <span class="anchor-skel-line" style="width:72%" aria-label="Loading a fresh note"></span>
-            </p>
-            <p class="mt-0.5 text-[14px] leading-snug text-[#59655D]">
-              <span id="banner-subline"><span class="anchor-skel-line" style="width:48%"></span></span>
-              <span id="pep-talk-arrow" class="ml-1 font-semibold text-[#19382B] underline decoration-[#19382B]/40 underline-offset-2">Need a Pep Talk? →</span>
-            </p>
-          </div>
-        </button>
 
-        <div
-          id="pep-talk-card"
-          class="mt-3 hidden rounded-2xl border border-[#19382B] bg-[#19382B] p-4 text-[#FFFCF6] shadow-md"
-        >
-          <div class="flex items-center justify-between gap-2">
-            <span class="text-[11px] font-semibold uppercase tracking-wider text-[#DFEBDD]">Coach's Pep Talk</span>
-            <button
-              id="btn-pep-close"
-              type="button"
-              aria-label="Close pep talk"
-              class="flex h-6 w-6 items-center justify-center rounded-full bg-white/10 text-xs text-white hover:bg-white/20"
-            >
-              ×
-            </button>
-          </div>
-          <p id="pep-talk-text" class="mt-2 font-serif text-[15px] leading-relaxed text-[#FFFCF6]/95"></p>
-        </div>
-      </section>
 
       <!-- Somatic Reset Hub (shown when Somatic Reset is selected) -->
       <section id="breathe-launch-card" class="hidden space-y-3 rounded-2xl border border-[#D8D6CA] bg-[#FFFCF6] p-5 shadow-sm">
         <div class="text-center">
-          <p class="text-xs font-semibold uppercase tracking-wider text-[#59655D]">Somatic Reset Hub</p>
+          <p class="text-xs font-semibold uppercase tracking-wider text-[#424E46]">Somatic Reset Hub</p>
           <h2 class="mt-1 text-[22px] font-bold text-[#1C332B]">Match the Tool to Your Body</h2>
         </div>
 
         <div class="rounded-xl bg-[#F3E8D0]/70 p-3.5 text-xs leading-relaxed text-[#1C332B]">
-          <p class="font-semibold uppercase tracking-wider text-[#59655D] text-[10px] mb-1">Simple Rule of Thumb</p>
+          <p class="font-semibold uppercase tracking-wider text-[#424E46] text-[10px] mb-1">Simple Rule of Thumb</p>
           <p><strong>Pacing or want to hit a pillow?</strong> Start with <strong>PMR</strong> to bleed off the physical charge.</p>
           <p class="mt-1"><strong>Stuck in your head or lying awake?</strong> Use <strong>Body Scan</strong> to shift out of looping thoughts.</p>
           <p class="mt-1"><strong>Overwhelmed by both?</strong> Do 2 min of PMR, then switch to Body Scan once your heart rate slows.</p>
@@ -921,7 +926,7 @@
           >
             <div>
               <p class="text-[16px] font-bold text-[#1C332B]">Progressive Muscle Relaxation (PMR)</p>
-              <p class="mt-0.5 text-xs text-[#59655D]">Best for high-energy anger, clenched jaw, acute panic, or intense physical tension.</p>
+              <p class="mt-0.5 text-xs text-[#424E46]">Best for high-energy anger, clenched jaw, acute panic, or intense physical tension.</p>
             </div>
             <span class="shrink-0 rounded-full bg-[#19382B] px-3 py-1 text-[11px] font-semibold text-[#FFFCF6]">Play →</span>
           </button>
@@ -933,7 +938,7 @@
           >
             <div>
               <p class="text-[16px] font-bold text-[#1C332B]">Guided Body Scan</p>
-              <p class="mt-0.5 text-xs text-[#59655D]">Best for mild anxiety, early-stage spiraling, feeling numb/disconnected, or trouble sleeping.</p>
+              <p class="mt-0.5 text-xs text-[#424E46]">Best for mild anxiety, early-stage spiraling, feeling numb/disconnected, or trouble sleeping.</p>
             </div>
             <span class="shrink-0 rounded-full bg-[#19382B] px-3 py-1 text-[11px] font-semibold text-[#FFFCF6]">Play →</span>
           </button>
@@ -945,7 +950,7 @@
           >
             <div>
               <p class="text-[16px] font-bold text-[#1C332B]">4 · 7 · 8 Alternate-Nostril Breathing</p>
-              <p class="mt-0.5 text-xs text-[#59655D]">5 slow rounds (~3 min) with an option to add 3 more rounds for a fast nervous-system reset.</p>
+              <p class="mt-0.5 text-xs text-[#424E46]">5 slow rounds (~3 min) with an option to add 3 more rounds for a fast nervous-system reset.</p>
             </div>
             <span class="shrink-0 rounded-full border border-[#19382B] px-3 py-1 text-[11px] font-semibold text-[#19382B]">Start →</span>
           </button>
@@ -964,7 +969,7 @@
         <div class="mt-4 flex flex-wrap items-center justify-between gap-2 rounded-2xl border border-[#A3B18A]/50 bg-[#F4F6F3] px-4 py-3">
           <div class="min-w-0">
             <p class="text-xs font-bold text-[#1C332B]">💬 Need to handle a tough text or conversation?</p>
-            <p class="text-[11px] text-[#59655D]">Draft &amp; practice with DEAR MAN, GIVE, or FAST + 1-tap Copy</p>
+            <p class="text-[11px] text-[#424E46]">Draft &amp; practice with DEAR MAN, GIVE, or FAST + 1-tap Copy</p>
           </div>
           <button
             id="btn-open-dearman-ondemand"
@@ -986,11 +991,11 @@
         </div>
 
         <!-- Dr. Gloria Willcox Color-Coded Feelings Wheel (Mobile & Desktop, Inside-Out + Outside-In) -->
-        <section id="willcox-wheel-card" class="rounded-2xl border border-[#D8D6CA] bg-[#FFFCF6] p-4 space-y-3">
+        <section id="willcox-wheel-card" class="pt-2 space-y-3">
           <div class="flex flex-wrap items-center justify-between gap-2">
             <div>
               <p class="text-[15px] font-semibold text-[#1C332B]">Feelings Wheel</p>
-              <p class="text-[11px] text-[#59655D]">Start from a face, search any word, or browse the wheel · pick up to 3</p>
+              <p class="text-[11px] text-[#424E46]">Start from a face, search any word, or browse the wheel · pick up to 3</p>
             </div>
             <div class="inline-flex rounded-full border border-[#D8D6CA] bg-[#F4F6F3] p-0.5 text-[11px] font-semibold">
               <button id="ww-mode-wheel" type="button" class="rounded-full bg-[#19382B] px-3 py-1 text-[#FFFCF6] transition">Wheel</button>
@@ -1015,7 +1020,7 @@
           </div>
 
           <!-- Selected Emotions Bar -->
-          <div id="ww-selected-bar" class="hidden flex-wrap items-center gap-1.5 rounded-xl border border-[#A3B18A]/40 bg-[#F4F6F3] px-3 py-2"></div>
+          <div id="ww-selected-bar" class="hidden flex-wrap items-center gap-1.5 rounded-xl border border-[#D8D6CA]/70 bg-[#F4F6F3]/70 px-3 py-2"></div>
 
           <!-- MODE 1: BY SLICE (Mobile stacked, Desktop 2-col side-by-side) -->
           <div id="ww-view-slice" class="hidden grid grid-cols-1 gap-4 md:grid-cols-[240px_1fr] md:items-start">
@@ -1055,7 +1060,7 @@
                 <span id="checkin-suds-val" class="rounded-md bg-[#DFEBDD] px-2 py-0.5 text-[#19382B]">50</span>
               </div>
               <input id="checkin-suds-input" type="range" min="0" max="100" value="50" class="w-full accent-[#19382B]" />
-              <div class="mt-0.5 flex justify-between text-[10px] font-medium text-[#59655D]"><span>0 Calm</span><span>100 Extreme</span></div>
+              <div class="mt-0.5 flex justify-between text-[10px] font-medium text-[#424E46]"><span>0 Calm</span><span>100 Extreme</span></div>
             </div>
 
             <div>
@@ -1064,7 +1069,7 @@
                 <span id="checkin-qol-val" class="rounded-md bg-[#DFEBDD] px-2 py-0.5 text-[#19382B]">🙂 6</span>
               </div>
               <input id="checkin-qol-input" type="range" min="0" max="10" value="6" class="w-full accent-[#19382B]" />
-              <div class="mt-0.5 flex justify-between text-[10px] font-medium text-[#59655D]"><span>0 Worst</span><span>10 Best</span></div>
+              <div class="mt-0.5 flex justify-between text-[10px] font-medium text-[#424E46]"><span>0 Worst</span><span>10 Best</span></div>
             </div>
 
             <div>
@@ -1073,7 +1078,7 @@
                 <span id="checkin-sh-val" class="rounded-md bg-[#F5F1E8] px-2 py-0.5 text-[#1C332B]">0</span>
               </div>
               <input id="checkin-sh-input" type="range" min="0" max="10" value="0" class="w-full accent-[#9B2C2C]" />
-              <div class="mt-0.5 flex justify-between text-[10px] font-medium text-[#59655D]"><span>0 None</span><span>10 High Urge</span></div>
+              <div class="mt-0.5 flex justify-between text-[10px] font-medium text-[#424E46]"><span>0 None</span><span>10 High Urge</span></div>
             </div>
 
             <div>
@@ -1082,12 +1087,12 @@
                 <span id="checkin-ho-val" class="rounded-md bg-[#F5F1E8] px-2 py-0.5 text-[#1C332B]">0</span>
               </div>
               <input id="checkin-ho-input" type="range" min="0" max="10" value="0" class="w-full accent-[#9B2C2C]" />
-              <div class="mt-0.5 flex justify-between text-[10px] font-medium text-[#59655D]"><span>0 None</span><span>10 High Urge</span></div>
+              <div class="mt-0.5 flex justify-between text-[10px] font-medium text-[#424E46]"><span>0 None</span><span>10 High Urge</span></div>
             </div>
           </div>
 
           <div class="border-t border-[#D8D6CA]/70 pt-3">
-            <p class="mb-2 text-xs font-semibold uppercase tracking-wider text-[#59655D]">ABC PLEASE — Body Check (Past 24h)</p>
+            <p class="mb-2 text-xs font-semibold uppercase tracking-wider text-[#424E46]">ABC PLEASE — Body Check (Past 24h)</p>
             <div class="grid grid-cols-1 gap-3 sm:grid-cols-3">
               <div>
                 <div class="mb-1 flex items-center justify-between text-xs font-semibold text-[#1C332B]">
@@ -1112,7 +1117,7 @@
                   <span id="checkin-meals-val" class="rounded-md bg-[#DFEBDD] px-2 py-0.5 text-[#19382B]">6</span>
                 </div>
                 <input id="checkin-meals-input" type="range" min="0" max="10" value="6" class="w-full accent-[#19382B]" />
-                <div class="mt-0.5 flex justify-between text-[10px] font-medium text-[#59655D]"><span>0 Poor</span><span>10 Great</span></div>
+                <div class="mt-0.5 flex justify-between text-[10px] font-medium text-[#424E46]"><span>0 Poor</span><span>10 Great</span></div>
               </div>
             </div>
           </div>
@@ -1172,7 +1177,7 @@
             <div id="affirmation-coach-box" class="mb-2.5 hidden rounded-xl border border-[#858D80] bg-[#F3E8D0]/60 p-3 text-xs text-[#1C332B] space-y-1.5">
               <p id="aff-coach-q" class="font-semibold"></p>
               <p id="aff-coach-starter" class="italic text-[#19382B]"></p>
-              <p id="aff-coach-tip" class="text-[11px] text-[#59655D]"></p>
+              <p id="aff-coach-tip" class="text-[11px] text-[#424E46]"></p>
               <button id="btn-use-aff-starter" type="button" class="mt-1 rounded-lg bg-[#19382B] px-2.5 py-1 text-[11px] font-semibold text-white">
                 Drop Starter Into Next Blank Box
               </button>
@@ -1195,7 +1200,7 @@
               id="custom-trigger-input"
               type="text"
               placeholder="Type a custom trigger..."
-              class="w-full rounded-xl border border-[#858D80] bg-[#FFFCF6] px-3.5 py-2 text-[15px] text-[#1C332B] placeholder:text-[#59655D] focus:border-[#19382B] focus:outline-none"
+              class="w-full rounded-xl border border-[#858D80] bg-[#FFFCF6] px-3.5 py-2 text-[15px] text-[#1C332B] placeholder:text-[#424E46] focus:border-[#19382B] focus:outline-none"
             />
             <button
               id="btn-add-trigger"
@@ -1220,7 +1225,7 @@
               autocomplete="off"
               autocorrect="on"
               placeholder="What's on your mind?..."
-              class="w-full rounded-xl border border-[#858D80] bg-[#FFFCF6] p-4 pr-11 text-[15px] leading-relaxed text-[#1C332B] placeholder:text-[#59655D] focus:border-[#19382B] focus:outline-none"
+              class="w-full rounded-xl border border-[#858D80] bg-[#FFFCF6] p-4 pr-11 text-[15px] leading-relaxed text-[#1C332B] placeholder:text-[#424E46] focus:border-[#19382B] focus:outline-none"
             ></textarea>
             <button
               id="btn-clear-text"
@@ -1275,7 +1280,7 @@
 
         <div class="rounded-xl bg-[#F4F6F3] p-4">
           <div class="mb-2 flex items-center justify-between gap-2">
-            <span class="text-[11px] font-semibold uppercase tracking-wider text-[#59655D]">Gemini Coach Feedback</span>
+            <span class="text-[11px] font-semibold uppercase tracking-wider text-[#424E46]">Gemini Coach Feedback</span>
             <div class="flex items-center gap-1.5">
               <button
                 id="btn-diag-coaching"
@@ -1370,7 +1375,7 @@
               </div>
               <div class="flex shrink-0 items-center gap-2">
                 <span id="ifs-suggested-badge" class="rounded-full bg-[#FDF3EE] px-2 py-0.5 text-[10px] font-semibold text-[#8A3B1B]">Tailored</span>
-                <svg class="acc-chevron h-4 w-4 text-[#59655D]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="9 18 15 12 9 6"></polyline></svg>
+                <svg class="acc-chevron h-4 w-4 text-[#424E46]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="9 18 15 12 9 6"></polyline></svg>
               </div>
             </summary>
             <div class="space-y-2.5 border-t border-[#B86B4B]/25 px-3.5 pb-3.5 pt-3">
@@ -1380,7 +1385,7 @@
                   id="ifs-guard-fear"
                   type="text"
                   placeholder="Type what comes up…"
-                  class="mt-1 w-full rounded-lg border border-[#858D80] bg-[#F5F1E8]/60 px-3 py-2 text-xs text-[#1C332B] placeholder:text-[#59655D] focus:border-[#19382B] focus:bg-[#FFFCF6] focus:outline-none"
+                  class="mt-1 w-full rounded-lg border border-[#858D80] bg-[#F5F1E8]/60 px-3 py-2 text-xs text-[#1C332B] placeholder:text-[#424E46] focus:border-[#19382B] focus:bg-[#FFFCF6] focus:outline-none"
                 />
               </div>
               <div>
@@ -1389,7 +1394,7 @@
                   id="ifs-younger-feeling"
                   type="text"
                   placeholder="e.g., Feeling overlooked, unappreciated, or like nobody has my back…"
-                  class="mt-1 w-full rounded-lg border border-[#858D80] bg-[#F5F1E8]/60 px-3 py-2 text-xs text-[#1C332B] placeholder:text-[#59655D] focus:border-[#19382B] focus:bg-[#FFFCF6] focus:outline-none"
+                  class="mt-1 w-full rounded-lg border border-[#858D80] bg-[#F5F1E8]/60 px-3 py-2 text-xs text-[#1C332B] placeholder:text-[#424E46] focus:border-[#19382B] focus:bg-[#FFFCF6] focus:outline-none"
                 />
               </div>
               <div class="flex flex-wrap items-center gap-2">
@@ -1421,7 +1426,7 @@
               </div>
               <div class="flex shrink-0 items-center gap-2">
                 <span class="rounded-full bg-[#FDF3EE] px-2 py-0.5 text-[10px] font-semibold text-[#8A3B1B]">Active Coach</span>
-                <svg class="acc-chevron h-4 w-4 text-[#59655D]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="9 18 15 12 9 6"></polyline></svg>
+                <svg class="acc-chevron h-4 w-4 text-[#424E46]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="9 18 15 12 9 6"></polyline></svg>
               </div>
             </summary>
             <div class="space-y-3 border-t border-[#B86B4B]/25 px-3.5 pb-3.5 pt-3">
@@ -1442,7 +1447,7 @@
                   id="dist-tile-input"
                   type="text"
                   placeholder="Reply to Gemini to work through this…"
-                  class="min-w-0 flex-1 rounded-lg border border-[#858D80] bg-[#F5F1E8]/60 px-3 py-2 text-xs text-[#1C332B] placeholder:text-[#59655D] focus:border-[#19382B] focus:bg-[#FFFCF6] focus:outline-none"
+                  class="min-w-0 flex-1 rounded-lg border border-[#858D80] bg-[#F5F1E8]/60 px-3 py-2 text-xs text-[#1C332B] placeholder:text-[#424E46] focus:border-[#19382B] focus:bg-[#FFFCF6] focus:outline-none"
                 />
                 <button
                   id="btn-dist-tile-send"
@@ -1464,7 +1469,7 @@
               </div>
               <div class="flex shrink-0 items-center gap-2">
                 <span class="rounded-full bg-[#F4F6F3] px-2 py-0.5 text-[10px] font-semibold text-[#3A5A40]">Optional</span>
-                <svg class="acc-chevron h-4 w-4 text-[#59655D]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="9 18 15 12 9 6"></polyline></svg>
+                <svg class="acc-chevron h-4 w-4 text-[#424E46]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="9 18 15 12 9 6"></polyline></svg>
               </div>
             </summary>
             <div class="space-y-2.5 border-t border-[#8FA893]/35 px-3.5 pb-3.5 pt-3">
@@ -1476,7 +1481,7 @@
                   id="reframe-facts"
                   type="text"
                   placeholder="e.g., She hasn't replied in 2 hours and said she had back-to-back meetings."
-                  class="mt-1 w-full rounded-lg border border-[#858D80] bg-[#F5F1E8]/60 px-3 py-2 text-xs text-[#1C332B] placeholder:text-[#59655D] focus:border-[#19382B] focus:bg-[#FFFCF6] focus:outline-none"
+                  class="mt-1 w-full rounded-lg border border-[#858D80] bg-[#F5F1E8]/60 px-3 py-2 text-xs text-[#1C332B] placeholder:text-[#424E46] focus:border-[#19382B] focus:bg-[#FFFCF6] focus:outline-none"
                 />
               </div>
               <div>
@@ -1487,7 +1492,7 @@
                   id="reframe-alt"
                   type="text"
                   placeholder="e.g., She's busy or tired, not pulling away from me."
-                  class="mt-1 w-full rounded-lg border border-[#858D80] bg-[#F5F1E8]/60 px-3 py-2 text-xs text-[#1C332B] placeholder:text-[#59655D] focus:border-[#19382B] focus:bg-[#FFFCF6] focus:outline-none"
+                  class="mt-1 w-full rounded-lg border border-[#858D80] bg-[#F5F1E8]/60 px-3 py-2 text-xs text-[#1C332B] placeholder:text-[#424E46] focus:border-[#19382B] focus:bg-[#FFFCF6] focus:outline-none"
                 />
               </div>
               <!-- Feeling Great Daily MoJo: Belief Before % -> After % Re-Rating -->
@@ -1536,7 +1541,7 @@
                   id="reframe-tile-input"
                   type="text"
                   placeholder="Try another reframe or ask Gemini…"
-                  class="min-w-0 flex-1 rounded-lg border border-[#858D80] bg-[#F5F1E8]/60 px-3 py-2 text-xs text-[#1C332B] placeholder:text-[#59655D] focus:border-[#19382B] focus:bg-[#FFFCF6] focus:outline-none"
+                  class="min-w-0 flex-1 rounded-lg border border-[#858D80] bg-[#F5F1E8]/60 px-3 py-2 text-xs text-[#1C332B] placeholder:text-[#424E46] focus:border-[#19382B] focus:bg-[#FFFCF6] focus:outline-none"
                 />
                 <button
                   id="btn-reframe-tile-send"
@@ -1558,7 +1563,7 @@
               </div>
               <div class="flex shrink-0 items-center gap-2">
                 <span class="rounded-full bg-[#E6F0FA] px-2 py-0.5 text-[10px] font-semibold text-[#1C4366]">ER Wks 5–8</span>
-                <svg class="acc-chevron h-4 w-4 text-[#59655D]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="9 18 15 12 9 6"></polyline></svg>
+                <svg class="acc-chevron h-4 w-4 text-[#424E46]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="9 18 15 12 9 6"></polyline></svg>
               </div>
             </summary>
             <div class="space-y-3 border-t border-[#5A8EC0]/25 px-3.5 pb-3.5 pt-3">
@@ -1590,7 +1595,7 @@
               </div>
               <div class="flex shrink-0 items-center gap-2">
                 <span class="rounded-full bg-[#DFEBDD] px-2 py-0.5 text-[10px] font-semibold text-[#1B3022]">IE Wks 5–7</span>
-                <svg class="acc-chevron h-4 w-4 text-[#59655D]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="9 18 15 12 9 6"></polyline></svg>
+                <svg class="acc-chevron h-4 w-4 text-[#424E46]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="9 18 15 12 9 6"></polyline></svg>
               </div>
             </summary>
             <div class="space-y-3 border-t border-[#3A5A40]/25 px-3.5 pb-3.5 pt-3">
@@ -1609,7 +1614,7 @@
                   📝 Open In-App Worksheet
                 </button>
               </div>
-              <textarea id="dm-draft-input" rows="3" placeholder="Paste a draft text you haven't sent, or describe the conversation you need to have…" class="w-full rounded-xl border border-[#858D80] bg-white p-3 text-xs text-[#1C332B] placeholder:text-[#59655D] focus:border-[#19382B] focus:outline-none"></textarea>
+              <textarea id="dm-draft-input" rows="3" placeholder="Paste a draft text you haven't sent, or describe the conversation you need to have…" class="w-full rounded-xl border border-[#858D80] bg-white p-3 text-xs text-[#1C332B] placeholder:text-[#424E46] focus:border-[#19382B] focus:outline-none"></textarea>
               <div class="flex flex-wrap items-center gap-2">
                 <button id="btn-dm-coach" type="button" class="rounded-lg bg-[#19382B] px-3.5 py-2 text-xs font-semibold text-[#FFFCF6] shadow-xs transition hover:brightness-110">✨ Coach Script with Gemini</button>
                 <button id="btn-dm-copy" type="button" class="hidden rounded-lg border border-[#A3B18A] bg-white px-3 py-2 text-xs font-semibold text-[#1B3022] hover:bg-[#DFEBDD]">📋 Copy Script</button>
@@ -1627,7 +1632,7 @@
               </div>
               <div class="flex shrink-0 items-center gap-2">
                 <span class="rounded-full bg-[#EFE6F7] px-2 py-0.5 text-[10px] font-semibold text-[#462666]">Gen Wks 2–3 · p. 31</span>
-                <svg class="acc-chevron h-4 w-4 text-[#59655D]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="9 18 15 12 9 6"></polyline></svg>
+                <svg class="acc-chevron h-4 w-4 text-[#424E46]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="9 18 15 12 9 6"></polyline></svg>
               </div>
             </summary>
             <div class="space-y-2.5 border-t border-[#9C72C2]/25 px-3.5 pb-3.5 pt-3">
@@ -1650,7 +1655,7 @@
               </div>
               <div class="flex shrink-0 items-center gap-2">
                 <span class="rounded-full bg-[#FFFCF6]/80 px-2 py-0.5 text-[10px] font-semibold text-[#7A5B1E]">Next Step</span>
-                <svg class="acc-chevron h-4 w-4 text-[#59655D]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="9 18 15 12 9 6"></polyline></svg>
+                <svg class="acc-chevron h-4 w-4 text-[#424E46]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="9 18 15 12 9 6"></polyline></svg>
               </div>
             </summary>
             <div class="border-t border-[#B58934]/30 px-3.5 pb-3.5 pt-3">
@@ -1664,7 +1669,7 @@
                   id="values-action-input"
                   type="text"
                   placeholder="One 5-minute action aligned with this value..."
-                  class="w-full rounded-lg border border-[#858D80] bg-[#FFFCF6] px-3 py-2 text-xs text-[#1C332B] placeholder:text-[#59655D] focus:border-[#19382B] focus:outline-none"
+                  class="w-full rounded-lg border border-[#858D80] bg-[#FFFCF6] px-3 py-2 text-xs text-[#1C332B] placeholder:text-[#424E46] focus:border-[#19382B] focus:outline-none"
                 />
                 <button
                   id="btn-save-value-action"
@@ -1711,11 +1716,11 @@
         <div class="flex items-center justify-between gap-2">
           <div>
             <h3 class="font-serif text-base font-semibold text-[#1B3022]">📘 DBT Skills &amp; Worksheets Log</h3>
-            <p class="text-[11px] text-[#59655D]">Every in-app DBT worksheet and active skill saved by skill &amp; date</p>
+            <p class="text-[11px] text-[#424E46]">Every in-app DBT worksheet and active skill saved by skill &amp; date</p>
           </div>
           <span id="dbt-skills-log-count" class="rounded-full bg-[#DFEBDD] px-2.5 py-0.5 text-[11px] font-semibold text-[#1B3022]">0 saved</span>
         </div>
-        <div id="dbt-skills-log-list" class="space-y-2.5 text-xs text-[#59655D]">No DBT skills logged yet. Complete any in-app worksheet or active DBT tile to track your reps here.</div>
+        <div id="dbt-skills-log-list" class="space-y-2.5 text-xs text-[#424E46]">No DBT skills logged yet. Complete any in-app worksheet or active DBT tile to track your reps here.</div>
       </section>
 
       <div class="flex flex-wrap items-center justify-between gap-2">
@@ -1816,7 +1821,7 @@
         </div>
         <div class="mt-4 space-y-4 text-sm text-[#1C332B]">
           <div>
-            <p class="text-[11px] font-semibold uppercase tracking-wider text-[#59655D]">Recurring Trigger → Distortion Loops</p>
+            <p class="text-[11px] font-semibold uppercase tracking-wider text-[#424E46]">Recurring Trigger → Distortion Loops</p>
             <ul id="tp-loops" class="mt-1.5 list-disc space-y-1.5 pl-4 text-xs leading-relaxed"></ul>
           </div>
           <div id="tp-values-block" class="hidden rounded-xl border border-[#B86B4B]/30 bg-[#FDF7F3] p-3.5">
@@ -1834,7 +1839,7 @@
             <p id="tp-worked" class="mt-1 text-xs leading-relaxed text-[#1C332B]"></p>
           </div>
           <div>
-            <p class="text-[11px] font-semibold uppercase tracking-wider text-[#59655D]">Questions to Bring to Your Next Session</p>
+            <p class="text-[11px] font-semibold uppercase tracking-wider text-[#424E46]">Questions to Bring to Your Next Session</p>
             <ol id="tp-questions" class="mt-1.5 list-decimal space-y-1.5 pl-4 text-xs leading-relaxed"></ol>
           </div>
         </div>
@@ -1907,7 +1912,7 @@
           <div class="flex items-center justify-between gap-2">
             <div>
               <p class="text-xs font-semibold text-[#1C332B]">My Core Values (ACT Compass)</p>
-              <p class="mt-0.5 text-[11px] text-[#59655D]">Used by Gemini to spot value clashes &amp; alignment.</p>
+              <p class="mt-0.5 text-[11px] text-[#424E46]">Used by Gemini to spot value clashes &amp; alignment.</p>
             </div>
             <button
               id="btn-toggle-values-editor"
@@ -1925,7 +1930,7 @@
           </div>
           <div id="settings-values-preview" class="mt-2 flex flex-wrap gap-1.5"></div>
           <div id="settings-values-editor" class="mt-2.5 hidden space-y-2">
-            <p class="text-[11px] text-[#59655D]">Comma-separated (up to 7 core values):</p>
+            <p class="text-[11px] text-[#424E46]">Comma-separated (up to 7 core values):</p>
             <div class="flex gap-2">
               <input
                 id="settings-values-input"
@@ -1946,7 +1951,7 @@
 
         <div class="mt-3 border-t border-[#D8D6CA] pt-3">
           <p class="text-xs font-semibold text-[#1C332B]">Voice &amp; Text-to-Speech</p>
-          <p class="mt-0.5 text-[11px] text-[#59655D]">Choose how Anchor speaks reflections &amp; 45s voice notes.</p>
+          <p class="mt-0.5 text-[11px] text-[#424E46]">Choose how Anchor speaks reflections &amp; 45s voice notes.</p>
           <select
             id="settings-tts-engine"
             class="mt-2 w-full rounded-xl border border-[#858D80] bg-[#F5F1E8] px-3 py-2 text-xs text-[#1C332B] focus:border-[#19382B] focus:bg-white focus:outline-none"
@@ -1958,7 +1963,7 @@
           <p id="tts-usage-status" class="mt-1.5 text-[11px] text-[#3A5A40]">
             Speechify quota: Checking…
           </p>
-          <p id="kokoro-status" class="mt-0.5 hidden text-[11px] text-[#59655D]"></p>
+          <p id="kokoro-status" class="mt-0.5 hidden text-[11px] text-[#424E46]"></p>
         </div>
       </div>
     </div>
@@ -3012,7 +3017,7 @@
         3: '<svg class="h-9 w-9" viewBox="0 0 36 36" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="18" cy="18" r="14"/><circle cx="13" cy="15" r="1.2" fill="currentColor"/><circle cx="23" cy="15" r="1.2" fill="currentColor"/><line x1="13" y1="22" x2="23" y2="22"/></svg>',
         4: '<svg class="h-9 w-9" viewBox="0 0 36 36" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="18" cy="18" r="14"/><circle cx="13" cy="15" r="1.2" fill="currentColor"/><circle cx="23" cy="15" r="1.2" fill="currentColor"/><path d="M12.5 21c1.5 2.5 9.5 2.5 11 0"/></svg>',
         5: '<svg class="h-9 w-9" viewBox="0 0 36 36" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="18" cy="18" r="14"/><circle cx="13" cy="14.5" r="1.2" fill="currentColor"/><circle cx="23" cy="14.5" r="1.2" fill="currentColor"/><path d="M11.5 20.5c1.8 3.5 11.2 3.5 13 0Z"/></svg>',
-        6: '<svg class="h-9 w-9" viewBox="0 0 36 36" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m18 5.5 3.6 7.4 8.2 1.2-5.9 5.7 1.4 8.1L18 24l-7.3 3.9 1.4-8.1-5.9-5.7 8.2-1.2L18 5.5Z"/></svg>',
+        6: '<svg class="h-9 w-9" viewBox="0 0 36 36" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="18" cy="18" r="14"/><path d="M11 15.5c.8-1.4 2.4-1.4 3.2 0"/><path d="M21.8 15.5c.8-1.4 2.4-1.4 3.2 0"/><path d="M11 20.5c1.8 4.2 12.2 4.2 14 0Z"/></svg>',
       };
       const MOOD_SHORT_LABELS = { 7: 'Angry', 1: 'Low', 2: 'Tense', 3: 'Flat', 4: 'Good', 5: 'Great', 6: 'Thriving' };
 
@@ -4770,7 +4775,7 @@
             const pepArrow = document.getElementById('pep-talk-arrow');
             if (pepArrow) pepArrow.style.display = data.autoPepTalk ? 'none' : '';
             if (data.autoPepTalk) {
-              extraHtml += `<div class="rounded-lg border border-[#B86B4B]/30 bg-white/75 px-3 py-2 text-xs leading-relaxed text-[#1F2421]"><strong class="text-[#8A3B1B]">Auto Pep Talk:</strong> ${data.autoPepTalk}</div>`;
+              extraHtml += `<p class="mt-2 border-t border-current/10 pt-2 text-[13px] leading-relaxed opacity-90">${data.autoPepTalk}</p>`;
             }
             if (data.comedyClip) {
               window._anchorComedyPool = data.comedyClipsPool || [data.comedyClip];
@@ -5180,7 +5185,7 @@
         button.className = 'rounded-lg bg-[#19382B] p-2 text-sm text-white';
         button.textContent = 'Get Coach Feedback';
         const note = document.createElement('p');
-        note.className = 'text-xs text-[#59655D]';
+        note.className = 'text-xs text-[#424E46]';
         note.textContent = 'Sends this worksheet’s prompts and answers to Gemini, not your journal history.';
         const result = document.createElement('div');
         result.setAttribute('role', 'status');
@@ -5666,7 +5671,7 @@
   <div class="shrink-0 border-b border-[#A3B18A]/40 bg-white px-4 py-3 shadow-sm">
     <div class="mx-auto flex max-w-lg items-center justify-between gap-2">
       <div id="af-stepper" class="flex flex-1 items-center gap-1.5"></div>
-      <span id="af-step-counter" class="ml-2 shrink-0 text-[11px] font-semibold text-[#59655D]"></span>
+      <span id="af-step-counter" class="ml-2 shrink-0 text-[11px] font-semibold text-[#424E46]"></span>
     </div>
   </div>
 
@@ -5682,7 +5687,7 @@
         <button id="af-btn-prev" type="button" class="rounded-xl border border-[#A3B18A]/60 px-4 py-2.5 text-xs font-semibold text-[#1B3022] hover:bg-[#F4F6F3]">← Back</button>
         <button id="af-btn-next" type="button" class="flex-1 rounded-xl bg-[#1B3022] px-5 py-3 text-sm font-semibold text-white shadow-sm hover:bg-[#3A5A40]">Continue →</button>
       </div>
-      <button id="af-btn-skip" type="button" class="w-full py-1 text-center text-[11px] font-medium text-[#59655D] underline decoration-[#A3B18A] underline-offset-2 hover:text-[#1B3022]">
+      <button id="af-btn-skip" type="button" class="w-full py-1 text-center text-[11px] font-medium text-[#424E46] underline decoration-[#A3B18A] underline-offset-2 hover:text-[#1B3022]">
         Skip to Record Entry
       </button>
     </div>
@@ -5899,12 +5904,12 @@
         ? 'bg-[#3A5A40] text-white'
         : active
           ? 'bg-[#1B3022] text-white ring-4 ring-[#A3B18A]/40'
-          : 'border-2 border-[#A3B18A] bg-white text-[#59655D]';
+          : 'border-2 border-[#A3B18A] bg-white text-[#424E46]';
       const lineClass = done ? 'bg-[#3A5A40]' : 'bg-[#DDE3DC]';
       return `
         <div class="flex flex-col items-center">
           <div class="af-stepper-dot ${dotClass}">${done ? '✓' : i + 1}</div>
-          <span class="mt-0.5 text-[10px] font-semibold ${active ? 'text-[#1B3022]' : 'text-[#59655D]'}">${labels[t] || t}</span>
+          <span class="mt-0.5 text-[10px] font-semibold ${active ? 'text-[#1B3022]' : 'text-[#424E46]'}">${labels[t] || t}</span>
         </div>
         ${i < flowState.tiles.length - 1 ? `<div class="af-stepper-line mb-3.5 ${lineClass}"></div>` : ''}
       `;
@@ -5934,21 +5939,21 @@
     cardEl.innerHTML = `
       <span class="inline-block rounded-full bg-[#FDF3EE] px-2.5 py-0.5 text-[11px] font-semibold text-[#8A3B1B]">Body First · Cool Down</span>
       <h2 class="mt-2 font-serif text-2xl text-[#1B3022]">${isAngry ? 'Bleed Off the Physical Charge' : 'Quick Nervous-System Reset'}</h2>
-      <p class="mt-1.5 text-sm leading-relaxed text-[#59655D]">
+      <p class="mt-1.5 text-sm leading-relaxed text-[#424E46]">
         ${isAngry ? 'Anger spikes adrenaline and narrows focus. Take 60–90 seconds to lower your heart rate before talking it through.' : 'A short breathing or muscle reset helps your mind settle before reframing.'}
       </p>
       <div class="mt-4 space-y-2.5">
         <button type="button" id="af-start-breath" class="flex w-full items-center justify-between rounded-xl border border-[#A3B18A]/50 bg-[#F4F6F3] p-4 text-left hover:bg-[#E7EFE5]">
           <div>
             <p class="text-sm font-semibold text-[#1B3022]">🌬️ 4-7-8 Paced Breathing</p>
-            <p class="text-xs text-[#59655D]">Longer exhale activates your vagus nerve fast</p>
+            <p class="text-xs text-[#424E46]">Longer exhale activates your vagus nerve fast</p>
           </div>
           <span class="rounded-full bg-[#1B3022] px-3 py-1 text-xs font-semibold text-white">Start</span>
         </button>
         <button type="button" id="af-start-pmr" class="flex w-full items-center justify-between rounded-xl border border-[#A3B18A]/50 bg-[#F4F6F3] p-4 text-left hover:bg-[#E7EFE5]">
           <div>
             <p class="text-sm font-semibold text-[#1B3022]">💪 Progressive Muscle Relaxation</p>
-            <p class="text-xs text-[#59655D]">Best for clenched jaw, tension, or acute anger</p>
+            <p class="text-xs text-[#424E46]">Best for clenched jaw, tension, or acute anger</p>
           </div>
           <span class="rounded-full bg-[#3A5A40] px-3 py-1 text-xs font-semibold text-white">Play</span>
         </button>
@@ -6008,11 +6013,11 @@
     cardEl.innerHTML = `
       <div class="flex items-center justify-between">
         <span class="rounded-full bg-[#E7EFE5] px-2.5 py-0.5 text-[11px] font-semibold text-[#1B3022]">Anchor Coach · Back-and-Forth</span>
-        <span class="text-[11px] font-medium text-[#59655D]">Focus: Kyra & Family</span>
+        <span class="text-[11px] font-medium text-[#424E46]">Focus: Kyra & Family</span>
       </div>
       <h2 class="mt-2 font-serif text-xl text-[#1B3022]">Talk It Through Until You're Steady</h2>
-      <p class="mt-1 text-xs text-[#59655D]">Push back, vent, or reply as many times as you need. Swipe Continue when you're ready.</p>
-      <div id="af-chat-log" class="mt-3 max-h-[42vh] space-y-2.5 overflow-y-auto pr-1">${msgsHtml || '<p class="text-xs text-[#59655D]">Starting conversation…</p>'}</div>
+      <p class="mt-1 text-xs text-[#424E46]">Push back, vent, or reply as many times as you need. Swipe Continue when you're ready.</p>
+      <div id="af-chat-log" class="mt-3 max-h-[42vh] space-y-2.5 overflow-y-auto pr-1">${msgsHtml || '<p class="text-xs text-[#424E46]">Starting conversation…</p>'}</div>
       <form id="af-chat-form" class="mt-3 flex gap-2">
         <input id="af-chat-input" type="text" placeholder="Reply to Anchor…" class="flex-1 rounded-xl border border-[#A3B18A]/60 bg-white px-3.5 py-2.5 text-sm focus:border-[#1B3022] focus:outline-none" />
         <button id="af-chat-send" type="submit" class="rounded-xl bg-[#1B3022] px-4 py-2.5 text-xs font-semibold text-white hover:bg-[#3A5A40]">Send</button>
@@ -6067,7 +6072,7 @@
     return `
       <div class="mt-3 space-y-3">
         <div>
-          <p class="text-[11px] font-semibold uppercase tracking-wide text-[#59655D]">1. Core Emotion</p>
+          <p class="text-[11px] font-semibold uppercase tracking-wide text-[#424E46]">1. Core Emotion</p>
           <div class="mt-1.5 grid grid-cols-3 gap-1.5">
             ${Object.keys(JUNTO_WHEEL).map((c) => `
               <button type="button" data-wheel-core="${c}" class="rounded-lg border px-2 py-1.5 text-xs font-semibold transition ${
@@ -6077,7 +6082,7 @@
           </div>
         </div>
         <div>
-          <p class="text-[11px] font-semibold uppercase tracking-wide text-[#59655D]">2. Middle Ring (${flowState.wheelCore})</p>
+          <p class="text-[11px] font-semibold uppercase tracking-wide text-[#424E46]">2. Middle Ring (${flowState.wheelCore})</p>
           <div class="mt-1.5 flex flex-wrap gap-1.5">
             ${midNames.map((m) => `
               <button type="button" data-wheel-mid="${m}" class="rounded-full border px-2.5 py-1 text-xs font-medium ${
@@ -6087,7 +6092,7 @@
           </div>
         </div>
         <div>
-          <p class="text-[11px] font-semibold uppercase tracking-wide text-[#59655D]">3. Tap to Add Specific Emotion</p>
+          <p class="text-[11px] font-semibold uppercase tracking-wide text-[#424E46]">3. Tap to Add Specific Emotion</p>
           <div class="mt-1.5 flex flex-wrap gap-1.5">
             ${[flowState.wheelCore, activeMid, ...outerNames].map((em) => `
               <button type="button" data-wheel-add="${em}" class="rounded-full border border-[#3A5A40]/40 bg-[#E7EFE5] px-3 py-1 text-xs font-semibold text-[#1B3022] hover:bg-[#1B3022] hover:text-white">+ ${em}</button>
@@ -6106,7 +6111,7 @@
               </div>
               <input type="range" min="0" max="100" step="5" value="${item.intensity}" data-wheel-slider="${idx}" class="af-slider mt-1" />
             </div>
-          `).join('') || '<p class="text-xs italic text-[#59655D]">Tap any emotion above to add it and set its 0–100% intensity.</p>'}
+          `).join('') || '<p class="text-xs italic text-[#424E46]">Tap any emotion above to add it and set its 0–100% intensity.</p>'}
         </div>
       </div>
     `;
@@ -6149,13 +6154,13 @@
     if (s === 0) {
       inner = `
         <h3 class="font-serif text-xl text-[#1B3022]">A. Situation</h3>
-        <p class="mt-1 text-xs text-[#59655D]">Describe the event, thought, or belief leading to the unpleasant emotion(s).</p>
+        <p class="mt-1 text-xs text-[#424E46]">Describe the event, thought, or belief leading to the unpleasant emotion(s).</p>
         <textarea id="cbw-situation" rows="4" class="mt-3 w-full rounded-xl border border-[#A3B18A]/60 p-3 text-sm focus:border-[#1B3022] focus:outline-none" placeholder="What happened?">${esc(c.situation)}</textarea>
       `;
     } else if (s === 1) {
       inner = `
         <h3 class="font-serif text-xl text-[#1B3022]">B. Thought / Stuck Point</h3>
-        <p class="mt-1 text-xs text-[#59655D]">Write the automatic thought or Stuck Point, then rate how much you believe it (0–100%).</p>
+        <p class="mt-1 text-xs text-[#424E46]">Write the automatic thought or Stuck Point, then rate how much you believe it (0–100%).</p>
         <textarea id="cbw-stuck" rows="3" class="mt-3 w-full rounded-xl border border-[#A3B18A]/60 p-3 text-sm focus:border-[#1B3022] focus:outline-none" placeholder="e.g., She doesn't care about how hard I'm trying…">${esc(c.stuckPoint)}</textarea>
         <div class="mt-4 rounded-xl bg-[#F4F6F3] p-3">
           <div class="flex justify-between text-xs font-semibold text-[#1B3022]"><span>Belief in this thought</span><span id="cbw-b-val">${c.stuckPointBelief}%</span></div>
@@ -6165,13 +6170,13 @@
     } else if (s === 2) {
       inner = `
         <h3 class="font-serif text-xl text-[#1B3022]">C. Emotion(s)</h3>
-        <p class="mt-1 text-xs text-[#59655D]">Pick your emotion(s) from the Junto Emotion Wheel and rate each from 0–100%.</p>
+        <p class="mt-1 text-xs text-[#424E46]">Pick your emotion(s) from the Junto Emotion Wheel and rate each from 0–100%.</p>
         ${renderEmotionWheelPicker('emotionsBefore')}
       `;
     } else if (s === 3) {
       inner = `
         <h3 class="font-serif text-xl text-[#1B3022]">D. Challenging Thoughts</h3>
-        <p class="mt-1 text-xs text-[#59655D]">Answer just the 2 or 3 questions that fit best — skip the rest.</p>
+        <p class="mt-1 text-xs text-[#424E46]">Answer just the 2 or 3 questions that fit best — skip the rest.</p>
         <div class="mt-3 max-h-[38vh] space-y-2.5 overflow-y-auto pr-1">
           ${CBW_CHALLENGING_QUESTIONS.map((q, i) => `
             <div class="rounded-xl border border-[#A3B18A]/40 bg-[#F4F6F3] p-2.5">
@@ -6184,7 +6189,7 @@
     } else if (s === 4) {
       inner = `
         <h3 class="font-serif text-xl text-[#1B3022]">E. Problematic Patterns</h3>
-        <p class="mt-1 text-xs text-[#59655D]">Tap any thinking patterns that apply to your Stuck Point.</p>
+        <p class="mt-1 text-xs text-[#424E46]">Tap any thinking patterns that apply to your Stuck Point.</p>
         <div class="mt-3 flex flex-wrap gap-2">
           ${CBW_PATTERNS.map((p) => {
             const on = c.problematicPatterns.includes(p);
@@ -6198,7 +6203,7 @@
       const alt = c.altThoughts[0] || { text: '', belief: 60 };
       inner = `
         <h3 class="font-serif text-xl text-[#1B3022]">F. Alternative Thought(s)</h3>
-        <p class="mt-1 text-xs text-[#59655D]">What else can you say instead? Rate your belief in this balanced thought (0–100%).</p>
+        <p class="mt-1 text-xs text-[#424E46]">What else can you say instead? Rate your belief in this balanced thought (0–100%).</p>
         <textarea id="cbw-alt-text" rows="3" class="mt-3 w-full rounded-xl border border-[#A3B18A]/60 p-3 text-sm focus:border-[#1B3022] focus:outline-none" placeholder="A more balanced, factual interpretation…">${esc(alt.text)}</textarea>
         <button id="cbw-suggest-btn" type="button" class="mt-2 inline-flex items-center gap-1 rounded-full border border-[#3A5A40]/40 bg-[#E7EFE5] px-3 py-1 text-[11px] font-semibold text-[#1B3022] hover:bg-[#D5E6D2]">✦ Help me draft a balanced thought</button>
         <div class="mt-3 rounded-xl bg-[#F4F6F3] p-3">
@@ -6209,7 +6214,7 @@
     } else if (s === 6) {
       inner = `
         <h3 class="font-serif text-xl text-[#1B3022]">G. Re-Rate Old Thought</h3>
-        <p class="mt-1 text-xs text-[#59655D]">How much do you believe your original Stuck Point now? (Started at <strong>${c.stuckPointBelief}%</strong>)</p>
+        <p class="mt-1 text-xs text-[#424E46]">How much do you believe your original Stuck Point now? (Started at <strong>${c.stuckPointBelief}%</strong>)</p>
         <div class="mt-3 rounded-xl border border-[#A3B18A]/40 bg-[#F4F6F3] p-3 text-xs italic text-[#1F2421]">"${esc(c.stuckPoint || 'Original thought')}"</div>
         <div class="mt-4 rounded-xl bg-[#F4F6F3] p-3">
           <div class="flex justify-between text-xs font-semibold text-[#1B3022]"><span>New belief rating</span><span id="cbw-g-val">${c.reratedBelief}%</span></div>
@@ -6222,7 +6227,7 @@
       }
       inner = `
         <h3 class="font-serif text-xl text-[#1B3022]">H. Re-Rate Emotion(s)</h3>
-        <p class="mt-1 text-xs text-[#59655D]">Now what do you feel? Adjust the sliders or add a new emotion (like Relieved).</p>
+        <p class="mt-1 text-xs text-[#424E46]">Now what do you feel? Adjust the sliders or add a new emotion (like Relieved).</p>
         ${renderEmotionWheelPicker('emotionsAfter')}
       `;
     } else {
@@ -6235,8 +6240,8 @@
       `).join('');
       inner = `
         <h3 class="font-serif text-xl text-[#1B3022]">Worksheet Coaching & Follow-Up</h3>
-        <p class="mt-1 text-xs text-[#59655D]">Belief shifted from <strong>${c.stuckPointBelief}% → ${c.reratedBelief}%</strong>. Keep talking it through with Anchor below.</p>
-        <div id="cbw-chat-log" class="mt-3 max-h-[36vh] space-y-2.5 overflow-y-auto pr-1">${msgs || '<p class="text-xs text-[#59655D]">Getting Gemini feedback on your worksheet…</p>'}</div>
+        <p class="mt-1 text-xs text-[#424E46]">Belief shifted from <strong>${c.stuckPointBelief}% → ${c.reratedBelief}%</strong>. Keep talking it through with Anchor below.</p>
+        <div id="cbw-chat-log" class="mt-3 max-h-[36vh] space-y-2.5 overflow-y-auto pr-1">${msgs || '<p class="text-xs text-[#424E46]">Getting Gemini feedback on your worksheet…</p>'}</div>
         <form id="cbw-chat-form" class="mt-3 flex gap-2">
           <input id="cbw-chat-input" type="text" placeholder="Reply to Anchor…" class="flex-1 rounded-xl border border-[#A3B18A]/60 bg-white px-3.5 py-2 text-sm focus:border-[#1B3022] focus:outline-none" />
           <button type="submit" class="rounded-xl bg-[#1B3022] px-4 py-2 text-xs font-semibold text-white">Send</button>
@@ -6248,12 +6253,12 @@
       <div class="mb-2 flex items-center justify-between">
         <span class="rounded-full bg-[#E7EFE5] px-2.5 py-0.5 text-[11px] font-semibold text-[#1B3022]">Challenging Beliefs · Step ${letters[s]}</span>
         <div class="flex gap-1">
-          ${letters.map((l, idx) => `<button type="button" data-cbw-jump="${idx}" class="h-5 w-5 rounded-full text-[10px] font-bold ${idx === s ? 'bg-[#1B3022] text-white' : idx < s ? 'bg-[#A3B18A] text-white' : 'bg-[#F4F6F3] text-[#59655D]'}">${l === 'Coach' ? '✦' : l}</button>`).join('')}
+          ${letters.map((l, idx) => `<button type="button" data-cbw-jump="${idx}" class="h-5 w-5 rounded-full text-[10px] font-bold ${idx === s ? 'bg-[#1B3022] text-white' : idx < s ? 'bg-[#A3B18A] text-white' : 'bg-[#F4F6F3] text-[#424E46]'}">${l === 'Coach' ? '✦' : l}</button>`).join('')}
         </div>
       </div>
       ${inner}
       <div class="mt-4 flex items-center justify-between border-t border-[#A3B18A]/30 pt-3">
-        <button type="button" id="cbw-sub-prev" class="text-xs font-semibold text-[#59655D] ${s === 0 ? 'invisible' : ''}">← Previous Field</button>
+        <button type="button" id="cbw-sub-prev" class="text-xs font-semibold text-[#424E46] ${s === 0 ? 'invisible' : ''}">← Previous Field</button>
         ${s < 8 ? `<button type="button" id="cbw-sub-next" class="rounded-lg bg-[#3A5A40] px-4 py-2 text-xs font-semibold text-white hover:bg-[#1B3022]">${s === 7 ? 'Save & Get Gemini Feedback →' : 'Next Field →'}</button>` : '<span class="text-[11px] font-semibold text-[#3A5A40]">Saved to D1 ✓</span>'}
       </div>
     `;
@@ -6372,7 +6377,7 @@
     cardEl.innerHTML = `
       <span class="inline-block rounded-full bg-[#E7EFE5] px-2.5 py-0.5 text-[11px] font-semibold text-[#1B3022]">Final Check-In</span>
       <h2 class="mt-2 font-serif text-2xl text-[#1B3022]">Where Is Your Intensity Now?</h2>
-      <p class="mt-1 text-xs text-[#59655D]">Slide to rate how activated you feel right now (0 = calm, 100 = peak).</p>
+      <p class="mt-1 text-xs text-[#424E46]">Slide to rate how activated you feel right now (0 = calm, 100 = peak).</p>
       <div class="mt-4 rounded-xl bg-[#F4F6F3] p-4">
         <div class="flex justify-between text-sm font-bold text-[#1B3022]"><span>Current Intensity</span><span id="af-suds-after-val">${flowState.sudsAfter}%</span></div>
         <input id="af-suds-after-slider" type="range" min="0" max="100" step="5" value="${flowState.sudsAfter}" class="af-slider mt-2" />
@@ -6496,9 +6501,9 @@
         <div class="flex items-center justify-between">
           <div>
             <h3 id="diag-modal-title" class="text-base font-bold text-[#19382B]">⚙️ Coach Diagnostic Feedback</h3>
-            <p class="text-[11px] text-[#59655D]">Tell Anchor what it should have done. It saves this as a permanent rule.</p>
+            <p class="text-[11px] text-[#424E46]">Tell Anchor what it should have done. It saves this as a permanent rule.</p>
           </div>
-          <button id="btn-close-diag" type="button" class="rounded-full px-2.5 py-1 text-sm font-bold text-[#59655D] hover:bg-[#F5F1E8]">×</button>
+          <button id="btn-close-diag" type="button" class="rounded-full px-2.5 py-1 text-sm font-bold text-[#424E46] hover:bg-[#F5F1E8]">×</button>
         </div>
 
         <div class="flex gap-2">
@@ -6520,7 +6525,7 @@
         <p id="diag-status" class="hidden text-xs font-medium text-[#19382B]"></p>
 
         <div class="border-t border-[#D8D6CA] pt-3">
-          <p class="mb-2 text-xs font-semibold uppercase tracking-wider text-[#59655D]">Active Learned Rules</p>
+          <p class="mb-2 text-xs font-semibold uppercase tracking-wider text-[#424E46]">Active Learned Rules</p>
           <div id="diag-rules-list" class="max-h-40 space-y-1.5 overflow-y-auto text-xs"></div>
         </div>
       </div>
@@ -7089,13 +7094,13 @@
 
         const loadRules = async () => {
           if (!listEl) return;
-          listEl.innerHTML = '<p class="text-[#59655D]">Loading rules…</p>';
+          listEl.innerHTML = '<p class="text-[#424E46]">Loading rules…</p>';
           try {
             const res = await apiFetch('/api/coach-feedback', { method: 'GET' });
             const d = await res.json();
             const rules = d.rules || [];
             if (!rules.length) {
-              listEl.innerHTML = '<p class="text-[#59655D]">No custom rules yet.</p>';
+              listEl.innerHTML = '<p class="text-[#424E46]">No custom rules yet.</p>';
               return;
             }
             listEl.innerHTML = rules.map((r) => `
@@ -7582,7 +7587,7 @@
         </div>
 
         <div class="px-5 pt-3">
-          <div class="flex items-center justify-between text-[11px] font-semibold text-[#59655D]">
+          <div class="flex items-center justify-between text-[11px] font-semibold text-[#424E46]">
             <span id="dbt-ws-step-label">Step 1 of 3</span>
             <span id="dbt-ws-saved-badge" class="hidden text-[#3A5A40]">✓ Saved</span>
           </div>
@@ -7593,7 +7598,7 @@
 
         <div id="dbt-ws-body" class="flex-1 overflow-y-auto px-5 py-4 space-y-3">
           <p id="dbt-ws-prompt" class="text-sm font-semibold leading-snug text-[#1B3022]"></p>
-          <p id="dbt-ws-hint" class="text-xs leading-relaxed text-[#59655D]"></p>
+          <p id="dbt-ws-hint" class="text-xs leading-relaxed text-[#424E46]"></p>
           <textarea
             id="dbt-ws-input"
             rows="5"
@@ -8315,7 +8320,7 @@
           const hits = searchWords(q).slice(0, 12);
           resultsEl.classList.remove('hidden');
           if (!hits.length) {
-            resultsEl.innerHTML = '<p class="rounded-xl bg-[#F4F6F3] px-3 py-2 text-xs text-[#59655D]">No match for \u201c' + q.replace(/[<>&"]/g, '') + '\u201d. Try a simpler word like sad, scared, angry or tired, or browse the wheel below.</p>';
+            resultsEl.innerHTML = '<p class="rounded-xl bg-[#F4F6F3] px-3 py-2 text-xs text-[#424E46]">No match for \u201c' + q.replace(/[<>&"]/g, '') + '\u201d. Try a simpler word like sad, scared, angry or tired, or browse the wheel below.</p>';
             return;
           }
           resultsEl.innerHTML = hits.map((f) => {
@@ -8790,7 +8795,7 @@
             else if (!any) own = '<button type="button" data-wpick="' + path + '" class="text-xs font-bold underline" style="color:' + f.fam.text + '">None of the words fit? Use \u201c' + label + '\u201d itself</button>';
           }
           const count = '<p class="text-xs font-bold text-[#1C332B]">' + (n ? '\u2705 ' : '') + n + ' of 3 feelings picked' + (n ? ' <span style="color:#8A6D00">(highlighted in yellow)</span>' : '') + '</p>';
-          diveDock.innerHTML = '<div class="flex flex-wrap items-center gap-1.5">' + crumbs + '</div>' + count + '<p class="text-[11px] text-[#59655D]">' + hint + '</p>' + own;
+          diveDock.innerHTML = '<div class="flex flex-wrap items-center gap-1.5">' + crumbs + '</div>' + count + '<p class="text-[11px] text-[#424E46]">' + hint + '</p>' + own;
           diveDock.querySelectorAll('[data-wz]').forEach((b) => b.addEventListener('click', () => diveTo(b.getAttribute('data-wz') === '0' ? null : dive.fi, null)));
           diveDock.querySelectorAll('[data-wpick]').forEach((b) => b.addEventListener('click', () => {
             const it = itemByPath(b.getAttribute('data-wpick'));
@@ -9444,7 +9449,7 @@
                   <div class="flex flex-col gap-2 rounded-xl border border-[#E5E3D8] bg-white p-2.5 sm:flex-row sm:items-center sm:justify-between">
                     <div class="min-w-0">
                       <p class="text-sm font-semibold text-[#1C332B]">${it.title}</p>
-                      <p class="text-[11px] text-[#59655D]">${it.ref}</p>
+                      <p class="text-[11px] text-[#424E46]">${it.ref}</p>
                     </div>
                     <button type="button" data-open-ws="${it.key}" class="shrink-0 rounded-full px-3.5 py-1.5 text-xs font-semibold text-white transition hover:opacity-90" style="background: var(--clay-ink, #5B5056);">
                       Open In-App →
@@ -9599,7 +9604,7 @@
                       <label class="flex items-center gap-2 text-xs font-bold text-[#1C332B]"><input type="checkbox" class="accent-[#5B5056]" /> T — Take a step back & breathe</label>
                       <button id="btn-stop-timer" type="button" class="rounded-full px-3 py-1 text-[11px] font-semibold text-white" style="background: var(--clay-ink, #5B5056);">Start 10s Pause</button>
                     </div>
-                    <p id="stop-timer-status" class="text-[11px] text-[#59655D]">Tap to take one slow breath before reacting.</p>
+                    <p id="stop-timer-status" class="text-[11px] text-[#424E46]">Tap to take one slow breath before reacting.</p>
                   </div>
                   <div class="rounded-xl border border-[#E5E3D8] bg-white p-3 space-y-1.5">
                     <label class="flex items-center gap-2 text-xs font-bold text-[#1C332B]"><input type="checkbox" class="accent-[#5B5056]" /> O — Observe (inside & outside)</label>
@@ -9727,7 +9732,7 @@
                     <textarea rows="3" placeholder="Self-respect, long-term goals? (tag ST / LT)" class="w-full rounded-lg border border-[#D8D6CA] bg-[#FAF9F6] p-2 text-xs"></textarea>
                   </div>
                   <div class="rounded-xl border border-[#E5E3D8] bg-white p-3">
-                    <p class="text-[11px] font-bold text-[#59655D] mb-1">CONS of Resisting Urge</p>
+                    <p class="text-[11px] font-bold text-[#424E46] mb-1">CONS of Resisting Urge</p>
                     <textarea rows="3" placeholder="Short-term discomfort? (tag ST / LT)" class="w-full rounded-lg border border-[#D8D6CA] bg-[#FAF9F6] p-2 text-xs"></textarea>
                   </div>
                 </div>
