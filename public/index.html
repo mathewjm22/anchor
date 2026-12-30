@@ -761,12 +761,11 @@
 
     <!-- ================= TAB 1: CHECK-IN ================= -->
     <main id="tab-checkin" class="space-y-4">
-      <section>
+      <section id="pep-talk-section">
         <button
           id="btn-pep-talk"
           type="button"
-          style="background: var(--clay-surface, #FCF9F4); box-shadow: var(--clay-shadow-card);"
-          class="relative flex w-full items-start gap-3 rounded-2xl border border-[#D8D6CA]/80 px-4 py-3.5 text-left text-[#1C332B] transition hover:brightness-[0.98] active:scale-[0.99]"
+          class="relative flex w-full items-start gap-3 rounded-2xl border-0 bg-transparent p-0 text-left text-[#1C332B] transition active:scale-[0.995]"
         >
           <span id="banner-dynamic-icon" class="mt-0.5 shrink-0 text-[#1C332B]">
             <svg class="h-7 w-7" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
@@ -803,7 +802,7 @@
         </div>
       </section>
 
-      <details id="calm-ring-panel" class="no-print anchor-collapse mb-5 rounded-[28px] p-4 sm:p-5" style="background: var(--clay-surface, #FCF9F4); box-shadow: var(--clay-shadow-card);">
+      <details id="calm-ring-panel" class="no-print anchor-collapse mb-4 rounded-2xl px-4 py-2.5" style="background: var(--clay-surface, #FCF9F4); box-shadow: var(--clay-shadow-card);">
         <summary class="anchor-collapse-sum flex items-center justify-between cursor-pointer list-none">
           <span class="flex items-center gap-2">
             <span class="text-xs font-semibold tracking-wide opacity-85">Daily Balance</span>
@@ -4794,7 +4793,7 @@
             extraHtml += `
               <div id="banner-chat-wrap" class="mt-1">
                 <button type="button" id="banner-chat-toggle"
-                  class="absolute right-3 top-3 inline-flex items-center gap-1.5 rounded-full border border-[#19382B]/30 bg-white/90 px-2.5 py-1 text-[11px] font-semibold text-[#19382B] shadow-xs hover:bg-white">
+                  class="absolute right-0 top-0 inline-flex items-center gap-1.5 rounded-full border border-[#19382B]/30 bg-white/90 px-2.5 py-1 text-[11px] font-semibold text-[#19382B] shadow-xs hover:bg-white">
                   ${window.AnchorIcons ? window.AnchorIcons.svg('chat', 13) : ''} Talk to Coach
                 </button>
                 <div id="banner-chat-box" class="mt-2 hidden space-y-2 rounded-xl border border-[#B58934]/40 bg-white/90 p-2.5">
