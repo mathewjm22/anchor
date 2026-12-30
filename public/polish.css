@@ -369,3 +369,49 @@ html.anchor-dark #header-utility-group {
 html.anchor-dark .text-\[\#424E46\] {
   color: #B7C4BC !important;
 }
+
+/* Compact collapsed Daily Balance bar */
+#calm-ring-panel {
+  padding: 10px 16px !important;
+}
+#calm-ring-panel[open] {
+  padding: 16px 20px !important;
+}
+#calm-ring-panel > summary {
+  min-height: 0 !important;
+  padding: 0 !important;
+}
+
+/* === Flatten nested boxes & fix Feelings Wheel spacing === */
+#pep-talk-section {
+  padding: 16px 18px !important;
+}
+#btn-pep-talk {
+  background: transparent !important;
+  border: 0 !important;
+  box-shadow: none !important;
+  padding: 0 !important;
+}
+html.anchor-dark #btn-pep-talk {
+  background: transparent !important;
+  border: 0 !important;
+  box-shadow: none !important;
+}
+#willcox-wheel-card {
+  background: transparent !important;
+  border: 0 !important;
+  box-shadow: none !important;
+  padding: 8px 0 4px !important;
+}
+html.anchor-dark #willcox-wheel-card {
+  background: transparent !important;
+  border: 0 !important;
+  box-shadow: none !important;
+}
+#willcox-wheel-card > div:first-child {
+  padding: 0 2px;
+  gap: 8px;
+}
+#ww-selected-bar {
+  margin-top: 8px;
+}
