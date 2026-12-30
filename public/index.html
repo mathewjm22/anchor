@@ -11687,8 +11687,8 @@
     if (S.standalone) return [{ type: 'abc' }];
     const arr = [{ type: 'land' }, { type: 'plan' }];
     S.stack.forEach((s, i) => arr.push({ type: 'skill', idx: i }));
-    arr.push({ type: 'abc' });
-    arr.push({ type: 'reflect' });
+    if (S.includeAbc !== false) arr.push({ type: 'abc' });
+    if (S.includeReflect !== false) arr.push({ type: 'reflect' });
     arr.push({ type: 'close' });
     return arr;
   }
@@ -11941,6 +11941,7 @@
     if (!total) {
       html += '<div class="as-card" style="--cardbg:#E6F4EE"><p>Noticing how you feel is already a skill. You can keep going to the thought worksheet, or finish here and open the Worksheets area any time to practice.</p></div>';
     }
+    S.wsSkip = S.wsSkip || {}; S.wsForce = S.wsForce || {};
     let lastPhase = null;
     S.stack.forEach((st, i) => {
       if (st.phase && st.phase !== lastPhase) {
@@ -11951,23 +11952,53 @@
       const isCheck = st.kind === 'check';
       const t = isCheck ? ['\ud83d\udea6', '#EAF0FB', '#C4D6F1', '#2D5A9B'] : theme(st.skill.key);
       const status = skillStatus(i);
+      const isIncluded = !S.skipped[i];
       const isNext = i === nxt;
       const why = isCheck ? st.rule : ((g && g.why) || st.rule || st.whyNow || st.skill.when || '');
-      const circle = status === 'done' ? '<span class="as-check done' + (S.justDone === i ? ' pop' : '') + '">\u2713</span>' : status === 'skipped' ? '<span class="as-check skip">\u2013</span>' : '<span class="as-check">' + (i + 1) + '</span>';
+      const hasWs = !isCheck && Boolean(WORKSHEETS[st.skill.key] || WS_MAP[st.skill.key]);
+      const wsChecked = hasWs && (Boolean(S.wsForce[i]) || (!S.noWs && !S.wsSkip[i]));
+      const checkBox = '<label style="display:flex;align-items:center;margin-right:8px;cursor:pointer" title="Include this step">' +
+        '<input type="checkbox" data-step-toggle="' + i + '" ' + (isIncluded ? 'checked' : '') + ' style="width:20px;height:20px;accent-color:#1B3022;cursor:pointer">' +
+        '</label>';
       const btn = status === 'done' ? '<button type="button" class="as-start ghostb" data-start="' + i + '">Review</button>'
-        : status === 'skipped' ? '<button type="button" class="as-start ghostb" data-start="' + i + '">Do it</button>'
-        : isNext ? '<button type="button" class="as-start pulse" data-start="' + i + '">Start this next \u203a</button>'
-        : '<button type="button" class="as-start" data-start="' + i + '">Start \u203a</button>';
-      html += '<div class="as-card as-plan' + (isNext ? ' glow' : '') + (status !== 'pending' ? ' fin' : '') + '" style="--cardbg:' + t[1] + ';--ac:' + t[3] + '">' + circle +
-        '<div style="flex:1;min-width:0"><h3>' + t[0] + (isCheck ? ' CHECK-IN POINT' : ' ' + esc((st.module || '').toUpperCase())) + (status === 'done' ? ' \u00b7 DONE' : status === 'skipped' ? ' \u00b7 SKIPPED' : '') + '</h3>' +
-        '<p style="font-size:20px;font-weight:800;margin-bottom:4px">' + esc(st.skill.name) + '</p>' +
+        : !isIncluded ? '<span style="font-size:12px;color:#666;font-weight:700;padding:4px 8px">Skipped</span>'
+        : isNext ? '<button type="button" class="as-start pulse" data-start="' + i + '">Start \u203a</button>'
+        : '<button type="button" class="as-start" data-start="' + i + '">Open \u203a</button>';
+      html += '<div class="as-card as-plan' + (isNext ? ' glow' : '') + (status !== 'pending' ? ' fin' : '') + '" style="--cardbg:' + t[1] + ';--ac:' + t[3] + '">' + checkBox +
+        '<div style="flex:1;min-width:0"><h3>' + t[0] + (isCheck ? ' CHECK-IN POINT' : ' ' + esc((st.module || '').toUpperCase())) + (status === 'done' ? ' \u00b7 DONE' : !isIncluded ? ' \u00b7 SKIPPED' : '') + '</h3>' +
+        '<p style="font-size:19px;font-weight:800;margin-bottom:4px">' + esc(st.skill.name) + '</p>' +
         (st.skill.ref ? '<p style="font-size:12px;color:#666">' + esc(st.skill.ref) + '</p>' : '') +
-        (!isCheck && !S.noWs && !(S.wsSkip && S.wsSkip[i]) && (WORKSHEETS[st.skill.key] || WS_MAP[st.skill.key]) ? '<p style="font-size:12px;color:#666">\ud83d\udccb Includes a worksheet (you can skip it)</p>' : '') +
-        (status === 'pending' && why ? '<p style="font-size:15px">' + esc(why) + '</p>' : '') + '</div>' + btn + '</div>';
+        (hasWs && isIncluded ? '<label style="display:inline-flex;align-items:center;gap:6px;margin-top:6px;font-size:13px;font-weight:600;color:#1C332B;cursor:pointer"><input type="checkbox" data-ws-toggle="' + i + '" ' + (wsChecked ? 'checked' : '') + ' style="width:16px;height:16px;accent-color:#2D5A9B;cursor:pointer"> \ud83d\udccb Include worksheet</label>' : '') +
+        (status === 'pending' && why ? '<p style="font-size:14px;margin-top:4px">' + esc(why) + '</p>' : '') + '</div>' + btn + '</div>';
     });
+    // End-of-session steps visible right on the first screen with checkboxes
+    html += '<h2 style="font-size:14px;font-weight:900;letter-spacing:.06em;color:#59655D;margin:16px 4px 8px">FINISH &amp; REFLECT</h2>';
+    html += '<div class="as-card as-plan" style="--cardbg:#F5F0FA;--ac:#6B3FA0">' +
+      '<label style="display:flex;align-items:center;margin-right:8px;cursor:pointer"><input type="checkbox" id="as-toggle-abc" ' + (S.includeAbc !== false ? 'checked' : '') + ' style="width:20px;height:20px;accent-color:#1B3022;cursor:pointer"></label>' +
+      '<div style="flex:1;min-width:0"><h3>\ud83d\udcdd THOUGHT WORKSHEET</h3><p style="font-size:18px;font-weight:800;margin-bottom:2px">ABC Thought Check</p><p style="font-size:13px;color:#555">Look at the thought underneath and test a balanced alternative.</p></div></div>';
+    html += '<div class="as-card as-plan" style="--cardbg:#EAF6EC;--ac:#2E7D32">' +
+      '<label style="display:flex;align-items:center;margin-right:8px;cursor:pointer"><input type="checkbox" id="as-toggle-reflect" ' + (S.includeReflect !== false ? 'checked' : '') + ' style="width:20px;height:20px;accent-color:#1B3022;cursor:pointer"></label>' +
+      '<div style="flex:1;min-width:0"><h3>\ud83d\udcad REFLECTION</h3><p style="font-size:18px;font-weight:800;margin-bottom:2px">Friend Reflection</p><p style="font-size:13px;color:#555">See how you would talk to a close friend in the same spot.</p></div></div>';
+    html += '<div class="as-card as-plan" style="--cardbg:#E6F4EE;--ac:#1B3022">' +
+      '<span class="as-check done" style="margin-right:8px">\u2713</span>' +
+      '<div style="flex:1;min-width:0"><h3>\u2728 WRAP UP</h3><p style="font-size:18px;font-weight:800;margin-bottom:2px">Close &amp; Save Check-In</p><p style="font-size:13px;color:#555">Rate how you feel now, jot one takeaway, and save your session.</p></div></div>';
     bodyEl.innerHTML = html;
     bodyEl.querySelectorAll('[data-start]').forEach((b) => b.addEventListener('click', () => { S.i = 2 + Number(b.getAttribute('data-start')); render(); }));
-    const wsTg = $('as-ws-toggle'); if (wsTg) wsTg.addEventListener('click', () => { S.noWs = !S.noWs; S.wsSkip = {}; S.wsForce = {}; render(); });
+    bodyEl.querySelectorAll('[data-step-toggle]').forEach((cb) => cb.addEventListener('change', (e) => {
+      const idx = Number(e.target.getAttribute('data-step-toggle'));
+      S.skipped[idx] = !e.target.checked;
+      if (S.skipped[idx]) S.done[idx] = false;
+      render(true);
+    }));
+    bodyEl.querySelectorAll('[data-ws-toggle]').forEach((cb) => cb.addEventListener('change', (e) => {
+      const idx = Number(e.target.getAttribute('data-ws-toggle'));
+      if (e.target.checked) { S.wsSkip[idx] = false; S.wsForce[idx] = true; }
+      else { S.wsSkip[idx] = true; S.wsForce[idx] = false; }
+      render(true);
+    }));
+    const abcCb = $('as-toggle-abc'); if (abcCb) abcCb.addEventListener('change', (e) => { S.includeAbc = e.target.checked; render(true); });
+    const refCb = $('as-toggle-reflect'); if (refCb) refCb.addEventListener('change', (e) => { S.includeReflect = e.target.checked; render(true); });
+    const wsTg = $('as-ws-toggle'); if (wsTg) wsTg.addEventListener('click', () => { S.noWs = !S.noWs; S.wsSkip = {}; S.wsForce = {}; render(true); });
     wireGuideRetry();
     if (S.justDone != null) { burst(); S.justDone = null; }
   }
@@ -12571,8 +12602,9 @@
   function openSession(entry, fb) {
     const s0 = Math.max(0, Math.min(100, Number(entry && entry.suds) || 50));
     S = {
-      entry: entry || { id: String(Date.now()), text: '', suds: 50 }, fb: fb || {}, i: 0,
+      entry: entry || { id: String(Date.now()), text: '', suds: 50 }, fb: fb || {}, i: 1,
       stack: buildStack(entry, fb), decisions: [], checks: {}, rounds: 0, sudsMid: null, notes: {}, starter: {}, replies: {}, hist: {}, skipped: {}, fails: {},
+      wsSkip: {}, wsForce: {}, includeAbc: true, includeReflect: true,
       sudsStart: s0, sudsEnd: s0, takeaway: '', nextStep: '', sosPending: false,
       preview: Boolean(entry && entry.__preview), guide: null, done: {}, justDone: null, friend: null, standalone: false, abc: newAbc(entry, false),
     };
