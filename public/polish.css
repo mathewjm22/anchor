@@ -272,3 +272,66 @@ html.anchor-dark #streak-modal .bg-\[\#F4F6F3\] { background-color: #F4F6F3 !imp
 
 /* Header logo: zoom past the icon's soft margin so the anchor fills the tile */
 #anchor-theme-logo img { transform: scale(1.28); }
+
+/* === Light/Dark polish for SOS flow, Audio Player, and Pep Talk === */
+html.anchor-dark #btn-pep-talk {
+  background-color: #2A2419 !important;
+  border-color: rgba(212, 168, 79, 0.45) !important;
+  color: #F4EFE6 !important;
+}
+html.anchor-dark #btn-pep-talk #banner-dynamic-icon,
+html.anchor-dark #btn-pep-talk #banner-headline {
+  color: #F4EFE6 !important;
+}
+html.anchor-dark #btn-pep-talk #banner-subline {
+  color: #C7C2B6 !important;
+}
+html.anchor-dark #btn-pep-talk #pep-talk-arrow {
+  color: #E8C476 !important;
+  text-decoration-color: rgba(232, 196, 118, 0.5) !important;
+}
+html.anchor-dark #pep-talk-card {
+  background-color: #162B22 !important;
+  border-color: #2E5242 !important;
+  color: #F4F6F3 !important;
+}
+html.anchor-dark #pep-talk-card #pep-talk-text {
+  color: #F4F6F3 !important;
+}
+html.anchor-dark #sos-overlay {
+  background-color: #0E1914 !important;
+  color: #F6F5EE !important;
+}
+html.anchor-dark #sos-overlay #btn-sos-20m {
+  background-color: #FBBF24 !important;
+  color: #14231D !important;
+}
+html.anchor-dark #sos-overlay #btn-sos-to-checkin {
+  background-color: #34D399 !important;
+  color: #14231D !important;
+}
+html.anchor-dark #audio-reset-modal > div {
+  background-color: #18211C !important;
+  border-color: #2F4037 !important;
+  color: #EDF2EE !important;
+}
+html.anchor-dark #audio-reset-modal #audio-modal-title {
+  color: #F4F6F3 !important;
+}
+html.anchor-dark #audio-reset-modal #audio-modal-subtitle {
+  color: #B7C4BC !important;
+}
+html.anchor-dark #audio-reset-modal #audio-close-btn {
+  background-color: #24312A !important;
+  color: #EDF2EE !important;
+}
+html.anchor-dark #audio-reset-modal .bg-\[\#F4F6F3\] {
+  background-color: #202C26 !important;
+  border-color: #33463C !important;
+}
+html.anchor-dark #audio-reset-modal #audio-back-btn,
+html.anchor-dark #audio-reset-modal #audio-fwd-btn {
+  background-color: #18211C !important;
+  border-color: #3D5448 !important;
+  color: #EDF2EE !important;
+}
