@@ -346,3 +346,26 @@ html.anchor-dark #banner-chat-toggle {
   border-color: rgba(232, 196, 118, 0.45) !important;
   color: #F4EFE6 !important;
 }
+
+/* === Homepage visual polish: theme-following pep-talk, unified borders, darker helper text === */
+#btn-pep-talk {
+  background: var(--clay-surface, #FCF9F4) !important;
+  color: var(--clay-ink, #1C332B) !important;
+}
+html.anchor-dark #btn-pep-talk {
+  background: var(--clay-surface, #1A221E) !important;
+  border-color: rgba(255, 255, 255, 0.12) !important;
+  color: #F4F6F3 !important;
+}
+html.anchor-dark #header-utility-group {
+  background-color: rgba(26, 34, 30, 0.85) !important;
+  border-color: rgba(255, 255, 255, 0.14) !important;
+}
+#ww-selected-bar,
+#ww-selected-bar > span {
+  border-color: rgba(163, 177, 138, 0.55) !important;
+  box-shadow: none !important;
+}
+html.anchor-dark .text-\[\#424E46\] {
+  color: #B7C4BC !important;
+}
