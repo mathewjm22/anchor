@@ -2408,7 +2408,16 @@
           if (!res.ok) throw new Error(`HTTP ${res.status}`);
           const data = await res.json();
           if (Array.isArray(data.entries)) {
-            state.entries = data.entries;
+            const localById = new Map(state.entries.map((e) => [e.id, e]));
+            state.entries = data.entries.map((srv) => {
+              const loc = localById.get(srv.id);
+              if (!loc) return srv;
+              return {
+                ...srv,
+                emotions: Array.isArray(srv.emotions) && srv.emotions.length ? srv.emotions : (Array.isArray(loc.emotions) ? loc.emotions : []),
+                emotionDetails: Array.isArray(srv.emotionDetails) && srv.emotionDetails.length ? srv.emotionDetails : (Array.isArray(loc.emotionDetails) ? loc.emotionDetails : []),
+              };
+            });
             saveLocalEntries();
             renderTodaySwing();
         updateStreakPill();
@@ -6712,25 +6721,43 @@
     }
     if (btnSos20m) {
       btnSos20m.addEventListener('click', async () => {
+        const origText = btnSos20m.dataset.origText || btnSos20m.textContent;
+        btnSos20m.dataset.origText = origText;
         btnSos20m.disabled = true;
-        btnSos20m.textContent = 'Scheduled ✓';
+        btnSos20m.textContent = 'Scheduling…';
         if (sos20mStatus) {
           sos20mStatus.classList.remove('hidden');
           sos20mStatus.textContent = 'Scheduling 20-minute Telegram check-in...';
         }
         try {
+          const token = localStorage.getItem('anchor_access_token') || '';
+          const headers = { 'Content-Type': 'application/json' };
+          if (token) headers['X-Anchor-Token'] = token;
           const res = await fetch('/api/sos-ping', {
             method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
+            headers,
             body: JSON.stringify({ minutes: 20 })
           });
-          if (res.ok && sos20mStatus) {
-            sos20mStatus.textContent = '✓ 20-minute Telegram check-in scheduled. Step away and breathe.';
-          } else if (sos20mStatus) {
-            sos20mStatus.textContent = '20-minute pause active — step away from your phone.';
+          if (res.ok) {
+            btnSos20m.textContent = 'Scheduled ✓';
+            if (sos20mStatus) {
+              sos20mStatus.textContent = '✓ 20-minute Telegram check-in scheduled. Step away and breathe.';
+            }
+          } else {
+            btnSos20m.disabled = false;
+            btnSos20m.textContent = origText;
+            if (sos20mStatus) {
+              sos20mStatus.textContent = res.status === 401
+                ? 'Could not schedule: passphrase missing or invalid (tap 🔑 to set it).'
+                : `Could not schedule Telegram check-in (HTTP ${res.status}). Tap to retry.`;
+            }
           }
         } catch {
-          if (sos20mStatus) sos20mStatus.textContent = '20-minute pause active — step away from your phone.';
+          btnSos20m.disabled = false;
+          btnSos20m.textContent = origText;
+          if (sos20mStatus) {
+            sos20mStatus.textContent = 'Network error — Telegram check-in was not scheduled. Tap to retry.';
+          }
         }
       });
     }
@@ -6750,8 +6777,15 @@
         exportStatus.classList.remove('hidden');
         exportStatus.textContent = `Preparing ${days}-day summary...`;
       }
-      const res = await fetch(`/api/export?days=${days}`);
-      if (!res.ok) throw new Error('Export request failed');
+      const token = localStorage.getItem('anchor_access_token') || '';
+      const headers = {};
+      if (token) headers['X-Anchor-Token'] = token;
+      const res = await fetch(`/api/export?days=${days}`, { headers });
+      if (!res.ok) {
+        if (exportStatus) exportStatus.classList.add('hidden');
+        if (res.status === 401) throw new Error('Passphrase missing or invalid (tap 🔑 to set it).');
+        throw new Error(`Export request failed (HTTP ${res.status})`);
+      }
       const data = await res.json();
       if (exportStatus) exportStatus.classList.add('hidden');
       return data;
@@ -6761,22 +6795,31 @@
       const s = data.summary || {};
       const moods = Object.entries(s.mood_counts || {}).map(([k, v]) => `${k}: ${v}`).join(' · ') || 'None';
       const triggers = (s.top_triggers || []).map(([k, v]) => `${k} (${v})`).join(', ') || 'None';
+      const emotions = (s.top_emotions || []).map(([k, v]) => `${k} (${v})`).join(', ') || 'None';
 
-      const entriesHtml = (data.entries || []).map(e => `
+      const entriesHtml = (data.entries || []).map(e => {
+        const dt = new Date(e.timestamp || e.created_at).toLocaleString();
+        const trigStr = Array.isArray(e.triggers) && e.triggers.length ? ` &bull; Triggers: ${escapeHtml(e.triggers.join(', '))}` : '';
+        const emoStr = Array.isArray(e.emotions) && e.emotions.length ? ` &bull; Feelings: ${escapeHtml(e.emotions.join(', '))}` : '';
+        return `
         <div style="border-bottom:1px solid #e5e7eb;padding:10px 0;">
-          <div style="font-size:12px;color:#4b5563;">${escapeHtml(new Date(e.created_at).toLocaleString())} &bull; <strong>${escapeHtml(e.mood)}</strong> &bull; SUDS: ${e.suds ?? '—'}${e.suds_after != null ? ' &rarr; ' + e.suds_after : ''}${e.trigger_tag ? ' &bull; Trigger: ' + escapeHtml(e.trigger_tag) : ''}</div>
-          ${e.note ? `<div style="margin-top:4px;font-size:14px;">${escapeHtml(e.note)}</div>` : ''}
-        </div>
-      `).join('') || '<p>No entries in this period.</p>';
+          <div style="font-size:12px;color:#4b5563;">${escapeHtml(dt)} &bull; <strong>${escapeHtml(e.mood_label || 'Check-in')}</strong> (${e.mood ?? '—'}/10) &bull; SUDS: ${e.suds ?? '—'}${trigStr}${emoStr}</div>
+          ${e.text ? `<div style="margin-top:4px;font-size:14px;">${escapeHtml(e.text)}</div>` : ''}
+        </div>`;
+      }).join('') || '<p>No entries in this period.</p>';
 
-      const cbwHtml = (data.cbw_worksheets || []).map(w => `
+      const cbwHtml = (data.cbw_worksheets || []).map(w => {
+        const alts = Array.isArray(w.alt_thoughts) && w.alt_thoughts.length
+          ? w.alt_thoughts.map(a => `${escapeHtml(a.text || '')}${a.belief != null ? ` (${a.belief}%)` : ''}`).join('; ')
+          : '—';
+        return `
         <div style="border:1px solid #d1d5db;border-radius:8px;padding:12px;margin-bottom:10px;">
           <div style="font-size:12px;color:#4b5563;">${escapeHtml(new Date(w.created_at).toLocaleString())}</div>
           <div style="margin-top:4px;"><strong>Situation:</strong> ${escapeHtml(w.situation)}</div>
-          <div><strong>Stuck Thought (${w.thought_belief_before ?? '—'}% &rarr; ${w.thought_belief_after ?? '—'}%):</strong> ${escapeHtml(w.thought)}</div>
-          <div><strong>Balanced Thought (${w.alt_belief ?? '—'}%):</strong> ${escapeHtml(w.alternative_thought)}</div>
-        </div>
-      `).join('') || '<p>No Challenging Beliefs Worksheets in this period.</p>';
+          <div><strong>Stuck Point (${w.stuck_point_belief ?? '—'}% &rarr; ${w.rerated_belief ?? '—'}%):</strong> ${escapeHtml(w.stuck_point)}</div>
+          <div><strong>Balanced Thoughts:</strong> ${alts}</div>
+        </div>`;
+      }).join('') || '<p>No Challenging Beliefs Worksheets in this period.</p>';
 
       const win = window.open('', '_blank');
       if (!win) { alert('Please allow pop-ups to view the printable report.'); return; }
@@ -6788,13 +6831,13 @@
         <p style="color:#6b7280;font-size:13px;">Generated ${escapeHtml(new Date(data.generated_at).toLocaleString())}</p>
         <div style="background:#f9fafb;border:1px solid #e5e7eb;border-radius:10px;padding:14px;margin:16px 0;">
           <div><strong>Total Check-Ins:</strong> ${s.total_entries ?? 0} &nbsp;|&nbsp; <strong>CBW Worksheets:</strong> ${s.total_cbw ?? 0}</div>
-          <div><strong>Avg SUDS Before &rarr; After:</strong> ${s.avg_suds_before ?? '—'} &rarr; ${s.avg_suds_after ?? '—'}</div>
+          <div><strong>Avg Mood:</strong> ${s.avg_mood ?? '—'}/10 &nbsp;|&nbsp; <strong>Avg SUDS:</strong> ${s.avg_suds ?? '—'}/100</div>
           <div><strong>Moods:</strong> ${escapeHtml(moods)}</div>
+          <div><strong>Top Feelings:</strong> ${escapeHtml(emotions)}</div>
           <div><strong>Top Triggers:</strong> ${escapeHtml(triggers)}</div>
         </div>
         <h2>Challenging Beliefs Worksheets</h2>${cbwHtml}
         <h2>Check-In Timeline</h2>${entriesHtml}
-      
         </body></html>`);
       win.document.close();
     }
@@ -6808,17 +6851,25 @@
         `## Overview`,
         `- **Total Check-Ins:** ${s.total_entries ?? 0}`,
         `- **CBW Worksheets:** ${s.total_cbw ?? 0}`,
-        `- **Avg SUDS Before → After:** ${s.avg_suds_before ?? '—'} → ${s.avg_suds_after ?? '—'}`,
+        `- **Avg Mood:** ${s.avg_mood ?? '—'}/10`,
+        `- **Avg SUDS:** ${s.avg_suds ?? '—'}/100`,
+        `- **Top Feelings:** ${(s.top_emotions || []).map(([k, v]) => `${k} (${v})`).join(', ') || 'None'}`,
         `- **Top Triggers:** ${(s.top_triggers || []).map(([k, v]) => `${k} (${v})`).join(', ') || 'None'}`,
         ``,
         `## Challenging Beliefs Worksheets`,
-        ...(data.cbw_worksheets || []).map(w =>
-          `### ${new Date(w.created_at).toLocaleDateString()}\n- **Situation:** ${w.situation || ''}\n- **Thought (${w.thought_belief_before ?? '—'}% → ${w.thought_belief_after ?? '—'}%):** ${w.thought || ''}\n- **Balanced Thought (${w.alt_belief ?? '—'}%):** ${w.alternative_thought || ''}\n`
-        ),
+        ...(data.cbw_worksheets || []).map(w => {
+          const alts = Array.isArray(w.alt_thoughts) && w.alt_thoughts.length
+            ? w.alt_thoughts.map(a => `${a.text || ''}${a.belief != null ? ` (${a.belief}%)` : ''}`).join('; ')
+            : '—';
+          return `### ${new Date(w.created_at).toLocaleDateString()}\n- **Situation:** ${w.situation || ''}\n- **Stuck Point (${w.stuck_point_belief ?? '—'}% → ${w.rerated_belief ?? '—'}%):** ${w.stuck_point || ''}\n- **Balanced Thoughts:** ${alts}\n`;
+        }),
         `## Check-In Timeline`,
-        ...(data.entries || []).map(e =>
-          `- **${new Date(e.created_at).toLocaleString()}** | ${e.mood || ''} | SUDS: ${e.suds ?? '—'}${e.suds_after != null ? ' → ' + e.suds_after : ''}${e.trigger_tag ? ' | ' + e.trigger_tag : ''}\n  ${e.note || ''}`
-        )
+        ...(data.entries || []).map(e => {
+          const dt = new Date(e.timestamp || e.created_at).toLocaleString();
+          const trigs = Array.isArray(e.triggers) && e.triggers.length ? ` | Triggers: ${e.triggers.join(', ')}` : '';
+          const emos = Array.isArray(e.emotions) && e.emotions.length ? ` | Feelings: ${e.emotions.join(', ')}` : '';
+          return `- **${dt}** | ${e.mood_label || ''} (${e.mood ?? '—'}/10) | SUDS: ${e.suds ?? '—'}${trigs}${emos}\n  ${e.text || ''}`;
+        })
       ];
       const blob = new Blob([lines.join('\n')], { type: 'text/markdown;charset=utf-8' });
       const url = URL.createObjectURL(blob);
