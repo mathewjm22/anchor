@@ -1026,8 +1026,9 @@
             <div id="ww-family-focus" class="hidden rounded-xl border border-[#D8D6CA] bg-[#FFFCF6] p-3 sm:p-4" aria-live="polite"></div>
           </div>
 
-          <!-- Selected Emotions Bar -->
-          <div id="ww-selected-bar" class="hidden flex-wrap items-center gap-1.5 rounded-xl border border-[#D8D6CA]/70 bg-[#F4F6F3]/70 px-3 py-2"></div>
+          <!-- Selected emotions, optional per-feeling intensity, and suggested existing skills -->
+          <div id="ww-selected-bar" class="hidden rounded-xl border border-[#D8D6CA]/70 bg-[#F4F6F3]/70 px-3 py-3"></div>
+          <section id="ww-skill-suggestions" class="hidden rounded-xl border border-[#C6CFC3] bg-[#F4F6F3] p-3 sm:p-4" aria-live="polite"></section>
 
           <!-- MODE 1: BY SLICE (Mobile stacked, Desktop 2-col side-by-side) -->
           <div id="ww-view-slice" class="hidden grid grid-cols-1 gap-4 md:grid-cols-[240px_1fr] md:items-start">
@@ -8348,6 +8349,7 @@
 
         function afterChange() {
           renderSelectedBar();
+          renderEmotionSkills();
           renderWedge();
           if (viewMode === 'all') renderAllWords();
           if (viewMode === 'az') renderAz();
@@ -8370,29 +8372,115 @@
           return selected.some((s) => s.path === path);
         }
 
+        const skillsPanel = document.getElementById('ww-skill-suggestions');
+        function htmlEscape(value) {
+          return String(value == null ? '' : value).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
+        }
+        function intensitySummary(n) {
+          return n == null ? 'Not rated' : n + '/10';
+        }
         function renderSelectedBar() {
           if (!selectedBar) return;
           const faceWord = typeof window.__anchorFaceWord === 'function' ? window.__anchorFaceWord() : '';
           if (!selected.length && !faceWord) {
             selectedBar.classList.add('hidden');
-            selectedBar.classList.remove('flex');
             selectedBar.innerHTML = '';
             return;
           }
           selectedBar.classList.remove('hidden');
-          selectedBar.classList.add('flex');
-          const faceChip = faceWord ? '<span class="inline-flex items-center gap-1 rounded-full border border-[#C6CFC3] bg-white px-2.5 py-1 text-xs font-semibold text-[#1C332B]" title="Your face counts as one of your feeling words">Face: ' + faceWord + '</span>' : '';
-          selectedBar.innerHTML = faceChip + selected
-            .map(
-              (s, i) => `<button type="button" data-ww-remove="${i}" style="background:${s.softBg};border-color:${s.border};color:${s.text}" class="inline-flex items-center gap-1 rounded-full border px-2.5 py-1 text-xs font-semibold shadow-xs transition hover:opacity-80"><span>${s.label}</span><span class="text-[10px] opacity-75">(${s.parentTrail})</span><span class="ml-0.5 font-bold">×</span></button>`
-            )
-            .join('');
-          selectedBar.querySelectorAll('[data-ww-remove]').forEach((btn) => {
-            btn.addEventListener('click', () => {
-              selected.splice(Number(btn.dataset.wwRemove), 1);
-              afterChange();
-            });
+          const faceChip = faceWord ? '<p class="mb-2 text-xs font-semibold text-[#1C332B]">Face: ' + htmlEscape(faceWord) + ' <span class="font-normal text-[#424E46]">(separate from the wheel)</span></p>' : '';
+          selectedBar.innerHTML = faceChip + (selected.length ?
+            '<div class="mb-2 flex flex-wrap items-center justify-between gap-2"><p class="text-sm font-bold text-[#19382B]">Your feelings (' + selected.length + '/3)</p><span class="text-xs text-[#424E46]">Intensity is optional · 0–10</span></div>' +
+            '<div class="space-y-2">' + selected.map((s, i) => {
+              const val = s.intensity == null ? null : s.intensity;
+              const label = htmlEscape(s.label), trail = htmlEscape(s.parentTrail);
+              return '<div class="rounded-xl border bg-white p-3" style="border-color:' + s.border + '88">' +
+                '<div class="flex items-center justify-between gap-2"><div class="min-w-0"><span class="text-sm font-bold text-[#1C332B]">' + label + '</span> <span class="text-xs text-[#424E46]">' + trail + '</span></div>' +
+                '<button type="button" data-ww-remove="' + i + '" class="min-h-[44px] shrink-0 rounded-lg border border-[#D8D6CA] px-3 text-xs font-semibold text-[#19382B]" aria-label="Remove ' + label + '">Remove ×</button></div>' +
+                '<div class="mt-2 flex flex-wrap items-center gap-2"><label for="ww-intensity-' + i + '" class="text-xs font-semibold text-[#424E46]">Intensity</label>' +
+                '<select id="ww-intensity-' + i + '" data-ww-intensity="' + i + '" aria-label="Intensity of ' + label + ' from 0 to 10, optional" class="min-h-[44px] rounded-lg border border-[#C6CFC3] bg-white px-3 text-sm font-semibold text-[#19382B]">' +
+                '<option value=""' + (val == null ? ' selected' : '') + '>Not rated</option>' +
+                Array.from({length:11}, (_, n) => '<option value="' + n + '"' + (val === n ? ' selected' : '') + '>' + n + '/10</option>').join('') +
+                '</select><span class="text-xs text-[#424E46]">0 = not felt · 10 = strongest</span></div></div>';
+            }).join('') + '</div>' : '');
+          selectedBar.querySelectorAll('[data-ww-remove]').forEach((btn) => btn.addEventListener('click', () => {
+            selected.splice(Number(btn.dataset.wwRemove), 1);
+            afterChange();
+          }));
+          selectedBar.querySelectorAll('[data-ww-intensity]').forEach((control) => control.addEventListener('change', () => {
+            const item = selected[Number(control.dataset.wwIntensity)];
+            if (!item) return;
+            item.intensity = control.value === '' ? null : Math.max(0, Math.min(10, Number(control.value)));
+            renderEmotionSkills();
+          }));
+        }
+
+        // Rules are intentionally transparent, optional, and based on the wheel's
+        // existing emotion families. They make suggestions, not diagnoses.
+        const skillChoices = {
+          breath: { title: 'Guided breathing', description: 'A short pause to settle your body before deciding what to do next.', action: 'Try breathing' },
+          pmr: { title: 'Muscle relaxation', description: 'Release physical tension with the guided progressive muscle relaxation exercise.', action: 'Open muscle relaxation' },
+          bodyscan: { title: 'Guided body scan', description: 'Notice sensations and ground yourself in the present moment.', action: 'Open body scan' },
+          facts: { title: 'Check the Facts', description: 'Explore the situation, your interpretation, and what the evidence supports.', action: 'Open worksheet', worksheet: 'Check the Facts' },
+          opposite: { title: 'Opposite Action', description: 'Consider whether acting differently from an emotion urge would help.', action: 'Open worksheet', worksheet: 'Opposite Action' },
+          values: { title: 'Self-compassion and values reflection', description: 'Consider what matters to you and one kind, workable next step.', action: 'Open reflection', worksheet: 'Self-Compassion' },
+        };
+        function chooseEmotionSkills() {
+          if (!selected.length) return [];
+          const ordered = selected.slice().sort((a, b) => (b.intensity == null ? -1 : b.intensity) - (a.intensity == null ? -1 : a.intensity));
+          const choices = [];
+          const add = (id) => { if (!choices.includes(id)) choices.push(id); };
+          ordered.forEach((s) => {
+            const core = String(s.path).split(' → ')[0];
+            const word = s.label.toLowerCase();
+            const high = s.intensity != null && s.intensity >= 7;
+            if (core === 'Angry' || core === 'Fearful') {
+              if (high) add('breath');
+              if (core === 'Angry') add('pmr');
+              else add('bodyscan');
+              add('facts');
+            } else if (core === 'Sad') {
+              if (/guilt|asham|remors|worthless|inferior/i.test(word)) add('values');
+              else add('bodyscan');
+              add('values');
+            } else if (core === 'Disgusted') {
+              add(/guilt|asham|remors/i.test(word) ? 'values' : 'facts');
+              add('bodyscan');
+            } else if (core === 'Bad') {
+              add(high ? 'breath' : 'bodyscan');
+              add('facts');
+            } else if (core === 'Surprised') {
+              add('bodyscan');
+              add('facts');
+            } else if (core === 'Happy') {
+              add('values');
+              add('bodyscan');
+            }
           });
+          return choices.slice(0, 2);
+        }
+        function launchEmotionSkill(id) {
+          const skill = skillChoices[id];
+          if (!skill) return;
+          if (id === 'breath' && typeof window.__anchorOpenBreath === 'function') window.__anchorOpenBreath();
+          else if ((id === 'pmr' || id === 'bodyscan') && typeof window.openAudioModal === 'function') window.openAudioModal(id);
+          else if (skill.worksheet && typeof window.openMobileDbtWorksheet === 'function') window.openMobileDbtWorksheet(skill.worksheet);
+        }
+        function renderEmotionSkills() {
+          if (!skillsPanel) return;
+          if (!selected.length) { skillsPanel.classList.add('hidden'); skillsPanel.innerHTML = ''; return; }
+          const names = selected.map((s) => htmlEscape(s.label) + (s.intensity == null ? '' : ' (' + intensitySummary(s.intensity) + ')')).join(', ');
+          const choices = chooseEmotionSkills();
+          skillsPanel.classList.remove('hidden');
+          skillsPanel.innerHTML = '<div class="mb-2"><h3 class="text-sm font-bold text-[#19382B]">A couple of skills you could try</h3>' +
+            '<p class="mt-1 text-xs text-[#424E46]">Based on ' + names + '. Suggestions, not prescriptions. You can use any other Anchor tool instead.</p></div>' +
+            '<div class="grid grid-cols-1 gap-2 sm:grid-cols-2">' + choices.map((id) => {
+              const c = skillChoices[id];
+              return '<div class="flex flex-col justify-between gap-3 rounded-xl border border-[#C6CFC3] bg-white p-3">' +
+                '<div><p class="text-sm font-bold text-[#19382B]">' + c.title + '</p><p class="mt-1 text-xs leading-relaxed text-[#424E46]">' + c.description + '</p></div>' +
+                '<button type="button" data-ww-skill="' + id + '" class="min-h-[44px] rounded-lg bg-[#19382B] px-3 py-2 text-sm font-semibold text-white">' + c.action + '</button></div>';
+            }).join('') + '</div><p class="mt-2 text-xs text-[#424E46]">You can change or clear any intensity above. No rating is required to check in.</p>';
+          skillsPanel.querySelectorAll('[data-ww-skill]').forEach((btn) => btn.addEventListener('click', () => launchEmotionSkill(btn.dataset.wwSkill)));
         }
 
         function renderSvgWheel() {
@@ -8564,6 +8652,7 @@
               middle: parts[1] || null,
               outer: parts[2] || null,
               path: s.path,
+              intensity: s.intensity == null ? null : s.intensity,
             };
           });
 
@@ -8895,6 +8984,7 @@
         paintSel();
         setMode('wheel');
         renderSelectedBar();
+        renderEmotionSkills();
 
         renderSvgWheel();
         renderWedge();
