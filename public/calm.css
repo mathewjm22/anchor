@@ -1,0 +1,357 @@
+/* =====================================================================
+   Anchor "Morning Light" base design
+   ---------------------------------------------------------------------
+   One base look for every rotating color theme. Each theme only sets the
+   --clay-* colors (see initCuratedClayThemes in index.html); everything
+   here is derived from those, so all 8 themes get the same upgrade:
+     1. Derived tones (soft tints, a calm deep accent, colored shadows)
+     2. Luminous canvas: a light wash with two slow, soft glows
+     3. Cards, tiles and inputs: airy, softly lit, gently rounded
+     4. Buttons, tabs, chips and mood faces: friendly, theme-tinted
+     5. Night mode adjustments
+     6. Reduced motion
+   Loaded after polish.css so it has the last word.
+   ===================================================================== */
+
+/* ---------- 1. Derived tones ---------- */
+:root {
+  /* Calm deep accent: the theme's secondary color settled toward its ink.
+     Replaces the old near-black buttons; white text on it stays readable (about 4.5:1 or better). */
+  --anchor-deep: color-mix(in srgb, var(--clay-blue, #89B0C9) 42%, var(--clay-ink, #3D363A));
+  --anchor-deep-warm: color-mix(in srgb, var(--clay-peach, #E4B9A8) 40%, var(--clay-ink, #3D363A));
+  /* Soft tints for selected states and highlight surfaces */
+  --anchor-tint-cool: color-mix(in srgb, var(--clay-blue, #89B0C9) 22%, #FFFFFF);
+  --anchor-tint-warm: color-mix(in srgb, var(--clay-peach, #E4B9A8) 24%, #FFFFFF);
+  --anchor-line-soft: color-mix(in srgb, var(--clay-blue, #89B0C9) 22%, rgba(60, 48, 38, 0.06));
+  --anchor-text-soft: color-mix(in srgb, var(--clay-ink, #3D363A) 72%, transparent);
+  /* Light canvas: the theme's canvas, which initCuratedClayThemes lifts most of the way to warm white
+     in light mode (so overlays that use --clay-bg brighten too). */
+  --anchor-canvas: var(--clay-bg, #F6EFE8);
+  /* Colored, diffuse shadows read as "soft light" instead of grey dirt */
+  --anchor-glow-shadow: 0 1px 2px rgba(60, 48, 38, 0.04),
+    0 14px 34px -12px color-mix(in srgb, var(--clay-blue, #89B0C9) 45%, transparent);
+  --anchor-tile-shadow: 0 1px 2px rgba(60, 48, 38, 0.04),
+    0 10px 24px -14px color-mix(in srgb, var(--clay-blue, #89B0C9) 55%, transparent);
+  --anchor-btn-shadow: 0 10px 22px -10px color-mix(in srgb, var(--anchor-deep) 70%, transparent);
+  --anchor-radius-card: 26px;
+  --anchor-radius-tile: 20px;
+}
+
+/* ---------- 2. Luminous canvas ---------- */
+html:not(.anchor-dark) body {
+  background: var(--anchor-canvas) !important;
+}
+/* Fixed glow layer (fixed backgrounds don't work on iOS, a fixed pseudo-element does). */
+body::before {
+  content: "";
+  position: fixed;
+  inset: -10vmax;
+  z-index: -1;
+  pointer-events: none;
+  background:
+    radial-gradient(42vmax 34vmax at 12% 6%, color-mix(in srgb, var(--clay-peach, #E4B9A8) 55%, transparent) 0%, transparent 70%),
+    radial-gradient(40vmax 36vmax at 92% 22%, color-mix(in srgb, var(--clay-blue, #89B0C9) 45%, transparent) 0%, transparent 70%),
+    radial-gradient(50vmax 30vmax at 50% 108%, color-mix(in srgb, var(--clay-blue, #89B0C9) 28%, transparent) 0%, transparent 70%);
+  opacity: 0.75;
+  animation: anchorGlowDrift 36s ease-in-out infinite alternate;
+}
+@keyframes anchorGlowDrift {
+  0% { transform: translate3d(0, 0, 0) scale(1); }
+  100% { transform: translate3d(-2.5vmax, 1.5vmax, 0) scale(1.06); }
+}
+/* The glow sits behind the page; keep the page itself transparent so it shows through. */
+body { isolation: isolate; }
+
+/* ---------- 3. Cards, tiles, inputs ---------- */
+html:not(.anchor-dark) main > section,
+html:not(.anchor-dark) section.rounded-2xl,
+html:not(.anchor-dark) #feedback-card,
+html:not(.anchor-dark) #willcox-wheel-card,
+html:not(.anchor-dark) #dbt-skills-log-card,
+html:not(.anchor-dark) #today-swing-card,
+html:not(.anchor-dark) #calm-ring-panel {
+  background: color-mix(in srgb, var(--clay-surface, #FCFAF8) 90%, transparent) !important;
+  border: 1px solid rgba(255, 255, 255, 0.9) !important;
+  outline: 1px solid var(--anchor-line-soft);
+  outline-offset: -1px;
+  border-radius: var(--anchor-radius-card) !important;
+  box-shadow: var(--anchor-glow-shadow) !important;
+}
+
+/* The greeting banner: a soft sunrise wash so the first thing you see is warm. */
+html:not(.anchor-dark) #pep-talk-section {
+  background:
+    radial-gradient(120% 140% at 0% 0%, var(--anchor-tint-warm) 0%, transparent 60%),
+    radial-gradient(120% 140% at 100% 100%, var(--anchor-tint-cool) 0%, transparent 60%),
+    var(--clay-surface, #FCFAF8) !important;
+}
+#banner-dynamic-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  margin-top: -2px;
+  border-radius: 16px;
+  background: color-mix(in srgb, var(--clay-surface, #FFF) 70%, transparent);
+  box-shadow: 0 6px 16px -8px color-mix(in srgb, var(--clay-peach, #E4B9A8) 90%, transparent);
+  color: var(--anchor-deep-warm) !important;
+}
+#banner-dynamic-icon svg { width: 24px; height: 24px; }
+#pep-talk-arrow {
+  color: var(--anchor-deep) !important;
+  text-decoration-color: color-mix(in srgb, var(--anchor-deep) 35%, transparent) !important;
+}
+
+/* Tiles and accordions */
+html:not(.anchor-dark) details.anchor-acc,
+html:not(.anchor-dark) .anchor-launchpad > button.rounded-2xl,
+html:not(.anchor-dark) a.rounded-2xl {
+  background: var(--clay-surface, #FCFAF8) !important;
+  border: 1px solid var(--anchor-line-soft) !important;
+  border-radius: var(--anchor-radius-tile) !important;
+  box-shadow: var(--anchor-tile-shadow) !important;
+}
+html:not(.anchor-dark) .anchor-launchpad > button.rounded-2xl:hover,
+html:not(.anchor-dark) details.anchor-acc:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 1px 2px rgba(60, 48, 38, 0.04), 0 16px 30px -14px color-mix(in srgb, var(--clay-blue, #89B0C9) 65%, transparent) !important;
+}
+/* Launchpad icons sit in small tinted bubbles */
+.anchor-launchpad > button > svg:first-child,
+.anchor-launchpad > button > div > svg:first-child,
+.anchor-launchpad > button .anchor-ico:first-child {
+  box-sizing: content-box;
+  padding: 8px;
+  border-radius: 14px;
+  background: var(--anchor-tint-cool);
+  color: var(--anchor-deep);
+}
+html.anchor-dark .anchor-launchpad > button > svg:first-child,
+html.anchor-dark .anchor-launchpad > button > div > svg:first-child,
+html.anchor-dark .anchor-launchpad > button .anchor-ico:first-child {
+  background: color-mix(in srgb, var(--clay-blue) 20%, transparent);
+  color: var(--clay-ink);
+}
+
+/* Selected launchpad tile: a clear, theme-colored morning gradient with readable dark text
+   (the old fixed grey-brown gradient with white text was hard to read). */
+html:not(.anchor-dark) .anchor-launchpad > button.lp-selected {
+  background:
+    radial-gradient(130% 120% at 100% 100%, color-mix(in srgb, var(--clay-peach, #E4B9A8) 85%, #FFFFFF) 0%, transparent 65%),
+    linear-gradient(135deg, color-mix(in srgb, var(--clay-blue, #89B0C9) 70%, #FFFFFF) 0%, color-mix(in srgb, var(--clay-peach, #E4B9A8) 60%, #FFFFFF) 100%) !important;
+  color: var(--clay-ink, #3D363A) !important;
+  border: 1px solid rgba(255, 255, 255, 0.85) !important;
+  box-shadow: 0 16px 32px -16px color-mix(in srgb, var(--clay-blue, #89B0C9) 90%, transparent) !important;
+}
+html:not(.anchor-dark) .anchor-launchpad > button.lp-selected p,
+html:not(.anchor-dark) .anchor-launchpad > button.lp-selected span {
+  color: var(--clay-ink, #3D363A) !important;
+}
+html:not(.anchor-dark) .anchor-launchpad > button.lp-selected svg {
+  color: var(--anchor-deep) !important;
+  stroke: currentColor !important;
+}
+html:not(.anchor-dark) .anchor-launchpad > button.lp-selected > svg:first-child,
+html:not(.anchor-dark) .anchor-launchpad > button.lp-selected > div > svg:first-child,
+html:not(.anchor-dark) .anchor-launchpad > button.lp-selected .anchor-ico:first-child {
+  background: rgba(255, 255, 255, 0.7);
+}
+
+/* Nested light panels (old fixed cream colors) pick up a whisper of the theme */
+html:not(.anchor-dark) .bg-\[\#FFFCF6\],
+html:not(.anchor-dark) .bg-\[\#FFFDF8\],
+html:not(.anchor-dark) .bg-\[\#FDF7F3\],
+html:not(.anchor-dark) .bg-\[\#FAF9F6\] {
+  background-color: color-mix(in srgb, var(--clay-surface-soft, #F6EFE6) 45%, #FFFFFF) !important;
+}
+#mood-grid button > span.bg-\[\#FFFCF6\] { background-color: transparent; }
+
+/* Inputs: soft wells that light up gently on focus */
+html:not(.anchor-dark) textarea,
+html:not(.anchor-dark) input[type="text"],
+html:not(.anchor-dark) input[type="number"],
+html:not(.anchor-dark) input[type="search"],
+html:not(.anchor-dark) select {
+  background: color-mix(in srgb, var(--clay-surface-soft, #F6EFE6) 70%, #FFFFFF) !important;
+  border: 1px solid var(--anchor-line-soft) !important;
+}
+textarea:focus,
+input[type="text"]:focus,
+input[type="number"]:focus,
+input[type="search"]:focus,
+select:focus {
+  outline: none !important;
+  border-color: color-mix(in srgb, var(--clay-blue, #89B0C9) 70%, var(--clay-ink, #3D363A)) !important;
+  box-shadow: 0 0 0 4px color-mix(in srgb, var(--clay-blue, #89B0C9) 28%, transparent) !important;
+  transition: box-shadow 0.2s ease, border-color 0.2s ease;
+}
+::placeholder { color: color-mix(in srgb, var(--clay-ink, #3D363A) 48%, transparent); }
+
+/* Calmer headings: a touch lighter, slightly looser */
+main h2, main h3 { letter-spacing: -0.02em; }
+#dynamic-greeting-heading { font-weight: 650 !important; }
+
+/* Divider under the tabs: a soft fade instead of a hard rule */
+html:not(.anchor-dark) nav.border-b {
+  border-bottom-color: transparent !important;
+  background-image: linear-gradient(90deg, transparent, var(--anchor-line-soft), transparent);
+  background-size: 100% 1px;
+  background-position: bottom;
+  background-repeat: no-repeat;
+}
+
+/* ---------- 4. Buttons, tabs, chips, mood faces (light mode) ---------- */
+
+/* All solid "dark" buttons and badges (old forest green / charcoal) become the calm deep accent. */
+html:not(.anchor-dark) .bg-\[\#19382B\],
+html:not(.anchor-dark) .bg-\[\#1B3022\],
+html:not(.anchor-dark) .bg-forest {
+  background-color: var(--anchor-deep) !important;
+  color: #FFFFFF !important;
+}
+html:not(.anchor-dark) .border-\[\#19382B\],
+html:not(.anchor-dark) .border-\[\#1B3022\] {
+  border-color: var(--anchor-deep) !important;
+}
+html:not(.anchor-dark) .text-\[\#19382B\],
+html:not(.anchor-dark) .text-\[\#3A5A40\],
+html:not(.anchor-dark) .text-moss {
+  color: var(--anchor-deep) !important;
+}
+/* Old mint-green highlight surfaces now follow the theme */
+html:not(.anchor-dark) .bg-\[\#DFEBDD\],
+html:not(.anchor-dark) .bg-\[\#E5EBE2\],
+html:not(.anchor-dark) .bg-\[\#E7EFE5\],
+html:not(.anchor-dark) .bg-\[\#F4F6F3\] {
+  background-color: var(--anchor-tint-cool) !important;
+}
+html:not(.anchor-dark) .bg-\[\#DFEBDD\]\/40,
+html:not(.anchor-dark) .bg-\[\#DFEBDD\]\/50 {
+  background-color: color-mix(in srgb, var(--anchor-tint-cool) 70%, transparent) !important;
+}
+html:not(.anchor-dark) [class*="border-[#A3B18A]"],
+html:not(.anchor-dark) .border-\[\#8FA893\],
+html:not(.anchor-dark) .border-\[\#C6CFC3\],
+html:not(.anchor-dark) .border-\[\#D8D6CA\] {
+  border-color: var(--anchor-line-soft) !important;
+}
+
+/* Main call-to-action buttons: a calm dusk gradient (deep cool to deep warm) with a soft glow. */
+html:not(.anchor-dark) #btn-submit,
+html:not(.anchor-dark) #btn-submit-entry,
+html:not(.anchor-dark) #btn-feedback-continue,
+html:not(.anchor-dark) #btn-open-dearman-ondemand,
+html:not(.anchor-dark) #btn-open-dbt-ws,
+html:not(.anchor-dark) #btn-dm-open-inapp,
+html:not(.anchor-dark) #btn-listen-feedback,
+html:not(.anchor-dark) #btn-coach-reframe,
+html:not(.anchor-dark) #btn-dist-tile-send,
+html:not(.anchor-dark) #btn-dm-coach,
+html:not(.anchor-dark) #btn-ca-analyze {
+  background: linear-gradient(120deg, var(--anchor-deep) 0%, var(--anchor-deep-warm) 100%) !important;
+  color: #FFFFFF !important;
+  border: none !important;
+  border-radius: 999px !important;
+  box-shadow: var(--anchor-btn-shadow) !important;
+  letter-spacing: 0.005em;
+}
+#btn-submit-entry { border-radius: 999px !important; min-height: 56px; padding-left: 1.25rem !important; padding-right: 1.25rem !important; line-height: 1.25; }
+@media (max-width: 419px) { #btn-submit-entry { font-size: 15px !important; } }
+#btn-submit-entry:not(:disabled):hover,
+#btn-feedback-continue:hover { transform: translateY(-1px); filter: brightness(1.05); }
+#btn-submit-entry:not(:disabled):active { transform: scale(0.985); }
+
+/* Top tabs: white pills; the active one is the deep accent */
+html:not(.anchor-dark) nav button {
+  background: color-mix(in srgb, var(--clay-surface, #FCFAF8) 92%, transparent) !important;
+  border: 1px solid var(--anchor-line-soft) !important;
+  box-shadow: 0 6px 16px -12px color-mix(in srgb, var(--clay-blue, #89B0C9) 70%, transparent) !important;
+  color: var(--clay-ink, #3D363A) !important;
+}
+html:not(.anchor-dark) nav button[aria-selected="true"],
+html:not(.anchor-dark) nav button.active-tab,
+html:not(.anchor-dark) nav button.bg-\[\#19382B\] {
+  background: linear-gradient(120deg, var(--anchor-deep) 0%, var(--anchor-deep-warm) 100%) !important;
+  border-color: transparent !important;
+  color: #FFFFFF !important;
+  box-shadow: var(--anchor-btn-shadow) !important;
+}
+
+/* Mood faces: each sits in a soft tinted circle; the chosen one blooms. */
+#mood-grid button > span:first-child {
+  background: color-mix(in srgb, var(--clay-surface, #FFFFFF) 88%, transparent) !important;
+  border-color: var(--anchor-line-soft) !important;
+  color: var(--clay-ink, #3D363A) !important;
+  transition: transform 0.25s cubic-bezier(0.34, 1.56, 0.64, 1), background-color 0.25s ease, box-shadow 0.25s ease !important;
+}
+#mood-grid button:hover > span:first-child { transform: translateY(-2px); }
+#mood-grid button > span.bg-\[\#DFEBDD\]:first-child {
+  background: radial-gradient(circle at 35% 30%, #FFFFFF 0%, var(--anchor-tint-warm) 45%, color-mix(in srgb, var(--clay-peach, #E4B9A8) 65%, #FFFFFF) 100%) !important;
+  border-color: var(--anchor-deep-warm) !important;
+  color: var(--clay-ink, #3D363A) !important;
+  transform: scale(1.08);
+  box-shadow: 0 0 0 4px color-mix(in srgb, var(--clay-peach, #E4B9A8) 35%, transparent),
+    0 10px 20px -10px color-mix(in srgb, var(--clay-peach, #E4B9A8) 90%, transparent) !important;
+  --tw-ring-color: transparent !important;
+}
+#mood-grid button > span.bg-\[\#DFEBDD\] + span { color: var(--clay-ink, #3D363A) !important; font-weight: 700; }
+html.anchor-dark #mood-grid button > span:first-child { background: var(--clay-surface) !important; color: var(--clay-ink) !important; }
+html.anchor-dark #mood-grid button > span.bg-\[\#DFEBDD\]:first-child {
+  background: color-mix(in srgb, var(--clay-peach) 35%, var(--clay-surface)) !important;
+  border-color: var(--clay-peach) !important;
+  box-shadow: 0 0 0 4px color-mix(in srgb, var(--clay-peach) 25%, transparent) !important;
+}
+html.anchor-dark #mood-grid button > span.bg-\[\#DFEBDD\] + span { color: var(--clay-ink) !important; }
+
+/* Trigger chips: light pills; selected ones turn a soft theme tint (not a heavy dark fill). */
+html:not(.anchor-dark) #trigger-pills button {
+  background: color-mix(in srgb, var(--clay-surface, #FFFFFF) 92%, transparent) !important;
+  border-color: var(--anchor-line-soft) !important;
+  color: var(--clay-ink, #3D363A) !important;
+}
+html:not(.anchor-dark) #trigger-pills button.bg-\[\#19382B\] {
+  background: var(--anchor-tint-cool) !important;
+  border-color: color-mix(in srgb, var(--clay-blue, #89B0C9) 70%, var(--clay-ink, #3D363A)) !important;
+  color: var(--clay-ink, #3D363A) !important;
+  box-shadow: 0 6px 14px -10px color-mix(in srgb, var(--clay-blue, #89B0C9) 90%, transparent) !important;
+}
+
+/* Sliders: slightly thicker, softer track */
+input[type="range"] { height: 10px; }
+html:not(.anchor-dark) input[type="range"]::-webkit-slider-thumb {
+  border-color: var(--anchor-deep);
+  box-shadow: 0 0 0 4px color-mix(in srgb, var(--clay-blue, #89B0C9) 25%, transparent), 0 3px 8px rgba(60, 48, 38, 0.15);
+}
+html:not(.anchor-dark) input[type="range"]::-moz-range-thumb {
+  border-color: var(--anchor-deep);
+  box-shadow: 0 0 0 4px color-mix(in srgb, var(--clay-blue, #89B0C9) 25%, transparent), 0 3px 8px rgba(60, 48, 38, 0.15);
+}
+
+/* Daily Balance rings follow the theme */
+.calm-ring-outer {
+  background: conic-gradient(from 200deg, var(--clay-peach, #E8B8A4) 0%, var(--clay-blue, #8BAEA9) 55%, var(--clay-peach, #E8B8A4) 100%);
+}
+
+/* Floating theme button: a small glassy disc */
+html:not(.anchor-dark) .anchor-theme-fab {
+  border: 1px solid rgba(255, 255, 255, 0.9) !important;
+  box-shadow: var(--anchor-tile-shadow) !important;
+  color: var(--anchor-deep) !important;
+}
+
+/* Logo tile: let the icon's own cream frame show */
+#anchor-theme-logo { box-shadow: var(--anchor-tile-shadow) !important; }
+
+/* ---------- 5. Night mode ---------- */
+html.anchor-dark body::before { opacity: 0.22; }
+
+/* ---------- 6. Reduced motion ---------- */
+@media (prefers-reduced-motion: reduce) {
+  body::before { animation: none !important; }
+  #mood-grid button > span:first-child { transition: none !important; }
+  #btn-submit-entry:hover, #btn-feedback-continue:hover { transform: none; }
+}
+@media print {
+  body::before { display: none; }
+}

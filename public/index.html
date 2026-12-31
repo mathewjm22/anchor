@@ -1,6 +1,8 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
+  <!-- Test mode: add ?p=y to the address to try the app without saving anything (see anchor-test-mode.js). Must load first. -->
+  <script src="/anchor-test-mode.js"></script>
   <script src="/anchor-link.js" defer></script>
   <meta charset="UTF-8" />
 <script>
@@ -597,6 +599,8 @@
   <link rel="stylesheet" href="/tailwind.css" />
   <!-- Night mode, guided-session styling, loading placeholders, empty states (see polish.css). -->
   <link rel="stylesheet" href="/polish.css" />
+  <!-- "Morning Light" base design shared by every color theme (see calm.css). Loaded last. -->
+  <link rel="stylesheet" href="/calm.css" />
 </head>
 <body class="min-h-[100dvh] overflow-x-hidden bg-[#F5F1E8] text-[#1C332B] antialiased">
 
@@ -3224,7 +3228,7 @@
           btn.textContent = 'Mood Logged ✓';
           showToast(`${entry.moodLabel.split(' / ')[0]} logged to Today's Timeline`);
           showSuccessCelebration({
-            title: 'Check-In Recorded!',
+            title: window.AnchorTestMode ? 'Test Check-In (not saved)' : 'Check-In Recorded!',
             subtitle: `${entry.moodLabel.split(' / ')[0]} logged to Today's Timeline.`,
             synced: Boolean(getToken()),
             onClose: () => openStreakModal(false),
@@ -3276,7 +3280,7 @@
               cloudSynced = true;
               lastEntryCloudSynced = true;
               setSyncStatus(`Synced with Cloudflare D1 · ${state.entries.length} records`);
-              if (typeof showToast === 'function') showToast('Saved & synced to Cloudflare ✓');
+              if (typeof showToast === 'function') showToast(window.AnchorTestMode ? 'Test mode: coached, nothing saved' : 'Saved & synced to Cloudflare ✓');
             } else {
               setSyncStatus(`Sync failed (${syncRes.status}) · Saved locally`);
               if (typeof showToast === 'function') showToast('Saved locally — sync will retry automatically');
@@ -9182,12 +9186,19 @@
         const STORAGE_KEY = 'anchor_clay_theme_v1';
         const DATE_KEY = 'anchor_clay_theme_date_v1';
 
+        function mixHex(a, b, w) {
+          const p = (h) => [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16));
+          const x = p(a), y = p(b);
+          return '#' + x.map((v, i) => Math.round(v * (1 - w) + y[i] * w).toString(16).padStart(2, '0')).join('');
+        }
+
         function applyClayTheme(theme) {
           if (!theme) return;
           const root = document.documentElement;
           const dark = typeof window.AnchorIsDark === 'function' && window.AnchorIsDark() && theme.dark;
           const t = dark ? Object.assign({}, theme, theme.dark) : theme;
-          root.style.setProperty('--clay-bg', t.canvas);
+          // Light mode lifts the canvas toward warm white for a brighter, calmer page (see calm.css).
+          root.style.setProperty('--clay-bg', dark ? t.canvas : mixHex(t.canvas, '#FFFCF8', 0.62));
           root.style.setProperty('--clay-surface', t.pill);
           root.style.setProperty('--clay-surface-soft', t.card);
           root.style.setProperty('--clay-peach', t.primary);
@@ -9196,9 +9207,11 @@
           root.style.setProperty('--clay-blue-deep', t.ink);
           root.style.setProperty('--clay-ink', t.ink);
           root.style.setProperty('--clay-cta', dark ? t.cta : t.ink);
-          document.body.style.backgroundColor = t.canvas;
+          // Light mode shows the canvas lifted toward warm white (calm.css), so match the phone's status bar to it.
+          const shown = dark ? t.canvas : mixHex(t.canvas, '#FFFCF8', 0.62);
+          document.body.style.backgroundColor = shown;
           const meta = document.querySelector('meta[name="theme-color"]');
-          if (meta) meta.setAttribute('content', t.canvas);
+          if (meta) meta.setAttribute('content', shown);
 
           const badge = document.getElementById('clay-theme-pill-label');
           if (badge) badge.textContent = theme.name;
