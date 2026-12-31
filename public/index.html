@@ -13695,6 +13695,160 @@
 })();
 </script>
 
+<script>
+/* Anchor DBT Diary and Behavior Chain workspace. Uses existing Cloudflare D1 skill-results and entries APIs. */
+(function AnchorDbtJourney(){
+  'use strict';
+  const host=document.getElementById('practice-panel');
+  if(!host || document.getElementById('dbtj-overlay'))return;
+  const css=document.createElement('style');
+  css.textContent=`
+    #dbtj-overlay{position:fixed;inset:0;z-index:65;background:#f8f6ef;color:#20372b;display:none;flex-direction:column;font-family:inherit}
+    #dbtj-overlay.dbtj-open{display:flex}#dbtj-overlay *{box-sizing:border-box}
+    #dbtj-overlay .dbtj-head{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:calc(env(safe-area-inset-top,0px) + 12px) 15px 12px;background:#243e32;color:#fff}
+    #dbtj-overlay .dbtj-tabs{display:flex;gap:7px;padding:10px 14px;background:#e6ebe2}
+    #dbtj-overlay button{cursor:pointer}#dbtj-overlay button:disabled{opacity:.55;cursor:wait}
+    #dbtj-overlay .dbtj-tab{flex:1;border-radius:12px;border:1px solid #8a9b8b;padding:11px 5px;background:#fff;color:#243e32;font-size:13px;font-weight:700}
+    #dbtj-overlay .dbtj-tab[aria-selected=true]{background:#284b3a;color:white}
+    #dbtj-overlay .dbtj-main{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;padding:16px 14px calc(env(safe-area-inset-bottom,0px) + 24px)}
+    #dbtj-overlay .dbtj-inner{max-width:790px;margin:auto;display:grid;gap:12px}
+    #dbtj-overlay .dbtj-card{border:1px solid #cfdbcc;border-radius:17px;background:#fff;padding:16px;display:grid;gap:10px}
+    #dbtj-overlay h2{font-size:20px;font-weight:800;margin:0}#dbtj-overlay h3{font-size:16px;font-weight:750;margin:0}
+    #dbtj-overlay p{margin:0;line-height:1.55}#dbtj-overlay .muted{color:#56685d;font-size:13px}
+    #dbtj-overlay label{display:grid;gap:5px;font-size:13px;font-weight:700}
+    #dbtj-overlay input:not([type=checkbox]),#dbtj-overlay select,#dbtj-overlay textarea{width:100%;background:#fff;color:#20372b;border:1px solid #9eafa2;border-radius:11px;padding:11px;font:inherit;font-size:15px;min-height:43px}
+    #dbtj-overlay textarea{min-height:75px;resize:vertical}
+    #dbtj-overlay .dbtj-btn{display:inline-flex;justify-content:center;align-items:center;gap:6px;border-radius:12px;padding:11px 13px;font-size:14px;font-weight:750;border:1px solid #aec0b0;background:#fff;color:#254031}
+    #dbtj-overlay .dbtj-btn.primary{background:#254b39;color:white;border-color:#254b39}
+    #dbtj-overlay .dbtj-btn.danger{color:#9e3434;border-color:#e4b7b0}
+    #dbtj-overlay .dbtj-actions{display:flex;flex-wrap:wrap;gap:8px}
+    #dbtj-overlay .dbtj-two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+    #dbtj-overlay .dbtj-status{font-size:13px;min-height:20px;color:#284b3a}
+    #dbtj-overlay .dbtj-item{padding:10px;border:1px solid #dae1d7;border-radius:12px;background:#fbfcfa;display:grid;gap:6px}
+    #dbtj-overlay .dbtj-note{border-left:3px solid #77977d;padding:9px 12px;background:#eef4ec;border-radius:0 9px 9px 0;font-size:13px;line-height:1.5}
+    #dbtj-overlay .dbtj-line{display:flex;align-items:center;justify-content:space-between;gap:9px}
+    #dbtj-overlay .dbtj-line>*{min-width:0}
+    html.anchor-dark #dbtj-overlay{background:#1c231e;color:#edf1e9}
+    html.anchor-dark #dbtj-overlay .dbtj-card,html.anchor-dark #dbtj-overlay .dbtj-item{background:#29362e;border-color:#596c5d}
+    html.anchor-dark #dbtj-overlay .dbtj-note{background:#364c3c;color:#f3f4e9}
+    html.anchor-dark #dbtj-overlay .muted{color:#ced7cd}
+    html.anchor-dark #dbtj-overlay .dbtj-tabs{background:#263329}
+    @media(max-width:520px){#dbtj-overlay .dbtj-two{grid-template-columns:1fr}#dbtj-overlay .dbtj-card{padding:13px}#dbtj-overlay .dbtj-tabs{padding:8px}}
+  `;
+  document.head.appendChild(css);
+  const overlay=document.createElement('div');overlay.id='dbtj-overlay';overlay.setAttribute('role','dialog');overlay.setAttribute('aria-modal','true');overlay.setAttribute('aria-label','DBT diary and behavior chain workspace');
+  overlay.innerHTML='<div class="dbtj-head"><strong>My DBT Practice</strong><button class="dbtj-btn" id="dbtj-close" type="button">Close</button></div><div class="dbtj-tabs" role="tablist"><button class="dbtj-tab" id="dbtj-tab-diary" role="tab" aria-selected="true" type="button">Diary card</button><button class="dbtj-tab" id="dbtj-tab-chain" role="tab" aria-selected="false" type="button">Behavior chains</button></div><div class="dbtj-main"><div class="dbtj-inner" id="dbtj-content" aria-live="polite"></div></div>';
+  document.body.appendChild(overlay);
+  const $=id=>document.getElementById(id);
+  const safe=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  const today=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');};
+  const shift=(date,n)=>{const [y,m,d]=date.split('-').map(Number);const x=new Date(y,m-1,d+n);return x.getFullYear()+'-'+String(x.getMonth()+1).padStart(2,'0')+'-'+String(x.getDate()).padStart(2,'0');};
+  const weekStart=date=>{const [y,m,d]=date.split('-').map(Number);const x=new Date(y,m-1,d);return shift(date,-((x.getDay()+6)%7));};
+  const localDate=iso=>{const d=new Date(iso);return Number.isNaN(d.getTime())?'':d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');};
+  const state={tab:'diary',date:today(),week:weekStart(today()),entries:[],records:[],ready:false,busy:false,chain:null,diary:null,guide:[],status:'',error:'',loading:false,previousFocus:null};
+  function headers(){let token='';try{token=localStorage.getItem('anchor_access_token_v1')||'';}catch{}return {'Content-Type':'application/json',...(token?{'X-Anchor-Token':token}:{})};}
+  async function req(path,options={}){const res=await fetch(path,{...options,headers:headers()});let data={};try{data=await res.json();}catch{}if(!res.ok)throw Error(data.error||'Unable to connect to Anchor.');return data;}
+  function records(key){return state.records.filter(r=>r.skillKey===key);}
+  function isPractice(r){return !['dbt_diary_card','dbt_behavior_chain','_think','checkin-session'].includes(r.skillKey);}
+  function blankChain(){return {id:'chain_'+Date.now()+'_'+Math.random().toString(36).slice(2,9),entryId:'',title:'',vulnerabilities:'',event:'',target:'',links:[{thought:'',emotion:'',body:'',urge:'',action:'',alternative:''}],shortTerm:'',longTerm:'',repair:'',plan:'',notes:'',createdAt:new Date().toISOString()};}
+  function blankDiary(date){return {date,behavior:'',urge:'',urgeLevel:'',skillNote:'',whatHelped:'',nextStep:''};}
+  function findDiary(date){return records('dbt_diary_card').find(r=>(r.data||{}).date===date);}
+  function pickDiary(date){state.date=date;state.diary={...blankDiary(date),...((findDiary(date)||{}).data||{}),date};state.diaryBaseline=JSON.stringify(state.diary);}
+  function setStatus(s,err=false){state.status=s;state.error=err?s:'';const box=$('dbtj-status');if(box){box.textContent=s;box.style.color=err?'#af3434':'#345f46';}}
+  async function refresh(){state.loading=true;render();try{const [e,r]=await Promise.all([req('/api/entries'),req('/api/skill-results')]);state.entries=(e.entries||[]).filter(x=>!x.deletedAt && !x.isSample);state.records=r.results||[];state.ready=true;pickDiary(state.date);setStatus('');}catch(err){state.ready=false;setStatus('Could not load synced records: '+err.message,true);}finally{state.loading=false;render();}}
+  function open(tab='diary'){state.tab=tab;state.previousFocus=document.activeElement;state.previousOverflow=document.body.style.overflow;overlay.classList.add('dbtj-open');document.body.style.overflow='hidden';render();refresh();$('dbtj-close').focus();}
+  function close(){if(state.busy)return;capture();if(!canLeaveDraft())return;overlay.classList.remove('dbtj-open');document.body.style.overflow=state.previousOverflow||'';state.guide=[];if(state.previousFocus&&state.previousFocus.focus)state.previousFocus.focus();}
+  $('dbtj-close').addEventListener('click',close);
+  $('dbtj-tab-diary').addEventListener('click',()=>{capture();state.tab='diary';render();});
+  $('dbtj-tab-chain').addEventListener('click',()=>{capture();state.tab='chain';render();});
+  overlay.addEventListener('keydown',e=>{if(e.key==='Escape'&&!state.busy){e.preventDefault();close();}});
+  function hasDirtyDraft(){return Boolean((state.diary&&JSON.stringify(state.diary)!==state.diaryBaseline)||(state.chain&&JSON.stringify(state.chain)!==state.chainBaseline));}
+  function canLeaveDraft(){return !hasDirtyDraft()||confirm('You have unsaved DBT reflections. Leave without saving these changes?');}
+  function field(label,key,value,placeholder='',rows=0){return '<label>'+safe(label)+(rows?'<textarea data-field="'+safe(key)+'" maxlength="3500" placeholder="'+safe(placeholder)+'">'+safe(value||'')+'</textarea>':'<input data-field="'+safe(key)+'" maxlength="3500" value="'+safe(value||'')+'" placeholder="'+safe(placeholder)+'">')+'</label>';}
+  function numField(label,key,value){return '<label>'+safe(label)+'<input type="number" min="0" max="10" step="1" inputmode="numeric" data-field="'+safe(key)+'" value="'+safe(value||'')+'" placeholder="Optional (0–10)"></label>';}
+  function capture(){const root=$('dbtj-content');if(!root)return;const obj=state.tab==='diary'?state.diary:state.chain;if(!obj)return;root.querySelectorAll('[data-field]').forEach(el=>{if(el.dataset.link!=null){const i=Number(el.dataset.link);if(obj.links[i])obj.links[i][el.dataset.field]=el.value;}else obj[el.dataset.field]=el.value;});}
+  function button(text,id,cls=''){return '<button type="button" class="dbtj-btn '+cls+'" id="'+id+'">'+text+'</button>';}
+  function status(){return '<div id="dbtj-status" class="dbtj-status" role="status">'+safe(state.status)+'</div>';}
+  function diaryView(){const d=state.diary||blankDiary(state.date),w=state.week;const dates=Array.from({length:7},(_,i)=>shift(w,i));const recent=state.entries.filter(e=>dates.includes(e.dateStr||String(e.timestamp||'').slice(0,10)));
+    const skillRows=state.records.filter(r=>isPractice(r) && dates.includes(localDate(r.createdAt)));
+    const measured=recent.filter(e=>e.suds!==null&&e.suds!==undefined&&Number.isFinite(Number(e.suds)));
+    const avg=measured.length?(measured.reduce((n,e)=>n+Number(e.suds),0)/measured.length).toFixed(0):null;
+    let html='<div class="dbtj-card"><h2>Weekly DBT diary card</h2><p class="muted">Your check-ins and saved skills appear automatically. Add only the urges, behaviors, or reflections that matter to your DBT goals. Missing days are not counted as zero.</p><div class="dbtj-actions">'+button('← Previous week','dbtj-prev-week')+button('This week','dbtj-current-week')+button('Next week →','dbtj-next-week')+'</div><h3>'+safe(w)+' to '+safe(shift(w,6))+'</h3><div class="dbtj-two"><div class="dbtj-item"><b>'+recent.length+' check-in'+(recent.length===1?'':'s')+'</b><small class="muted">'+measured.length+' with reported distress'+(avg!==null?' · mean '+avg+'/100':'')+'</small></div><div class="dbtj-item"><b>'+skillRows.length+' saved skill practice'+(skillRows.length===1?'':'s')+'</b><small class="muted">Based on dated Skill History records</small></div></div>';
+    dates.forEach(dt=>{const es=recent.filter(e=>(e.dateStr||'')===dt),rs=skillRows.filter(r=>localDate(r.createdAt)===dt),dr=findDiary(dt);const hasAny=es.length||rs.length||dr;html+='<button type="button" class="dbtj-btn" data-day="'+dt+'" style="width:100%;text-align:left;justify-content:space-between;'+(dt===state.date?'background:#dbe9dc;':'')+'"><span><strong>'+safe(dt)+'</strong> · '+es.length+' check-in · '+rs.length+' skills'+(dr?' · diary ✓':'')+'</span><span>›</span></button>';});
+    html+='</div><div class="dbtj-card"><div class="dbtj-line"><h3>Daily reflection · '+safe(state.date)+'</h3>'+button('Save day','dbtj-save-diary','primary')+'</div>';
+    html+=field('Target behavior or situation (optional)','behavior',d.behavior,'What happened, if anything?',2)+field('Urge you noticed','urge',d.urge,'For example: avoid the conversation',2)+numField('Urge intensity','urgeLevel',d.urgeLevel)+field('Skills you tried or considered','skillNote',d.skillNote,'Include something you tried even if it did not lower distress.',2)+field('What helped, or what did you learn?','whatHelped',d.whatHelped,'It is okay if nothing helped immediately.',2)+field('One thing to try next','nextStep',d.nextStep,'Optional, small and realistic',2)+status()+'</div>';
+    const dayEntries=recent.filter(e=>e.dateStr===state.date),daySkills=skillRows.filter(r=>localDate(r.createdAt)===state.date);
+    html+='<div class="dbtj-card"><h3>Source records for '+safe(state.date)+'</h3>'+(dayEntries.length?dayEntries.map(e=>'<div class="dbtj-item"><b>Check-in · '+safe(e.moodLabel||'Mood not specified')+'</b><span class="muted">Distress '+(e.suds==null?'not reported':safe(e.suds)+'/100')+' · Feelings: '+safe((e.emotions||[]).join(', ')||'not recorded')+'</span><p class="muted">'+safe(String(e.text||'').slice(0,250))+'</p></div>').join(''):'<p class="muted">No check-in recorded for this date.</p>')+(daySkills.length?daySkills.map(r=>'<div class="dbtj-item"><b>'+safe(r.skillName)+'</b><span class="muted">Before '+(r.sudsBefore==null?'unrated':safe(r.sudsBefore))+' · After '+(r.sudsAfter==null?'unrated':safe(r.sudsAfter))+'</span></div>').join(''):'<p class="muted">No saved skill practice for this date.</p>')+'</div>';
+    const withData=dates.filter(x=>recent.some(e=>e.dateStr===x)||skillRows.some(r=>String(r.createdAt||'').slice(0,10)===x)||findDiary(x));
+    const emotionCounts={};recent.forEach(e=>(e.emotionDetails&&e.emotionDetails.length?e.emotionDetails:e.emotions||[]).forEach(v=>{const name=typeof v==='string'?v:String(v.name||v.label||v.emotion||v.word||'').trim();if(name)emotionCounts[name]=(emotionCounts[name]||0)+1;}));
+    const frequent=Object.entries(emotionCounts).sort((a,b)=>b[1]-a[1]).slice(0,3);
+    html+='<div class="dbtj-card"><h3>Weekly reflection · '+safe(w)+'</h3>';
+    if(withData.length<3)html+='<p class="dbtj-note">Only '+withData.length+' of 7 days have a recorded check-in, skill, or diary reflection. That is too little information for a reliable weekly pattern. The records below are observations, not conclusions.</p>';
+    else html+='<p class="dbtj-note">Recorded activity on '+withData.length+' of 7 days. These patterns describe your available entries only; they cannot establish causes or what happened on unrecorded days.</p>';
+    html+='<p><b>Common recorded emotions:</b> '+(frequent.length?frequent.map(([n,c])=>safe(n)+' ('+c+' entries)').join(', '):'No labeled emotions recorded this week.')+'</p>';
+    const skillCount={};skillRows.forEach(r=>skillCount[r.skillName]=(skillCount[r.skillName]||0)+1);
+    html+='<p><b>Skills practiced:</b> '+(Object.keys(skillCount).length?Object.entries(skillCount).sort((a,b)=>b[1]-a[1]).map(([name,n])=>safe(name)+' ('+n+')').join(', '):'No saved practice this week.')+'</p>';
+    const rated=skillRows.filter(r=>r.sudsBefore!=null&&r.sudsAfter!=null);html+='<p><b>Before/after ratings:</b> '+(rated.length?rated.length+' paired record(s); '+rated.filter(r=>r.sudsAfter<r.sudsBefore).length+' had lower reported distress afterward. These associations do not prove the skill caused the change.':'No paired ratings recorded.')+'</p>';
+    html+=button('Copy weekly review','dbtj-copy-week')+'</div>';return html;
+  }
+  function chainView(){const c=state.chain;let html='<div class="dbtj-card"><h2>Behavior Chain + Solution Analysis</h2><p class="muted">Explore what happened, link by link, without judgment. You decide what is accurate. Anchor can ask one context-specific question at a time; it will not invent missing steps or save automatically.</p><div class="dbtj-actions">'+button('New chain','dbtj-new-chain','primary')+button('Refresh saved chains','dbtj-refresh-chains')+'</div>';
+    const saved=records('dbt_behavior_chain');html+='<h3>Saved, editable chains ('+saved.length+')</h3>'+(saved.length?saved.map(r=>'<div class="dbtj-item dbtj-line"><div><b>'+safe(r.data?.title||r.data?.target||'Untitled chain')+'</b><p class="muted">'+safe(String(r.createdAt||'').slice(0,10))+'</p></div>'+button('Open','dbtj-restore-'+safe(r.id))+'</div>').join(''):'<p class="muted">No saved chains yet.</p>')+'</div>';
+    if(!c)return html;
+    html+='<div class="dbtj-card"><div class="dbtj-line"><h3>Edit behavior chain</h3>'+button('Save chain','dbtj-save-chain','primary')+'</div>'+field('Short title','title',c.title,'Name this situation')+field('Specific behavior or sequence to understand','target',c.target,'What did you do or feel tempted to do?',2);
+    html+='<label>Connect to a past check-in (optional)<select data-field="entryId"><option value="">No linked check-in</option>'+state.entries.slice(0,100).map(e=>'<option value="'+safe(e.id)+'" '+(e.id===c.entryId?'selected':'')+'>'+safe(e.dateStr||'')+' · '+safe(e.moodLabel||'Check-in')+' · '+safe(String(e.text||'').slice(0,62))+'</option>').join('')+'</select></label>';
+    html+=field('Vulnerability factors before the event','vulnerabilities',c.vulnerabilities,'Sleep, stress, illness, hunger, or other context; unknown is okay.',3)+field('Prompting event (observable facts)','event',c.event,'What happened immediately before the chain began?',3)+'<h3>Links in order</h3><p class="muted">Add as many meaningful links as needed. Keep facts separate from interpretations and leave uncertain information blank.</p>';
+    c.links.forEach((link,i)=>{html+='<div class="dbtj-item"><div class="dbtj-line"><b>Link '+(i+1)+'</b>'+button('Remove','dbtj-remove-'+i,'danger')+'</div>'+[['Thought or interpretation','thought'],['Emotion','emotion'],['Body sensation','body'],['Urge','urge'],['Action or what happened next','action'],['Alternative skill or support at this point','alternative']].map(([label,k])=>'<label>'+label+'<textarea data-link="'+i+'" data-field="'+k+'" maxlength="2500" rows="2" placeholder="Optional">'+safe(link[k]||'')+'</textarea></label>').join('')+'</div>';});
+    html+=button('+ Add another link','dbtj-add-link')+field('Immediate consequences','shortTerm',c.shortTerm,'What happened right away?',2)+field('Later consequences','longTerm',c.longTerm,'What happened afterward?',2)+field('Repair or support (if useful)','repair',c.repair,'What could help now?',2)+field('Solution plan / next time','plan',c.plan,'Which link could you approach differently, and what if the first plan does not work?',3)+field('Other reflections or corrections','notes',c.notes,'Your interpretation takes priority over AI suggestions.',2)+'<div class="dbtj-actions">'+button('Save or update','dbtj-save-chain-bottom','primary')+button('Copy chain summary','dbtj-copy-chain')+button('Delete saved chain','dbtj-delete-chain','danger')+'</div>'+status()+'</div>';
+    html+='<div class="dbtj-card"><h3>AI-guided chain reflection</h3><p class="muted">Ask Anchor for one useful next question based on this chain. Its response is a suggestion, not a confirmed fact. Nothing is automatically added to your chain.</p><div class="dbtj-actions">'+button('Ask a guiding question','dbtj-ask-guide','primary')+'</div><div id="dbtj-guide">'+(state.guide.length?state.guide.map(t=>'<div class="dbtj-note">'+safe(t)+'</div>').join(''):'')+'</div></div>';return html;
+  }
+  function render(){if(!overlay.classList.contains('dbtj-open'))return;$('dbtj-tab-diary').setAttribute('aria-selected',String(state.tab==='diary'));$('dbtj-tab-chain').setAttribute('aria-selected',String(state.tab==='chain'));
+    $('dbtj-content').innerHTML=state.loading?'<div class="dbtj-card"><p>Loading your dated check-ins and saved DBT skills…</p></div>':!state.ready?'<div class="dbtj-card"><p>'+safe(state.error||'Sign in to Anchor to access your synced diary and behavior chains.')+'</p>'+button('Retry','dbtj-retry')+'</div>':state.tab==='diary'?diaryView():chainView();
+    const on=(id,fn)=>{const b=$(id);if(b)b.addEventListener('click',fn);};
+    on('dbtj-retry',refresh);
+    if(state.tab==='diary'){
+      on('dbtj-prev-week',()=>{capture();if(state.diary&&JSON.stringify(state.diary)!==state.diaryBaseline&&!confirm('Discard unsaved diary edits?'))return;state.week=shift(state.week,-7);state.date=state.week;pickDiary(state.date);render();});
+      on('dbtj-next-week',()=>{capture();if(state.diary&&JSON.stringify(state.diary)!==state.diaryBaseline&&!confirm('Discard unsaved diary edits?'))return;state.week=shift(state.week,7);state.date=state.week;pickDiary(state.date);render();});
+      on('dbtj-current-week',()=>{capture();if(state.diary&&JSON.stringify(state.diary)!==state.diaryBaseline&&!confirm('Discard unsaved diary edits?'))return;state.week=weekStart(today());pickDiary(today());render();});
+      $('dbtj-content').querySelectorAll('[data-day]').forEach(b=>b.addEventListener('click',()=>{capture();if(state.diary&&JSON.stringify(state.diary)!==state.diaryBaseline&&!confirm('Discard unsaved diary edits?'))return;pickDiary(b.dataset.day);render();}));
+      on('dbtj-save-diary',saveDiary);
+      on('dbtj-copy-week',()=>{const week=state.week,days=Array.from({length:7},(_,i)=>shift(week,i));const es=state.entries.filter(e=>days.includes(e.dateStr)),rs=state.records.filter(r=>days.includes(localDate(r.createdAt))&&isPractice(r));const lines=['DBT diary review: '+week+' to '+shift(week,6),'Check-ins: '+es.length,'Saved skills: '+rs.length,...days.map(dt=>{const r=findDiary(dt);return dt+': '+(r?JSON.stringify(r.data):'No diary reflection recorded');})];copy(lines.join('\n'));});
+    }else{
+      on('dbtj-new-chain',()=>{capture();if(state.chain&&JSON.stringify(state.chain)!==state.chainBaseline&&!confirm('Discard changes to this unsaved chain?'))return;state.chain=blankChain();state.chainBaseline=JSON.stringify(state.chain);state.guide=[];render();});
+      on('dbtj-refresh-chains',()=>{capture();if(canLeaveDraft())refresh();});
+      records('dbt_behavior_chain').forEach(r=>on('dbtj-restore-'+r.id,()=>{capture();if(state.chain&&JSON.stringify(state.chain)!==state.chainBaseline&&!confirm('Discard changes to this unsaved chain?'))return;state.chain={...blankChain(),...(r.data||{}),id:r.id,createdAt:r.createdAt,entryId:r.entryId||r.data?.entryId||'',links:(r.data?.links||[]).map(x=>({...x}))};state.chainBaseline=JSON.stringify(state.chain);state.guide=[];render();}));
+      on('dbtj-add-link',()=>{capture();if(state.chain.links.length<30)state.chain.links.push({thought:'',emotion:'',body:'',urge:'',action:'',alternative:''});render();});
+      if(state.chain)state.chain.links.forEach((_,i)=>on('dbtj-remove-'+i,()=>{capture();if(state.chain.links.length>1)state.chain.links.splice(i,1);render();}));
+      on('dbtj-save-chain',saveChain);on('dbtj-save-chain-bottom',saveChain);on('dbtj-delete-chain',deleteChain);on('dbtj-ask-guide',askGuide);
+      on('dbtj-copy-chain',()=>{capture();const c=state.chain;if(!c)return;const lines=['DBT Behavior Chain & Solution Analysis',c.title?'Title: '+c.title:'',c.target?'Target: '+c.target:'',c.vulnerabilities?'Vulnerabilities: '+c.vulnerabilities:'',c.event?'Prompting event: '+c.event:'',...c.links.map((l,i)=>'Link '+(i+1)+': '+['Thought: '+l.thought,'Emotion: '+l.emotion,'Body: '+l.body,'Urge: '+l.urge,'Action: '+l.action,'Alternative: '+l.alternative].filter(v=>v.split(': ').at(-1)).join(' | ')),c.shortTerm?'Immediate consequences: '+c.shortTerm:'',c.longTerm?'Later consequences: '+c.longTerm:'',c.repair?'Repair/support: '+c.repair:'',c.plan?'Solution plan: '+c.plan:'',c.notes?'Notes: '+c.notes:''];copy(lines.filter(Boolean).join('\n'));});
+    }
+  }
+  async function copy(text){try{await navigator.clipboard.writeText(text);setStatus('Copied to clipboard.');}catch{setStatus('Copy is not available in this browser.',true);}}
+  const hasText=x=>String(x??'').trim().length>0;
+  async function persist(rec){const data=await req('/api/skill-results',{method:'POST',body:JSON.stringify(rec)});return data;}
+  async function saveDiary(){if(state.busy)return;capture();const d=state.diary;if(d.urgeLevel!==''&&(!Number.isInteger(Number(d.urgeLevel))||Number(d.urgeLevel)<0||Number(d.urgeLevel)>10)){setStatus('Urge intensity must be 0–10 or left blank.',true);return;}
+    if(!['behavior','urge','urgeLevel','skillNote','whatHelped','nextStep'].some(k=>hasText(d[k]))){setStatus('Write at least one reflection before saving. Empty days stay unrecorded.',true);return;}
+    const old=findDiary(d.date);state.busy=true;setStatus('Saving your diary reflection…');try{await persist({id:old?.id||'diary_'+d.date.replace(/-/g,''),entryId:null,skillKey:'dbt_diary_card',skillName:'DBT Diary Card',source:'standalone',data:{...d},createdAt:old?.createdAt||new Date().toISOString()});await refresh();setStatus('Diary reflection saved in Anchor.');}catch(e){setStatus('Diary not saved: '+e.message,true);}finally{state.busy=false;}
+  }
+  async function saveChain(){if(state.busy)return;capture();const c=state.chain;if(!c)return;if(!hasText(c.target)&&!hasText(c.event)){setStatus('Describe the target behavior or prompting event before saving.',true);return;}
+    state.busy=true;setStatus('Saving your behavior chain…');try{await persist({id:c.id,entryId:c.entryId||null,skillKey:'dbt_behavior_chain',skillName:'Behavior Chain & Solution Analysis',source:'standalone',createdAt:c.createdAt,data:{...c,links:c.links.map(x=>({...x}))}});await refresh();state.chainBaseline=JSON.stringify(state.chain);setStatus('Behavior chain saved and editable from this library.');}catch(e){setStatus('Chain not saved: '+e.message,true);}finally{state.busy=false;}
+  }
+  async function deleteChain(){if(state.busy||!state.chain)return;const c=state.chain;if(!records('dbt_behavior_chain').some(r=>r.id===c.id)){state.chain=null;state.chainBaseline='';render();return;}if(!confirm('Delete this saved behavior chain? This cannot be undone.'))return;
+    state.busy=true;try{await req('/api/skill-results?id='+encodeURIComponent(c.id),{method:'DELETE'});state.chain=null;state.chainBaseline='';await refresh();setStatus('Behavior chain deleted.');}catch(e){setStatus('Delete failed: '+e.message,true);}finally{state.busy=false;}
+  }
+  async function askGuide(){if(state.busy||!state.chain)return;capture();const c=state.chain;if(!hasText(c.target)&&!hasText(c.event)&&!c.links.some(l=>Object.values(l).some(hasText))){setStatus('Describe a little of your chain first so the question can be personalized.',true);return;}
+    state.busy=true;setStatus('Anchor is considering your chain…');const btn=$('dbtj-ask-guide');if(btn)btn.disabled=true;
+    try{const data=await req('/api/dbt-chain-guide',{method:'POST',body:JSON.stringify({chain:{target:c.target,event:c.event,vulnerabilities:c.vulnerabilities,links:c.links.slice(0,20),shortTerm:c.shortTerm,longTerm:c.longTerm,repair:c.repair,plan:c.plan},previousQuestions:state.guide.slice(-4)})});state.guide.push(String(data.question||data.reply||'').slice(0,900));setStatus('One suggested question. Answer it in your own words in the relevant field, if useful.');render();}
+    catch(e){setStatus('AI guidance unavailable. You can continue the chain and save it without AI.',true);}
+    finally{state.busy=false;if($('dbtj-ask-guide'))$('dbtj-ask-guide').disabled=false;}
+  }
+  const launch=(title,tab)=>{const b=document.createElement('button');b.type='button';b.className='as-btn pri dbtj-launch';b.style.cssText='width:100%;margin-top:10px;min-height:44px';b.textContent=title;b.addEventListener('click',()=>open(tab));return b;};
+  const library=$('dbt-worksheets-library');if(library){const b=document.createElement('div');b.className='dbtj-shortcuts';b.style.cssText='display:grid;gap:8px;margin:12px 0';b.appendChild(launch('My DBT Diary Card + Weekly Review','diary'));b.appendChild(launch('Behavior Chain + Solution Analysis','chain'));library.insertBefore(b,library.children[1]||null);}
+  const log=$('dbt-skills-log-card');if(log){log.appendChild(launch('Open my DBT Diary Card','diary'));log.appendChild(launch('Open saved Behavior Chains','chain'));}
+  window.AnchorDbtJourney={openDiary:()=>open('diary'),openChains:()=>open('chain')};
+})();
+
+
+</script>
 </body>
 
 
