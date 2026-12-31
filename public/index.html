@@ -10604,16 +10604,16 @@
           ];
           const slugMatch = SLUG_MAP.find(([fn]) => fn(k));
           const imgBtn = slugMatch
-            ? `<button type="button" onclick="window.openManualHandoutLightbox('/handouts/${slugMatch[1]}.jpg', '${g.ref}')" class="mt-2.5 inline-flex items-center gap-1.5 rounded-full border border-[#D8D6CA] bg-white px-3 py-1.5 text-[11px] font-semibold transition hover:opacity-85" style="color: var(--clay-ink, #1C332B);">📄 View Original Manual Handout</button>`
+            ? `<button type="button" onclick="window.openManualHandoutLightbox('/handouts/${slugMatch[1]}.jpg', '${g.ref}')" class="rws-original-handout mt-2.5 inline-flex items-center gap-1.5 rounded-full border border-[#D8D6CA] bg-white px-3 py-1.5 text-[11px] font-semibold transition hover:opacity-85">📄 View Original Manual Handout</button>`
             : '';
           return `
-            <details open class="rounded-2xl border border-[#D8D6CA] p-3.5" style="background: var(--clay-surface-soft, #FAF3EC);">
-              <summary class="cursor-pointer select-none flex items-center justify-between gap-2 text-xs font-bold" style="color: var(--clay-ink, #1C332B);">
+            <details open class="rws-skill-guide rounded-2xl border border-[#D8D6CA] p-3.5" style="background: var(--clay-surface-soft, #FAF3EC);">
+              <summary class="cursor-pointer select-none flex items-center justify-between gap-2 text-xs font-bold">
                 <span>📖 How This Skill Works (${g.ref})</span>
                 <span class="text-[10px] font-semibold opacity-70">Tap to hide/show</span>
               </summary>
-              ${getVisualDiagramSvg(k)}<p class="mt-2 text-xs font-semibold" style="color: var(--clay-ink, #1C332B);">${g.when}</p>
-              <ul class="mt-2 space-y-1 text-xs leading-relaxed text-[#3A4741]">
+              ${getVisualDiagramSvg(k)}<p class="mt-2 text-xs font-semibold">${g.when}</p>
+              <ul class="rws-guide-points mt-2 space-y-1 text-xs leading-relaxed">
                 ${g.bullets.map((b) => `<li>• ${b}</li>`).join('')}
               </ul>
               ${imgBtn}
@@ -10822,6 +10822,26 @@
   .as-modal .box{background:#FFFCF6;border-radius:24px;padding:20px;max-width:420px;width:100%;max-height:92vh;overflow-y:auto}
   #as-history{position:fixed;inset:0;z-index:46;display:none;flex-direction:column;height:100vh;height:100dvh;background:#FFF8EE}
   #as-history.open{display:flex}
+
+  /* Rich DBT worksheets: readable instructions in both themes. Scoped so other pages stay unchanged. */
+  #rich-dbt-ws-modal .rws-skill-guide { color:#24352F; }
+  #rich-dbt-ws-modal .rws-skill-guide summary,
+  #rich-dbt-ws-modal .rws-skill-guide p,
+  #rich-dbt-ws-modal .rws-guide-points,
+  #rich-dbt-ws-modal .rws-guide-points li,
+  #rich-dbt-ws-modal .rws-guide-points strong { color:inherit; }
+  #rich-dbt-ws-modal .rws-original-handout { background:#FFFEFB; color:#24352F; }
+  #rich-dbt-ws-modal .rws-skill-guide svg { display:block; padding:5px; border-radius:12px; background:#F7F4ED; --clay-ink:#253830; --clay-blue:#89B0C9; --clay-peach:#E4B9A8; }
+  html.anchor-dark #rich-dbt-ws-modal .rws-skill-guide { background:#35323C !important; color:#F1EEE9 !important; border-color:#625C6A !important; }
+  html.anchor-dark #rich-dbt-ws-modal .rws-skill-guide summary,
+  html.anchor-dark #rich-dbt-ws-modal .rws-skill-guide p,
+  html.anchor-dark #rich-dbt-ws-modal .rws-guide-points,
+  html.anchor-dark #rich-dbt-ws-modal .rws-guide-points li,
+  html.anchor-dark #rich-dbt-ws-modal .rws-guide-points strong { color:#F1EEE9 !important; opacity:1; }
+  html.anchor-dark #rich-dbt-ws-modal .rws-original-handout { background:#F7F4ED !important; color:#24352F !important; border-color:#B5B1A9 !important; }
+  html.anchor-dark #rich-dbt-ws-modal #rws-body :is(p,li,label,legend,h4,h5):not(.rws-original-handout) { color:#F0EBE5; }
+  html.anchor-dark #rich-dbt-ws-modal #rws-body :is(input:not([type=checkbox]):not([type=radio]):not([type=range]),textarea,select) { color:#F5F0EB; caret-color:#F5F0EB; }
+  html.anchor-dark #rich-dbt-ws-modal #rws-body :is(input,textarea)::placeholder { color:#BBB6C1; opacity:1; }
   html.anchor-dark .ws-sheet{background:#2A2420;border-color:#54483f;box-shadow:none;color:#F0E9E4}
   html.anchor-dark .ws-head{border-bottom-color:#B5A878}
   html.anchor-dark .ws-kicker{color:#D8CFA9}
