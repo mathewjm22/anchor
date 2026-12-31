@@ -428,6 +428,8 @@ html.anchor-ml #mood-grid button > span.bg-\[\#FFFCF6\] { background-color: var(
 
 /* Hard grey-green borders -> soft theme line */
 html.anchor-ml .border-\[\#D8D6CA\],
+html.anchor-ml [class*="border-[#D8D6CA]/"],
+html.anchor-ml [class*="border-[#C6CFC3]/"],
 html.anchor-ml .border-\[\#E5E3D8\],
 html.anchor-ml .border-\[\#C6CFC3\],
 html.anchor-ml .border-\[\#8FA893\],
@@ -435,6 +437,15 @@ html.anchor-ml .border-\[\#858D80\],
 html.anchor-ml [class*="border-[#A3B18A]"],
 html.anchor-ml [class*="border-[#B58934]"],
 html.anchor-ml .divide-y > * + * { border-color: var(--anchor-line-soft) !important; }
+
+/* Feelings Wheel card: same inner spacing as the other cards, title and caption grouped */
+html.anchor-ml #willcox-wheel-card { padding: 20px 20px 18px !important; }
+html.anchor-ml #willcox-wheel-card > div:first-child { row-gap: 12px; }
+html.anchor-ml #willcox-wheel-card > div:first-child > div:first-child > p:first-child { line-height: 1.3; }
+html.anchor-ml #willcox-wheel-card > div:first-child > div:first-child > p + p { margin-top: 3px; line-height: 1.45; }
+html.anchor-ml #ww-dock .ww-status p { margin: 0; }
+html.anchor-ml #ww-dock .ww-status p + p { margin-top: 3px; line-height: 1.45; }
+html.anchor-ml #ww-dock { padding-top: 4px; }
 
 /* ---------- 6. Greeting banner + Talk to Coach ---------- */
 html.anchor-ml #pep-talk-section {
@@ -497,6 +508,21 @@ html.anchor-ml #banner-chat-toggle .anchor-ico {
 html.anchor-ml #banner-chat-toggle:hover { transform: translateY(-1px); background: var(--anchor-lift) !important; }
 html.anchor-ml #banner-chat-toggle:active { transform: scale(0.97); }
 html.anchor-ml.anchor-dark #banner-chat-toggle { color: var(--clay-ink) !important; background: color-mix(in srgb, var(--clay-blue) 16%, var(--clay-surface)) !important; }
+/* Where it sits: on phones it goes under the message, aligned right; on wider screens it moves
+   up to the top-right corner, level with the headline, and the headline keeps room for it. */
+html.anchor-ml #banner-chat-wrap { text-align: right; }
+html.anchor-ml #banner-chat-box { text-align: left; }
+@media (min-width: 560px) {
+  html.anchor-ml #btn-pep-talk { position: relative; }
+  html.anchor-ml #banner-chat-toggle {
+    position: absolute !important;
+    top: 2px;
+    right: 0;
+  }
+  html.anchor-ml #btn-pep-talk > div > p { padding-right: 168px !important; }
+  /* With nothing else under the message, don't leave an empty gap where the button used to be. */
+  html.anchor-ml #adaptive-banner-extras:not(:has(> p)):not(:has(#anchor-comedy-link)) { margin-top: 0 !important; }
+}
 html.anchor-ml #banner-chat-box {
   margin-top: 10px !important;
   background: var(--anchor-well) !important;

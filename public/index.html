@@ -8785,7 +8785,8 @@
             backBtn.textContent = lvl === 2 ? '\u2039 Back to ' + f.fam.core : '\u2039 Whole wheel';
           }
           const btn = 'rounded-full border border-[#C6CFC3] bg-white px-3 py-1 text-xs font-bold text-[#1C332B]';
-          let crumbs = '<button type="button" data-wz="0" class="' + btn + '">Whole wheel</button>';
+          // Breadcrumbs only once you have zoomed in (at the top level they just repeated the wheel itself).
+          let crumbs = lvl ? '<button type="button" data-wz="0" class="' + btn + '">Whole wheel</button>' : '';
           if (f) crumbs += ' <span class="text-xs">\u203a</span> <button type="button" data-wz="1" class="' + btn + '" style="background:' + f.fam.fill + ';color:#fff;border-color:' + f.fam.border + '">' + f.fam.core + '</button>';
           if (m) crumbs += ' <span class="text-xs">\u203a</span> <span class="' + btn + '" style="background:' + f.fam.mid + ';color:#fff;border-color:' + f.fam.border + '">' + m.name + '</span>';
           const n = selected.length;
@@ -8801,7 +8802,8 @@
             else if (!any) own = '<button type="button" data-wpick="' + path + '" class="text-xs font-bold underline" style="color:' + f.fam.text + '">None of the words fit? Use \u201c' + label + '\u201d itself</button>';
           }
           const count = '<p class="text-xs font-bold text-[#1C332B]">' + (n ? '\u2705 ' : '') + n + ' of 3 feelings picked' + (n ? ' <span style="color:#8A6D00">(highlighted in yellow)</span>' : '') + '</p>';
-          diveDock.innerHTML = '<div class="flex flex-wrap items-center gap-1.5">' + crumbs + '</div>' + count + '<p class="text-[11px] text-[#424E46]">' + hint + '</p>' + own;
+          diveDock.innerHTML = (crumbs ? '<div class="flex flex-wrap items-center gap-1.5">' + crumbs + '</div>' : '') +
+            '<div class="ww-status">' + count + '<p class="text-[11px] text-[#424E46]">' + hint + '</p></div>' + own;
           diveDock.querySelectorAll('[data-wz]').forEach((b) => b.addEventListener('click', () => diveTo(b.getAttribute('data-wz') === '0' ? null : dive.fi, null)));
           diveDock.querySelectorAll('[data-wpick]').forEach((b) => b.addEventListener('click', () => {
             const it = itemByPath(b.getAttribute('data-wpick'));
