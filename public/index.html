@@ -6947,7 +6947,10 @@
         </div>
         <h2>Challenging Beliefs Worksheets</h2>${cbwHtml}
         <h2>Check-In Timeline</h2>${entriesHtml}
-        </body></html>`);
+        
+
+
+</body></html>`);
       win.document.close();
     }
 
@@ -13951,6 +13954,66 @@
 
 
 </script>
+<!-- ANCHOR GLOBAL TEXT-CONTRAST AUDIT 2026-12-31 -->
+<style id="anchor-text-contrast-audit">
+  /* Override obsolete inline light-theme helper colors in the guided-session
+     cards. The coach creates these paragraphs on demand, so fix the common
+     component, not a single exercise. Do not override colored skill buttons. */
+  html.anchor-dark #as-overlay .as-card :is(p,small,span,label,li,div)[style*="color:#555"],
+  html.anchor-dark #as-overlay .as-card :is(p,small,span,label,li,div)[style*="color:#666"],
+  html.anchor-dark #as-overlay .as-card :is(p,small,span,label,li,div)[style*="color:#777"],
+  html.anchor-dark #as-overlay .as-card :is(p,small,span,label,li,div)[style*="color:#59655D"],
+  html.anchor-dark #as-overlay .as-card :is(p,small,span,label,li,div)[style*="color:#4A5851"],
+  html.anchor-dark #as-overlay .as-card :is(p,small,span,label,li,div)[style*="color:#59665E"],
+  html.anchor-dark #as-overlay .as-card :is(p,small,span,label,li,div)[style*="color:#4B675D"],
+  html.anchor-dark #as-overlay .as-card :is(p,small,span,label,li,div)[style*="color:#54665B"],
+  html.anchor-dark #as-overlay .as-card :is(p,small,span,label,li,div)[style*="color:#475B52"],
+  html.anchor-dark #as-overlay .as-card :is(p,small,span,label,li,div)[style*="color:#526A5D"],
+  html.anchor-dark #as-overlay .as-card :is(p,small,span,label,li,div)[style*="color:#607068"],
+  html.anchor-dark #as-overlay .as-card :is(p,small,span,label,li,div)[style*="color:#58685F"],
+  html.anchor-dark #as-overlay .as-card :is(p,small,span,label,li,div)[style*="color:#3C5148"] {
+    color: color-mix(in srgb, var(--clay-ink, #EEE9F0) 90%, var(--clay-surface, #302B36)) !important;
+    opacity: 1 !important;
+  }
+  /* Some muted copy is displayed outside an as-card. */
+  html.anchor-dark #as-overlay #as-body > :is(p,h2)[style*="color:#"],
+  html.anchor-dark #as-drawer .pic > p[style*="color:#777"],
+  html.anchor-dark #as-history :is(p,span)[style*="color:#555"],
+  html.anchor-dark #as-history :is(p,span)[style*="color:#666"] {
+    color: var(--clay-ink, #EEE9F0) !important;
+  }
+  /* Old guided worksheet paper uses dark captions; it must not inherit
+     light-mode fixed grays when the paper is converted to a dark surface. */
+  html.anchor-dark #as-overlay .ws-sheet :is(.ws-meta,.ws-note,.ws-intro,.ws-hint,.ws-lbl,.ws-stephead),
+  html.anchor-dark #as-overlay .ws-sheet [style*="color:#555"],
+  html.anchor-dark #as-overlay .ws-sheet [style*="color:#666"],
+  html.anchor-dark #as-overlay .ws-sheet [style*="color:#777"] {
+    color: #E7DED6 !important;
+  }
+  /* The edit/delete controls in the newer diary and chain workspace use
+     theme backgrounds; keep the danger action visibly red in night mode. */
+  html.anchor-dark #dbtj-overlay .dbtj-btn.danger { color: #FFB4AA !important; border-color: rgba(255,180,170,.48) !important; }
+  /* The diary's placeholders were previously muted twice (mixed color +
+     80% opacity), making them hard to discover in several palettes. */
+  #dbtj-overlay :is(input,textarea)::placeholder { color: var(--dbtj-muted) !important; opacity: 1 !important; }
+  /* The reference/worksheet editor has its own DOM and is distinct from the
+     full-screen coach. Keep muted instructions legible in both themes. */
+  html.anchor-dark #rich-dbt-ws-modal :is(p,li,span,small)[style*="color:#555"],
+  html.anchor-dark #rich-dbt-ws-modal :is(p,li,span,small)[style*="color:#666"],
+  html.anchor-dark #rich-dbt-ws-modal :is(p,li,span,small)[style*="color:#777"],
+  html.anchor-dark #rich-dbt-ws-modal :is(p,li,span,small)[style*="color:#59655D"] {
+    color: #EEE8F0 !important;
+  }
+  /* Preserve intentionally dark ink on white manual diagrams and light
+     handout buttons. Those belong to the light surfaces, even in night mode. */
+  html.anchor-dark #rich-dbt-ws-modal .rws-original-handout,
+  html.anchor-dark #rich-dbt-ws-modal .rws-original-handout * { color: #24352F !important; }
+  /* The coach displays several forms with native selectors and placeholders. */
+  html.anchor-dark #as-overlay :is(input,textarea,select)::placeholder {
+    color: color-mix(in srgb, var(--clay-ink, #EEE9F0) 82%, var(--clay-surface, #302B36)) !important;
+    opacity: 1 !important;
+  }
+</style>
 </body>
 
 
