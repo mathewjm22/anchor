@@ -1251,7 +1251,14 @@
           type="button"
           class="min-h-[52px] w-full rounded-xl bg-[#19382B] py-3.5 text-[16px] font-semibold text-[#FFFCF6] shadow-sm transition hover:brightness-110 active:scale-[0.99] disabled:opacity-50"
         >
-          Check-In Only (or type to Get Coached)
+          Save Check-In
+        </button>
+        <button
+          id="btn-save-only-entry"
+          type="button"
+          class="hidden mt-2 min-h-[48px] w-full rounded-xl border border-[#A3B18A] bg-[#FFFCF6] py-2.5 text-[14px] font-semibold text-[#19382B] transition hover:bg-[#EEF3EC] disabled:opacity-50"
+        >
+          Save without coaching
         </button>
       </section>
 
@@ -3150,22 +3157,23 @@
       // ---- Submit Check-In ----
       const entryTextEl = document.getElementById('entry-text');
       const submitBtnEl = document.getElementById('btn-submit-entry');
+      const saveOnlyEntryEl = document.getElementById('btn-save-only-entry');
       function updateSubmitLabel() {
-        if (!submitBtnEl.disabled) {
-          submitBtnEl.textContent = entryTextEl.value.trim()
-            ? 'Check In & Get Coached'
-            : 'Check-In Only (or type to Get Coached)';
-        }
+        const hasJournal = Boolean(entryTextEl.value.trim());
+        if (!submitBtnEl.disabled) submitBtnEl.textContent = hasJournal ? 'Check In & Talk With Anchor' : 'Save Check-In';
+        if (saveOnlyEntryEl) saveOnlyEntryEl.classList.toggle('hidden', !hasJournal);
       }
       entryTextEl.addEventListener('input', updateSubmitLabel);
 
-      submitBtnEl.addEventListener('click', async () => {
+      const submitEntry = async (event) => {
         if (window.AnchorHaptic) window.AnchorHaptic(12);
         const text = entryTextEl.value.trim();
-        const isQuickMoodOnly = !text;
+        const isSaveOnly = event && event.currentTarget === saveOnlyEntryEl;
+        const isQuickMoodOnly = !text || isSaveOnly;
         const btn = submitBtnEl;
         btn.disabled = true;
-        btn.textContent = isQuickMoodOnly ? 'Saving Mood…' : 'Getting Coached…';
+        if (saveOnlyEntryEl) saveOnlyEntryEl.disabled = true;
+        btn.textContent = isQuickMoodOnly ? 'Saving Check-In…' : 'Getting Coached…';
 
         const now = new Date();
         const entry = {
@@ -3197,14 +3205,14 @@
             const fw = typeof window.__anchorFaceWord === 'function' ? window.__anchorFaceWord() : '';
             return fw ? [{ word: fw, ring: 'face', core: null, middle: null, outer: null, path: 'face' }, ...ds] : ds;
           })(),
-          text: isQuickMoodOnly ? 'Quick mood check-in' : text,
+          text: text || 'Quick mood check-in',
           aiFeedback: null,
         };
 
         if (isQuickMoodOnly) {
           clearEntryInputs();
           updateSubmitLabel();
-          const isPositive = entry.moodId === 5 || entry.moodId === 6;
+          const isPositive = !text && (entry.moodId === 5 || entry.moodId === 6);
           if (isPositive) {
             btn.textContent = 'Celebrating with Anchor…';
             try {
@@ -3230,11 +3238,12 @@
           renderBrief();
           syncWithD1();
           btn.disabled = false;
-          btn.textContent = 'Mood Logged ✓';
-          showToast(`${entry.moodLabel.split(' / ')[0]} logged to Today's Timeline`);
+          if (saveOnlyEntryEl) saveOnlyEntryEl.disabled = false;
+          btn.textContent = 'Check-In Saved ✓';
+          showToast("Check-in saved to Today's Timeline");
           showSuccessCelebration({
             title: window.AnchorTestMode ? 'Test Check-In (not saved)' : 'Check-In Recorded!',
-            subtitle: `${entry.moodLabel.split(' / ')[0]} logged to Today's Timeline.`,
+            subtitle: "Your check-in was saved to Today's Timeline.",
             synced: Boolean(getToken()),
             onClose: () => openStreakModal(false),
           });
@@ -3297,6 +3306,7 @@
         }
 
         btn.disabled = false;
+        if (saveOnlyEntryEl) saveOnlyEntryEl.disabled = false;
         updateSubmitLabel();
         updateStreakPill();
         if (!text) {
@@ -3305,7 +3315,10 @@
           }
           openStreakModal(false);
         }
-      });
+      };
+      submitBtnEl.addEventListener('click', submitEntry);
+      if (saveOnlyEntryEl) saveOnlyEntryEl.addEventListener('click', submitEntry);
+      updateSubmitLabel();
 
       function resetCheckinForm() {
         const entryEl = document.getElementById('entry-text');
@@ -12083,16 +12096,102 @@
     if (b) b.addEventListener('click', loadGuide);
   }
 
+  // Check-in dialogue is genuinely turn-by-turn, not a predetermined list of prompts.
+  // The existing DBT plan below remains available regardless of whether this is used.
+  function conversationHtml() {
+    if (!S || !S.entry || !String(S.entry.text || '').trim() || S.entry.text === 'Quick mood check-in') return '';
+    const chat = S.conversation || { open: false, turns: [], pending: false, error: '' };
+    let out = '<div class="as-card" style="--cardbg:#F1F7F3;--ac:#2F6F5E"><h3>TALK IT THROUGH WITH ANCHOR</h3>' +
+      '<p style="font-size:14px;color:#4A5851">A real conversation about what you wrote. Your replies change what Anchor asks next. You can stop anytime or move straight to skills.</p>';
+    if (!chat.open) {
+      out += '<button type="button" class="as-btn pri" id="as-chat-open" style="width:100%">Talk about my check-in</button>';
+    } else {
+      out += '<div id="as-chat-transcript" role="log" aria-label="Check-in conversation" style="display:flex;flex-direction:column;gap:10px;margin:12px 0">';
+      chat.turns.forEach((turn) => {
+        const mine = turn.role === 'user';
+        out += '<div style="align-self:' + (mine ? 'flex-end' : 'flex-start') + ';max-width:95%;padding:12px 14px;border-radius:16px;background:' + (mine ? '#DFEBE3' : '#fff') + ';color:#263A31;overflow-wrap:anywhere">' +
+          '<div style="font-size:12px;font-weight:750;margin-bottom:5px">' + (mine ? 'You' : 'Anchor') + '</div><p style="white-space:pre-wrap;font-size:15px;margin:0">' + esc(turn.content) + '</p></div>';
+      });
+      if (chat.pending) out += '<p role="status" style="font-size:14px;color:#58685F">Anchor is considering what you shared...</p>';
+      out += '</div>';
+      if (chat.error) out += '<div role="alert" class="as-err">' + esc(chat.error) + '</div>';
+      out += '<label for="as-chat-reply" style="font-weight:700;font-size:14px">Your reply (optional)</label>' +
+        '<textarea id="as-chat-reply" class="as-ta" rows="3" maxlength="3000" style="min-height:78px" placeholder="What would you like Anchor to understand next?" ' + (chat.pending ? 'disabled' : '') + '>' + esc(chat.draft || '') + '</textarea>' +
+        '<button type="button" id="as-chat-send" class="as-btn pri" style="width:100%;margin-top:8px" ' + (chat.pending ? 'disabled' : '') + '>Send reply</button>' +
+        '<button type="button" id="as-chat-hide" class="as-btn ghost" style="width:100%;margin-top:8px">Pause conversation</button>';
+    }
+    return out + '<p style="font-size:12px;color:#607068;margin:10px 0 0">Your check-in is saved separately. Conversation replies are kept only while this session is open.</p></div>';
+  }
+
+  function wireConversation() {
+    const open = $('as-chat-open');
+    if (open) open.addEventListener('click', () => {
+      if (!S.conversation) S.conversation = { open: false, turns: [], pending: false, error: '', draft: '' };
+      S.conversation.open = true;
+      const currentScroll = bodyEl.scrollTop;
+      renderLand(); bodyEl.scrollTop = currentScroll;
+      if (!S.conversation.turns.length) sendConversation('');
+    });
+    const chat = S.conversation;
+    const reply = $('as-chat-reply');
+    if (reply && chat) {
+      reply.addEventListener('input', () => { chat.draft = reply.value; });
+      reply.addEventListener('keydown', (e) => { if (e.key === 'Enter' && (e.ctrlKey || e.metaKey)) { e.preventDefault(); sendConversation(reply.value); } });
+    }
+    const send = $('as-chat-send');
+    if (send) send.addEventListener('click', () => { sendConversation(reply ? reply.value : ''); });
+    const hide = $('as-chat-hide');
+    if (hide) hide.addEventListener('click', () => { if (S.conversation) { S.conversation.open = false; renderLand(); } });
+  }
+
+  async function sendConversation(message) {
+    if (!S || !S.conversation || S.conversation.pending) return;
+    const chat = S.conversation;
+    const answer = String(message || '').trim();
+    if (chat.turns.length && !answer) { chat.error = 'Write a reply, or continue to the skills below.'; renderLand(); return; }
+    const history = chat.turns.slice(-12).map((t) => ({ role: t.role, content: t.content }));
+    if (answer) chat.turns.push({ role: 'user', content: answer.slice(0, 3000) });
+    chat.draft = ''; chat.pending = true; chat.error = '';
+    const session = S;
+    const keep = bodyEl.scrollTop;
+    renderLand(); bodyEl.scrollTop = keep;
+    try {
+      const response = await api('/api/checkin-conversation', {
+        method: 'POST',
+        body: JSON.stringify({ entry: session.entry, turns: history, message: answer }),
+      });
+      const result = await response.json().catch(() => ({}));
+      if (!response.ok || !result.reply) throw new Error(result.error || 'The coach is unavailable right now.');
+      if (S !== session) return;
+      chat.turns.push({ role: 'assistant', content: String(result.reply).slice(0, 2400) });
+    } catch (err) {
+      if (S !== session) return;
+      // Keep the person's typed response, allowing retry without losing their words.
+      if (answer) { chat.turns.pop(); chat.draft = answer; }
+      chat.error = String(err && err.message || 'Unable to reach the coach. You can still use the skills plan.');
+    } finally {
+      if (S === session) {
+        chat.pending = false;
+        if (chat.open && steps()[S.i] && steps()[S.i].type === 'land') {
+          const scroll = bodyEl.scrollTop;
+          renderLand();
+          bodyEl.scrollTop = scroll;
+        }
+      }
+    }
+  }
+
   function renderLand() {
     const fb = S.fb || {};
     const crisis = fb.crisisAlert ? '<div class="as-err" style="margin:0 0 12px"><strong>You are not alone.</strong> If you might hurt yourself or are in danger, call or text 988 (US) or local emergency services now.</div>' : '';
     const intro = (S.guide && S.guide.state === 'ready' && S.guide.data && S.guide.data.intro) || fb.reflection || '';
     bodyEl.innerHTML = crisis +
-      '<div class="as-hero"><div class="as-emoji">\ud83c\udf31</div><h1 class="as-title">Let\u2019s slow down together</h1><p class="as-sub">You showed up. That is the hardest part.</p></div>' +
+      '<div class="as-hero"><div class="as-emoji">\ud83c\udf31</div><h1 class="as-title">Your check-in</h1><p class="as-sub">We can explore what you shared, at your pace.</p></div>' +
       '<div class="as-card" style="--cardbg:#FFF3E0;--ac:#A8541A"><h3>\ud83d\udcdd WHAT YOU SHARED</h3><p style="white-space:pre-wrap">' + esc(String(S.entry.text || '')) + '</p>' +
       (S.entry.moodLabel ? '<span class="as-pill">' + esc(S.entry.moodLabel) + '</span>' : '') + emotionChips() + '</div>' +
       guideStatusHtml() +
       '<div class="as-card" style="--cardbg:#E6F4EE;--ac:#2F6F5E"><h3>\ud83d\udc9a WHAT I HEARD</h3>' + (intro ? '<p>' + esc(intro) + '</p>' : '') +
+      conversationHtml() +
       '<div style="border-top:2px dashed rgba(47,111,94,.25);margin:12px 0 10px"></div>' +
       '<p style="font-weight:800;margin-bottom:2px">\ud83c\udf21\ufe0f How intense is it right now?</p>' +
       '<p style="font-size:14px;color:#555">Rate your distress from 0 (completely calm) to 100 (the worst you can imagine). Therapists call this a SUDS rating.</p>' +
@@ -12105,6 +12204,7 @@
       '<p style="font-size:12px;color:#666;margin-top:6px">Your breakdown line right now: about ' + refreshLine().line + (refreshLine().learned ? ' (learned from you, ' + (localStorage.getItem('anchor_access_token_v1') ? 'saved to your account' : 'on this device only') + ')' : ' (a starting estimate, it adjusts as you answer)') + '</p></div>';
     $('as-suds').addEventListener('input', (e) => { S.sudsStart = Number(e.target.value); $('as-suds-v').textContent = e.target.value; });
     bodyEl.querySelectorAll('[data-think]').forEach((b) => b.addEventListener('click', () => { S.canThink = b.getAttribute('data-think'); const keep = bodyEl.scrollTop; renderLand(); bodyEl.scrollTop = keep; }));
+    wireConversation();
     wireGuideRetry();
   }
 
@@ -12839,7 +12939,7 @@
       stack: buildStack(entry, fb), decisions: [], checks: {}, rounds: 0, sudsMid: null, notes: {}, starter: {}, replies: {}, hist: {}, skipped: {}, fails: {},
       wsSkip: {}, wsForce: {}, includeAbc: true, includeReflect: true,
       sudsStart: s0, sudsEnd: s0, takeaway: '', nextStep: '', sosPending: false,
-      preview: Boolean(entry && entry.__preview), guide: null, done: {}, justDone: null, friend: null, standalone: false, abc: newAbc(entry, false),
+      preview: Boolean(entry && entry.__preview), guide: null, conversation: { open: false, turns: [], pending: false, error: '', draft: '' }, done: {}, justDone: null, friend: null, standalone: false, abc: newAbc(entry, false),
     };
     S.sig = lastSigHolder.v;
     overlay.classList.add('open');
