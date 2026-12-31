@@ -13694,37 +13694,116 @@
   if(!host || document.getElementById('dbtj-overlay'))return;
   const css=document.createElement('style');
   css.textContent=`
-    #dbtj-overlay{position:fixed;inset:0;z-index:65;background:#f8f6ef;color:#20372b;display:none;flex-direction:column;font-family:inherit}
-    #dbtj-overlay.dbtj-open{display:flex}#dbtj-overlay *{box-sizing:border-box}
-    #dbtj-overlay .dbtj-head{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:calc(env(safe-area-inset-top,0px) + 12px) 15px 12px;background:#243e32;color:#fff}
-    #dbtj-overlay .dbtj-tabs{display:flex;gap:7px;padding:10px 14px;background:#e6ebe2}
-    #dbtj-overlay button{cursor:pointer}#dbtj-overlay button:disabled{opacity:.55;cursor:wait}
-    #dbtj-overlay .dbtj-tab{flex:1;border-radius:12px;border:1px solid #8a9b8b;padding:11px 5px;background:#fff;color:#243e32;font-size:13px;font-weight:700}
-    #dbtj-overlay .dbtj-tab[aria-selected=true]{background:#284b3a;color:white}
-    #dbtj-overlay .dbtj-main{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;padding:16px 14px calc(env(safe-area-inset-bottom,0px) + 24px)}
-    #dbtj-overlay .dbtj-inner{max-width:790px;margin:auto;display:grid;gap:12px}
-    #dbtj-overlay .dbtj-card{border:1px solid #cfdbcc;border-radius:17px;background:#fff;padding:16px;display:grid;gap:10px}
-    #dbtj-overlay h2{font-size:20px;font-weight:800;margin:0}#dbtj-overlay h3{font-size:16px;font-weight:750;margin:0}
-    #dbtj-overlay p{margin:0;line-height:1.55}#dbtj-overlay .muted{color:#56685d;font-size:13px}
-    #dbtj-overlay label{display:grid;gap:5px;font-size:13px;font-weight:700}
-    #dbtj-overlay input:not([type=checkbox]),#dbtj-overlay select,#dbtj-overlay textarea{width:100%;background:#fff;color:#20372b;border:1px solid #9eafa2;border-radius:11px;padding:11px;font:inherit;font-size:15px;min-height:43px}
-    #dbtj-overlay textarea{min-height:75px;resize:vertical}
-    #dbtj-overlay .dbtj-btn{display:inline-flex;justify-content:center;align-items:center;gap:6px;border-radius:12px;padding:11px 13px;font-size:14px;font-weight:750;border:1px solid #aec0b0;background:#fff;color:#254031}
-    #dbtj-overlay .dbtj-btn.primary{background:#254b39;color:white;border-color:#254b39}
-    #dbtj-overlay .dbtj-btn.danger{color:#9e3434;border-color:#e4b7b0}
+    /* DBT Diary + Chain Analysis: use the same clay theme tokens as Anchor's homepage. */
+    #dbtj-overlay{
+      --dbtj-canvas:var(--clay-bg,#F3ECE2);
+      --dbtj-surface:var(--clay-surface,#FCF9F4);
+      --dbtj-soft:var(--clay-surface-soft,#F6EFE6);
+      --dbtj-ink:var(--clay-ink,#2C302E);
+      --dbtj-accent:var(--clay-cta,#4D655F);
+      --dbtj-rule:color-mix(in srgb,var(--dbtj-ink) 13%,transparent);
+      --dbtj-muted:color-mix(in srgb,var(--dbtj-ink) 75%,var(--dbtj-surface));
+      position:fixed;inset:0;z-index:65;display:none;flex-direction:column;
+      background:var(--dbtj-canvas);color:var(--dbtj-ink);
+      font-family:'Inter',system-ui,-apple-system,sans-serif;
+      font-size:14px;line-height:1.5;
+    }
+    #dbtj-overlay.dbtj-open{display:flex}
+    #dbtj-overlay *{box-sizing:border-box}
+    #dbtj-overlay .dbtj-head{
+      display:flex;justify-content:space-between;align-items:center;gap:12px;
+      padding:calc(env(safe-area-inset-top,0px) + 15px) max(18px,env(safe-area-inset-right,0px)) 15px max(18px,env(safe-area-inset-left,0px));
+      background:var(--dbtj-surface);color:var(--dbtj-ink);border-bottom:1px solid var(--dbtj-rule);
+    }
+    #dbtj-overlay .dbtj-head strong{font-size:17px;font-weight:700;letter-spacing:-.02em}
+    #dbtj-overlay .dbtj-tabs{
+      display:flex;gap:8px;padding:12px max(18px,env(safe-area-inset-right,0px)) 10px max(18px,env(safe-area-inset-left,0px));
+      background:var(--dbtj-canvas);border-bottom:1px solid var(--dbtj-rule);
+    }
+    #dbtj-overlay button{cursor:pointer;font-family:inherit;touch-action:manipulation}
+    #dbtj-overlay button:disabled{opacity:.55;cursor:wait}
+    #dbtj-overlay .dbtj-tab{
+      flex:1;min-width:0;min-height:44px;border-radius:999px;border:1px solid var(--dbtj-rule);
+      padding:10px 12px;background:var(--dbtj-surface);color:var(--dbtj-ink);
+      font-size:13px;font-weight:650;box-shadow:var(--clay-shadow-pill,0 3px 10px #0000000a);
+      transition:background-color .15s ease,transform .15s ease;
+    }
+    #dbtj-overlay .dbtj-tab[aria-selected=true]{background:var(--dbtj-ink);color:var(--dbtj-surface);border-color:var(--dbtj-ink)}
+    #dbtj-overlay .dbtj-main{
+      flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;
+      padding:18px max(18px,env(safe-area-inset-right,0px)) calc(env(safe-area-inset-bottom,0px) + 32px) max(18px,env(safe-area-inset-left,0px));
+      scrollbar-color:var(--dbtj-rule) transparent;
+    }
+    #dbtj-overlay .dbtj-inner{max-width:880px;margin:0 auto;display:grid;gap:16px}
+    #dbtj-overlay .dbtj-card{
+      display:grid;gap:14px;min-width:0;padding:22px;
+      background:var(--dbtj-surface);border:1px solid var(--dbtj-rule);border-radius:26px;
+      box-shadow:var(--clay-shadow-card,0 10px 28px #0000000a);
+    }
+    #dbtj-overlay h2,#dbtj-overlay h3{color:var(--dbtj-ink);font-family:inherit;letter-spacing:-.02em;line-height:1.3}
+    #dbtj-overlay h2{font-size:20px;font-weight:750;margin:0}
+    #dbtj-overlay h3{font-size:16px;font-weight:700;margin:0}
+    #dbtj-overlay p{margin:0;line-height:1.65}
+    #dbtj-overlay .muted{color:var(--dbtj-muted);font-size:13px;line-height:1.6}
+    #dbtj-overlay label{display:grid;gap:7px;min-width:0;font-size:13px;font-weight:650;color:var(--dbtj-ink)}
+    #dbtj-overlay input:not([type=checkbox]),#dbtj-overlay select,#dbtj-overlay textarea{
+      width:100%;min-width:0;min-height:44px;padding:12px 14px;
+      background:var(--dbtj-soft)!important;color:var(--dbtj-ink)!important;
+      border:1px solid var(--dbtj-rule)!important;border-radius:16px!important;
+      font-family:inherit;font-size:15px;line-height:1.5;box-shadow:none!important;
+    }
+    #dbtj-overlay textarea{min-height:86px;resize:vertical}
+    #dbtj-overlay input::placeholder,#dbtj-overlay textarea::placeholder{color:var(--dbtj-muted);opacity:.8}
+    #dbtj-overlay input:focus-visible,#dbtj-overlay textarea:focus-visible,#dbtj-overlay select:focus-visible,
+    #dbtj-overlay button:focus-visible{outline:2px solid var(--dbtj-accent)!important;outline-offset:2px}
+    #dbtj-overlay .dbtj-btn{
+      display:inline-flex;align-items:center;justify-content:center;gap:7px;
+      min-height:43px;max-width:100%;padding:10px 16px;border-radius:999px;
+      border:1px solid var(--dbtj-rule);background:var(--dbtj-surface);color:var(--dbtj-ink);
+      font-size:13px;font-weight:650;line-height:1.35;
+      box-shadow:var(--clay-shadow-pill,0 3px 9px #0000000a);
+      transition:opacity .14s ease,transform .14s ease,background-color .14s ease;
+    }
+    #dbtj-overlay .dbtj-btn:hover{opacity:.86}
+    #dbtj-overlay .dbtj-btn:active{transform:scale(.985)}
+    #dbtj-overlay .dbtj-btn.primary{
+      background:var(--dbtj-ink);color:var(--dbtj-surface);
+      border-color:var(--dbtj-ink);box-shadow:var(--clay-shadow-btn,0 6px 16px #00000018);
+    }
+    #dbtj-overlay .dbtj-btn.danger{color:#a33b3b;border-color:color-mix(in srgb,#a33b3b 32%,transparent)}
     #dbtj-overlay .dbtj-actions{display:flex;flex-wrap:wrap;gap:8px}
-    #dbtj-overlay .dbtj-two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
-    #dbtj-overlay .dbtj-status{font-size:13px;min-height:20px;color:#284b3a}
-    #dbtj-overlay .dbtj-item{padding:10px;border:1px solid #dae1d7;border-radius:12px;background:#fbfcfa;display:grid;gap:6px}
-    #dbtj-overlay .dbtj-note{border-left:3px solid #77977d;padding:9px 12px;background:#eef4ec;border-radius:0 9px 9px 0;font-size:13px;line-height:1.5}
-    #dbtj-overlay .dbtj-line{display:flex;align-items:center;justify-content:space-between;gap:9px}
+    #dbtj-overlay .dbtj-two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+    #dbtj-overlay .dbtj-status{font-size:13px;min-height:20px;color:var(--dbtj-ink);line-height:1.5}
+    #dbtj-overlay .dbtj-item{
+      display:grid;gap:7px;padding:15px;min-width:0;
+      border:1px solid var(--dbtj-rule);border-radius:20px;
+      background:var(--dbtj-soft);color:var(--dbtj-ink);
+    }
+    #dbtj-overlay .dbtj-item b{font-size:15px;font-weight:700;overflow-wrap:anywhere}
+    #dbtj-overlay .dbtj-note{
+      padding:12px 15px;border-left:3px solid var(--clay-blue,#8BAEA9);
+      border-radius:0 15px 15px 0;background:var(--dbtj-soft);
+      color:var(--dbtj-ink);font-size:13px;line-height:1.65;overflow-wrap:anywhere;
+    }
+    #dbtj-overlay .dbtj-line{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
     #dbtj-overlay .dbtj-line>*{min-width:0}
-    html.anchor-dark #dbtj-overlay{background:#1c231e;color:#edf1e9}
-    html.anchor-dark #dbtj-overlay .dbtj-card,html.anchor-dark #dbtj-overlay .dbtj-item{background:#29362e;border-color:#596c5d}
-    html.anchor-dark #dbtj-overlay .dbtj-note{background:#364c3c;color:#f3f4e9}
-    html.anchor-dark #dbtj-overlay .muted{color:#ced7cd}
-    html.anchor-dark #dbtj-overlay .dbtj-tabs{background:#263329}
-    @media(max-width:520px){#dbtj-overlay .dbtj-two{grid-template-columns:1fr}#dbtj-overlay .dbtj-card{padding:13px}#dbtj-overlay .dbtj-tabs{padding:8px}}
+    #dbtj-overlay [data-day]{white-space:normal;overflow-wrap:anywhere;text-align:left}
+    #dbtj-overlay [data-day][style*="background:#dbe9dc"]{
+      background:var(--dbtj-soft)!important;
+      border-color:color-mix(in srgb,var(--clay-blue,#8BAEA9) 68%,var(--dbtj-rule));
+      box-shadow:inset 3px 0 var(--clay-blue,#8BAEA9);
+    }
+    html.anchor-dark #dbtj-overlay .dbtj-btn.danger{color:#ffb4ae;border-color:#a96860}
+    @media(max-width:520px){
+      #dbtj-overlay .dbtj-two{grid-template-columns:1fr}
+      #dbtj-overlay .dbtj-card{padding:17px;border-radius:23px;gap:12px}
+      #dbtj-overlay .dbtj-main{padding-top:12px}
+      #dbtj-overlay .dbtj-inner{gap:12px}
+      #dbtj-overlay .dbtj-actions .dbtj-btn{flex:1 1 auto}
+      #dbtj-overlay .dbtj-line .dbtj-btn{flex-shrink:0}
+      #dbtj-overlay h2{font-size:19px}
+    }
+    @media(prefers-reduced-motion:reduce){#dbtj-overlay .dbtj-btn,#dbtj-overlay .dbtj-tab{transition:none}}
   `;
   document.head.appendChild(css);
   const overlay=document.createElement('div');overlay.id='dbtj-overlay';overlay.setAttribute('role','dialog');overlay.setAttribute('aria-modal','true');overlay.setAttribute('aria-label','DBT diary and behavior chain workspace');
