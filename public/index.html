@@ -1016,13 +1016,14 @@
             <div id="ww-search-results" class="mt-2 hidden max-h-60 space-y-1.5 overflow-y-auto"></div>
           </div>
 
-          <!-- Dive wheel: faithful colors, zoom into a family, then into a slice -->
+          <!-- Interactive wheel: turn to browse, tap any ring to open a whole family -->
           <div id="ww-view-wheel" class="space-y-2">
             <div class="relative mx-auto w-full max-w-[520px]">
               <button id="ww-back" type="button" class="absolute left-1 top-1 z-10 hidden rounded-full border-2 border-[#19382B] bg-white px-4 py-2 text-sm font-extrabold text-[#19382B] shadow-md">‹ Back</button>
-              <svg id="ww-dive" viewBox="-110 -110 220 220" class="block w-full select-none" style="touch-action:manipulation" role="img" aria-label="Feelings wheel. Tap a color to zoom in."></svg>
+              <svg id="ww-dive" viewBox="-110 -110 220 220" class="block w-full select-none" style="touch-action:none;cursor:grab" role="img" aria-label="Feelings wheel. Drag or scroll to rotate; tap any color to explore its emotion family."></svg>
             </div>
             <div id="ww-dock" class="space-y-2"></div>
+            <div id="ww-family-focus" class="hidden rounded-xl border border-[#D8D6CA] bg-[#FFFCF6] p-3 sm:p-4" aria-live="polite"></div>
           </div>
 
           <!-- Selected Emotions Bar -->
@@ -8339,7 +8340,7 @@
             btn.addEventListener('click', () => {
               const item = JSON.parse(btn.getAttribute('data-ww-pick'));
               toggleSelection(item);
-              if (isSelected(item.path) && typeof focusPath === 'function') focusPath(item.path);
+              // Search selection does not force navigation or another zoom.
             });
           });
         }
@@ -8573,9 +8574,13 @@
         const NS = 'http://www.w3.org/2000/svg';
         const diveSvg = document.getElementById('ww-dive');
         const diveDock = document.getElementById('ww-dock');
+        const familyFocus = document.getElementById('ww-family-focus');
         let dLayout = [];
         let dive = { fi: null, mi: null };
         let view = { rot: 0, s: 1, rc: 0 };
+        let overviewRotation = 0;
+        let wheelGesture = null;
+        let suppressWheelClick = false;
         let animId = 0;
         let diveG = null;
         const labelEls = [];
@@ -8619,9 +8624,10 @@
           Object.keys(attrs || {}).forEach((k) => el.setAttribute(k, attrs[k]));
           return el;
         }
-        function addWedge(g, d, fill, meta, onTap) {
+        function addWedge(g, d, fill, meta) {
           const p = mk('path', { d, fill, stroke: '#FFFFFF', 'stroke-width': '0.45', style: 'cursor:pointer' });
-          p.addEventListener('click', onTap);
+          p.dataset.wwFamily = String(meta.fi);
+          p.dataset.wwPath = meta.path;
           g.appendChild(p);
           wedgeEls.push(Object.assign({ el: p, base: fill }, meta));
         }
@@ -8642,13 +8648,13 @@
           dLayout.forEach((f, fi) => {
             const fam = f.fam;
             const labelSize = Math.max(4.4, Math.min(5.4, (f.a1 - f.a0) / 9));
-            addWedge(diveG, wedgeD(0, R1, f.a0, f.a1), fam.fill, { fi, kind: 'core', path: fam.core }, () => coreTap(fi));
+            addWedge(diveG, wedgeD(0, R1, f.a0, f.a1), fam.fill, { fi, kind: 'core', path: fam.core });
             addLabel(diveG, fam.core, 17, f.a0, f.a1, labelSize, { fi, kind: 'core', path: fam.core });
             f.mids.forEach((m, mi) => {
-              addWedge(diveG, wedgeD(R1, R2, m.a0, m.a1), fam.mid, { fi, mi, kind: 'mid', path: fam.core + ' \u2192 ' + m.name }, () => midTap(fi, mi));
+              addWedge(diveG, wedgeD(R1, R2, m.a0, m.a1), fam.mid, { fi, mi, kind: 'mid', path: fam.core + ' \u2192 ' + m.name });
               addLabel(diveG, m.name, 44, m.a0, m.a1, 3.9, { fi, mi, kind: 'mid', path: fam.core + ' \u2192 ' + m.name });
               m.outs.forEach((o, oi) => {
-                addWedge(diveG, wedgeD(R2, R3, o.a0, o.a1), fam.outer, { fi, mi, kind: 'outer', path: o.path }, () => outerTap(fi, mi, oi));
+                addWedge(diveG, wedgeD(R2, R3, o.a0, o.a1), fam.outer, { fi, mi, kind: 'outer', path: o.path });
                 addLabel(diveG, o.label, 79, o.a0, o.a1, 3.3, { fi, mi, kind: 'outer', path: o.path });
               });
             });
@@ -8674,7 +8680,7 @@
         }
 
         function targetFor(fi, mi) {
-          if (fi == null) return { rot: 0, s: 1, rc: 0 };
+          if (fi == null) return { rot: overviewRotation, s: 1, rc: 0 };
           const f = dLayout[fi];
           if (mi == null) {
             const w = f.a1 - f.a0;
@@ -8735,82 +8741,152 @@
           paintDim();
         }
 
-        function coreTap(fi) {
-          if (dive.fi === fi && dive.mi != null) diveTo(fi, null);
-          else if (dive.fi === fi) diveTo(null, null);
-          else diveTo(fi, null);
-        }
-        function midTap(fi, mi) {
-          if (dive.fi === fi && dive.mi === mi) diveTo(fi, null);
-          else diveTo(fi, mi);
-        }
-        function goBack() {
-          if (dive.mi != null) diveTo(dive.fi, null);
-          else if (dive.fi != null) diveTo(null, null);
-        }
+        function goBack() { diveTo(null, null); }
 
         function itemByPath(path) { return FLAT.find((x) => x.path === path); }
-        function diveTo(fi, mi) {
-          dive = { fi, mi };
-          animateTo(targetFor(fi, mi));
+        function diveTo(fi) {
+          // A family is the only zoom level. Never force a middle/outer wedge drill-down.
+          dive = { fi, mi: null };
+          ++animId;
+          animateTo(targetFor(fi, null));
           paintDim();
           renderDock();
-        }
-        function outerTap(fi, mi, oi) {
-          const o = dLayout[fi].mids[mi].outs[oi];
-          if (dive.fi === fi && dive.mi === mi) {
-            const it = itemByPath(o.path);
-            if (it) toggleSelection(pickPayload(it));
-          } else {
-            diveTo(fi, mi);
-          }
+          renderFamilyFocus();
         }
         function focusPath(path) {
-          const parts = String(path).split(' \u2192 ');
-          const fi = dLayout.findIndex((f) => f.fam.core === parts[0]);
-          if (fi < 0) return;
-          if (parts.length === 1) { diveTo(fi, null); return; }
-          const mi = dLayout[fi].mids.findIndex((m) => m.name === parts[1]);
-          diveTo(fi, mi >= 0 ? mi : null);
+          const fi = dLayout.findIndex((f) => f.fam.core === String(path).split(' \u2192 ')[0]);
+          if (fi >= 0) diveTo(fi);
+        }
+        function rotateOverview(degrees) {
+          if (dive.fi != null) return;
+          ++animId;
+          overviewRotation += degrees;
+          view.rot = overviewRotation;
+          view.s = 1;
+          view.rc = 0;
+          applyView();
+        }
+        function pointerAngle(e) {
+          const box = diveSvg.getBoundingClientRect();
+          return Math.atan2(e.clientY - (box.top + box.height / 2), e.clientX - (box.left + box.width / 2)) * 180 / Math.PI;
+        }
+        function onWheelPointerDown(e) {
+          if (e.button !== 0 && e.pointerType === 'mouse') return;
+          const wedge = e.target.closest('[data-ww-family]');
+          wheelGesture = {
+            id: e.pointerId, x: e.clientX, y: e.clientY,
+            angle: pointerAngle(e), dragged: false,
+            family: wedge ? Number(wedge.dataset.wwFamily) : null,
+            path: wedge ? wedge.dataset.wwPath : null
+          };
+          suppressWheelClick = false;
+          try { diveSvg.setPointerCapture(e.pointerId); } catch (_) {}
+        }
+        function onWheelPointerMove(e) {
+          const g = wheelGesture;
+          if (!g || g.id !== e.pointerId) return;
+          const dist = Math.hypot(e.clientX - g.x, e.clientY - g.y);
+          if (dist > 8) g.dragged = true;
+          if (!g.dragged || dive.fi != null) return;
+          const next = pointerAngle(e);
+          let diff = next - g.angle;
+          while (diff > 180) diff -= 360;
+          while (diff < -180) diff += 360;
+          rotateOverview(diff);
+          g.angle = next;
+        }
+        function onWheelPointerUp(e) {
+          const g = wheelGesture;
+          if (!g || g.id !== e.pointerId) return;
+          wheelGesture = null;
+          suppressWheelClick = true;
+          try { if (diveSvg.hasPointerCapture(e.pointerId)) diveSvg.releasePointerCapture(e.pointerId); } catch (_) {}
+          if (g.dragged || g.family == null) return;
+          if (dive.fi == null || dive.fi !== g.family) {
+            diveTo(g.family);
+          } else if (g.path) {
+            // In the focused view, the exact tapped ring/word can be chosen directly.
+            const it = itemByPath(g.path);
+            if (it) toggleSelection(pickPayload(it));
+          }
+        }
+        if (diveSvg) {
+          diveSvg.addEventListener('pointerdown', onWheelPointerDown);
+          diveSvg.addEventListener('pointermove', onWheelPointerMove);
+          diveSvg.addEventListener('pointerup', onWheelPointerUp);
+          diveSvg.addEventListener('pointercancel', () => { wheelGesture = null; });
+          diveSvg.addEventListener('click', (e) => {
+            // Pointer events handle mouse/touch; retain keyboard/synthetic click activation.
+            if (suppressWheelClick) { suppressWheelClick = false; return; }
+            const wedge = e.target.closest('[data-ww-family]');
+            if (!wedge) return;
+            const fi = Number(wedge.dataset.wwFamily);
+            if (dive.fi !== fi) diveTo(fi);
+            else {
+              const it = itemByPath(wedge.dataset.wwPath);
+              if (it) toggleSelection(pickPayload(it));
+            }
+          });
+          diveSvg.addEventListener('wheel', (e) => {
+            if (dive.fi != null) return; // In focus, normal page scrolling remains available.
+            e.preventDefault();
+            rotateOverview(Math.max(-22, Math.min(22, e.deltaY * (e.deltaMode === 1 ? 2 : 0.18))));
+          }, { passive: false });
         }
 
+        function renderFamilyFocus() {
+          if (!familyFocus) return;
+          if (dive.fi == null) {
+            familyFocus.classList.add('hidden');
+            familyFocus.innerHTML = '';
+            return;
+          }
+          const f = dLayout[dive.fi].fam;
+          const fi = dive.fi;
+          const previous = (fi - 1 + dLayout.length) % dLayout.length;
+          const next = (fi + 1) % dLayout.length;
+          const choice = (item, isCore = false) => {
+            const on = isSelected(item.path);
+            return '<button type="button" data-wfocus-pick="' + item.path + '" aria-pressed="' + on + '" class="rounded-lg border px-3 py-2.5 text-sm font-semibold text-left transition" style="min-height:44px;background:' + (on ? f.border : isCore ? f.softBg : '#FFFFFF') + ';color:' + (on ? '#FFFFFF' : f.text) + ';border-color:' + f.border + '">' + (on ? '\u2713 ' : '') + item.label + '</button>';
+          };
+          const core = itemByPath(f.core);
+          const groups = f.mids.map((m) => {
+            const middle = itemByPath(f.core + ' \u2192 ' + m.name);
+            return '<div class="rounded-xl border p-2.5 space-y-2" style="border-color:' + f.border + '66">' +
+              '<div class="flex flex-wrap gap-2">' + choice(middle) + '</div>' +
+              '<div class="flex flex-wrap gap-2">' + m.outer.map((name) => choice(itemByPath(middle.path + ' \u2192 ' + name))).join('') + '</div></div>';
+          }).join('');
+          familyFocus.innerHTML = '<div class="flex items-center justify-between gap-2 mb-3">' +
+            '<button type="button" data-wfocus-nav="' + previous + '" class="rounded-full border px-3 py-2 text-xs font-semibold" style="min-height:44px;border-color:' + f.border + '">\u2190 Prev</button>' +
+            '<div class="text-center"><p class="text-base font-bold" style="color:' + f.text + '">' + f.core + '</p><p class="text-[11px] text-[#424E46]">Choose any feeling below</p></div>' +
+            '<button type="button" data-wfocus-nav="' + next + '" class="rounded-full border px-3 py-2 text-xs font-semibold" style="min-height:44px;border-color:' + f.border + '">Next \u2192</button></div>' +
+            '<div class="space-y-3"><div><p class="mb-1.5 text-[11px] font-bold uppercase tracking-wide text-[#424E46]">Core emotion</p>' + choice(core, true) + '</div>' +
+            '<div><p class="mb-1.5 text-[11px] font-bold uppercase tracking-wide text-[#424E46]">More specific feelings and precise words</p><div class="grid grid-cols-1 sm:grid-cols-2 gap-2">' + groups + '</div></div></div>' +
+            '<button type="button" data-wfocus-back class="mt-3 w-full rounded-lg border border-[#C6CFC3] bg-white px-3 py-2.5 text-sm font-semibold text-[#19382B]">Show whole wheel</button>';
+          familyFocus.classList.remove('hidden');
+          familyFocus.querySelectorAll('[data-wfocus-pick]').forEach((btn) => btn.addEventListener('click', () => {
+            const item = itemByPath(btn.dataset.wfocusPick);
+            if (item) toggleSelection(pickPayload(item));
+          }));
+          familyFocus.querySelectorAll('[data-wfocus-nav]').forEach((btn) => btn.addEventListener('click', () => diveTo(Number(btn.dataset.wfocusNav))));
+          familyFocus.querySelector('[data-wfocus-back]')?.addEventListener('click', goBack);
+        }
         function renderDock() {
           if (!diveDock) return;
-          const lvl = dive.fi == null ? 0 : dive.mi == null ? 1 : 2;
-          const f = lvl ? dLayout[dive.fi] : null;
-          const m = lvl === 2 ? f.mids[dive.mi] : null;
+          const focused = dive.fi != null;
           const backBtn = document.getElementById('ww-back');
           if (backBtn) {
-            backBtn.classList.toggle('hidden', lvl === 0);
-            backBtn.textContent = lvl === 2 ? '\u2039 Back to ' + f.fam.core : '\u2039 Whole wheel';
+            backBtn.classList.toggle('hidden', !focused);
+            backBtn.textContent = '\u2039 Whole wheel';
           }
-          const btn = 'rounded-full border border-[#C6CFC3] bg-white px-3 py-1 text-xs font-bold text-[#1C332B]';
-          // Breadcrumbs only once you have zoomed in (at the top level they just repeated the wheel itself).
-          let crumbs = lvl ? '<button type="button" data-wz="0" class="' + btn + '">Whole wheel</button>' : '';
-          if (f) crumbs += ' <span class="text-xs">\u203a</span> <button type="button" data-wz="1" class="' + btn + '" style="background:' + f.fam.fill + ';color:#fff;border-color:' + f.fam.border + '">' + f.fam.core + '</button>';
-          if (m) crumbs += ' <span class="text-xs">\u203a</span> <span class="' + btn + '" style="background:' + f.fam.mid + ';color:#fff;border-color:' + f.fam.border + '">' + m.name + '</span>';
-          const n = selected.length;
-          const hint = lvl === 0 ? 'Tap a color to dive in, or search for a word above.'
-            : lvl === 1 ? 'Tap a slice to zoom in. Tap the big colored center to go back.'
-            : 'Tap each word that fits. You can pick up to 3 feelings in total. Tap a word again to remove it.';
-          let own = '';
-          if (lvl >= 1) {
-            const path = lvl === 1 ? f.fam.core : f.fam.core + ' \u2192 ' + (m && m.name);
-            const label = lvl === 1 ? f.fam.core : m.name;
-            const any = selected.some((s) => s.path === path || s.path.indexOf(path + ' \u2192 ') === 0);
-            if (isSelected(path)) own = '<button type="button" data-wpick="' + path + '" class="text-xs font-bold underline" style="color:' + f.fam.text + '">\u2713 \u201c' + label + '\u201d itself is added \u00b7 tap to remove</button>';
-            else if (!any) own = '<button type="button" data-wpick="' + path + '" class="text-xs font-bold underline" style="color:' + f.fam.text + '">None of the words fit? Use \u201c' + label + '\u201d itself</button>';
-          }
-          const count = '<p class="text-xs font-bold text-[#1C332B]">' + (n ? '\u2705 ' : '') + n + ' of 3 feelings picked' + (n ? ' <span style="color:#8A6D00">(highlighted in yellow)</span>' : '') + '</p>';
-          diveDock.innerHTML = (crumbs ? '<div class="flex flex-wrap items-center gap-1.5">' + crumbs + '</div>' : '') +
-            '<div class="ww-status">' + count + '<p class="text-[11px] text-[#424E46]">' + hint + '</p></div>' + own;
-          diveDock.querySelectorAll('[data-wz]').forEach((b) => b.addEventListener('click', () => diveTo(b.getAttribute('data-wz') === '0' ? null : dive.fi, null)));
-          diveDock.querySelectorAll('[data-wpick]').forEach((b) => b.addEventListener('click', () => {
-            const it = itemByPath(b.getAttribute('data-wpick'));
-            if (it) toggleSelection(pickPayload(it));
-          }));
+          const hint = focused
+            ? 'Select any feeling in this family, or use Prev / Next to explore another. Your choices stay selected.'
+            : 'Tap any color to enlarge that whole emotion family. Drag with a finger or mouse, or scroll over the wheel, to rotate.';
+          const buttons = focused ? '' : '<div class="flex items-center justify-center gap-2"><button type="button" data-wrotate="-22.5" aria-label="Rotate wheel counterclockwise" class="rounded-full border border-[#C6CFC3] bg-white px-3 py-2 text-sm font-semibold text-[#19382B]">\u21b6 Rotate</button><button type="button" data-wrotate="22.5" aria-label="Rotate wheel clockwise" class="rounded-full border border-[#C6CFC3] bg-white px-3 py-2 text-sm font-semibold text-[#19382B]">Rotate \u21b7</button></div>';
+          diveDock.innerHTML = '<div class="ww-status"><p class="text-xs font-bold text-[#1C332B]">' + selected.length + ' of 3 feelings picked</p><p class="text-[11px] text-[#424E46]">' + hint + '</p></div>' + buttons;
+          diveDock.querySelectorAll('[data-wrotate]').forEach((btn) => btn.addEventListener('click', () => rotateOverview(Number(btn.dataset.wrotate))));
         }
-        function refreshDive() { paintSel(); renderDock(); }
+        function refreshDive() { paintSel(); renderDock(); renderFamilyFocus(); }
         window.addEventListener('anchor:mood', () => renderSelectedBar());
         document.getElementById('ww-back')?.addEventListener('click', goBack);
 
