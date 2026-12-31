@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" class="anchor-ml">
 <head>
   <!-- Test mode: add ?p=y to the address to try the app without saving anything (see anchor-test-mode.js). Must load first. -->
   <script src="/anchor-test-mode.js"></script>
@@ -9206,7 +9206,8 @@
           root.style.setProperty('--clay-blue', t.secondary);
           root.style.setProperty('--clay-blue-deep', t.ink);
           root.style.setProperty('--clay-ink', t.ink);
-          root.style.setProperty('--clay-cta', dark ? t.cta : t.ink);
+          // Light mode: buttons use a calm deep accent (theme's cool color settled toward its ink) instead of near-black.
+          root.style.setProperty('--clay-cta', dark ? t.cta : mixHex(t.secondary, t.ink, 0.58));
           // Light mode shows the canvas lifted toward warm white (calm.css), so match the phone's status bar to it.
           const shown = dark ? t.canvas : mixHex(t.canvas, '#FFFCF8', 0.62);
           document.body.style.backgroundColor = shown;
