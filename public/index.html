@@ -876,7 +876,7 @@
         </button>
         <button id="btn-worksheets" type="button" aria-controls="practice-panel" aria-pressed="false" class="flex items-start gap-2 rounded-2xl border border-[#D8D6CA] bg-[#FFFCF6] p-4 text-left text-[#1C332B] transition hover:bg-[#DFEBDD]/40">
           <svg class="h-6 w-6 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="3" width="14" height="18" rx="2"/><path d="M9 8h6m-6 4h6m-6 4h4"/></svg>
-          <div><p class="text-[19px] font-bold leading-tight">Worksheets</p><p class="mt-1 text-[13px] leading-snug text-[#424E46]">All DBT worksheets · Paper page #s &amp; in-app versions.</p></div>
+          <div><p class="text-[19px] font-bold leading-tight">Worksheets</p><p class="mt-1 text-[13px] leading-snug text-[#424E46]">35 AI-guided DBT skills · Personalized practice.</p></div>
         </button>
       </section>
 
@@ -9628,88 +9628,59 @@
     </script>
   
     <script>
-      (function initDbtWorksheetsLibrary() {
-        const listEl = document.getElementById('dbt-library-list');
-        if (!listEl) return;
-
-        const MODULES = [
-          {
-            name: 'Mindfulness',
-            items: [
-              { title: 'Wise Mind Practice', ref: 'Mindfulness Worksheet 3 · Manual p. 83', key: 'Wise Mind' },
-              { title: 'Observing, Describing, Participating (5 Senses)', ref: 'Mindfulness Worksheet 4a · Manual p. 85', key: 'Observe & Describe' },
-              { title: 'Nonjudgmentally, One-Mindfully, Effectively', ref: 'Mindfulness Worksheet 5a · Manual p. 89', key: 'Nonjudgmentally' },
-            ],
-          },
-          {
-            name: 'Distress Tolerance',
-            items: [
-              { title: 'STOP Skill', ref: 'DT Worksheet 2 · Manual p. 372', key: 'STOP' },
-              { title: 'Pros & Cons of Acting on Crisis Urges', ref: 'DT Worksheet 3 · Manual p. 374', key: 'Pros and Cons' },
-              { title: 'TIP / TIPP Skills (Body Chemistry Reset)', ref: 'DT Worksheet 4 · Manual p. 376', key: 'TIPP' },
-              { title: 'Distract with Wise Mind ACCEPTS', ref: 'DT Worksheet 5 · Manual p. 379', key: 'ACCEPTS' },
-              { title: 'Self-Soothing (5 Senses)', ref: 'DT Worksheet 6 · Manual p. 382', key: 'Self-Soothing' },
-              { title: 'IMPROVE the Moment', ref: 'DT Worksheet 7 · Manual p. 386', key: 'IMPROVE' },
-              { title: 'Radical Acceptance & Willingness', ref: 'DT Worksheets 9–11 · Manual pp. 394–397', key: 'Radical Acceptance' },
-            ],
-          },
-          {
-            name: 'Emotion Regulation',
-            items: [
-              { title: 'Observing & Describing Emotions', ref: 'ER Worksheet 4 · Manual p. 281', key: 'Observing Emotions' },
-              { title: 'Check the Facts', ref: 'ER Worksheet 5 · Manual p. 285', key: 'Check the Facts' },
-              { title: 'Opposite Action to Change Emotions', ref: 'ER Worksheet 7 · Manual p. 288', key: 'Opposite Action' },
-              { title: 'Problem Solving to Change Emotions', ref: 'ER Worksheet 8 · Manual p. 289', key: 'Problem Solving' },
-              { title: 'ABC PLEASE (Mastery, Cope Ahead & Body Care)', ref: 'ER Worksheets 11–14 · Manual pp. 296–303', key: 'ABC PLEASE' },
-            ],
-          },
-          {
-            name: 'Interpersonal Effectiveness',
-            items: [
-              { title: 'Clarifying Priorities', ref: 'IE Worksheet 3 · Manual p. 173', key: 'Clarifying Priorities' },
-              { title: 'DEAR MAN · GIVE · FAST Script Builder', ref: 'IE Worksheets 4–5 · Manual pp. 174–175', key: 'DEAR MAN' },
-              { title: 'Five Secrets of Effective Communication (EAR)', ref: 'Feeling Great Supplement · pp. 138–142', key: '5 Secrets' },
-            ],
-          },
-          {
-            name: 'General & Behavior Analysis',
-            items: [
-              { title: 'Chain Analysis of Problem Behavior', ref: 'General Worksheet 2 · Manual pp. 31–34', key: 'Chain Analysis' },
-            ],
-          },
-        ];
-
-        listEl.innerHTML = MODULES.map(
-          (mod) => `
-            <div class="rounded-xl border border-[#D8D6CA] bg-white/80 p-3">
-              <p class="mb-2 text-[11px] font-bold uppercase tracking-wider text-[#3A5A40]">${mod.name}</p>
-              <div class="space-y-2">
-                ${mod.items
-                  .map(
-                    (it) => `
-                  <div class="flex flex-col gap-2 rounded-xl border border-[#E5E3D8] bg-white p-2.5 sm:flex-row sm:items-center sm:justify-between">
-                    <div class="min-w-0">
-                      <p class="text-sm font-semibold text-[#1C332B]">${it.title}</p>
-                      <p class="text-[11px] text-[#424E46]">${it.ref}</p>
-                    </div>
-                    <button type="button" data-open-ws="${it.key}" class="shrink-0 rounded-full px-3.5 py-1.5 text-xs font-semibold text-white transition hover:opacity-90" style="background: var(--clay-ink, #5B5056);">
-                      Open In-App →
-                    </button>
-                  </div>`
-                  )
-                  .join('')}
-              </div>
-            </div>`
-        ).join('');
-
-        listEl.querySelectorAll('[data-open-ws]').forEach((btn) => {
-          btn.addEventListener('click', () => {
-            const key = btn.getAttribute('data-open-ws') || 'Check the Facts';
-            if (typeof window.openMobileDbtWorksheet === 'function') {
-              window.openMobileDbtWorksheet(key);
+      // Main Worksheets panel: primary actions use the 35 guided DBT protocols.
+      // The protocol catalog is provided by AnchorSession to avoid a second,
+      // divergent mapping back to the old static worksheet modal.
+      (function initDbtGuidedLibrary() {
+        function init() {
+          const listEl = document.getElementById('dbt-library-list');
+          if (!listEl) return;
+          const section = document.getElementById('dbt-worksheets-library');
+          if (section) {
+            const title = section.querySelector('h3');
+            const description = title && title.nextElementSibling;
+            if (title) title.textContent = 'AI-Guided DBT Skills';
+            if (description) description.textContent = 'Choose any skill to practice with Anchor, one step at a time. Completed exercises can be saved to Skill History.';
+          }
+          const groups = window.AnchorSession && window.AnchorSession.getLiveSkills && window.AnchorSession.getLiveSkills();
+          if (!Array.isArray(groups) || !groups.length) {
+            listEl.textContent = 'The guided skills are temporarily unavailable. Reload this page to try again.';
+            return;
+          }
+          const safe = (value) => String(value).replace(/[&<>"']/g, ch => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
+          listEl.innerHTML = '<div class="rounded-xl border border-[#D8D6CA] bg-white/80 p-3">' +
+            '<label for="dbt-guided-search" class="block text-xs font-semibold text-[#1C332B]">Find a DBT skill</label>' +
+            '<input id="dbt-guided-search" type="search" placeholder="Search all 35 guided skills" class="mt-2 w-full rounded-lg border border-[#D8D6CA] bg-white p-3 text-sm text-[#1C332B]" autocomplete="off" />' +
+            '</div><div id="dbt-guided-results" class="space-y-3"></div>';
+          const results = listEl.querySelector('#dbt-guided-results');
+          const search = listEl.querySelector('#dbt-guided-search');
+          const draw = () => {
+            const query = search.value.toLowerCase().trim();
+            results.innerHTML = groups.map(mod => {
+              const items = mod.skills.filter(([id, title]) => !query || (title + ' ' + mod.group).toLowerCase().includes(query));
+              if (!items.length) return '';
+              return '<section class="rounded-xl border border-[#D8D6CA] bg-white/80 p-3">' +
+                '<h4 class="mb-2 text-[11px] font-bold uppercase tracking-wider text-[#3A5A40]">' + safe(mod.group) + '</h4>' +
+                '<div class="space-y-2">' + items.map(([id, title]) =>
+                  '<div class="flex flex-col gap-2 rounded-xl border border-[#E5E3D8] bg-white p-2.5 sm:flex-row sm:items-center sm:justify-between">' +
+                  '<p class="min-w-0 text-sm font-semibold text-[#1C332B]">' + safe(title) + '</p>' +
+                  '<button type="button" data-guided-skill="' + safe(id) + '" class="shrink-0 rounded-full px-3.5 py-2 text-xs font-semibold text-white transition hover:opacity-90" style="background:var(--clay-ink,#5B5056)">Practice with Anchor →</button></div>'
+                ).join('') + '</div></section>';
+            }).join('') || '<p class="rounded-xl border p-4 text-sm">No skills match that search.</p>';
+          };
+          search.addEventListener('input', draw);
+          results.addEventListener('click', event => {
+            const button = event.target.closest('[data-guided-skill]');
+            if (!button || !results.contains(button)) return;
+            const id = button.getAttribute('data-guided-skill');
+            if (window.AnchorSession && window.AnchorSession.openSkillCoach) {
+              window.AnchorSession.openSkillCoach(id);
             }
           });
-        });
+          draw();
+        }
+        if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init, { once:true });
+        else init();
       })();
     </script>
   
@@ -13443,7 +13414,7 @@
     if(S.lib && S.lib.coach) {
       nextBtn.style.display='none';
       bodyEl.innerHTML='<div class="as-hero"><h1 class="as-title">DBT Skills Coach</h1><p class="as-sub">Practice any of 35 guided skills outside a check-in. Record what helped in your Skill History.</p></div>' +
-        '<button type="button" id="as-live-library-back" class="as-btn ghost" style="width:100%;margin:0 0 12px">← Back to worksheets</button>' +
+        '<button type="button" id="as-live-library-back" class="as-btn ghost" style="width:100%;margin:0 0 12px">← Traditional worksheets / reference</button>' +
         '<div class="as-card" style="--cardbg:#F5F8F2;--ac:#2F6F5E"><label for="as-live-situation" style="font-weight:750;font-size:14px">What are you working through? (optional)</label>' +
         '<textarea id="as-live-situation" class="as-ta" rows="3" maxlength="3000" placeholder="Describe a situation so Anchor can tailor the practice. You can also leave this blank.">' + esc(S.entry.text||'') + '</textarea>' +
         (!S.liveDbt.steps ? '<label style="display:block;margin-top:10px;font-weight:700;font-size:13px">Distress before practice (0–100, optional)<input id="as-live-before-start" type="number" min="0" max="100" step="1" inputmode="numeric" class="as-ta" style="min-height:44px" placeholder="Not rated" value="' + esc(S.liveDbt.before ?? '') + '"></label>' : '') +
@@ -13702,7 +13673,7 @@
     card.appendChild(w);
   }
   function injectLibraryButtons() {
-    const mk = (id, style) => { const b = document.createElement('button'); b.type = 'button'; b.id = id; b.className = 'as-btn pri'; b.style.cssText = style; b.textContent = '\ud83d\udcda Worksheet library (every worksheet page)'; b.addEventListener('click', openLibrary); return b; };
+    const mk = (id, style) => { const b = document.createElement('button'); b.type = 'button'; b.id = id; b.className = 'as-btn pri'; b.style.cssText = style; b.textContent = 'Practice with AI-Guided DBT Coach (35 skills)'; b.addEventListener('click', () => { openLibrary(); openStandaloneDbtCoach(''); }); return b; };
     const card = $('dbt-skills-log-card');
     if (card && !card.querySelector('#as-lib-open')) card.appendChild(mk('as-lib-open', 'width:100%;margin-top:8px'));
     const panel = $('practice-panel');
@@ -13711,7 +13682,7 @@
   injectHistoryButton(); injectLibraryButtons();
   window.addEventListener('load', () => { injectHistoryButton(); injectLibraryButtons(); flushQueue(); });
 
-  window.AnchorSession = { openLibrary: openLibrary, openWorksheet: openWorksheet, preview: previewSession, open: openSession, close: closeSession, openHistory: openHistory, saveResult: saveResult };
+  window.AnchorSession = { openLibrary: openLibrary, openWorksheet: openWorksheet, preview: previewSession, open: openSession, close: closeSession, openHistory: openHistory, saveResult: saveResult, getLiveSkills: () => LIVE_DBT_OPTIONS.map(g => ({group:g.group,skills:g.skills.map(pair => pair.slice())})), openSkillCoach: (skillId) => { openLibrary(); openStandaloneDbtCoach(skillId); } };
 })();
 </script>
 
