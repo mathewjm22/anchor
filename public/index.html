@@ -12291,6 +12291,107 @@
     const sources=$('as-insight-sources');if(sources)sources.addEventListener('click',()=>{EMOTION_INSIGHTS.expanded=!EMOTION_INSIGHTS.expanded;renderLand();});
   }
 
+  // Live skill practice stays in session memory only; preview and normal sessions use the same no-write path.
+  const LIVE_DBT_OPTIONS = [
+    { group: 'Mindfulness', skills: [
+      ['wise_mind', 'Wise Mind'],
+      ['observe', 'Observe'],
+      ['describe', 'Describe'],
+      ['participate', 'Participate'],
+      ['nonjudgmental', 'Nonjudgmentally'],
+      ['one_mindfully', 'One-Mindfully'],
+      ['effectively', 'Effectively'],
+    ] },
+    { group: 'Distress Tolerance', skills: [
+      ['stop', 'STOP'],
+      ['tipp', 'TIPP'],
+      ['pros_cons', 'Pros and Cons'],
+      ['accepts', 'ACCEPTS'],
+      ['self_soothe', 'Self-Soothe'],
+      ['improve', 'IMPROVE the Moment'],
+      ['acceptance', 'Radical Acceptance'],
+      ['turning_mind', 'Turning the Mind'],
+      ['willingness', 'Willingness'],
+      ['half_smile', 'Half-Smile'],
+      ['willing_hands', 'Willing Hands'],
+    ] },
+    { group: 'Emotion Regulation', skills: [
+      ['check_facts', 'Check the Facts'],
+      ['opposite_action', 'Opposite Action'],
+      ['problem_solving', 'Problem Solving'],
+      ['abc_please', 'ABC PLEASE'],
+      ['accumulate_positives', 'Accumulating Positive Emotions'],
+      ['build_mastery', 'Build Mastery'],
+      ['cope_ahead', 'Cope Ahead'],
+      ['mindfulness_emotions', 'Mindfulness of Current Emotions'],
+      ['please', 'PLEASE Skills'],
+    ] },
+    { group: 'Interpersonal Effectiveness', skills: [
+      ['dear_man', 'DEAR MAN'],
+      ['give', 'GIVE'],
+      ['fast', 'FAST'],
+      ['priorities', 'Clarifying Priorities'],
+      ['validate', 'Validation'],
+      ['dialectics', 'Dialectical Thinking'],
+    ] },
+    { group: 'DBT Application', skills: [
+      ['chain_analysis', 'Behavior Chain Analysis'],
+      ['solution_analysis', 'Solution Analysis'],
+    ] },
+  ];
+  function liveDbtHtml() {
+    if (!S || !S.entry) return '';
+    const c = S.liveDbt || { open:false, history:[], step:0, skill:'', chosen:'', busy:false };
+    let h = '<div class="as-card" style="--cardbg:#EAF4F1;--ac:#2F6F5E"><h3>LIVE DBT SKILLS COACH</h3>' +
+      '<p style="font-size:14px;color:#475B52">Practice a DBT skill with step-by-step guidance tailored to what you shared. Choose a skill or let Anchor suggest one. You can stop or switch anytime.</p>';
+    if (!c.open) return h + '<button type="button" id="as-live-open" class="as-btn pri" style="width:100%">Practice a DBT skill with me</button></div>';
+    h += '<label for="as-live-choice" style="display:block;font-weight:700;font-size:13px;margin:10px 0 5px">Skill</label><select id="as-live-choice" class="as-ta" style="min-height:46px;width:100%">' + '<option value=""' + (!c.chosen?' selected':'') + '>Let Anchor suggest a skill</option>' + LIVE_DBT_OPTIONS.map(g => '<optgroup label="' + esc(g.group) + '">' + g.skills.map(([id,title]) => '<option value="' + id + '"' + (c.chosen===id?' selected':'') + '>' + esc(title) + '</option>').join('') + '</optgroup>').join('') + '</select>';
+    if (!c.steps) h += '<button type="button" id="as-live-start" class="as-btn pri" style="width:100%;margin-top:8px"' + (c.busy?' disabled':'') + '>Start guided practice</button>';
+    else {
+      h += '<div style="margin:14px 0 8px"><strong>' + esc(c.title) + '</strong><p style="font-size:13px;color:#526A5D;margin-top:4px">Step ' + (c.step+1) + ' of ' + c.steps.length + ' · ' + esc(c.steps[c.step]) + '</p></div>';
+      h += '<div role="log" aria-label="Live skills coaching" style="display:flex;flex-direction:column;gap:8px;max-height:300px;overflow-y:auto">' + c.history.slice(-8).map(t => '<div style="border-radius:12px;background:' + (t.role==='user'?'#DCEBE5':'#fff') + ';padding:10px 12px"><strong style="font-size:12px">' + (t.role==='user'?'You':'Anchor') + '</strong><p style="white-space:pre-wrap;font-size:14px;margin:3px 0 0">' + esc(t.content) + '</p></div>').join('') + '</div>';
+      h += '<label for="as-live-reply" style="display:block;font-weight:700;font-size:13px;margin:12px 0 5px">What did you notice? (optional)</label><textarea id="as-live-reply" class="as-ta" rows="2" maxlength="1800" placeholder="Tell Anchor what happened, or move to the next step"' + (c.busy?' disabled':'') + '>' + esc(c.draft||'') + '</textarea>' +
+        '<button type="button" id="as-live-reply-send" class="as-btn ghost" style="width:100%;margin-top:8px"' + (c.busy?' disabled':'') + '>Discuss this step</button>' +
+        '<div style="display:flex;gap:8px;margin-top:8px"><button type="button" id="as-live-prev" class="as-btn ghost" style="flex:1"' + (c.busy||c.step===0?' disabled':'') + '>Previous</button><button type="button" id="as-live-next" class="as-btn pri" style="flex:1"' + (c.busy?' disabled':'') + '>' + (c.step===c.steps.length-1?'Finish skill':'Next step') + '</button></div>';
+    }
+    if (c.complete) h += '<p role="status" style="font-size:14px;margin:10px 0">Practice complete. You can take what was useful and leave the rest. Feeling better immediately is not required.</p>';
+    if (c.busy) h += '<p role="status" style="font-size:13px">Anchor is preparing personalized guidance...</p>';
+    if (c.error) h += '<p role="alert" class="as-err">' + esc(c.error) + '</p>';
+    h += '<button type="button" id="as-live-close" class="as-btn ghost" style="width:100%;margin-top:9px">' + (c.complete?'Close practice':'Stop / close practice') + '</button>' +
+      '<p style="font-size:12px;color:#607068;margin-top:8px">Practice replies are not saved to check-in history or coaching memory. For immediate danger, seek emergency support rather than using this coach.</p></div>';
+    return h;
+  }
+  function wireLiveDbt() {
+    const open=$('as-live-open'); if(open)open.addEventListener('click',()=>{S.liveDbt={open:true,chosen:'',history:[],step:0,busy:false};renderLand();});
+    const c=S && S.liveDbt; if(!c || !c.open)return;
+    const choice=$('as-live-choice');if(choice)choice.addEventListener('change',()=>{c.chosen=choice.value;c.steps=null;c.skill='';c.history=[];c.step=0;c.complete=false;c.error='';renderLand();});
+    const reply=$('as-live-reply'); if(reply)reply.addEventListener('input',()=>{c.draft=reply.value;});
+    const start=$('as-live-start');if(start)start.addEventListener('click',()=>sendLiveDbt('start'));
+    const send=$('as-live-reply-send');if(send)send.addEventListener('click',()=>sendLiveDbt('respond'));
+    const next=$('as-live-next');if(next)next.addEventListener('click',()=>{if(c.busy)return;if(c.step>=c.steps.length-1){c.complete=true;c.steps=null;c.history=[];c.draft='';renderLand();return;}c.step++;sendLiveDbt('start');});
+    const prev=$('as-live-prev');if(prev)prev.addEventListener('click',()=>{if(c.busy||c.step<=0)return;c.step--;sendLiveDbt('start');});
+    const close=$('as-live-close');if(close)close.addEventListener('click',()=>{if(c.busy)return;S.liveDbt=null;renderLand();});
+  }
+  async function sendLiveDbt(action) {
+    if(!S||!S.liveDbt||S.liveDbt.busy)return;
+    const c=S.liveDbt, session=S, answer=action==='respond'?String(c.draft||'').trim():'';
+    if(action==='respond'&&!answer){c.error='Write what you noticed, or choose Next step.';renderLand();return;}
+    const history=c.history.slice(-6).map(t=>({role:t.role,content:t.content}));
+    c.busy=true;c.error='';renderLand();
+    try {
+      const r=await api('/api/dbt-live-coach',{method:'POST',body:JSON.stringify({entry:session.entry,action,skill:c.skill||c.chosen||'',step:c.step,message:answer,history})});
+      const j=await r.json().catch(()=>({}));
+      if(!r.ok||(!j.reply&&!j.crisis))throw Error(j.error||'The skills coach is unavailable.');
+      if(S!==session||S.liveDbt!==c)return;
+      if(j.crisis){c.error=j.reply;c.steps=null;return;}
+      if(answer){c.history.push({role:'user',content:answer});c.draft='';}
+      c.skill=j.skill;c.title=j.title;c.steps=j.steps;c.step=j.step;
+      c.history.push({role:'assistant',content:j.reply});
+      if(c.history.length>16)c.history=c.history.slice(-16);
+    }catch(e){if(S===session&&S.liveDbt===c)c.error=String(e.message||e);}
+    finally{if(S===session&&S.liveDbt===c){c.busy=false;const keep=bodyEl.scrollTop;renderLand();bodyEl.scrollTop=keep;}}
+  }
+
   // Check-in dialogue is genuinely turn-by-turn, not a predetermined list of prompts.
   // The existing DBT plan below remains available regardless of whether this is used.
   function conversationHtml() {
@@ -12396,7 +12497,7 @@
       (S.entry.moodLabel ? '<span class="as-pill">' + esc(S.entry.moodLabel) + '</span>' : '') + emotionChips() + '</div>' +
       guideStatusHtml() +
       '<div class="as-card" style="--cardbg:#E6F4EE;--ac:#2F6F5E"><h3>\ud83d\udc9a WHAT I HEARD</h3>' + (intro ? '<p>' + esc(intro) + '</p>' : '') +
-      conversationHtml() + memoryPanelHtml() + insightPanelHtml() +
+      conversationHtml() + liveDbtHtml() + memoryPanelHtml() + insightPanelHtml() +
       '<div style="border-top:2px dashed rgba(47,111,94,.25);margin:12px 0 10px"></div>' +
       '<p style="font-weight:800;margin-bottom:2px">\ud83c\udf21\ufe0f How intense is it right now?</p>' +
       '<p style="font-size:14px;color:#555">Rate your distress from 0 (completely calm) to 100 (the worst you can imagine). Therapists call this a SUDS rating.</p>' +
@@ -12410,6 +12511,7 @@
     $('as-suds').addEventListener('input', (e) => { S.sudsStart = Number(e.target.value); $('as-suds-v').textContent = e.target.value; });
     bodyEl.querySelectorAll('[data-think]').forEach((b) => b.addEventListener('click', () => { S.canThink = b.getAttribute('data-think'); const keep = bodyEl.scrollTop; renderLand(); bodyEl.scrollTop = keep; }));
     wireConversation();
+    wireLiveDbt();
     wireMemoryInsights();
     wireGuideRetry();
   }
@@ -12459,6 +12561,7 @@
     if (S.justDone != null && S.stack[S.justDone]) {
       html += '<div class="as-toast">\ud83c\udf89 Nice work! ' + esc(S.stack[S.justDone].skill.name) + (S.stack[S.justDone].kind === 'check' ? ' is answered.' : ' is done.') + '</div>';
     }
+    html += '<div class="as-card" style="--cardbg:#EAF4F1;--ac:#2F6F5E"><h3>LIVE DBT SKILLS COACH</h3><p style="font-size:14px">Want someone to guide you through a skill for this exact situation, one step at a time? You can practice without completing the worksheets.</p><button type="button" id="as-plan-live-coach" class="as-btn pri" style="width:100%;margin-top:8px">Practice a skill with Anchor</button></div>';
     html += guideStatusHtml();
     const wsCount = S.stack.filter((s0) => s0.kind !== 'check' && (WORKSHEETS[s0.skill.key] || WS_MAP[s0.skill.key])).length;
     if (wsCount) {
@@ -12518,6 +12621,7 @@
       '<span class="as-check done" style="margin-right:8px">\u2713</span>' +
       '<div style="flex:1;min-width:0"><h3>\u2728 WRAP UP</h3><p style="font-size:18px;font-weight:800;margin-bottom:2px">Close &amp; Save Check-In</p><p style="font-size:13px;color:#555">Rate how you feel now, jot one takeaway, and save your session.</p></div></div>';
     bodyEl.innerHTML = html;
+    const liveOpen=$('as-plan-live-coach'); if(liveOpen)liveOpen.addEventListener('click',()=>{S.i=0; S.liveDbt={open:true,chosen:'',history:[],step:0,busy:false};render();});
     bodyEl.querySelectorAll('[data-start]').forEach((b) => b.addEventListener('click', () => { S.i = 2 + Number(b.getAttribute('data-start')); render(); }));
     bodyEl.querySelectorAll('[data-step-toggle]').forEach((cb) => cb.addEventListener('change', (e) => {
       const idx = Number(e.target.getAttribute('data-step-toggle'));
