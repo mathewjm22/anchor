@@ -11162,7 +11162,7 @@
   function lensHtml() {
     const p = lensPick(); S.lens = S.lens || {};
     S.lens.burnsPrompt = p.burns; S.lens.wiestPrompt = p.wiest;
-    return '<details class="as-card" style="--cardbg:#fff;--ac:#7A5A2E"><summary style="font-weight:800;color:var(--ac);cursor:pointer;font-size:13px">\ud83d\udcda BOOK LENSES (OPTIONAL)</summary>' +
+    return '<details class="as-card"><summary>\ud83d\udcda Book lenses (optional)</summary>' +
       '<p style="font-size:13px;color:#666;margin-top:8px">Two extra ways to look at this. Skip them if you are done. Your answers save with this check-in.</p>' +
       '<p style="font-weight:700;margin:10px 0 4px">From Feeling Great (David Burns)</p><p style="font-size:14px">' + esc(p.burns) + '</p><textarea id="as-lens-b" class="as-ta" style="min-height:80px" placeholder="Your answer...">' + esc(S.lens.burns || '') + '</textarea>' +
       '<p style="font-weight:700;margin:12px 0 4px">From The Mountain Is You (Brianna Wiest)</p><p style="font-size:14px">' + esc(p.wiest) + '</p><textarea id="as-lens-w" class="as-ta" style="min-height:80px" placeholder="Your answer...">' + esc(S.lens.wiest || '') + '</textarea></details>';
@@ -11185,7 +11185,9 @@
   function insertAfter(idx, items) {
     const n = items.length;
     if (!n) return;
-    ['done', 'skipped', 'notes', 'starter', 'replies', 'hist', 'fails', 'checks'].forEach((k) => {
+    // Every per-step setting is stored by position, so all of them must shift when a step is inserted.
+    // (wsSkip/wsForce/ws/savedSig were missing: a worksheet you turned off could reappear on the next skill.)
+    ['done', 'skipped', 'notes', 'starter', 'replies', 'hist', 'fails', 'checks', 'wsSkip', 'wsForce', 'ws', 'savedSig'].forEach((k) => {
       const old = S[k] || {}; const nw = {};
       Object.keys(old).forEach((key) => { const ki = Number(key); nw[ki > idx ? ki + n : ki] = old[key]; });
       S[k] = nw;
@@ -11842,13 +11844,37 @@
     KEEP_TITLE.forEach((w) => { out = out.replace(new RegExp(w, 'gi'), w); });
     return out;
   }
+  const HEADING_ICONS = [
+    [/\ud83d\udc9a|\ud83d\udc9b|\ud83e\udef6|\u2764/, 'heart'], [/\ud83d\udcd6|\ud83d\udcda|\ud83c\udf93/, 'book'],
+    [/\ud83d\udcdd|\u270d|\ud83d\udcd3|\ud83c\udd70|\ud83c\udd71|\ud83c\udd72/, 'pencil'], [/\ud83d\udccb/, 'clipboard'],
+    [/\ud83d\udca1|\u2728|\ud83d\udc8e/, 'sparkle'], [/\ud83e\udde0/, 'eye'], [/\ud83d\udc63|\ud83d\udd01|\ud83d\udcc8|\u25b6/, 'activity'],
+    [/\ud83c\udf21/, 'droplet'], [/\u2696|\ud83e\udded|\ud83d\udea6/, 'compass'], [/\ud83e\udea8/, 'target'], [/\ud83d\udee1/, 'shield'],
+    [/\ud83d\udcad|\ud83d\udcac|\u2753/, 'chat'], [/\u23f0/, 'calendar'],
+  ];
+  function headingIconFor(lead, text) {
+    for (let k = 0; k < HEADING_ICONS.length; k++) if (HEADING_ICONS[k][0].test(lead)) return HEADING_ICONS[k][1];
+    const t = String(text || '').toLowerCase();
+    if (/clinical/.test(t)) return 'clipboard';
+    if (/value/.test(t)) return 'compass';
+    if (/learn|remember/.test(t)) return 'leaf';
+    if (/lens|book/.test(t)) return 'book';
+    return 'sparkle';
+  }
   function tidyHeadings(root) {
     (root || bodyEl).querySelectorAll('.as-card h3, .as-card > summary, #as-body > h2, #as-body h2[style]').forEach((h) => {
       if (h.getAttribute('data-tidy') === '1') return;
       h.setAttribute('data-tidy', '1');
       // Only touch plain-text headings, so links and inputs inside them keep working.
       if (h.children.length) return;
+      const lead = (String(h.textContent).match(EMOJI_LEAD) || [''])[0].trim();
       const next = sentenceCase(h.textContent);
+      // Card headings get a small line icon in a tile (instead of an emoji), like the rest of the app.
+      if (window.AnchorIcons && h.closest('#as-overlay, #as-history') && h.closest('.as-card') && !h.closest('.as-plan')) {
+        const icon = headingIconFor(lead, next);
+        h.innerHTML = '<span class="as-h-ico" aria-hidden="true">' + window.AnchorIcons.svg(icon, 16) + '</span><span class="as-h-txt"></span>';
+        h.lastChild.textContent = next || h.textContent;
+        return;
+      }
       if (next && next !== h.textContent) h.textContent = next;
     });
     (root || bodyEl).querySelectorAll('.as-tool').forEach((b) => {
@@ -11965,7 +11991,7 @@
     const wsCount = S.stack.filter((s0) => s0.kind !== 'check' && (WORKSHEETS[s0.skill.key] || WS_MAP[s0.skill.key])).length;
     if (wsCount) {
       html += '<div class="as-card" style="--cardbg:#fff;--ac:#2D5A9B"><h3>\ud83d\udccb WORKSHEETS FOR THIS CHECK-IN</h3><p style="font-size:14px">' +
-        (S.noWs ? 'Worksheets are skipped for this check-in. You will see the skill steps only.' : wsCount + ' of these steps come with a worksheet. Not up for them today? That is okay. You can skip them all here, or skip one at a time inside a step. This only affects this check-in.') +
+        (S.noWs ? 'Worksheets are off for this whole check-in. You will still do each skill, the feeling questions, and the ABC Thought Check.' : wsCount + ' of these steps come with a worksheet. Not up for them today? That is okay. You can skip them all here, or skip one at a time inside a step. This only affects this check-in.') +
         '</p><button type="button" class="as-btn' + (S.noWs ? ' pri' : '') + '" id="as-ws-toggle" style="width:100%;margin-top:6px">' + (S.noWs ? 'Turn worksheets back on' : 'Skip all worksheets this check-in') + '</button></div>';
     }
     if (S.sig && total) {
@@ -12075,7 +12101,7 @@
       '<div class="as-card" style="--cardbg:' + t[1] + '"><h3>\ud83d\udca1 IN PLAIN WORDS</h3><p>' + esc(sk.what) + '</p></div>' +
       (sk.when ? '<div class="as-card" style="--cardbg:#EAF6EC;--ac:#2E7D32"><h3>\u23f0 WHEN TO REACH FOR IT</h3><p>' + esc(sk.when) + '</p></div>' : '') +
       ((WS_MAP[sk.key] && !WSDB && !WSFAIL && !S.noWs && !S.wsSkip[i]) ? '<div class="as-card" style="--cardbg:#fff"><p>Loading the worksheet pages\u2026</p></div>' : wsAct ? '<div class="as-card" style="--cardbg:#fff"><p style="font-size:14px;margin:0 0 8px">Not up for the worksheet today? That is okay.</p><button type="button" class="as-btn" id="as-ws-skip" style="width:100%">Skip the worksheet for this check-in</button></div>' + wsHtml(i) + (stepsHtml ? '<details class="as-card" style="--cardbg:#fff"><summary style="font-weight:800;cursor:pointer;font-size:13px">\ud83d\udc63 COACH HINTS FOR THIS SITUATION (TAP)</summary>' + stepsHtml + '</details>' : '')
-        : (wsSkipped ? '<div class="as-card" style="--cardbg:#fff"><h3>\ud83d\udccb WORKSHEET SKIPPED</h3><p style="font-size:14px">You skipped the worksheet for this check-in. The steps are below.</p><button type="button" class="as-btn" id="as-ws-show" style="width:100%">Show the worksheet after all</button></div>' : '') + (stepsHtml ? '<div class="as-card" style="--cardbg:#fff"><h3>\ud83d\udc63 ' + (personalized ? 'YOUR STEPS, FOR THIS SITUATION' : 'THE STEPS') + '</h3>' + stepsHtml + '</div>' : '')) +
+        : (wsSkipped && S.noWs && !S.wsSkip[i] ? '<p class="as-sub" style="margin:2px 4px 10px">Worksheets are off for this check-in. <button type="button" class="as-link" id="as-ws-show">Use this one anyway</button></p>' : wsSkipped ? '<div class="as-card" style="--cardbg:#fff"><h3>\ud83d\udccb WORKSHEET SKIPPED</h3><p style="font-size:14px">You skipped the worksheet for this check-in. The steps are below.</p><button type="button" class="as-btn" id="as-ws-show" style="width:100%">Show the worksheet after all</button></div>' : '') + (stepsHtml ? '<div class="as-card" style="--cardbg:#fff"><h3>\ud83d\udc63 ' + (personalized ? 'YOUR STEPS, FOR THIS SITUATION' : 'THE STEPS') + '</h3>' + stepsHtml + '</div>' : '')) +
       (g && g.starter && !wsAct ? '<div class="as-card" style="--cardbg:#FFF6E0;--ac:#9A6200"><h3>\u270d\ufe0f FINISH THIS SENTENCE</h3><p style="font-style:italic">' + esc(g.starter) + '</p><textarea id="as-starter" class="as-ta" style="min-height:80px" placeholder="Write it in your own words...">' + esc(starterAns) + '</textarea></div>' : '') +
       '<div class="as-card" style="--cardbg:#F3ECFA;--ac:#6B3FA0"><h3>\ud83d\udcac ASK ANCHOR</h3><p style="font-size:14px;color:#555">Stuck, or want it explained differently? Ask in your own words, or leave it blank and I will walk you through it.</p>' +
       '<textarea id="as-q-' + i + '" class="as-ta" style="min-height:70px" placeholder="Optional: type a question..."></textarea>' +
@@ -12268,7 +12294,7 @@
     const dists = (fb.distortions || []).filter((d) => d && !/balanced appraisal|self-observation|^none$/i.test(String(d)));
     const align = fb.valueAlignment || 'neutral';
     const prefix = align === 'clashing' ? 'At odds: ' : align === 'threatened' ? 'Value touched: ' : align === 'aligned' ? 'Aligned: ' : '';
-    let html = '<div class="as-hero"><div class="as-emoji">\ud83e\udded</div><h1 class="as-title">Your Coach\u2019s Corner</h1><p class="as-sub">Here is the bigger picture from your entry.</p></div>';
+    let html = '<div class="as-hero"><div class="as-emoji">\ud83e\udded</div><p class="as-eyebrow">A moment just for you</p><h1 class="as-title">Your Coach\u2019s Corner</h1><p class="as-sub">Here\u2019s the bigger picture from your check-in, a little perspective to carry with you.</p></div>';
     if (!reflection && !dists.length) {
       html += '<div class="as-card" style="--cardbg:#fff"><p>No written reflection came back for this entry. Your skills are still saved.</p></div>';
     }
@@ -12278,10 +12304,11 @@
     if (fr.state === 'loading') {
       html += '<div class="as-card" style="--cardbg:#fff;--ac:#2F6F5E"><h3>\ud83d\udc9a FROM A FRIEND WHO GETS IT</h3>' + '<div class="as-skel" role="status" aria-label="Writing you something real\u2026"><i></i><i></i><i style="width:62%"></i></div><p class="as-skel-note">Writing you something real\u2026</p>' + '</div>';
     } else if (fr.state === 'ready' && friendParas.length) {
-      html += '<div class="as-card" style="--cardbg:#fff;--ac:#2F6F5E;border:3px solid #BFE3C0"><h3>\ud83d\udc9a FROM A FRIEND WHO GETS IT</h3>' + friendParas.map((p) => '<p style="font-size:17px;line-height:1.6">' + esc(p) + '</p>').join('') +
-        '<button type="button" class="as-btn" id="as-listen" style="min-height:40px;font-size:14px;margin-top:6px">\ud83d\udd0a Listen</button> <button type="button" class="as-btn" id="as-friend-again" style="min-height:40px;font-size:14px;margin-top:6px">\u21bb Say it another way</button>' +
-        '<p style="font-size:11px;color:#999;margin-top:8px">Written by ' + esc(fr.source === 'gemini' ? 'Gemini' : fr.source === 'workers-ai' ? 'Cloudflare AI' : fr.source || 'AI') + (fr.model ? ' \u00b7 ' + esc(fr.model) : '') + '</p></div>';
-      if (paras.length) html += '<details class="as-card" style="--cardbg:#fff"><summary style="font-weight:800;color:var(--ac);cursor:pointer;font-size:13px">SHOW THE MORE CLINICAL VERSION</summary>' + paras.map((p) => '<p style="margin-top:8px">' + esc(p) + '</p>').join('') + '</details>';
+      const by = esc(fr.source === 'gemini' ? 'Gemini' : fr.source === 'workers-ai' ? 'Cloudflare AI' : fr.source || 'AI') + (fr.model ? ' \u00b7 ' + esc(fr.model) : '');
+      html += '<div class="as-card as-feature"><h3>\ud83d\udcac From a friend who gets it</h3>' + friendParas.map((p) => '<p class="as-lead">' + esc(p) + '</p>').join('') +
+        '<div class="as-actions"><button type="button" class="as-btn as-btn-accent" id="as-listen">Listen</button><button type="button" class="as-btn as-btn-outline" id="as-friend-again">Say it another way</button>' +
+        '<span class="as-byline" title="Written by ' + by + '">Written by your coach</span></div></div>';
+      if (paras.length) html += '<details class="as-card"><summary>\ud83d\udccb The clinical perspective</summary>' + paras.map((p) => '<p style="margin-top:10px">' + esc(p) + '</p>').join('') + '</details>';
     } else {
       html += '<div class="as-err">I could not write the friendly version just now.<button type="button" class="as-btn" id="as-friend-again" style="width:100%;margin-top:8px;min-height:44px">Retry</button></div>';
       if (paras.length) {
@@ -12295,21 +12322,24 @@
         dists.map((d) => '<p><strong>' + esc(d) + '.</strong> ' + esc(distDef(d)) + '</p>').join('') + '</div>';
     }
     const vals = (fb.relatedValues || []);
+    const pair = []; // values + learning note sit side by side on wider screens
     if (vals.length || (fb.valueInsight && fb.valueInsight.trim())) {
-      html += '<div class="as-card" style="--cardbg:#E6F4EE;--ac:#2F6F5E"><h3>\ud83e\udded YOUR VALUES</h3>' +
-        vals.map((v) => '<span class="as-pill">' + esc(prefix + v) + '</span>').join('') +
-        (fb.valueInsight ? '<p>' + esc(fb.valueInsight) + '</p>' : '') + '</div>';
+      pair.push('<div class="as-card"><h3>\ud83d\udc8e Your values, reflected back</h3><div class="as-pills">' +
+        vals.map((v) => '<span class="as-pill">' + esc(prefix + v) + '</span>').join('') + '</div>' +
+        (fb.valueInsight ? '<p>' + esc(fb.valueInsight) + '</p>' : '') + '</div>');
     }
     if (fb.stuckPointTheme && fb.stuckPointTheme !== 'none' && fb.stuckPointNote) {
       html += '<div class="as-card" style="--cardbg:#FDE9E4;--ac:#C0432E"><h3>\ud83e\udea8 ' + esc((STUCK_LABELS[fb.stuckPointTheme] || 'Stuck point').toUpperCase()) + '</h3><p>' + esc(fb.stuckPointNote) + '</p></div>';
     }
     if (fb.dbtLearningNote) {
-      html += '<div class="as-card" style="--cardbg:#EAF0FB;--ac:#2D5A9B"><h3>\ud83c\udf93 LEARNING NOTE</h3><p>' + esc(fb.dbtLearningNote) + '</p></div>';
+      pair.push('<div class="as-card"><h3>\ud83c\udf31 Something worth remembering</h3><p>' + esc(fb.dbtLearningNote) + '</p></div>');
     }
+    if (pair.length) html += pair.length > 1 ? '<div class="as-grid2">' + pair.join('') + '</div>' : pair[0];
     if (fb.ifsRelevant && fb.ifsQuestion1 && fb.ifsQuestion2) {
       html += '<div class="as-card" style="--cardbg:#F3ECFA;--ac:#6B3FA0"><h3>\ud83e\udef6 TWO QUESTIONS TO SIT WITH</h3><p>1. ' + esc(fb.ifsQuestion1) + '</p><p>2. ' + esc(fb.ifsQuestion2) + '</p></div>';
     }
     html += lensHtml();
+    html += '<p class="as-closing">' + (window.AnchorIcons ? window.AnchorIcons.svg('heart', 15) : '') + '<span>Take what helps, and leave the rest.</span></p>';
     bodyEl.innerHTML = html;
     wireLens();
     const ls = $('as-listen');
@@ -12488,7 +12518,7 @@
     const a = abcRoot();
     const standalone = a.standalone;
     bodyEl.innerHTML =
-      '<div class="as-hero"><div class="as-emoji">\ud83e\udde9</div><h1 class="as-title">ABC Worksheet</h1><span class="as-ref">' + esc(ABC_REF) + '</span>' +
+      '<div class="as-hero"><div class="as-emoji">\ud83e\udde9</div><h1 class="as-title">ABC Thought Check</h1><span class="as-ref">' + esc(ABC_REF) + '</span>' +
       '<p class="as-sub">Prefer paper? Use those handouts. The steps below follow them.</p></div>' +
       '<details class="as-card" style="--cardbg:#EAF3FF" open><summary style="font-weight:800;color:var(--ac);cursor:pointer;font-size:14px">\ud83d\udca1 WHAT IS THIS, AND WHY DO IT?</summary>' +
       '<p style="margin-top:8px">It splits one upsetting moment into three parts. <b>A</b> is what happened. <b>B</b> is what you told yourself about it. <b>C</b> is what you felt afterward.</p>' +
