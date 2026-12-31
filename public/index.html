@@ -10794,6 +10794,38 @@
   #as-history{position:fixed;inset:0;z-index:46;display:none;flex-direction:column;height:100vh;height:100dvh;background:#FFF8EE}
   #as-history.open{display:flex}
 
+  /* DBT Skills Coach: contrast-safe across light/dark themes, including active steps. */
+  #as-overlay .as-live-coach-card,
+  #as-overlay .as-live-context,
+  #as-overlay .as-live-record { color:#273B34; }
+  #as-overlay .as-live-coach-card h3,
+  #as-overlay .as-live-record h3 { color:#245C4C; }
+  #as-overlay .as-live-coach-card p,
+  #as-overlay .as-live-context p,
+  #as-overlay .as-live-record p { color:#3C5148; opacity:1; }
+  #as-overlay .as-live-coach-card label,
+  #as-overlay .as-live-context label,
+  #as-overlay .as-live-record label,
+  #as-overlay .as-live-coach-card strong { color:#273B34; }
+  #as-overlay :is(.as-live-coach-card,.as-live-context,.as-live-record) .as-ta { color:#26372F; background:#FFFEFC; border-color:#A4B0AA; }
+  #as-overlay :is(.as-live-coach-card,.as-live-context,.as-live-record) .as-ta::placeholder { color:#626F68; opacity:1; }
+  #as-overlay .as-live-turn { color:#253931; }
+  html.anchor-dark #as-overlay :is(.as-live-coach-card,.as-live-context,.as-live-record) { background:#302B36 !important; color:#F2EEF5 !important; border:1px solid #625B6B; }
+  html.anchor-dark #as-overlay :is(.as-live-coach-card,.as-live-context,.as-live-record) h3 { color:#C6E6D0 !important; }
+  html.anchor-dark #as-overlay :is(.as-live-coach-card,.as-live-context,.as-live-record) p,
+  html.anchor-dark #as-overlay :is(.as-live-coach-card,.as-live-context,.as-live-record) label,
+  html.anchor-dark #as-overlay :is(.as-live-coach-card,.as-live-context,.as-live-record) strong { color:#F0EBF3 !important; opacity:1 !important; }
+  html.anchor-dark #as-overlay :is(.as-live-coach-card,.as-live-context,.as-live-record) p[style*="font-size:12px"],
+  html.anchor-dark #as-overlay :is(.as-live-coach-card,.as-live-context,.as-live-record) p[style*="font-size:13px"] { color:#D7CFDC !important; }
+  html.anchor-dark #as-overlay :is(.as-live-coach-card,.as-live-context,.as-live-record) .as-ta { background:#292532 !important; border:1px solid #777083 !important; color:#F5F0F7 !important; caret-color:#F5F0F7; }
+  html.anchor-dark #as-overlay :is(.as-live-coach-card,.as-live-context,.as-live-record) .as-ta::placeholder { color:#C9C1D0 !important; opacity:1 !important; }
+  html.anchor-dark #as-overlay :is(.as-live-coach-card,.as-live-context,.as-live-record) .as-live-turn-user { background:#354C47 !important; color:#F3F6F4 !important; }
+  html.anchor-dark #as-overlay :is(.as-live-coach-card,.as-live-context,.as-live-record) .as-live-turn-anchor { background:#3A3442 !important; color:#F3EFF6 !important; border:1px solid #655B70; }
+  html.anchor-dark #as-overlay :is(.as-live-coach-card,.as-live-context,.as-live-record) .as-live-turn :is(p,strong) { color:inherit !important; }
+  html.anchor-dark #as-overlay :is(.as-live-coach-card,.as-live-context,.as-live-record) .as-btn.ghost { background:#3C3545 !important; color:#F3EDF5 !important; border-color:#766D81 !important; }
+  html.anchor-dark #as-overlay :is(.as-live-coach-card,.as-live-context,.as-live-record) .as-btn.pri { color:#FFFFFF !important; }
+  @media (max-width:480px) { #as-overlay :is(.as-live-coach-card,.as-live-context,.as-live-record) .as-ta { font-size:16px; } }
+
   /* Rich DBT worksheets: readable instructions in both themes. Scoped so other pages stay unchanged. */
   #rich-dbt-ws-modal .rws-skill-guide { color:#24352F; }
   #rich-dbt-ws-modal .rws-skill-guide summary,
@@ -12335,7 +12367,7 @@
   function liveDbtHtml() {
     if (!S || !S.entry) return '';
     const c = S.liveDbt || { open:false, history:[], step:0, skill:'', chosen:'', busy:false };
-    let h = '<div class="as-card" style="--cardbg:#EAF4F1;--ac:#2F6F5E"><h3>LIVE DBT SKILLS COACH</h3>' +
+    let h = '<div class="as-card as-live-coach-card" style="--cardbg:#EAF4F1;--ac:#2F6F5E"><h3>LIVE DBT SKILLS COACH</h3>' +
       '<p style="font-size:14px;color:#475B52">Practice a DBT skill with step-by-step guidance tailored to what you shared. Choose a skill or let Anchor suggest one. You can stop or switch anytime.</p>';
     if (!c.open) return h + '<button type="button" id="as-live-open" class="as-btn pri" style="width:100%">Practice a DBT skill with me</button></div>';
     h += '<label for="as-live-choice" style="display:block;font-weight:700;font-size:13px;margin:10px 0 5px">Skill</label><select id="as-live-choice" class="as-ta" style="min-height:46px;width:100%">' + '<option value=""' + (!c.chosen?' selected':'') + '>Let Anchor suggest a skill</option>' + LIVE_DBT_OPTIONS.map(g => '<optgroup label="' + esc(g.group) + '">' + g.skills.map(([id,title]) => '<option value="' + id + '"' + (c.chosen===id?' selected':'') + '>' + esc(title) + '</option>').join('') + '</optgroup>').join('') + '</select>';
@@ -12343,14 +12375,14 @@
     if (!c.steps) h += '<button type="button" id="as-live-start" class="as-btn pri" style="width:100%;margin-top:8px"' + (c.busy?' disabled':'') + '>Start guided practice</button>';
     else {
       h += '<div style="margin:14px 0 8px"><strong>' + esc(c.title) + '</strong><p style="font-size:13px;color:#526A5D;margin-top:4px">' + (c.complete ? 'Completed' : 'Step ' + (c.step+1) + ' of ' + c.steps.length) + ' · ' + esc(c.steps[c.step]) + '</p></div>';
-      h += '<div role="log" aria-label="Live skills coaching" style="display:flex;flex-direction:column;gap:8px;max-height:300px;overflow-y:auto">' + c.history.map(t => '<div style="border-radius:12px;background:' + (t.role==='user'?'#DCEBE5':'#fff') + ';padding:10px 12px"><strong style="font-size:12px">' + (t.role==='user'?'You':'Anchor') + '</strong><p style="white-space:pre-wrap;font-size:14px;margin:3px 0 0">' + esc(t.content) + '</p></div>').join('') + '</div>';
+      h += '<div role="log" aria-label="Live skills coaching" style="display:flex;flex-direction:column;gap:8px;max-height:300px;overflow-y:auto">' + c.history.map(t => '<div class="as-live-turn ' + (t.role==='user'?'as-live-turn-user':'as-live-turn-anchor') + '" style="border-radius:12px;background:' + (t.role==='user'?'#DCEBE5':'#fff') + ';padding:10px 12px"><strong style="font-size:12px">' + (t.role==='user'?'You':'Anchor') + '</strong><p style="white-space:pre-wrap;font-size:14px;margin:3px 0 0">' + esc(t.content) + '</p></div>').join('') + '</div>';
       if (!c.complete) h += '<label for="as-live-reply" style="display:block;font-weight:700;font-size:13px;margin:12px 0 5px">What did you notice? (optional)</label><textarea id="as-live-reply" class="as-ta" rows="2" maxlength="1800" placeholder="Tell Anchor what happened, or move to the next step"' + (c.busy?' disabled':'') + '>' + esc(c.draft||'') + '</textarea>' +
         '<button type="button" id="as-live-reply-send" class="as-btn ghost" style="width:100%;margin-top:8px"' + (c.busy?' disabled':'') + '>Discuss this step</button>' +
         '<div style="display:flex;gap:8px;margin-top:8px"><button type="button" id="as-live-prev" class="as-btn ghost" style="flex:1"' + (c.busy||c.step===0?' disabled':'') + '>Previous</button><button type="button" id="as-live-next" class="as-btn pri" style="flex:1"' + (c.busy?' disabled':'') + '>' + (c.step===c.steps.length-1?'Finish skill':'Next step') + '</button></div>';
       else h += '<button type="button" id="as-live-restart" class="as-btn ghost" style="width:100%;margin-top:8px">Practice this skill again</button>';
     }
     if (c.complete && !S.preview) {
-      h += '<div class="as-card" style="--cardbg:#FFF9EF;--ac:#2F6F5E;margin-top:12px"><h3>RECORD YOUR PRACTICE</h3>' +
+      h += '<div class="as-card as-live-record" style="--cardbg:#FFF9EF;--ac:#2F6F5E;margin-top:12px"><h3>RECORD YOUR PRACTICE</h3>' +
         '<p style="font-size:13px">Optional ratings and notes. Save this skill to Skill History' + (S.lib && S.lib.coach ? ' without creating a check-in.' : ', linked to this check-in.') + ' Ratings can stay blank.</p>' +
         '<p style="font-size:13px">Before: ' + (c.before !== '' && c.before != null ? esc(c.before) + '/100' : 'Not rated') + '</p>' +
         '<label style="display:block;font-weight:700;font-size:13px">After (0–100)<input id="as-live-after" type="number" min="0" max="100" step="1" inputmode="numeric" class="as-ta" style="min-height:44px" placeholder="Not rated" value="' + esc(c.after ?? '') + '"></label>' +
@@ -13415,7 +13447,7 @@
       nextBtn.style.display='none';
       bodyEl.innerHTML='<div class="as-hero"><h1 class="as-title">DBT Skills Coach</h1><p class="as-sub">Practice any of 35 guided skills outside a check-in. Record what helped in your Skill History.</p></div>' +
         '<button type="button" id="as-live-library-back" class="as-btn ghost" style="width:100%;margin:0 0 12px">← Traditional worksheets / reference</button>' +
-        '<div class="as-card" style="--cardbg:#F5F8F2;--ac:#2F6F5E"><label for="as-live-situation" style="font-weight:750;font-size:14px">What are you working through? (optional)</label>' +
+        '<div class="as-card as-live-context" style="--cardbg:#F5F8F2;--ac:#2F6F5E"><label for="as-live-situation" style="font-weight:750;font-size:14px">What are you working through? (optional)</label>' +
         '<textarea id="as-live-situation" class="as-ta" rows="3" maxlength="3000" placeholder="Describe a situation so Anchor can tailor the practice. You can also leave this blank.">' + esc(S.entry.text||'') + '</textarea>' +
         (!S.liveDbt.steps ? '<label style="display:block;margin-top:10px;font-weight:700;font-size:13px">Distress before practice (0–100, optional)<input id="as-live-before-start" type="number" min="0" max="100" step="1" inputmode="numeric" class="as-ta" style="min-height:44px" placeholder="Not rated" value="' + esc(S.liveDbt.before ?? '') + '"></label>' : '') +
         '<p style="font-size:12px;color:#58675C;margin:6px 0 0">This gives the coach context. Nothing is saved until you choose Save practice.</p></div>' +
