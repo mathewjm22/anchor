@@ -12348,6 +12348,7 @@
       '<p style="font-size:14px;color:#475B52">Practice a DBT skill with step-by-step guidance tailored to what you shared. Choose a skill or let Anchor suggest one. You can stop or switch anytime.</p>';
     if (!c.open) return h + '<button type="button" id="as-live-open" class="as-btn pri" style="width:100%">Practice a DBT skill with me</button></div>';
     h += '<label for="as-live-choice" style="display:block;font-weight:700;font-size:13px;margin:10px 0 5px">Skill</label><select id="as-live-choice" class="as-ta" style="min-height:46px;width:100%">' + '<option value=""' + (!c.chosen?' selected':'') + '>Let Anchor suggest a skill</option>' + LIVE_DBT_OPTIONS.map(g => '<optgroup label="' + esc(g.group) + '">' + g.skills.map(([id,title]) => '<option value="' + id + '"' + (c.chosen===id?' selected':'') + '>' + esc(title) + '</option>').join('') + '</optgroup>').join('') + '</select>';
+    if (!c.steps && !(S.lib && S.lib.coach) && !S.preview) h += '<label style="display:block;margin-top:10px;font-weight:700;font-size:13px">Distress before skill (0–100, optional)<input id="as-live-before" type="number" min="0" max="100" step="1" inputmode="numeric" class="as-ta" style="min-height:44px" placeholder="Not rated" value="' + esc(c.before ?? '') + '"></label>';
     if (!c.steps) h += '<button type="button" id="as-live-start" class="as-btn pri" style="width:100%;margin-top:8px"' + (c.busy?' disabled':'') + '>Start guided practice</button>';
     else {
       h += '<div style="margin:14px 0 8px"><strong>' + esc(c.title) + '</strong><p style="font-size:13px;color:#526A5D;margin-top:4px">' + (c.complete ? 'Completed' : 'Step ' + (c.step+1) + ' of ' + c.steps.length) + ' · ' + esc(c.steps[c.step]) + '</p></div>';
@@ -12356,6 +12357,16 @@
         '<button type="button" id="as-live-reply-send" class="as-btn ghost" style="width:100%;margin-top:8px"' + (c.busy?' disabled':'') + '>Discuss this step</button>' +
         '<div style="display:flex;gap:8px;margin-top:8px"><button type="button" id="as-live-prev" class="as-btn ghost" style="flex:1"' + (c.busy||c.step===0?' disabled':'') + '>Previous</button><button type="button" id="as-live-next" class="as-btn pri" style="flex:1"' + (c.busy?' disabled':'') + '>' + (c.step===c.steps.length-1?'Finish skill':'Next step') + '</button></div>';
       else h += '<button type="button" id="as-live-restart" class="as-btn ghost" style="width:100%;margin-top:8px">Practice this skill again</button>';
+    }
+    if (c.complete && !S.preview) {
+      h += '<div class="as-card" style="--cardbg:#FFF9EF;--ac:#2F6F5E;margin-top:12px"><h3>RECORD YOUR PRACTICE</h3>' +
+        '<p style="font-size:13px">Optional ratings and notes. Save this skill to Skill History' + (S.lib && S.lib.coach ? ' without creating a check-in.' : ', linked to this check-in.') + ' Ratings can stay blank.</p>' +
+        '<p style="font-size:13px">Before: ' + (c.before !== '' && c.before != null ? esc(c.before) + '/100' : 'Not rated') + '</p>' +
+        '<label style="display:block;font-weight:700;font-size:13px">After (0–100)<input id="as-live-after" type="number" min="0" max="100" step="1" inputmode="numeric" class="as-ta" style="min-height:44px" placeholder="Not rated" value="' + esc(c.after ?? '') + '"></label>' +
+        '<label style="display:block;margin-top:10px;font-weight:700;font-size:13px">What did you learn or notice?<textarea id="as-live-takeaway" class="as-ta" rows="3" maxlength="3000" placeholder="Optional takeaway">' + esc(c.takeaway || '') + '</textarea></label>' +
+        '<label style="display:flex;align-items:center;gap:8px;font-size:13px;margin-top:8px"><input type="checkbox" id="as-live-include-chat"' + (c.includeChat ? ' checked' : '') + '> Include my practice conversation in the saved record</label>' +
+        '<button type="button" id="as-live-save" class="as-btn pri" style="width:100%;margin-top:12px"' + (c.saved || c.saving ? ' disabled' : '') + '>' + (c.saved ? 'Saved to Skill History ✓' : c.saving ? 'Saving…' : 'Save practice to Skill History') + '</button>' +
+        (c.saved ? '<p role="status" style="font-size:13px">Your practice is in Skill History. You can browse the library or practice another skill.</p>' : '') + '</div>';
     }
     if (c.complete) h += '<p role="status" style="font-size:14px;margin:10px 0">Practice complete. Your conversation remains above for review until you close or restart. Feeling better immediately is not required.</p>';
     if (c.busy) h += '<p role="status" style="font-size:13px">Anchor is preparing personalized guidance...</p>';
@@ -12368,23 +12379,59 @@
   function resetLiveDbt(c, chosen) {
     c.requestId = (c.requestId || 0) + 1;
     c.chosen=chosen; c.steps=null; c.skill=''; c.title=''; c.history=[];
-    c.step=0;c.complete=false;c.busy=false;c.draft='';c.error='';
+    c.step=0;c.complete=false;c.busy=false;c.draft='';c.error='';c.before='';c.after='';c.takeaway='';c.includeChat=false;c.saved=false;c.saving=false;
+  }
+  function renderLiveSurface() {
+    if (S && S.lib && S.lib.coach) render();
+    else renderLand();
+  }
+  // Completed skill results use the existing Skill History sync, never create another check-in.
+  function liveNumber(value) {
+    if (value === '' || value === null || value === undefined) return null;
+    const n=Number(value);
+    return Number.isInteger(n) && n>=0 && n<=100 ? n : NaN;
+  }
+  async function saveLiveDbtPractice(c) {
+    if(!S || S.preview || !c.complete || c.saved || c.saving) return;
+    const before=liveNumber(c.before), after=liveNumber(c.after);
+    if(Number.isNaN(before)||Number.isNaN(after)) { c.error='Ratings must be whole numbers from 0 to 100, or left blank.';renderLiveSurface();return; }
+    const skill=LIVE_DBT_PROTOCOLS[c.skill];
+    if(!skill) { c.error='Please select and complete a skill before saving.';renderLiveSurface();return; }
+    c.saving=true;c.error='';renderLiveSurface();
+    try {
+      const inLibrary=Boolean(S.lib && S.lib.coach);
+      const data={stage:inLibrary?'standalone-live-dbt':'checkin-live-dbt',stepsCompleted:c.steps.length,
+        situation:String(S.entry.text||'').slice(0,3000),takeaway:String(c.takeaway||'').slice(0,3000),
+        notes:String(c.takeaway||'').slice(0,3000)};
+      if(c.includeChat) data.practiceConversation=c.history.map(t=>({role:t.role,content:String(t.content||'').slice(0,2000)})).slice(-35);
+      const record=await saveResult({entryId:inLibrary?null:(S.entry && S.entry.id || null),skillKey:c.skill,skillName:skill.title,worksheetRef:'',
+        source:inLibrary?'standalone':'checkin',sudsBefore:before,sudsAfter:after,data});
+      c.saved=true;c.savedRecordId=record.id;
+      window.dispatchEvent(new Event('anchor:skill-saved'));
+    }catch(err){c.error='Could not save this practice. Please try again.';}
+    finally{c.saving=false;renderLiveSurface();}
   }
   function wireLiveDbt() {
-    const open=$('as-live-open'); if(open)open.addEventListener('click',()=>{S.liveDbt={open:true,chosen:'',history:[],step:0,busy:false,requestId:0};renderLand();});
+    const open=$('as-live-open'); if(open)open.addEventListener('click',()=>{S.liveDbt={open:true,chosen:'',history:[],step:0,busy:false,requestId:0,before:'',after:'',takeaway:'',includeChat:false,saved:false,saving:false};renderLiveSurface();});
     const c=S && S.liveDbt; if(!c || !c.open)return;
-    const choice=$('as-live-choice');if(choice)choice.addEventListener('change',()=>{resetLiveDbt(c,choice.value);renderLand();});
+    const choice=$('as-live-choice');if(choice)choice.addEventListener('change',()=>{resetLiveDbt(c,choice.value);renderLiveSurface();});
     const reply=$('as-live-reply'); if(reply)reply.addEventListener('input',()=>{c.draft=reply.value;});
     const start=$('as-live-start');if(start)start.addEventListener('click',()=>sendLiveDbt('start',0));
     const send=$('as-live-reply-send');if(send)send.addEventListener('click',()=>sendLiveDbt('respond',c.step));
     const next=$('as-live-next');if(next)next.addEventListener('click',()=>{
       if(c.busy||c.complete)return;
-      if(c.step>=c.steps.length-1){c.complete=true;c.error='';renderLand();return;}
+      if(c.step>=c.steps.length-1){c.complete=true;c.error='';renderLiveSurface();return;}
       sendLiveDbt('start',c.step+1);
     });
     const prev=$('as-live-prev');if(prev)prev.addEventListener('click',()=>{if(!c.busy&&c.step>0)sendLiveDbt('start',c.step-1);});
-    const restart=$('as-live-restart');if(restart)restart.addEventListener('click',()=>{const selected=c.chosen||c.skill;resetLiveDbt(c,selected);renderLand();});
-    const close=$('as-live-close');if(close)close.addEventListener('click',()=>{c.requestId=(c.requestId||0)+1;S.liveDbt=null;renderLand();});
+    const restart=$('as-live-restart');if(restart)restart.addEventListener('click',()=>{const selected=c.chosen||c.skill;resetLiveDbt(c,selected);renderLiveSurface();});
+    const before=$('as-live-before'),after=$('as-live-after'),takeaway=$('as-live-takeaway'),includeChat=$('as-live-include-chat');
+    if(before)before.addEventListener('input',()=>{c.before=before.value;});
+    if(after)after.addEventListener('input',()=>{c.after=after.value;});
+    if(takeaway)takeaway.addEventListener('input',()=>{c.takeaway=takeaway.value;});
+    if(includeChat)includeChat.addEventListener('change',()=>{c.includeChat=includeChat.checked;});
+    const save=$('as-live-save');if(save)save.addEventListener('click',()=>saveLiveDbtPractice(c));
+    const close=$('as-live-close');if(close)close.addEventListener('click',()=>{c.requestId=(c.requestId||0)+1;S.liveDbt=null;renderLiveSurface();});
   }
   // When the connection or AI fails, show the curated skill steps instead of skipping practice.
   function liveDbtFallbackSkill(c, session) {
@@ -12401,11 +12448,11 @@
   async function sendLiveDbt(action, targetStep) {
     if(!S||!S.liveDbt||S.liveDbt.busy)return;
     const c=S.liveDbt, session=S, answer=action==='respond'?String(c.draft||'').trim():'';
-    if(action==='respond'&&!answer){c.error='Write what you noticed, or choose Next step.';renderLand();return;}
+    if(action==='respond'&&!answer){c.error='Write what you noticed, or choose Next step.';renderLiveSurface();return;}
     const requestedStep=Number.isFinite(Number(targetStep))?Math.max(0,Math.floor(Number(targetStep))):c.step;
     const requestId=c.requestId=(c.requestId||0)+1;
     const history=c.history.slice(-6).map(t=>({role:t.role,content:t.content}));
-    c.busy=true;c.error='';renderLand();
+    c.busy=true;c.error='';renderLiveSurface();
     const stillCurrent=()=>S===session&&S.liveDbt===c&&c.requestId===requestId;
     try {
       const updatedEntry=Object.assign({},session.entry,{suds:session.sudsMid!=null?session.sudsMid:session.sudsStart});
@@ -12435,7 +12482,7 @@
         c.error='AI guidance is unavailable. You can continue using the built-in DBT steps.';
       }
     }finally{
-      if(stillCurrent()){c.busy=false;const keep=bodyEl.scrollTop;renderLand();bodyEl.scrollTop=keep;}
+      if(stillCurrent()){c.busy=false;const keep=bodyEl.scrollTop;renderLiveSurface();bodyEl.scrollTop=keep;}
     }
   }
 
@@ -13351,8 +13398,48 @@
     S.ws = {}; S.lib.sel = id;
     render();
   }
+  function matchWorksheetLiveSkill(sheet) {
+    const title=String(sheet && sheet.title || '').toLowerCase();
+    const names=[['wise mind','wise_mind'],['stop skill','stop'],['tipp','tipp'],['pros & cons','pros_cons'],['pros and cons','pros_cons'],
+      ['accepts','accepts'],['self-sooth','self_soothe'],['improve','improve'],['radical acceptance','acceptance'],
+      ['turning the mind','turning_mind'],['willing hands','willing_hands'],['half-smile','half_smile'],
+      ['opposite action','opposite_action'],['check the facts','check_facts'],['dear man','dear_man'],
+      ['give skill','give'],['fast skill','fast'],['chain analysis','chain_analysis'],['solution analysis','solution_analysis'],
+      ['cope ahead','cope_ahead'],['building mastery','build_mastery']];
+    const found=names.find(([term,key])=>title.includes(term)&&LIVE_DBT_PROTOCOLS[key]);
+    return found ? found[1] : '';
+  }
+  function openStandaloneDbtCoach(preselected) {
+    if(!S || !S.lib)return;
+    S.lib.coach=true;S.lib.sel=null;
+    S.entry={id:'standalone_dbt_'+Date.now(),text:'',emotions:[],suds:null};
+    S.sudsStart=null;S.sudsMid=null;
+    S.liveDbt={open:true,chosen:LIVE_DBT_PROTOCOLS[preselected]?preselected:'',history:[],step:0,busy:false,requestId:0,
+      before:'',after:'',takeaway:'',includeChat:false,saved:false,saving:false};
+    render();
+  }
   function renderLib() {
     const nextBtn = $('as-next');
+    if(S.lib && S.lib.coach) {
+      nextBtn.style.display='none';
+      bodyEl.innerHTML='<div class="as-hero"><h1 class="as-title">DBT Skills Coach</h1><p class="as-sub">Practice any of 35 guided skills outside a check-in. Record what helped in your Skill History.</p></div>' +
+        '<button type="button" id="as-live-library-back" class="as-btn ghost" style="width:100%;margin:0 0 12px">← Back to worksheets</button>' +
+        '<div class="as-card" style="--cardbg:#F5F8F2;--ac:#2F6F5E"><label for="as-live-situation" style="font-weight:750;font-size:14px">What are you working through? (optional)</label>' +
+        '<textarea id="as-live-situation" class="as-ta" rows="3" maxlength="3000" placeholder="Describe a situation so Anchor can tailor the practice. You can also leave this blank.">' + esc(S.entry.text||'') + '</textarea>' +
+        (!S.liveDbt.steps ? '<label style="display:block;margin-top:10px;font-weight:700;font-size:13px">Distress before practice (0–100, optional)<input id="as-live-before-start" type="number" min="0" max="100" step="1" inputmode="numeric" class="as-ta" style="min-height:44px" placeholder="Not rated" value="' + esc(S.liveDbt.before ?? '') + '"></label>' : '') +
+        '<p style="font-size:12px;color:#58675C;margin:6px 0 0">This gives the coach context. Nothing is saved until you choose Save practice.</p></div>' +
+        liveDbtHtml();
+      const back=$('as-live-library-back');if(back)back.addEventListener('click',()=>{
+        if(S.liveDbt && S.liveDbt.busy && !confirm('Leave this skill while guidance is loading?'))return;
+        if(S.liveDbt && S.liveDbt.complete && !S.liveDbt.saved && !confirm('Leave without saving this completed practice?'))return;
+        if(S.liveDbt)S.liveDbt.requestId=(S.liveDbt.requestId||0)+1;
+        S.lib.coach=false;S.liveDbt=null;render();
+      });
+      const situation=$('as-live-situation');if(situation)situation.addEventListener('input',()=>{S.entry.text=situation.value;});
+      const beforeStart=$('as-live-before-start');if(beforeStart)beforeStart.addEventListener('input',()=>{S.liveDbt.before=beforeStart.value;});
+      wireLiveDbt();
+      return;
+    }
     if (!WSDB) {
       nextBtn.style.display = 'none';
       bodyEl.innerHTML = '<div class="as-hero"><div class="as-emoji">\ud83d\udcda</div><h1 class="as-title">Worksheet library</h1></div><div class="as-card" style="--cardbg:#fff"><p>' + (WSFAIL ? 'The worksheet pages could not be loaded. Check your connection and reopen the library.' : 'Loading the worksheet pages\u2026') + '</p></div>';
@@ -13362,13 +13449,19 @@
     if (S.lib.sel) {
       nextBtn.style.display = '';
       const s = WSDB[S.lib.sel];
-      bodyEl.innerHTML = '<div class="as-hero"><div class="as-emoji">\ud83d\udccb</div><h1 class="as-title">' + esc(libTitle(s)) + '</h1><span class="as-ref">' + esc(wsRefOf(s)) + '</span></div>' + wsHtml(0);
+      bodyEl.innerHTML = '<div class="as-hero"><div class="as-emoji">\ud83d\udccb</div><h1 class="as-title">' + esc(libTitle(s)) + '</h1><span class="as-ref">' + esc(wsRefOf(s)) + '</span></div>' +
+        '<button type="button" id="as-lib-coach-from-worksheet" class="as-btn ghost" style="width:100%;margin-bottom:10px">Practice a skill with the DBT Coach instead</button>' + wsHtml(0);
+      $('as-lib-coach-from-worksheet').addEventListener('click',()=>{
+        if(wsHasContent(0) && !confirm('Switch to the Skills Coach? Unsaved worksheet answers will be lost.'))return;
+        const skill=matchWorksheetLiveSkill(s);S.lib.sel=null;openStandaloneDbtCoach(skill);
+      });
       wsWire(0);
       return;
     }
     nextBtn.style.display = 'none';
     const q = S.lib.q || '';
     bodyEl.innerHTML = '<div class="as-hero"><div class="as-emoji">\ud83d\udcda</div><h1 class="as-title">Worksheet library</h1><p class="as-sub">Every worksheet from the manual, recreated as a fill-in form. Pick one, fill it in, and save it to your history.</p></div>' +
+      '<button id="as-lib-live-start" type="button" class="as-btn pri" style="width:100%;margin-bottom:12px">Practice any DBT skill with the guided coach (35 skills)</button>' +
       '<div class="as-card" style="--cardbg:#fff"><input id="lib-q" class="as-ta" style="min-height:0;height:46px" placeholder="Search by name or number" value="' + esc(q) + '"></div><div id="lib-list"></div>';
     const draw = () => {
       const qq = ($('lib-q').value || '').toLowerCase().trim(); S.lib.q = qq;
@@ -13383,6 +13476,7 @@
       $('lib-list').innerHTML = out || '<div class="as-card" style="--cardbg:#fff"><p>No worksheet matches that search.</p></div>';
       $('lib-list').querySelectorAll('[data-lib]').forEach((b) => b.addEventListener('click', () => selectLib(b.getAttribute('data-lib'))));
     };
+    $('as-lib-live-start').addEventListener('click',()=>openStandaloneDbtCoach(''));
     $('lib-q').addEventListener('input', draw); draw();
   }
   async function saveLib() {
@@ -13414,7 +13508,7 @@
     render();
   });
   $('as-exit').addEventListener('click', () => {
-    if (confirm(S && S.preview ? 'Leave this practice session? Nothing from this practice will be saved.' : 'Leave this session? Your check-in is already saved.')) closeSession();
+    if (confirm(S && S.preview ? 'Leave this practice session? Nothing from this practice will be saved.' : S && S.lib ? 'Leave the worksheet library? Unsaved work will be lost.' : 'Leave this session? Your check-in is already saved.')) closeSession();
   });
 
   $('as-calm').addEventListener('click', () => {
@@ -13488,6 +13582,9 @@
       if (dt.worksheet.drawingsNote) add('Pen marks', dt.worksheet.drawingsNote);
     }
     if (dt.lens) { if (dt.lens.burns) add('Book lens (Feeling Great): ' + dt.lens.burnsPrompt, dt.lens.burns); if (dt.lens.wiest) add('Book lens (The Mountain Is You): ' + dt.lens.wiestPrompt, dt.lens.wiest); }
+    add('Practice situation', dt.stage === 'standalone-live-dbt' ? dt.situation : '');
+    if (dt.stage === 'standalone-live-dbt') add('Completed guided steps', dt.stepsCompleted);
+    if (dt.stage === 'standalone-live-dbt' && Array.isArray(dt.practiceConversation)) add('Practice conversation', dt.practiceConversation.map(t => (t.role === 'user' ? 'You: ' : 'Anchor: ') + t.content).join(' | '));
     add('Takeaway', dt.takeaway);
     add('Next step', dt.nextStep);
     return L;
