@@ -35,7 +35,7 @@ interface EntryPayload {
   moodId: number;
   moodLabel: string;
   mood: number;
-  suds: number;
+  suds: number | null;
   qualityOfLife?: number | null;
   selfHarmUrge?: number | null;
   harmOthersUrge?: number | null;
@@ -144,8 +144,7 @@ function validateEntry(e: unknown): e is EntryPayload {
     typeof obj.moodLabel === 'string' &&
     typeof obj.mood === 'number' &&
     Number.isFinite(obj.mood) &&
-    typeof obj.suds === 'number' &&
-    Number.isFinite(obj.suds) &&
+    (obj.suds === null || (typeof obj.suds === 'number' && Number.isFinite(obj.suds) && obj.suds >= 0 && obj.suds <= 100)) &&
     typeof obj.text === 'string'
   );
 }
@@ -225,15 +224,16 @@ const app = {
 
         let latestContext = '';
         let latestMood = 'Telegram Check-In';
-        let latestSuds = 60;
+        let latestSuds: number | null = null;
         try {
+          await ensureDbtCheckinColumns(env.DB);
           const latest = await env.DB.prepare(
-            'SELECT mood_label, suds, text FROM entries WHERE deleted_at IS NULL ORDER BY timestamp DESC LIMIT 1'
-          ).first<{ mood_label?: string; suds?: number; text?: string }>();
+            'SELECT mood_label, suds, suds_reported, text FROM entries WHERE deleted_at IS NULL ORDER BY timestamp DESC LIMIT 1'
+          ).first<{ mood_label?: string; suds?: number; suds_reported?: number; text?: string }>();
           if (latest) {
             latestMood = String(latest.mood_label || latestMood);
-            latestSuds = Number(latest.suds ?? latestSuds);
-            latestContext = `Most recent journal entry (${latestMood}, SUDS ${latestSuds}): "${String(latest.text || '').slice(0, 200)}"`;
+            latestSuds = latest.suds_reported === 0 || latest.suds == null ? null : Number(latest.suds);
+            latestContext = `Most recent journal entry (${latestMood}, SUDS ${latestSuds === null ? 'not reported' : latestSuds}): "${String(latest.text || '').slice(0, 200)}"`;
           }
         } catch {}
 
@@ -296,7 +296,7 @@ const app = {
 
           const entriesRes = await env.DB.prepare(
             `SELECT id, timestamp, date_str, mode, mood_id, mood_label, mood, suds,
-                    quality_of_life, self_harm_urge, harm_others_urge, sleep_hours, took_meds, meal_quality,
+                    suds_reported, quality_of_life, self_harm_urge, harm_others_urge, sleep_hours, took_meds, meal_quality,
                     gratitude_json, affirmations_json, triggers_json, emotions_json, emotion_details_json,
                     text, ai_feedback_json, created_at
              FROM entries WHERE deleted_at IS NULL AND COALESCE(timestamp, created_at) >= ? ORDER BY timestamp DESC LIMIT 200`
@@ -320,10 +320,10 @@ const app = {
             mode: String(r.mode || 'thought'),
             mood_label: String(r.mood_label || ''),
             mood: Number(r.mood),
-            suds: Number(r.suds),
+            suds: Number(r.suds_reported) === 0 ? null : Number(r.suds),
             quality_of_life: r.quality_of_life != null ? Number(r.quality_of_life) : null,
-            self_harm_urge: r.self_harm_urge != null ? Number(r.self_harm_urge) : 0,
-            harm_others_urge: r.harm_others_urge != null ? Number(r.harm_others_urge) : 0,
+            self_harm_urge: r.self_harm_urge != null ? Number(r.self_harm_urge) : null,
+            harm_others_urge: r.harm_others_urge != null ? Number(r.harm_others_urge) : null,
             triggers: safeJsonParse<string[]>(r.triggers_json, []),
             emotions: safeJsonParse<string[]>(r.emotions_json, []),
             emotion_details: safeJsonParse<Array<Record<string, unknown>>>(r.emotion_details_json, []),
@@ -361,7 +361,7 @@ const app = {
               const trimmed = String(em || '').trim();
               if (trimmed) emotionCounts[trimmed] = (emotionCounts[trimmed] || 0) + 1;
             }
-            if (Number.isFinite(e.suds)) { sudsSum += e.suds; sudsN++; }
+            if (e.suds !== null && Number.isFinite(e.suds)) { sudsSum += e.suds; sudsN++; }
             if (Number.isFinite(e.mood)) { moodSum += e.mood; moodN++; }
           }
 
@@ -746,7 +746,7 @@ const app = {
           const related = Array.isArray(b.relatedValues) ? (b.relatedValues as unknown[]).map(String).join(', ') : '';
           const user = [
             `What he wrote:\n"""${String(b.entryText).slice(0, 2500)}"""`,
-            `Mood face: ${String(b.moodLabel || 'unspecified')}. Distress right now (0-100): ${Number(b.suds ?? 50)}.`,
+            `Mood face: ${String(b.moodLabel || 'unspecified')}. Distress right now (0-100): ${b.suds == null ? 'not reported' : Number(b.suds)}.`,
             Array.isArray(b.emotions) && b.emotions.length ? `Feelings he picked: ${(b.emotions as unknown[]).map(String).slice(0, 6).join(', ')}` : '',
             vals ? `His core values: ${vals}` : '',
             related ? `Values that seem touched here: ${related}${b.valueInsight ? ' (' + String(b.valueInsight).slice(0, 200) + ')' : ''}` : '',
@@ -978,14 +978,15 @@ const app = {
           let lastEntry = body.lastEntry || null;
           if (!lastEntry) {
             try {
+              await ensureDbtCheckinColumns(env.DB);
               const row = await env.DB.prepare(
-                'SELECT mood_id, mood_label, suds, text, timestamp FROM entries WHERE deleted_at IS NULL ORDER BY timestamp DESC LIMIT 1'
-              ).first<{ mood_id?: number; mood_label?: string; suds?: number; text?: string; timestamp?: string }>();
+                'SELECT mood_id, mood_label, suds, suds_reported, text, timestamp FROM entries WHERE deleted_at IS NULL ORDER BY timestamp DESC LIMIT 1'
+              ).first<{ mood_id?: number; mood_label?: string; suds?: number; suds_reported?: number; text?: string; timestamp?: string }>();
               if (row) {
                 lastEntry = {
                   moodId: Number(row.mood_id ?? 3),
                   moodLabel: String(row.mood_label || ''),
-                  suds: Number(row.suds ?? 45),
+                  suds: row.suds_reported === 0 ? undefined : Number(row.suds ?? 45),
                   text: String(row.text || '').slice(0, 160),
                   timestamp: String(row.timestamp || ''),
                 };
@@ -1656,9 +1657,10 @@ async function ensureDbtCheckinColumns(db: D1Database): Promise<void> {
     const info = await db.prepare('PRAGMA table_info(entries)').all();
     const existing = new Set(((info.results || []) as Array<{ name?: string }>).map((r) => String(r.name || '')));
     const alters: string[] = [];
+    if (!existing.has('suds_reported')) alters.push('ALTER TABLE entries ADD COLUMN suds_reported INTEGER NOT NULL DEFAULT 1');
     if (!existing.has('quality_of_life')) alters.push('ALTER TABLE entries ADD COLUMN quality_of_life INTEGER');
-    if (!existing.has('self_harm_urge')) alters.push('ALTER TABLE entries ADD COLUMN self_harm_urge INTEGER DEFAULT 0');
-    if (!existing.has('harm_others_urge')) alters.push('ALTER TABLE entries ADD COLUMN harm_others_urge INTEGER DEFAULT 0');
+    if (!existing.has('self_harm_urge')) alters.push('ALTER TABLE entries ADD COLUMN self_harm_urge INTEGER');
+    if (!existing.has('harm_others_urge')) alters.push('ALTER TABLE entries ADD COLUMN harm_others_urge INTEGER');
     if (!existing.has('gratitude_json')) alters.push("ALTER TABLE entries ADD COLUMN gratitude_json TEXT NOT NULL DEFAULT '[]'");
     if (!existing.has('affirmations_json')) alters.push("ALTER TABLE entries ADD COLUMN affirmations_json TEXT NOT NULL DEFAULT '[]'");
     if (!existing.has('sleep_hours')) alters.push('ALTER TABLE entries ADD COLUMN sleep_hours REAL');
@@ -1691,7 +1693,7 @@ function skillContextBlock(b: Record<string, unknown>): string {
   const values = Array.isArray(b.coreValues) ? (b.coreValues as unknown[]).map(String).slice(0, 7).join(', ') : '';
   return [
     `Journal entry (their own words): ${String(b.entryText || '').slice(0, 1500) || '(none written)'}`,
-    `Mood: ${String(b.moodLabel || 'unspecified')}. Distress (SUDS 0-100): ${Number(b.suds ?? 50)}.`,
+    `Mood: ${String(b.moodLabel || 'unspecified')}. Distress (SUDS 0-100): ${b.suds == null ? 'not reported' : Number(b.suds)}.`,
     emotions ? `Feelings they picked: ${emotions}` : '',
     values ? `Their core values: ${values}` : '',
   ]
@@ -1769,10 +1771,10 @@ function buildUpsertStatement(db: D1Database, e: EntryPayload): D1PreparedStatem
   return db
     .prepare(
       `INSERT INTO entries (
-        id, timestamp, date_str, mode, mood_id, mood_label, mood, suds,
+        id, timestamp, date_str, mode, mood_id, mood_label, mood, suds, suds_reported,
         quality_of_life, self_harm_urge, harm_others_urge, sleep_hours, took_meds, meal_quality, gratitude_json, affirmations_json,
         triggers_json, emotions_json, emotion_details_json, text, ai_feedback_json, updated_at, deleted_at
-      ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+      ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
       ON CONFLICT(id) DO UPDATE SET
         timestamp = excluded.timestamp,
         date_str = excluded.date_str,
@@ -1781,6 +1783,7 @@ function buildUpsertStatement(db: D1Database, e: EntryPayload): D1PreparedStatem
         mood_label = excluded.mood_label,
         mood = excluded.mood,
         suds = excluded.suds,
+        suds_reported = excluded.suds_reported,
         quality_of_life = excluded.quality_of_life,
         self_harm_urge = excluded.self_harm_urge,
         harm_others_urge = excluded.harm_others_urge,
@@ -1806,12 +1809,13 @@ function buildUpsertStatement(db: D1Database, e: EntryPayload): D1PreparedStatem
       e.moodId,
       e.moodLabel,
       e.mood,
-      e.suds,
+      e.suds === null ? 50 : e.suds, // Required by the legacy NOT NULL column; never shown as a reported measurement.
+      e.suds === null ? 0 : 1,
       typeof e.qualityOfLife === 'number' ? e.qualityOfLife : null,
-      typeof e.selfHarmUrge === 'number' ? e.selfHarmUrge : 0,
-      typeof e.harmOthersUrge === 'number' ? e.harmOthersUrge : 0,
+      typeof e.selfHarmUrge === 'number' ? e.selfHarmUrge : null,
+      typeof e.harmOthersUrge === 'number' ? e.harmOthersUrge : null,
       typeof e.sleepHours === 'number' ? e.sleepHours : null,
-      typeof e.tookMeds === 'string' ? e.tookMeds : 'yes',
+      typeof e.tookMeds === 'string' && e.tookMeds ? e.tookMeds : null,
       typeof e.mealQuality === 'number' ? e.mealQuality : null,
       JSON.stringify(Array.isArray(e.gratitude) ? e.gratitude : []),
       JSON.stringify(Array.isArray(e.affirmations) ? e.affirmations : []),
@@ -1834,12 +1838,12 @@ function mapRowToEntry(row: Record<string, unknown>): EntryPayload {
     moodId: Number(row.mood_id),
     moodLabel: String(row.mood_label),
     mood: Number(row.mood),
-    suds: Number(row.suds),
+    suds: Number(row.suds_reported) === 0 ? null : Number(row.suds),
     qualityOfLife: row.quality_of_life != null ? Number(row.quality_of_life) : null,
-    selfHarmUrge: row.self_harm_urge != null ? Number(row.self_harm_urge) : 0,
-    harmOthersUrge: row.harm_others_urge != null ? Number(row.harm_others_urge) : 0,
+    selfHarmUrge: row.self_harm_urge != null ? Number(row.self_harm_urge) : null,
+    harmOthersUrge: row.harm_others_urge != null ? Number(row.harm_others_urge) : null,
     sleepHours: row.sleep_hours != null ? Number(row.sleep_hours) : null,
-    tookMeds: row.took_meds ? String(row.took_meds) : 'yes',
+    tookMeds: row.took_meds ? String(row.took_meds) : null,
     mealQuality: row.meal_quality != null ? Number(row.meal_quality) : null,
     gratitude: safeJsonParse<string[]>(row.gratitude_json, []),
     affirmations: safeJsonParse<string[]>(row.affirmations_json, []),
@@ -1855,9 +1859,10 @@ function mapRowToEntry(row: Record<string, unknown>): EntryPayload {
 
 async function fetchRecentHistoryContext(db: D1Database, excludeId?: string): Promise<string> {
   try {
+    await ensureDbtCheckinColumns(db);
     const { results } = await db
       .prepare(
-        'SELECT id, date_str, mood_label, mood, suds, triggers_json, text, ai_feedback_json FROM entries WHERE deleted_at IS NULL ORDER BY timestamp DESC LIMIT 10'
+        'SELECT id, date_str, mood_label, mood, suds, suds_reported, triggers_json, text, ai_feedback_json FROM entries WHERE deleted_at IS NULL ORDER BY timestamp DESC LIMIT 10'
       )
       .all();
 
@@ -1873,7 +1878,7 @@ async function fetchRecentHistoryContext(db: D1Database, excludeId?: string): Pr
         }
       }
       const snippet = String(r.text || '').replace(/\s+/g, ' ').trim().slice(0, 140);
-      return `- [${r.date_str}] Mood: ${r.mood_label} (${r.mood}/10, SUDS ${r.suds}): "${snippet}"`;
+      return `- [${r.date_str}] Mood: ${r.mood_label} (${r.mood}/10, SUDS ${Number(r.suds_reported) === 0 ? 'not reported' : r.suds}): "${snippet}"`;
     });
 
     const topPatterns = Object.entries(distortionCounts)
@@ -2919,7 +2924,7 @@ async function runMissionLockedChat(
   history: Array<{ role: 'user' | 'assistant'; content: string }>,
   contextSummary: string,
   moodLabel: string,
-  suds: number,
+  suds: number | null,
   geminiApiKey: string,
   primaryModel: string,
   aiBinding?: Ai
@@ -2940,7 +2945,7 @@ async function runMissionLockedChat(
     .join('\n');
 
   const userPrompt = [
-    moodLabel ? `Current state: ${moodLabel} (SUDS/Intensity: ${suds}/100)` : '',
+    moodLabel ? `Current state: ${moodLabel} (SUDS/Intensity: ${suds === null ? 'not reported' : suds + '/100'})` : '',
     contextSummary ? `Session context:\n${contextSummary}` : '',
     transcript ? `Conversation so far:\n${transcript}` : '',
     `User's latest message: ${userMessage}`,
@@ -3004,10 +3009,10 @@ async function runAdaptiveDashboardBanner(
   aiBinding?: Ai,
   nonce = ''
 ) {
-  const suds = Number(lastEntry?.suds ?? 40);
+  const suds = lastEntry?.suds == null ? null : Number(lastEntry.suds);
   const moodId = Number(lastEntry?.moodId ?? 3);
   const moodLabel = String(lastEntry?.moodLabel || '');
-  const isHighSuds = Boolean(lastEntry && (suds >= 65 || moodId === 7 || moodId === 1 || moodId === 2));
+  const isHighSuds = Boolean(lastEntry && ((suds !== null && suds >= 65) || moodId === 7 || moodId === 1 || moodId === 2));
   const isPositive = Boolean(lastEntry && (moodId === 5 || moodId === 6));
 
   const systemInstruction = [
@@ -3024,7 +3029,7 @@ async function runAdaptiveDashboardBanner(
   const userPrompt = [
     `Time of day: ${timeOfDay} | Streak: ${streak} days | Nonce: ${nonce}`,
     lastEntry
-      ? `Last session -> Mood: ${moodLabel} (SUDS ${suds}/100), Snippet: "${(lastEntry.text || '').slice(0, 120)}"`
+      ? `Last session -> Mood: ${moodLabel} (SUDS ${suds === null ? 'not reported' : suds + '/100'}), Snippet: "${(lastEntry.text || '').slice(0, 120)}"`
       : 'No prior sessions yet.',
     'Return JSON with:',
     '- headline: short punchy banner title (max 8 words)',
@@ -3103,6 +3108,8 @@ async function ensureRemindersTable(db: D1Database): Promise<void> {
 }
 
 async function maybeScheduleFollowUpReminder(db: D1Database, entry: EntryPayload): Promise<void> {
+  // Reminders store a SUDS score; never fabricate one for an unanswered field.
+  if (entry.suds === null) return;
   const isHighSuds = entry.suds >= 65 || entry.moodId === 7 || entry.moodId === 1 || entry.moodId === 2;
   if (!isHighSuds || entry.isSample || entry.deletedAt) return;
   try {
@@ -3222,7 +3229,7 @@ async function runAffirmationCoachWithFallback(
   ].join('\n');
 
   const userPrompt = [
-    `Current mood: ${body.moodLabel || 'Unknown'}, SUDS: ${body.suds ?? 50}/100, Quality of Life: ${body.qualityOfLife ?? 5}/10`,
+    `Current mood: ${body.moodLabel || 'Unknown'}, SUDS: ${body.suds == null ? 'not reported' : `${body.suds}/100`}, Quality of Life: ${body.qualityOfLife == null ? 'not reported' : `${body.qualityOfLife}/10`}`,
     `Core Values: ${values}`,
     body.existingAffirmations?.filter(Boolean).length ? `Already written: ${body.existingAffirmations.filter(Boolean).join(' | ')}` : '',
     body.userNote ? `User's rough thought/context: ${body.userNote}` : '',
