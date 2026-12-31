@@ -631,6 +631,26 @@ html.anchor-ml #anchor-flow-overlay > div:first-child {
 /* Guided session page */
 html.anchor-ml #as-overlay { background-color: var(--anchor-canvas) !important; }
 
+/* Toast: a soft rounded card that never covers the bottom action button.
+   During a full-screen session it sits above the session's footer. */
+html.anchor-ml #anchor-toast {
+  max-width: min(92vw, 420px);
+  width: max-content;
+  border-radius: 16px !important;
+  padding: 10px 16px !important;
+  font-size: 13px !important;
+  line-height: 1.35;
+  text-align: center;
+  background: var(--anchor-deep) !important;
+  color: #FFFFFF !important;
+  box-shadow: var(--anchor-btn-shadow) !important;
+  z-index: 2147482000 !important;
+}
+html.anchor-ml body:has(#as-overlay.open) #anchor-toast,
+html.anchor-ml body:has(#anchor-flow-overlay.open) #anchor-toast {
+  bottom: calc(96px + env(safe-area-inset-bottom)) !important;
+}
+
 /* ---------- 9. Reduced motion, print ---------- */
 @media (prefers-reduced-motion: reduce) {
   html.anchor-ml body::before { animation: none !important; }

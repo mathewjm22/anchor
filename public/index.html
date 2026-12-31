@@ -3,6 +3,8 @@
 <head>
   <!-- Test mode: add ?p=y to the address to try the app without saving anything (see anchor-test-mode.js). Must load first. -->
   <script src="/anchor-test-mode.js"></script>
+  <!-- Keeps short labels, buttons and titles on one line by shrinking them slightly when needed (see anchor-fit.js). -->
+  <script src="/anchor-fit.js" defer></script>
   <script src="/anchor-link.js" defer></script>
   <meta charset="UTF-8" />
 <script>
@@ -653,8 +655,9 @@
         Showing up for yourself every day is how real emotional steadiness is built.
       </p>
 
-      <!-- Last 7 Days Row -->
-      <div id="streak-week-row" class="mt-6 grid w-full grid-cols-7 gap-2 rounded-2xl bg-white/10 p-3.5"></div>
+      <!-- Last 7 Days Row: a check for each day you checked in this week -->
+      <p class="mb-2 mt-6 w-full text-left text-[10px] font-semibold uppercase tracking-[0.18em] text-[#A3B18A]">Your last 7 days</p>
+      <div id="streak-week-row" class="grid w-full grid-cols-7 gap-2 rounded-2xl bg-white/10 p-3.5"></div>
 
       <!-- Unlockable Badges -->
       <div class="mt-5 w-full">
@@ -1740,7 +1743,7 @@
         <div class="flex flex-wrap items-center justify-between gap-3">
           <div>
             <h3 class="text-sm font-semibold text-[#1B3022]">📄 Therapist &amp; Self-Review Export</h3>
-            <p class="text-xs text-[#556B5E]">One-click printable PDF report or Markdown summary of check-ins, SUDS trends &amp; CBW worksheets.</p>
+            <p class="text-xs text-[#556B5E]">PDF or Markdown summary for your therapist.</p>
           </div>
           <div class="flex flex-wrap items-center gap-2">
             <button id="btn-export-7d" type="button" class="rounded-full bg-[#1B3022] px-3.5 py-1.5 text-xs font-semibold text-white hover:bg-[#2C4A36] active:scale-95 transition">
@@ -10945,15 +10948,15 @@
     try { refreshIfOn(['land']); } catch {}
   }
   const REFRAME = {
-    anger: ['I care about fairness and being treated with respect', 'I am standing up for something that matters to me', 'I notice when a line gets crossed', 'I have energy to protect myself or people I love'],
-    fear: ['I care about staying safe, and about the people involved', 'I take real risks seriously', 'I want things to go well', 'My mind is trying to get me ready'],
+    anger: ['I care about fairness and respect', 'I am standing up for what matters', 'I notice when a line gets crossed', 'I have energy to protect people I love'],
+    fear: ['I care about safety and the people involved', 'I take real risks seriously', 'I want things to go well', 'My mind is trying to get me ready'],
     sadness: ['This mattered to me', 'I am able to love and connect deeply', 'I am not numb. I care', 'I let myself feel what is real'],
-    shame: ['I care about doing right by people I respect', 'I have standards and values', 'I want to belong and be accepted', 'I am honest with myself'],
+    shame: ['I want to do right by people I respect', 'I have standards and values', 'I want to belong and be accepted', 'I am honest with myself'],
     guilt: ['I have a conscience', 'I care about the people I affect', 'I want to repair things and do better'],
     jealousy: ['This relationship matters a lot to me', 'I know what I value', 'I want to protect a connection'],
     envy: ['I know what I want', 'I have goals worth pursuing'],
-    disgust: ['I have clear values about what is acceptable', 'I protect my health and my limits'],
-    other: ['I am paying attention to how I feel', 'I am willing to look at this instead of numbing it', 'Doing this check-in shows I care about handling things well'],
+    disgust: ['I have clear values about what is okay', 'I protect my health and my limits'],
+    other: ['I am paying attention to how I feel', 'I am looking at this instead of numbing it', 'This check-in shows I want to handle it well'],
   };
   const MODULE_OF = {
     'stop': 'Distress Tolerance', 'tipp': 'Distress Tolerance', 'self-soothe': 'Distress Tolerance', 'accepts': 'Distress Tolerance', 'improve': 'Distress Tolerance',
