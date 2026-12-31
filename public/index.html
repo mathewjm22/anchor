@@ -11290,7 +11290,7 @@
       (by[k] = by[k] || []).push(r);
     });
     const avg = (a) => a.reduce((x, y) => x + y, 0) / a.length;
-    return Object.keys(by).map((k) => { const a = by[k]; const b = avg(a.map((r) => r.sudsBefore)); const c = avg(a.map((r) => r.sudsAfter)); return { key: k, name: a[0].skillName || k, n: a.length, before: Math.round(b), after: Math.round(c), drop: Math.round(b - c) }; })
+    return Object.keys(by).map((k) => { const a = by[k]; const b = avg(a.map((r) => r.sudsBefore)); const c = avg(a.map((r) => r.sudsAfter)); return { key: k, name: a[0].skillName || k, n: a.length, before: Math.round(b), after: Math.round(c), drop: Math.round(b - c), dates: a.map((r)=>String(r.createdAt||'').slice(0,10)).filter(Boolean).slice(0,8) }; })
       .filter((x) => x.n >= 2).sort((p, q) => q.drop - p.drop);
   }
   function planInsightsHtml() {
@@ -12096,6 +12096,147 @@
     if (b) b.addEventListener('click', loadGuide);
   }
 
+  // These are owner-approved, short coaching memories, saved in D1 and editable at any time.
+  // The check-in conversation itself is not automatically retained as a memory.
+  let COACH_MEMORY = { items: [], loading: false, loaded: false, error: '', editing: null, note: '', category: 'other', busy: false };
+  let EMOTION_INSIGHTS = { entries: [], loading: false, loaded: false, error: '', expanded: false };
+  function memoryPanelHtml() {
+    const m = COACH_MEMORY;
+    let out = '<div class="as-card" style="--cardbg:#F3F4F9;--ac:#45647D"><h3>COACHING MEMORY</h3>' +
+      '<p style="font-size:13px;color:#4A5851">Only notes you choose to save become lasting memories. You can change or remove them at any time, and they can be used at your next check-in.</p>';
+    if (m.loading) out += '<p role="status">Loading memories...</p>';
+    if (m.error) out += '<p role="alert" class="as-err">' + esc(m.error) + '</p>';
+    if (!m.loading) {
+      if (!m.items.length) out += '<p style="font-size:13px;color:#59665E">No saved coaching memories yet.</p>';
+      m.items.forEach((it) => {
+        out += '<div style="border:1px solid #CFDAD8;border-radius:10px;padding:10px;margin:8px 0;background:#fff">' +
+          '<p style="font-size:12px;font-weight:700;color:#4B675D">' + esc(it.category || 'other') + '</p>' +
+          '<p style="font-size:14px;white-space:pre-wrap;overflow-wrap:anywhere">' + esc(it.note) + '</p>' +
+          '<div style="display:flex;gap:8px;flex-wrap:wrap"><button type="button" class="as-btn ghost" data-memory-edit="' + esc(it.id) + '" style="min-height:42px">Edit</button>' +
+          '<button type="button" class="as-btn ghost" data-memory-delete="' + esc(it.id) + '" style="min-height:42px">Delete</button></div></div>';
+      });
+      out += '<label for="as-memory-note" style="display:block;font-size:14px;font-weight:700;margin-top:10px">' + (m.editing ? 'Edit memory' : 'Add something useful to remember') + '</label>' +
+        '<textarea id="as-memory-note" class="as-ta" rows="2" maxlength="500" placeholder="Example: Ask me how the conversation with my sister went." style="min-height:72px">' + esc(m.note) + '</textarea>' +
+        '<label for="as-memory-category" style="display:block;font-size:13px;margin-top:8px">Category</label>' +
+        '<select id="as-memory-category" class="as-ta" style="min-height:44px">' +
+        [['other','Other'],['challenge','Recurring challenge'],['goal','Personal goal'],['strategy','Helpful strategy'],['followup','Follow-up']].map((o) => '<option value="' + o[0] + '" ' + (o[0] === m.category ? 'selected' : '') + '>' + o[1] + '</option>').join('') + '</select>' +
+        '<button type="button" id="as-memory-save" class="as-btn pri" style="width:100%;margin-top:8px" ' + (m.busy ? 'disabled' : '') + '>' + (m.editing ? 'Save changes' : 'Remember this') + '</button>' +
+        (m.editing ? '<button type="button" id="as-memory-cancel" class="as-btn ghost" style="width:100%;margin-top:6px">Cancel editing</button>' : '');
+    }
+    return out + '</div>';
+  }
+  function insightRows() {
+    const now = new Date();
+    const cutoff = now.getTime() - 30 * 86400000;
+    const previousCutoff = now.getTime() - 60 * 86400000;
+    const entries = EMOTION_INSIGHTS.entries.filter((e) => e && !e.deletedAt && !e.isSample && Number.isFinite(Date.parse(e.timestamp || e.dateStr || '')));
+    const current = entries.filter((e) => Date.parse(e.timestamp || e.dateStr) >= cutoff && Date.parse(e.timestamp || e.dateStr) <= now.getTime());
+    const prior = entries.filter((e) => Date.parse(e.timestamp || e.dateStr) >= previousCutoff && Date.parse(e.timestamp || e.dateStr) < cutoff);
+    const extract = (data) => {
+      const records = new Map();
+      data.forEach((e) => {
+        const words = new Map();
+        (Array.isArray(e.emotionDetails) ? e.emotionDetails : []).forEach((d) => {
+          const word = String(d.word || d.name || '').trim();
+          if (!word) return;
+          const num = d.intensity == null || d.intensity === '' ? null : Number(d.intensity);
+          words.set(word.toLowerCase(), { word, intensity: Number.isFinite(num) && num >= 0 && num <= 10 ? num : null });
+        });
+        if (!words.size) (Array.isArray(e.emotions) ? e.emotions : []).forEach((w) => { const word = String(w || '').trim(); if (word) words.set(word.toLowerCase(), { word, intensity: null }); });
+        words.forEach((v, k) => {
+          if (!records.has(k)) records.set(k, { label:v.word, n:0, intensities:[], sources:[] });
+          const r = records.get(k); r.n++; if (v.intensity !== null) r.intensities.push(v.intensity);
+          r.sources.push({ id:e.id, date:String(e.dateStr || e.timestamp || '').slice(0, 10), mood:String(e.moodLabel || ''), text:String(e.text || '').slice(0, 140) });
+        });
+      });
+      return records;
+    };
+    const a = extract(current), b = extract(prior);
+    const rows = Array.from(a.values()).filter((r) => r.n >= 2).sort((x,y) => y.n - x.n).slice(0,5).map((r) => {
+      const old = b.get(r.label.toLowerCase());
+      const avg = r.intensities.length ? (r.intensities.reduce((x,y)=>x+y,0)/r.intensities.length).toFixed(1) : null;
+      return { ...r, prev: old ? old.n : 0, avg, comparison: current.length >= 4 && prior.length >= 4 ?
+        (r.n / current.length > ((old ? old.n : 0) / prior.length) + 0.15 ? 'appeared in a higher share of check-ins than the previous 30 days' :
+        r.n / current.length < ((old ? old.n : 0) / prior.length) - 0.15 ? 'appeared in a lower share of check-ins than the previous 30 days' : 'had a similar share of check-ins to the previous 30 days') : '' };
+    });
+    const triggers = new Map();
+    current.forEach((e) => (Array.isArray(e.triggers) ? e.triggers : []).forEach((t) => {
+      const key = String(t || '').trim(); if (!key) return;
+      const k = key.toLowerCase(); if (!triggers.has(k)) triggers.set(k, {label:key, n:0, sources:[]});
+      const r = triggers.get(k); r.n++; r.sources.push({id:e.id,date:String(e.dateStr||e.timestamp).slice(0,10),text:String(e.text||'').slice(0,140)});
+    }));
+    return { current, prior, rows, triggers:Array.from(triggers.values()).filter((r)=>r.n>=2).sort((x,y)=>y.n-x.n).slice(0,3) };
+  }
+  function insightPanelHtml() {
+    const d = EMOTION_INSIGHTS, v = insightRows();
+    let out = '<div class="as-card" style="--cardbg:#EDF5F3;--ac:#2F6F5E"><h3>EMOTIONAL PATTERNS</h3>' +
+      '<p style="font-size:13px;color:#4A5851">Based on dated check-ins, not assumptions. Patterns describe associations, not causes.</p>';
+    if (d.loading) out += '<p role="status">Looking at your check-ins...</p>';
+    if (d.error) out += '<p role="alert" class="as-err">' + esc(d.error) + '</p>';
+    if (d.loaded && !d.loading) {
+      out += '<p style="font-size:13px"><strong>' + v.current.length + '</strong> check-ins in the last 30 days' + (v.prior.length ? ' · ' + v.prior.length + ' in the prior 30 days' : '') + '</p>';
+      if (v.current.length < 3) out += '<p style="font-size:13px">Not enough recent check-ins for a meaningful pattern yet (at least three are needed). No trend is inferred.</p>';
+      else if (!v.rows.length && !v.triggers.length) out += '<p style="font-size:13px">No feeling or trigger repeated enough to highlight. That is useful information too.</p>';
+      else {
+        v.rows.forEach((r) => {
+          out += '<p style="font-size:14px;margin:10px 0 2px"><strong>' + esc(r.label) + '</strong> appeared in ' + r.n + ' of ' + v.current.length + ' recent check-ins' +
+          (r.avg !== null ? ' (average reported intensity ' + r.avg + '/10 across ' + r.intensities.length + ' rated check-ins)' : ' (intensity not consistently rated)') + '. ' + esc(r.comparison) + '.</p>' +
+          '<p style="font-size:12px;color:#54665B">Sources: ' + r.sources.slice(0,8).map((x)=>esc(x.date)).join(', ') + (r.sources.length>8?'…':'') + '</p>';
+        });
+        v.triggers.forEach((r)=> {out += '<p style="font-size:13px;margin-top:8px"><strong>Recurring context: ' + esc(r.label) + '</strong> · ' + r.n + ' recent entries. Dates: ' + r.sources.slice(0,8).map((x)=>esc(x.date)).join(', ') + '</p>';});
+        const practices = histInsights().filter((r)=>r.n>=2).slice(0,2);
+        if (practices.length) {
+          out += '<p style="font-size:13px;font-weight:750;margin-top:12px">COPING PRACTICES FROM YOUR SKILL HISTORY</p>';
+          practices.forEach((r)=>{out += '<p style="font-size:13px"><strong>' + esc(r.name) + '</strong> · ' + r.n + ' recorded uses with before/after distress ratings; average before ' + r.before + '/100, after ' + r.after + '/100. This is an association, not evidence that the skill caused the change. Records: ' + esc(r.dates.join(', ')) + '.</p>';});
+        }
+
+        out += '<button type="button" id="as-insight-sources" class="as-btn ghost" style="width:100%;margin-top:10px">' + (d.expanded ? 'Hide' : 'Show') + ' supporting check-ins</button>';
+        if (d.expanded) {
+          const ids = new Set([...v.rows.flatMap((r)=>r.sources),...v.triggers.flatMap((r)=>r.sources)].map((x)=>x.id));
+          const currentRows = v.current.filter((e)=>ids.has(e.id));
+          currentRows.slice(0,20).forEach((e)=>{out += '<div style="border-top:1px solid #C7D5CF;padding:9px 0;font-size:13px"><strong>' + esc(String(e.dateStr||e.timestamp).slice(0,10)) + '</strong> · ' + esc(e.moodLabel||'Check-in') + '<p style="white-space:pre-wrap;overflow-wrap:anywhere">' + esc(String(e.text||'').slice(0,260)) + '</p></div>';});
+        }
+      }
+    }
+    return out + '</div>';
+  }
+  async function fetchCoachMemory() {
+    if (COACH_MEMORY.loading || COACH_MEMORY.loaded) return;
+    COACH_MEMORY.loading = true;
+    try { const r=await api('/api/coaching-memories', {method:'GET'}); const j=await r.json(); if(!r.ok) throw Error(j.error||'Could not load memories'); COACH_MEMORY.items=Array.isArray(j.memories)?j.memories:[]; COACH_MEMORY.loaded=true; COACH_MEMORY.error=''; }
+    catch(e){ COACH_MEMORY.error=String(e.message||e); }
+    finally { COACH_MEMORY.loading=false; refreshIfOn(['land']); }
+  }
+  async function fetchEmotionInsights() {
+    if (EMOTION_INSIGHTS.loading || EMOTION_INSIGHTS.loaded) return;
+    EMOTION_INSIGHTS.loading=true;
+    try { const r=await api('/api/entries',{method:'GET'}); const j=await r.json(); if(!r.ok) throw Error(j.error||'Could not load entries'); EMOTION_INSIGHTS.entries=Array.isArray(j.entries)?j.entries:[]; EMOTION_INSIGHTS.loaded=true; EMOTION_INSIGHTS.error=''; }
+    catch(e){ EMOTION_INSIGHTS.error=String(e.message||e); }
+    finally{EMOTION_INSIGHTS.loading=false;refreshIfOn(['land']);}
+  }
+  function wireMemoryInsights() {
+    const note=$('as-memory-note'), category=$('as-memory-category');
+    if(note) note.addEventListener('input',()=>{COACH_MEMORY.note=note.value;});
+    if(category) category.addEventListener('change',()=>{COACH_MEMORY.category=category.value;});
+    const save=$('as-memory-save');
+    if(save) save.addEventListener('click',async()=>{
+      if(COACH_MEMORY.busy)return;
+      const val=String(COACH_MEMORY.note||'').trim();
+      if(!val){COACH_MEMORY.error='Write a short note first.';renderLand();return;}
+      COACH_MEMORY.busy=true; COACH_MEMORY.error='';save.disabled=true;
+      try { const r=await api('/api/coaching-memories',{method:'POST',body:JSON.stringify({id:COACH_MEMORY.editing||undefined,note:val,category:COACH_MEMORY.category})});const j=await r.json();if(!r.ok)throw Error(j.error||'Could not save');COACH_MEMORY.loaded=false;COACH_MEMORY.note='';COACH_MEMORY.editing=null;COACH_MEMORY.category='other';await fetchCoachMemory(); }
+      catch(e){COACH_MEMORY.error=String(e.message||e);}finally{COACH_MEMORY.busy=false;renderLand();}
+    });
+    bodyEl.querySelectorAll('[data-memory-edit]').forEach((el)=>el.addEventListener('click',()=>{const it=COACH_MEMORY.items.find((m)=>m.id===el.getAttribute('data-memory-edit'));if(it){COACH_MEMORY.editing=it.id;COACH_MEMORY.note=it.note;COACH_MEMORY.category=it.category;renderLand();const field=$('as-memory-note');if(field)field.focus();}}));
+    bodyEl.querySelectorAll('[data-memory-delete]').forEach((el)=>el.addEventListener('click',async()=>{
+      const id=el.getAttribute('data-memory-delete');if(!confirm('Delete this coaching memory?'))return;
+      try { const r=await api('/api/coaching-memories?id='+encodeURIComponent(id),{method:'DELETE'});if(!r.ok)throw Error('Could not delete');COACH_MEMORY.items=COACH_MEMORY.items.filter((m)=>m.id!==id);if(COACH_MEMORY.editing===id){COACH_MEMORY.editing=null;COACH_MEMORY.note='';}COACH_MEMORY.error=''; }
+      catch(e){COACH_MEMORY.error=String(e.message||e);}renderLand();
+    }));
+    const cancel=$('as-memory-cancel');if(cancel)cancel.addEventListener('click',()=>{COACH_MEMORY.editing=null;COACH_MEMORY.note='';COACH_MEMORY.category='other';renderLand();});
+    const sources=$('as-insight-sources');if(sources)sources.addEventListener('click',()=>{EMOTION_INSIGHTS.expanded=!EMOTION_INSIGHTS.expanded;renderLand();});
+  }
+
   // Check-in dialogue is genuinely turn-by-turn, not a predetermined list of prompts.
   // The existing DBT plan below remains available regardless of whether this is used.
   function conversationHtml() {
@@ -12107,10 +12248,10 @@
       out += '<button type="button" class="as-btn pri" id="as-chat-open" style="width:100%">Talk about my check-in</button>';
     } else {
       out += '<div id="as-chat-transcript" role="log" aria-label="Check-in conversation" style="display:flex;flex-direction:column;gap:10px;margin:12px 0">';
-      chat.turns.forEach((turn) => {
+      chat.turns.forEach((turn, turnIndex) => {
         const mine = turn.role === 'user';
         out += '<div style="align-self:' + (mine ? 'flex-end' : 'flex-start') + ';max-width:95%;padding:12px 14px;border-radius:16px;background:' + (mine ? '#DFEBE3' : '#fff') + ';color:#263A31;overflow-wrap:anywhere">' +
-          '<div style="font-size:12px;font-weight:750;margin-bottom:5px">' + (mine ? 'You' : 'Anchor') + '</div><p style="white-space:pre-wrap;font-size:15px;margin:0">' + esc(turn.content) + '</p></div>';
+          '<div style="font-size:12px;font-weight:750;margin-bottom:5px">' + (mine ? 'You' : 'Anchor') + '</div><p style="white-space:pre-wrap;font-size:15px;margin:0">' + esc(turn.content) + '</p>' + (mine ? '<button type="button" class="as-btn ghost" data-chat-remember="' + turnIndex + '" style="min-height:40px;font-size:12px;margin-top:6px">Remember a detail from this</button>' : '') + '</div>';
       });
       if (chat.pending) out += '<p role="status" style="font-size:14px;color:#58685F">Anchor is considering what you shared...</p>';
       out += '</div>';
@@ -12140,6 +12281,14 @@
     }
     const send = $('as-chat-send');
     if (send) send.addEventListener('click', () => { sendConversation(reply ? reply.value : ''); });
+    bodyEl.querySelectorAll('[data-chat-remember]').forEach((el) => el.addEventListener('click', () => {
+      const idx=Number(el.getAttribute('data-chat-remember'));
+      const turn=chat && chat.turns[idx];
+      if(!turn || turn.role!=='user') return;
+      COACH_MEMORY.note=String(turn.content).slice(0,500);
+      COACH_MEMORY.editing=null;COACH_MEMORY.category='followup';
+      renderLand();const field=$('as-memory-note');if(field){field.focus();field.scrollIntoView({block:'center',behavior:'smooth'});}
+    }));
     const hide = $('as-chat-hide');
     if (hide) hide.addEventListener('click', () => { if (S.conversation) { S.conversation.open = false; renderLand(); } });
   }
@@ -12191,7 +12340,7 @@
       (S.entry.moodLabel ? '<span class="as-pill">' + esc(S.entry.moodLabel) + '</span>' : '') + emotionChips() + '</div>' +
       guideStatusHtml() +
       '<div class="as-card" style="--cardbg:#E6F4EE;--ac:#2F6F5E"><h3>\ud83d\udc9a WHAT I HEARD</h3>' + (intro ? '<p>' + esc(intro) + '</p>' : '') +
-      conversationHtml() +
+      conversationHtml() + memoryPanelHtml() + insightPanelHtml() +
       '<div style="border-top:2px dashed rgba(47,111,94,.25);margin:12px 0 10px"></div>' +
       '<p style="font-weight:800;margin-bottom:2px">\ud83c\udf21\ufe0f How intense is it right now?</p>' +
       '<p style="font-size:14px;color:#555">Rate your distress from 0 (completely calm) to 100 (the worst you can imagine). Therapists call this a SUDS rating.</p>' +
@@ -12205,6 +12354,7 @@
     $('as-suds').addEventListener('input', (e) => { S.sudsStart = Number(e.target.value); $('as-suds-v').textContent = e.target.value; });
     bodyEl.querySelectorAll('[data-think]').forEach((b) => b.addEventListener('click', () => { S.canThink = b.getAttribute('data-think'); const keep = bodyEl.scrollTop; renderLand(); bodyEl.scrollTop = keep; }));
     wireConversation();
+    wireMemoryInsights();
     wireGuideRetry();
   }
 
@@ -12950,6 +13100,8 @@
     loadWsDb().then(() => { try { const cur = steps()[S.i]; if (S && cur && cur.type === 'skill') render(); } catch {} });
     syncThinkLog();
     loadHistInsights();
+    fetchCoachMemory();
+    fetchEmotionInsights();
     if (S.entry && S.entry.text && !S.standalone) loadFriend();
   }
   function openWorksheet() {
