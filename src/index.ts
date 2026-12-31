@@ -159,7 +159,7 @@ function safeJsonParse<T>(raw: unknown, fallback: T): T {
   }
 }
 
-export default {
+const app = {
   async fetch(request: Request, env: Env): Promise<Response> {
     const url = new URL(request.url);
 
@@ -1496,6 +1496,81 @@ export default {
   async scheduled(_controller: ScheduledController, env: Env, ctx: ExecutionContext): Promise<void> {
     ctx.waitUntil(processDueReminders(env));
   },
+};
+
+// ---------------------------------------------------------------------------
+// Test mode (?p=y in the app's address).
+// The page sends X-Anchor-Test: 1 on every /api/* call. Those requests run normally (AI calls,
+// reads, timing) but against a read-only database: INSERT / UPDATE / DELETE / REPLACE are
+// skipped and answered with an empty "success", so no entry, reminder, chat message, skill
+// result or usage count is recorded. Schema statements (CREATE / ALTER) still run.
+// ---------------------------------------------------------------------------
+const WRITE_SQL = /^\s*(?:(?:--[^\n]*\n|\/\*[\s\S]*?\*\/)\s*)*(?:insert|update|delete|replace|upsert)\b/i;
+const CTE_WRITE_SQL = /^\s*with\b[\s\S]*\b(?:insert|update|delete|replace)\b/i;
+
+function isWriteSql(sql: string): boolean {
+  return WRITE_SQL.test(sql) || CTE_WRITE_SQL.test(sql);
+}
+
+const SKIPPED_WRITE_RESULT = {
+  success: true,
+  results: [],
+  meta: { changes: 0, duration: 0, last_row_id: 0, rows_read: 0, rows_written: 0, changed_db: false, size_after: 0 },
+};
+
+function skippedStatement(): D1PreparedStatement {
+  const stmt: Record<string, unknown> = { __anchorSkipped: true };
+  stmt.bind = () => stmt;
+  stmt.first = async () => null;
+  stmt.run = async () => SKIPPED_WRITE_RESULT;
+  stmt.all = async () => SKIPPED_WRITE_RESULT;
+  stmt.raw = async () => [];
+  return stmt as unknown as D1PreparedStatement;
+}
+
+function readOnlyDb(db: D1Database): D1Database {
+  return new Proxy(db, {
+    get(target, prop) {
+      if (prop === 'prepare') {
+        return (sql: string) => (isWriteSql(sql) ? skippedStatement() : target.prepare(sql));
+      }
+      if (prop === 'batch') {
+        return async (stmts: D1PreparedStatement[]) => {
+          const real = stmts.filter((s) => !(s as unknown as { __anchorSkipped?: boolean }).__anchorSkipped);
+          const realResults = real.length ? await target.batch(real) : [];
+          let i = 0;
+          return stmts.map((s) =>
+            (s as unknown as { __anchorSkipped?: boolean }).__anchorSkipped ? SKIPPED_WRITE_RESULT : realResults[i++]
+          );
+        };
+      }
+      if (prop === 'exec') {
+        return async (sql: string) =>
+          /\b(?:insert|update|delete|replace)\b/i.test(sql) ? { count: 0, duration: 0 } : target.exec(sql);
+      }
+      const value = Reflect.get(target, prop, target);
+      return typeof value === 'function' ? value.bind(target) : value;
+    },
+  });
+}
+
+export default {
+  async fetch(request: Request, env: Env): Promise<Response> {
+    const isTest =
+      request.headers.get('X-Anchor-Test') === '1' && new URL(request.url).pathname.startsWith('/api/');
+    if (!isTest) return app.fetch(request, env);
+
+    const started = Date.now();
+    const testEnv = Object.assign(Object.create(env), { DB: readOnlyDb(env.DB) }) as Env;
+    const res = await app.fetch(request, testEnv);
+    const out = new Response(res.body, res);
+    out.headers.set('X-Anchor-Test-Mode', '1');
+    out.headers.append('Server-Timing', `worker;dur=${Date.now() - started}`);
+    out.headers.set('Cache-Control', 'no-store');
+    return out;
+  },
+
+  scheduled: app.scheduled,
 };
 
 
