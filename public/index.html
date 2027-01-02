@@ -11923,7 +11923,7 @@
     $('as-next').style.display = '';
     const onMainHub = cur.type === 'reflect' && !S._inSubTile;
     $('as-back').style.visibility = (onMainHub || (S.i === 0 && !(S.lib && S.lib.sel))) ? 'hidden' : 'visible';
-    const progWrap = document.querySelector('#as-overlay .as-prog');
+    const progWrap = $('as-bar');
     if (progWrap) progWrap.style.display = (cur.type === 'reflect' || cur.type === 'close') ? 'none' : '';
     const key = cur.type === 'skill' ? S.stack[cur.idx].skill.key : cur.type === 'close' ? 'wise-mind' : cur.type === 'plan' ? 'dear-man' : cur.type === 'reflect' ? 'check-the-facts' : cur.type === 'abc' ? 'abc' : 'wise-mind';
     applyTheme(key);
@@ -12483,12 +12483,12 @@
 
     // Bandwidth check card ("Can you think clearly right now?") right on the Main Hub
     const flooded = S.canThink === 'no';
-    h += '<div class="as-card" style="--cardbg:#fff;--ac:#2F6F5E;margin-top:10px">' +
-      '<p style="font-size:14px;font-weight:800;color:#19382B;margin:0 0 4px">Can you think clearly right now?</p>' +
-      '<p style="font-size:13px;color:#4A5A53;margin:0 0 10px">If your mind is racing, blank, or flooded, your body needs help first.</p>' +
-      '<div style="display:flex;flex-wrap:wrap;gap:8px">' +
-      '<button type="button" id="hub-think-yes" class="as-btn ' + (S.canThink === 'yes' ? 'as-btn-accent' : 'as-btn-outline') + '" style="min-height:40px;font-size:13px">Yes, I can think</button>' +
-      '<button type="button" id="hub-think-no" class="as-btn ' + (flooded ? 'as-btn-accent' : 'as-btn-outline') + '" style="min-height:40px;font-size:13px">No, I am flooded</button>' +
+    h += '<div class="as-card" style="--cardbg:#fff;--ac:#2F6F5E;margin-top:10px;padding:12px 16px;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px">' +
+      '<div style="min-width:180px;flex:1"><p style="font-size:14px;font-weight:800;color:#19382B;margin:0">Can you think clearly right now?</p>' +
+      '<p style="font-size:12px;color:#4A5A53;margin:2px 0 0">If you feel flooded, your body needs a reset first.</p></div>' +
+      '<div style="display:flex;flex-wrap:wrap;gap:8px;flex-shrink:0">' +
+      '<button type="button" id="hub-think-yes" class="as-btn ' + (S.canThink === 'yes' ? 'as-btn-accent' : 'as-btn-outline') + '" style="min-height:36px;padding:0 12px;font-size:12.5px">Yes, I can think</button>' +
+      '<button type="button" id="hub-think-no" class="as-btn ' + (flooded ? 'as-btn-accent' : 'as-btn-outline') + '" style="min-height:36px;padding:0 12px;font-size:12.5px">No, I am flooded</button>' +
       '</div></div>';
 
     // #2 Conditional Somatic Reset Callout Row (when SUDS >= 45 OR user tapped "No, I am flooded")
