@@ -738,6 +738,21 @@
       color: #E2ECE6;
     }
     html.anchor-dark .nd-poster-credit { color: #9BB3A6; }
+
+    #as-overlay.as-inline-shell {
+      position: static !important;
+      inset: auto !important;
+      z-index: auto !important;
+      min-height: 0 !important;
+      background: transparent !important;
+      padding: 0 !important;
+      margin-top: 0.25rem;
+    }
+    #as-overlay.as-inline-shell .as-topbar {
+      position: static !important;
+      border-radius: 1rem;
+      margin-bottom: 0.75rem;
+    }
   </style>
 </head>
 <body class="min-h-[100dvh] overflow-x-hidden bg-[#F5F1E8] text-[#1C332B] antialiased">
@@ -1124,7 +1139,13 @@
       <section id="checkin-card" class="space-y-5 rounded-2xl border border-[#8FA893] p-5">
         <!-- Mood Selector -->
         <div>
-          <h2 id="dynamic-greeting-heading" class="mb-3 text-[24px] font-bold tracking-tight text-[#1C332B]">How are you feeling today?</h2>
+          <div class="mb-3 flex flex-wrap items-center justify-between gap-2">
+            <h2 id="dynamic-greeting-heading" class="text-[24px] font-bold tracking-tight text-[#1C332B]">How are you feeling today?</h2>
+            <div class="flex flex-wrap gap-1.5">
+              <button type="button" onclick="window.AnchorPosters?.open('self-checkin')" class="nd-poster-pill !py-1 !px-2.5 !text-[11px]">Self Check-In</button>
+              <button type="button" onclick="window.AnchorPosters?.open('window')" class="nd-poster-pill !py-1 !px-2.5 !text-[11px]">Window of Tolerance</button>
+            </div>
+          </div>
           <span id="selected-mood-readout" class="sr-only">Flat / Guarded</span>
           <div id="mood-grid" class="grid grid-cols-7 gap-1 sm:gap-2"></div>
 
@@ -1144,7 +1165,11 @@
         <section id="willcox-wheel-card" class="pt-2 space-y-3">
           <div class="flex flex-wrap items-center justify-between gap-2">
             <div>
-              <p class="text-[15px] font-semibold text-[#1C332B]">Feelings Wheel</p>
+              <div class="flex flex-wrap items-center gap-2">
+                <p class="text-[15px] font-semibold text-[#1C332B]">Feelings Wheel</p>
+                <button type="button" onclick="window.AnchorPosters?.open('emotions')" class="nd-poster-pill !py-0.5 !px-2.5 !text-[11px]">Body Clues (Alexithymia)</button>
+                <button type="button" onclick="window.AnchorPosters?.open('role-emotions')" class="nd-poster-pill !py-0.5 !px-2.5 !text-[11px]">Role of Emotions</button>
+              </div>
               <p class="text-[11px] text-[#424E46]">Start from a face, search any word, or browse the wheel · pick up to 3</p>
             </div>
             <div class="inline-flex rounded-full border border-[#D8D6CA] bg-[#F4F6F3] p-0.5 text-[11px] font-semibold">
@@ -1312,7 +1337,12 @@
 
           <div>
             <div class="mb-2 flex items-center justify-between gap-2">
-              <p class="text-[14px] font-semibold text-[#1C332B]">1 Affirmation (Wise Mind)</p>
+              <div class="flex flex-wrap items-center gap-1.5">
+                <p class="text-[14px] font-semibold text-[#1C332B]">1 Affirmation (Wise Mind)</p>
+                <button type="button" onclick="window.AnchorPosters?.open('affirmations')" class="nd-poster-pill !py-0.5 !px-2 !text-[11px]">ND &amp; RSD Affirmations</button>
+                <button type="button" onclick="window.AnchorPosters?.open('wise-mind')" class="nd-poster-pill !py-0.5 !px-2 !text-[11px]">Wise Mind</button>
+                <button type="button" onclick="window.AnchorPosters?.open('values')" class="nd-poster-pill !py-0.5 !px-2 !text-[11px]">Values</button>
+              </div>
               <button
                 id="btn-affirmation-help"
                 type="button"
@@ -1398,6 +1428,16 @@
           <p class="mt-1 leading-relaxed">
             If you are in immediate danger or having thoughts of self-harm, call or text <strong>988</strong> (US Suicide &amp; Crisis Lifeline) or contact local emergency services right now.
           </p>
+          <div class="mt-3 rounded-xl border border-[#8FA893]/50 p-3">
+            <p class="text-[11px] font-bold uppercase tracking-wider opacity-80">Immediate Physical &amp; Sensory Resets</p>
+            <div class="mt-2 flex flex-wrap gap-1.5">
+              <button type="button" onclick="window.AnchorPosters?.open('diving')" class="nd-poster-pill !py-1 !px-2.5 !text-[11px]">Diving Reflex</button>
+              <button type="button" onclick="window.AnchorPosters?.open('stop-tipp')" class="nd-poster-pill !py-1 !px-2.5 !text-[11px]">STOP &amp; TIPP</button>
+              <button type="button" onclick="window.AnchorPosters?.open('meltdowns')" class="nd-poster-pill !py-1 !px-2.5 !text-[11px]">Meltdowns &amp; IMPROVE</button>
+              <button type="button" onclick="window.AnchorPosters?.open('soothe')" class="nd-poster-pill !py-1 !px-2.5 !text-[11px]">Self-Soothing &amp; Stims</button>
+              <button type="button" onclick="window.AnchorPosters?.open('hyper')" class="nd-poster-pill !py-1 !px-2.5 !text-[11px]">Hypersensitivity</button>
+            </div>
+          </div>
         </div>
 
         <div class="mb-3 flex flex-wrap items-center justify-between gap-2">
@@ -4282,6 +4322,7 @@
       // ---- Tabs ----
       document.querySelectorAll('.tab-btn').forEach((btn) => {
         btn.addEventListener('click', () => {
+          if (window.AnchorSession && window.AnchorSession.close) window.AnchorSession.close();
           const target = btn.getAttribute('data-tab');
           ['checkin', 'calendar', 'brief'].forEach((t) => {
             const el = document.getElementById(`tab-${t}`);
@@ -11904,6 +11945,15 @@
   function libTitle(s) { const t = String(s.title || ('Worksheet ' + s.num)).replace(/\s+/g, ' ').trim().toLowerCase(); return t.charAt(0).toUpperCase() + t.slice(1); }
   function libSort(a, b) { const na = parseInt(a.num, 10), nb = parseInt(b.num, 10); return na - nb || String(a.num).localeCompare(String(b.num)); }
   function openLibrary() {
+    const nav = document.querySelector('nav');
+    const ov = $('as-overlay');
+    if (nav && ov && !ov.classList.contains('as-inline-shell')) {
+      ov.classList.add('as-inline-shell');
+      nav.parentNode.insertBefore(ov, nav.nextSibling);
+    }
+    ['tab-checkin', 'tab-calendar', 'tab-brief'].forEach((id) => {
+      const el = $(id); if (el) el.classList.add('hidden');
+    });
     const day = new Date().toISOString().slice(0, 10);
     S = { entry: { id: 'lib_' + day, text: '', suds: 50, emotions: [] }, fb: {}, i: 0, stack: [], decisions: [], checks: {}, notes: {}, starter: {}, replies: {}, hist: {}, skipped: {}, fails: {},
       sudsStart: '', sudsEnd: '', takeaway: '', nextStep: '', sosPending: false, preview: false, guide: { state: 'ready', data: { skills: [] }, tries: 0 }, done: {}, justDone: null, friend: null,
@@ -11972,6 +12022,14 @@
   }
 
   function closeSession() {
+    const ov = $('as-overlay');
+    if (ov && ov.classList.contains('as-inline-shell')) {
+      ov.classList.remove('as-inline-shell');
+      const ci = $('tab-checkin');
+      if (ci && ['tab-checkin', 'tab-calendar', 'tab-brief'].every((id) => $(id)?.classList.contains('hidden'))) {
+        ci.classList.remove('hidden');
+      }
+    }
     closeDrawer();
     overlay.classList.remove('open');
     document.body.style.overflow = '';
@@ -12382,6 +12440,30 @@
               ]
             }
           ]
+        },
+        {
+          id: 'self-checkin',
+          label: 'Self Check-In',
+          title: 'Self Check-In',
+          sub: 'Quick body & nervous-system scan before choosing a skill (p. 29).',
+          layout: 'grid2',
+          boxes: [
+            { h: 'How Is My Mood?', p: ['Name what feels loudest right now without judging it as good or bad.'] },
+            { h: 'How Is My Energy?', p: ['Am I wired/hyperaroused, steady, or depleted/hypoaroused?'] },
+            { h: 'How Is My Breathing?', p: ['Is it fast and shallow in my chest, held tight, or slow and steady?'] },
+            { h: 'What Does My Body Need?', ul: ['Water, food, or bathroom break', 'Movement, stimming, or deep pressure', 'Less light/noise or a quiet pause'] }
+          ]
+        },
+        {
+          id: 'stop-tipp',
+          label: 'STOP & TIPP',
+          title: 'Distress Tolerance · STOP & TIPP',
+          sub: 'Fast physiological resets when distress hits 7–10 (pp. 39, 42).',
+          layout: 'grid2',
+          boxes: [
+            { h: 'STOP Skill', ul: ['S — Stop: Freeze, do not react on impulse.', 'T — Take a step back: Breathe and give yourself space.', 'O — Observe: Notice thoughts, body sensations, and surroundings.', 'P — Proceed mindfully: Choose the next helpful step.'] },
+            { h: 'TIPP Skill', ul: ['T — Temperature: Cold water or ice pack (Diving Reflex).', 'I — Intense Exercise: Short burst of movement to burn adrenaline.', 'P — Paced Breathing: Slow your exhale longer than your inhale.', 'P — Paired Muscle Relaxation: Tense and release muscle groups.'] }
+          ]
         }
       ];
 
@@ -12506,6 +12588,96 @@
             { h: 'Touch & Proprioception', ul: ['Fidget items & weighted blankets', 'Tighter hugs / deep pressure', 'Grip or weighted pens, clear floor space'] },
             { h: 'Vestibular & Interoception', ul: ['Exercise ball, chair swing, or movement breaks', 'Regular check-ins & accessible water/snacks', 'Build a grab-and-go Sensory Toolkit (fairy lights, putty, headphones, comfort scent)'] }
           ]
+        },
+        {
+          id: 'selfcare-accomm',
+          label: 'Self-Care & Accommodations',
+          title: 'Self-Care, Support & Accommodations',
+          sub: 'Protecting your baseline makes regulation dramatically easier (pp. 7, 10).',
+          layout: 'grid2',
+          boxes: [
+            { h: 'Everyday Self-Care', ul: ['Prevents reaching crisis and builds emotional resilience.', 'Includes rest, hydration, safe foods, sensory breaks, and joy.', 'Self-care is maintenance, not something you have to earn.'] },
+            { h: 'Support & Accommodations', ul: ['You deserve environments that fit your brain and body.', 'Accommodations can be sensory (headphones, lamps), communication (text over calls), or pacing (breaks, written plans).', 'Advocating for your needs is a DBT skill, not a burden.'] }
+          ]
+        },
+        {
+          id: 'affirmations',
+          label: 'ND & RSD Affirmations',
+          title: 'Affirmations for Neurodivergent Folks & RSD',
+          sub: 'Grounding reminders when rejection sensitivity or masking hits hard (pp. 15–16).',
+          layout: 'grid2',
+          boxes: [
+            { h: 'Neurodivergent Affirmations', ul: ['My brain is not broken; it is wired differently.', 'I am allowed to rest before I hit burnout.', 'My sensory and emotional needs are valid.', 'I do not have to mask to deserve respect and care.'] },
+            { h: 'Affirmations for RSD', ul: ['A perceived rejection is not always a real rejection.', 'My worth does not disappear when someone is upset or distant.', 'I can pause and check the facts before reacting to pain.', 'This sharp wave of rejection sensitivity will pass.'] }
+          ]
+        },
+        {
+          id: 'mindfulness-guide',
+          label: 'Mindfulness Guide',
+          title: 'Mindfulness · When & How to Use It',
+          sub: 'Everyone has a different brain—mindfulness works best when adapted to yours (pp. 19–20, 32).',
+          layout: 'stack',
+          boxes: [
+            { h: 'Things to Remember', ul: ['You do not have to try every skill at once—pick one that feels doable.', 'Mindfulness does not require sitting still, closing your eyes, or emptying your mind.', 'Noticing your mind wandered and gently returning IS the practice.'] },
+            { h: 'When to Use Mindfulness', ul: ['When you feel pulled into past regrets or future spirals.', 'Before choosing an emotional regulation or distress tolerance skill.', 'During everyday routines (music, walking, pets, stimming).'] }
+          ]
+        },
+        {
+          id: 'wise-mind',
+          label: 'Wise Mind',
+          title: 'The Wise Mind & Engaging It',
+          sub: 'Balancing Emotional Mind and Logical Mind with curiosity and compassion (pp. 21–22, 24).',
+          layout: 'grid2',
+          boxes: [
+            { h: 'Emotional Mind', ul: ['Driven by intense feelings, urges, and immediate reactions.', 'Useful for passion, empathy, and noticing what matters—hard when it takes the wheel alone.'] },
+            { h: 'Logical Mind', ul: ['Driven by facts, planning, and analysis.', 'Useful for problem-solving—hard when it ignores your real feelings and body needs.'] },
+            { h: 'Wise Mind (The Overlap)', p: ['Honours both your emotions and the facts so you can choose a response that actually helps.'] },
+            { h: '3 Keys to Engage Wise Mind', ul: ['Mindfulness: Pause and notice what is happening right now.', 'Curiosity: Ask what this feeling is trying to tell you.', 'Compassion: Speak to yourself like someone you care about.'] }
+          ]
+        },
+        {
+          id: 'values',
+          label: 'Values',
+          title: 'Identify Your Values',
+          sub: 'Your compass for how you want to live and what matters most (p. 25).',
+          layout: 'stack',
+          boxes: [
+            { h: 'What Values Are', p: ['Values are your morals, ethics, principles, and the qualities you want to embody—not a checklist of goals you can fail.'] },
+            { h: 'How Values Help in Hard Moments', ul: ['When emotions run high, values point you toward the next small action you will feel proud of later.', 'You can live by a value (like kindness, honesty, or family) in tiny ways even on low-energy days.'] }
+          ]
+        },
+        {
+          id: 'role-emotions',
+          label: 'Role of Emotions',
+          title: 'The Role of Emotions & Responses',
+          sub: 'Emotions are messengers—not good or bad (pp. 55–57, 59).',
+          layout: 'grid2',
+          boxes: [
+            { h: 'Why Emotions Exist', ul: ['They communicate unmet needs, boundaries, or values.', 'They prepare your body to act (Mind, Body, and Behaviour urges are linked).', 'Even uncomfortable emotions carry useful information.'] },
+            { h: 'Breaking Down an Emotion', ul: ['Prompting event: What happened right before?', 'Thoughts & interpretations: What story did my brain add?', 'Body sensations: Where do I feel it physically?', 'Action urge: What does it want me to do right now?'] }
+          ]
+        },
+        {
+          id: 'check-facts',
+          label: 'Check the Facts',
+          title: 'Emotional Regulation · Check the Facts',
+          sub: 'Your emotions are always valid; double-check whether your response fits the facts (pp. 64–66).',
+          layout: 'stack',
+          boxes: [
+            { h: 'Check the Facts Questions', ul: ['What is the actual event, stripped of assumptions or mind-reading?', 'What interpretations am I making? Are there other possible explanations?', 'Am I assuming a threat or catastrophe? What is the most likely outcome?'] },
+            { h: 'Check If It’s Helpful Flowchart', ul: ['Does my response fit the facts? → If NO: Check the facts or Act Intentionally.', 'If YES, is acting on this urge actually helpful right now? → If NO: Act Intentionally or use Distress Tolerance.', 'If YES: Problem-solve or express your need clearly.'] }
+          ]
+        },
+        {
+          id: 'sensory-profile',
+          label: 'Sensory Profile',
+          title: 'Sensory Profile & Needs',
+          sub: 'Understanding your unique sensory processing system across all 8 senses (p. 71).',
+          layout: 'stack',
+          boxes: [
+            { h: 'Your Sensory System Is Unique', p: ['Everyone has their own sensory profile—you can be hypersensitive (over-responsive) in one sense and hyposensitive (under-responsive) in another, and it can shift with stress or fatigue.'] },
+            { h: 'The 8 Senses to Notice', chips: ['Visual', 'Auditory (Sound)', 'Olfactory (Smell)', 'Gustatory (Taste)', 'Tactile (Touch)', 'Proprioception (Body Position)', 'Vestibular (Balance/Movement)', 'Interoception (Internal Cues)'] }
+          ]
         }
       ];
 
@@ -12550,6 +12722,31 @@
 
       mountDeck('nd-somatic-pills', 'nd-somatic-stage', SOMATIC_POSTERS);
       mountDeck('nd-skills-pills', 'nd-skills-stage', SKILLS_POSTERS);
+
+      // Global Quick-View Modal so any contextual trigger across Check-In / SOS / Overview opens the exact poster in 1 tap
+      const ALL_POSTERS = [...SOMATIC_POSTERS, ...SKILLS_POSTERS];
+      function openPosterModal(posterId) {
+        const poster = ALL_POSTERS.find((p) => p.id === posterId);
+        if (!poster) return;
+        let modal = document.getElementById('nd-poster-modal');
+        if (!modal) {
+          modal = document.createElement('div');
+          modal.id = 'nd-poster-modal';
+          modal.className = 'fixed inset-0 z-[10050] hidden items-center justify-center bg-black/60 p-3 sm:p-5';
+          modal.innerHTML = '<div class="relative max-h-[88vh] w-full max-w-2xl overflow-y-auto rounded-2xl"><button id="nd-poster-modal-close" type="button" class="sticky top-2 float-right z-10 mr-2 mt-2 rounded-full bg-[#19382B] px-3 py-1 text-xs font-semibold text-[#FFFCF6] shadow">Close ✕</button><div id="nd-poster-modal-stage"></div></div>';
+          document.body.appendChild(modal);
+          modal.addEventListener('click', (ev) => {
+            if (ev.target === modal || ev.target.id === 'nd-poster-modal-close') {
+              modal.classList.add('hidden');
+              modal.classList.remove('flex');
+            }
+          });
+        }
+        renderPoster(document.getElementById('nd-poster-modal-stage'), poster);
+        modal.classList.remove('hidden');
+        modal.classList.add('flex');
+      }
+      window.AnchorPosters = { open: openPosterModal, list: ALL_POSTERS };
     })();
   </script>
 </body>
