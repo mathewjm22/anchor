@@ -591,7 +591,155 @@
         color: #16241B !important;
       }
     </style>
-  </head>
+  
+  <style id="nd-poster-styles">
+    .nd-poster-shell {
+      margin-top: 1.25rem;
+      border-top: 1px solid rgba(143, 168, 147, 0.45);
+      padding-top: 1.15rem;
+    }
+    .nd-poster-pills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.45rem;
+      margin-top: 0.65rem;
+      margin-bottom: 0.9rem;
+    }
+    .nd-poster-pill {
+      border-radius: 9999px;
+      border: 1.5px solid #8FA893;
+      background: #FFFCF6;
+      color: #1C332B;
+      font-size: 12px;
+      font-weight: 600;
+      padding: 0.35rem 0.78rem;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+    .nd-poster-pill:hover { background: #DFEBDD; }
+    .nd-poster-pill.is-active {
+      background: #19382B;
+      border-color: #19382B;
+      color: #FFFCF6;
+    }
+    .nd-poster {
+      border-radius: 1rem;
+      background: #E8F2EC;
+      border: 1.5px solid #B7CEBE;
+      padding: 1.35rem 1.1rem 1.1rem;
+      color: #1C332B;
+    }
+    .nd-poster-title {
+      text-align: center;
+      font-size: 1.25rem;
+      font-weight: 800;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      line-height: 1.2;
+      margin: 0 0 0.35rem;
+      color: #19382B;
+    }
+    .nd-poster-sub {
+      text-align: center;
+      font-size: 0.8rem;
+      color: #3A5045;
+      margin: 0 0 1.05rem;
+    }
+    .nd-poster-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 0.85rem;
+    }
+    .nd-poster-grid-2 {
+      display: grid;
+      grid-template-columns: repeat(1, minmax(0, 1fr));
+      gap: 0.85rem;
+    }
+    @media (min-width: 520px) {
+      .nd-poster-grid-2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+    .nd-poster-box {
+      background: #FFFCF6;
+      border: 2px solid #4A5E53;
+      padding: 0.95rem 1rem;
+    }
+    .nd-poster-box h4 {
+      font-size: 0.82rem;
+      font-weight: 800;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      margin: 0 0 0.45rem;
+      color: #19382B;
+    }
+    .nd-poster-box p {
+      font-size: 0.82rem;
+      line-height: 1.5;
+      margin: 0 0 0.45rem;
+      color: #24382F;
+    }
+    .nd-poster-box p:last-child { margin-bottom: 0; }
+    .nd-poster-box ul {
+      margin: 0;
+      padding-left: 1.1rem;
+      list-style: disc;
+      font-size: 0.81rem;
+      line-height: 1.5;
+      color: #24382F;
+    }
+    .nd-poster-box ul li { margin-bottom: 0.22rem; }
+    .nd-poster-chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.4rem;
+    }
+    .nd-poster-chip {
+      border: 1.5px solid #4A5E53;
+      background: #FFFCF6;
+      padding: 0.28rem 0.6rem;
+      font-size: 0.76rem;
+      font-weight: 600;
+      color: #1C332B;
+    }
+    .nd-poster-credit {
+      margin-top: 0.9rem;
+      text-align: right;
+      font-size: 10.5px;
+      color: #4A5E53;
+    }
+    /* Dark Mode Overrides */
+    html.anchor-dark .nd-poster-pill {
+      background: #1B2923;
+      border-color: #456053;
+      color: #E6EFEA;
+    }
+    html.anchor-dark .nd-poster-pill:hover { background: #263B32; }
+    html.anchor-dark .nd-poster-pill.is-active {
+      background: #7FA892;
+      border-color: #7FA892;
+      color: #0F1A15;
+    }
+    html.anchor-dark .nd-poster {
+      background: #192620;
+      border-color: #364E42;
+      color: #E8F0EC;
+    }
+    html.anchor-dark .nd-poster-title { color: #EEF5F1; }
+    html.anchor-dark .nd-poster-sub { color: #B4C8BD; }
+    html.anchor-dark .nd-poster-box {
+      background: #121D18;
+      border-color: #5E7D6D;
+    }
+    html.anchor-dark .nd-poster-box h4 { color: #DCEBE2; }
+    html.anchor-dark .nd-poster-box p,
+    html.anchor-dark .nd-poster-box ul { color: #D2E0D8; }
+    html.anchor-dark .nd-poster-chip {
+      background: #121D18;
+      border-color: #5E7D6D;
+      color: #E2ECE6;
+    }
+    html.anchor-dark .nd-poster-credit { color: #9BB3A6; }
+  </style>
+</head>
 <body class="min-h-[100dvh] overflow-x-hidden bg-[#F5F1E8] text-[#1C332B] antialiased">
 
   <!-- ================= FULL-SCREEN STREAK CELEBRATION MODAL ================= -->
@@ -874,6 +1022,14 @@
       </section>
 
       <section id="practice-panel" hidden class="rounded-2xl border border-[#8FA893] p-4 space-y-4">
+        <!-- Neurodivergent DBT & Sensory Reference Posters -->
+        <div id="nd-skills-posters" class="space-y-2">
+          <p class="text-[11px] font-bold uppercase tracking-wider text-[#3A5A40]">Neurodivergent DBT &amp; Sensory Posters</p>
+          <p class="text-xs text-[#424E46]">Visual cheat-sheets from Sonny Jane Wise's workbook—zero forms, pure reference.</p>
+          <div id="nd-skills-pills" class="nd-poster-pills"></div>
+          <div id="nd-skills-stage"></div>
+        </div>
+        <hr class="border-[#8FA893]/40" />
         <div id="dbt-worksheets-library" class="space-y-3">
           <div class="flex flex-wrap items-center justify-between gap-2">
             <div>
@@ -953,6 +1109,14 @@
             </div>
             <span class="shrink-0 rounded-full bg-[#19382B] px-3 py-1 text-[11px] font-semibold text-[#FFFCF6]">Play →</span>
           </button>
+        </div>
+
+        <!-- Neurodivergent-Friendly Accessible Grounding Posters -->
+        <div id="nd-somatic-posters" class="nd-poster-shell">
+          <p class="text-[11px] font-bold uppercase tracking-wider text-[#3A5A40]">Accessible &amp; Sensory Grounding Posters</p>
+          <p class="mt-0.5 text-xs text-[#424E46]">Read-only visual reference sheets for moments when breathing or sitting still feels hard.</p>
+          <div id="nd-somatic-pills" class="nd-poster-pills"></div>
+          <div id="nd-somatic-stage"></div>
         </div>
       </section>
 
@@ -12007,6 +12171,387 @@
 })();
 </script>
 
+
+  <script id="nd-poster-engine">
+    (function initNdPosters() {
+      const CREDIT = 'Adapted from Sonny Jane Wise (@livedexperienceeducator) · Non-commercial personal reference';
+
+      const SOMATIC_POSTERS = [
+        {
+          id: 'diving',
+          label: 'Diving Reflex',
+          title: 'Mammalian Diving Reflex',
+          sub: 'Activates your parasympathetic nervous system to slow heart rate & breathing fast.',
+          layout: 'stack',
+          boxes: [
+            {
+              h: 'Method One · Cold Water Bowl',
+              p: [
+                'Fill a bowl or sink with ice-cold water (tap water + ice cubes).',
+                'Sit comfortably, lean forward, hold your breath, and submerge your face (cheeks & above eyes) for up to 30 seconds.',
+                'Sit back up and notice your heart rate and breathing slow down.'
+              ]
+            },
+            {
+              h: 'Method Two · Soft Ice Pack (Fastest)',
+              p: [
+                'Keep a soft ice pack or bag of frozen peas in the freezer.',
+                'Sit down, cover your eyes and upper cheeks with the ice pack, lean forward, and hold your breath for 20–30 seconds.',
+                'Lean back, remove the ice pack, and exhale slowly.'
+              ]
+            },
+            {
+              h: 'Important Reminders',
+              ul: [
+                'Cold input must reach the area around your cheeks and above your eyes.',
+                'Hold your breath safely as if diving so the reflex activates.',
+                'If you have heart or blood pressure conditions, check with your doctor first.'
+              ]
+            }
+          ]
+        },
+        {
+          id: 'mindfulness',
+          label: 'Accessible Mindfulness',
+          title: 'Accessible Mindfulness Exercises',
+          sub: 'Mindfulness without forced stillness, closed eyes, or visualization.',
+          layout: 'stack',
+          boxes: [
+            {
+              h: 'Sound of Your Breath',
+              p: [
+                'Hold your hand in front of your mouth and exhale so you can hear the sound of your breath. Continue exhaling and inhaling while maintaining the sound.',
+                'Concentrate on the sound of your breathing rather than counting, letting the sound be your anchor.'
+              ]
+            },
+            {
+              h: 'Compare Two',
+              p: [
+                'Find two similar objects—a pair of shoes, two pillows, two mugs, or two candles next to each other.',
+                'Focus on noticing the differences: shape, height, texture, colour, and small details of each object.'
+              ]
+            },
+            {
+              h: 'Visual Stimming',
+              p: [
+                'Trace patterns around you with your finger or eyes—cracks in the ceiling, patterns in the rug, or light on the wall.',
+                'Alternatively, pick a word or sentence and trace it in the air in front of you.'
+              ]
+            },
+            {
+              h: 'Explore with Play-Doh, Clay or Putty',
+              p: [
+                'Notice the texture, smell, and colour free from any expectation. Knead, roll into a ball, or flatten it and feel how it changes.'
+              ]
+            },
+            {
+              h: 'Mindful Eating',
+              p: [
+                'Pick a fruit you can peel by hand (like a mandarin, orange, or banana). Notice the texture as you peel and the taste, smell, colour, and temperature of each bite.'
+              ]
+            },
+            {
+              h: 'Mindful Stimming · Music · Environment',
+              ul: [
+                'Mindful Stimming: Free the stim—try stim dancing or fidget items to bring yourself into the present.',
+                'Listen to Music: Focus on the layers, instruments, and rhythm instead of sitting in silence.',
+                'Use Your Environment: Name objects around you out loud (books on the shelf, tiles, rug patterns).'
+              ]
+            }
+          ]
+        },
+        {
+          id: 'anchor',
+          label: 'Personal Anchor',
+          title: 'Find a Personal Anchor',
+          sub: 'When breathing does not feel grounding, use a physical or sensory object.',
+          layout: 'stack',
+          boxes: [
+            {
+              h: 'How to Use a Physical Anchor',
+              p: [
+                'Find a personal or sensory object that works for you. Sit with the anchor and explore it with whatever senses you prefer to ground yourself in the present moment.'
+              ]
+            },
+            {
+              h: 'Helpful Prompts',
+              ul: [
+                'What are your eyes or hands drawn to first?',
+                'How does the object feel in your hand? Focus on its weight...',
+                'Is the object stationary or moving around?',
+                'What does the surface look like? Shiny? Dull? Multi-textured?',
+                'Does it have one colour or multiple colours? Look from a different angle...',
+                'Does it have round or sharp corners? How do its surfaces connect?',
+                'Is the object rigid or bendable? What is unique about it?'
+              ]
+            }
+          ]
+        },
+        {
+          id: 'pets',
+          label: 'With Pets',
+          title: 'Mindfulness with Pets',
+          sub: 'Stay present through connection and sensory grounding with your pet.',
+          layout: 'stack',
+          boxes: [
+            {
+              h: 'Observe Your Pet',
+              p: [
+                'Notice the way your pet looks at you and how they make you feel. Focus on the texture of their fur, feathers, or scales, and stay in the moment by talking to or cuddling them.'
+              ]
+            },
+            {
+              h: 'Your Senses with Your Pet',
+              p: [
+                'When you are upset, hold or cuddle them and focus on how they feel, the sound when they purr or breathe, and how they smell. (...Maybe don’t taste your pet ;))'
+              ]
+            },
+            {
+              h: 'Activities with Your Pet',
+              p: [
+                'Try mindful movement together—washing, grooming, playing, or taking your pet for a walk while staying present in the activity.'
+              ]
+            }
+          ]
+        },
+        {
+          id: 'senses',
+          label: '5 Senses',
+          title: 'Observing with Your Senses',
+          sub: 'Simple sensory ideas to stop spinning thoughts and return to the present.',
+          layout: 'grid2',
+          boxes: [
+            {
+              h: 'Observe with Your Eyes',
+              ul: [
+                'Go for a walk in a park and observe birds and nature.',
+                'Find an object in your room or backyard and study its details.',
+                'Lie on the ground watching clouds float by.',
+                'Set up a light projector and follow the moving lights.'
+              ]
+            },
+            {
+              h: 'Observe Using Taste',
+              ul: [
+                'Suck on a lollipop or hard candy and notice the flavours (bonus if layered!).',
+                'Drink a cup of tea and notice the flavour and warmth.'
+              ]
+            },
+            {
+              h: 'Observe Using Sound',
+              ul: [
+                'Listen to music and isolate each note and instrument.',
+                'Take a walk and listen to nature sounds.',
+                'Put on white noise, ocean waves, or whale music.'
+              ]
+            },
+            {
+              h: 'Observe Using Smell',
+              ul: [
+                'Light a candle and breathe in, noticing the scent.',
+                'Take a walk focusing on outdoor scents.',
+                'While cooking, notice the smell of each ingredient.'
+              ]
+            }
+          ]
+        },
+        {
+          id: 'soothe',
+          label: 'Self-Soothing & Stims',
+          title: 'Sensory Self-Soothing & Stims',
+          sub: 'Quick ideas to relieve overwhelm when your brain is too tired to decide.',
+          layout: 'stack',
+          boxes: [
+            {
+              h: 'Sensory Self-Soothing (5 Senses)',
+              ul: [
+                'Look: Walk in nature, watch a feel-good movie, look at funny memes.',
+                'Hear: Play a calming or angry playlist, call a friend, use music as distraction.',
+                'Smell: Light a candle, bake cookies, keep a favourite scent on hand.',
+                'Touch: Take a warm shower/bath, cuddle your pet, use a weighted blanket.',
+                'Taste: Sip tea, eat a comfort food, focus on a mint or hard candy.'
+              ]
+            },
+            {
+              h: 'A List of Stims',
+              chips: [
+                'Hand / arm flapping', 'Stim dancing', 'Same song on repeat', 'Bouncing your leg',
+                'Tapping feet or fingers', 'Twirling hair', 'Watching repetitive visuals', 'Singing',
+                'Fidgeting', 'Rubbing soft textures', 'Chewellery', 'Weighted blanket / pet pressure',
+                'Bath bombs', 'Mint or lollipop', 'Visual stimming'
+              ]
+            }
+          ]
+        }
+      ];
+
+      const SKILLS_POSTERS = [
+        {
+          id: 'intensity',
+          label: 'Intensity Guide',
+          title: 'Choosing a DBT Skill by Intensity',
+          sub: 'Match the skill to how intense the emotion feels right now.',
+          layout: 'stack',
+          boxes: [
+            { h: 'Intensity 1–2 · Mindfulness', p: ['Skills to ground yourself, create awareness, and focus on the present.'] },
+            { h: 'Intensity 3–6 · Emotional Regulation', p: ['Skills to understand, manage, and respond intentionally to your emotions.'] },
+            { h: 'Intensity 7–10 · Distress Tolerance', p: ['Skills and sensory tools to survive moments of high distress, overwhelm, or overload (STOP, TIPP, Diving Reflex, Sensory Self-Soothing).'] }
+          ]
+        },
+        {
+          id: 'window',
+          label: 'Window of Tolerance',
+          title: 'Window of Tolerance',
+          sub: 'Dr. Dan Siegel’s model — recognizing when you are inside or outside your regulated zone.',
+          layout: 'stack',
+          boxes: [
+            {
+              h: 'Hyperarousal (Above the Window)',
+              ul: ['Fight or flight response', 'Anxiety, panic, fear, racing thoughts', 'Inability to keep still, shaking', 'Reactive emotions, aggression, defensiveness']
+            },
+            {
+              h: 'Zone of Tolerance (Regulated)',
+              ul: ['Regulating emotions & self-soothing', 'Insight, awareness, present in the moment', 'Feeling safe, calm, and thinking clearly', 'Able to feel all emotions without flooding']
+            },
+            {
+              h: 'Hypoarousal (Below the Window)',
+              ul: ['Numb, withdrawn, disconnected from self', 'Shutting down, fatigue, no energy', 'Dissociation, unable to think clearly', 'Intrusive thoughts, depression']
+            }
+          ]
+        },
+        {
+          id: 'emotions',
+          label: 'Body Emotion Map',
+          title: 'Describing Your Emotions',
+          sub: 'Helpful for alexithymia — use physical body clues when feeling words are hard to find.',
+          layout: 'grid2',
+          boxes: [
+            { h: 'If You’re Angry', ul: ['Irritation, hurt', 'Heart racing, feeling hot', 'Hands clenching, tight jaw/muscles', 'Inside shaking, urge to explode or slam'] },
+            { h: 'If You’re Sad', ul: ['Lonely, rejected, empty or hollow', 'Need to be alone, urge to cry', 'Tired or fatigued', 'Feeling uninterested or disconnected'] },
+            { h: 'If You’re Anxious', ul: ['Breathlessness, racing heart', 'Fidgeting, frozen or tense', 'Lump in throat, nausea, clammy/cold', 'Overthinking, muscles tightening'] },
+            { h: 'If You’re Jealous', ul: ['Rejection, insecurity', 'Racing heart, tight chest', 'Difficulty breathing', 'Need for control, racing thoughts'] }
+          ]
+        },
+        {
+          id: 'intentional',
+          label: 'Act Intentionally',
+          title: 'Act Intentionally',
+          sub: 'A neurodivergent-friendly alternative to Opposite Action — pick a helpful response.',
+          layout: 'stack',
+          boxes: [
+            {
+              h: 'When You’re Angry or Frustrated',
+              ul: ['Tear up magazines or scrunch paper', 'Scream loudly to music or into a pillow', 'Dance furiously or throw balled-up socks', 'Draw/paint, or ask a friend if you can vent']
+            },
+            {
+              h: 'When You’re Lonely or Sad',
+              ul: ['Look at photos or remember funny conversations', 'Ask someone over or call a warmline', 'Watch a comfort show or funny videos', 'Eat a safe food, hug a pet, draw with your sadness']
+            },
+            {
+              h: 'When You’re Scared or Anxious',
+              ul: ['Wrap yourself in a blanket', 'Listen to music or solve a puzzle/game', 'Write down a list of reality checks', 'Use your senses for grounding or TIPP']
+            }
+          ]
+        },
+        {
+          id: 'meltdowns',
+          label: 'Meltdowns & IMPROVE',
+          title: 'Meltdowns & IMPROVE the Environment',
+          sub: 'Meltdowns are involuntary overload responses — never tantrums.',
+          layout: 'stack',
+          boxes: [
+            {
+              h: 'Meltdown Prevention Tips',
+              ul: ['Listen to early warning signs & take regular sensory breaks', 'Have an exit strategy & plan outings in advance', 'Use noise-cancelling headphones, sunglasses, and deep pressure', 'Give yourself permission to stim, unmask, or use written communication']
+            },
+            {
+              h: 'IMPROVE the Environment',
+              ul: [
+                'Image & Visual: Dim lights, turn off overheads, close curtains, or put on a comfort show.',
+                'Movement & Stimming: Let your body stim to release overload.',
+                'Proprioceptive Input: Weighted blanket or deep pressure to calm the nervous system.',
+                'Remove Yourself: Step away from the sensory environment when possible.',
+                'Occupy with Special Interests: Immerse yourself in a favourite SpIn.',
+                'Validate & Encourage Boundaries: Ask others to lower lights/noise and remind yourself this passes.'
+              ]
+            }
+          ]
+        },
+        {
+          id: 'hyper',
+          label: 'Hypersensitivity (8 Senses)',
+          title: 'Managing Hypersensitivity',
+          sub: 'Over-responsiveness to sensory input — reduce or buffer incoming stimuli.',
+          layout: 'grid2',
+          boxes: [
+            { h: 'Visual', ul: ['Reduce fluorescent lighting', 'Utilise lamps', 'Use sunglasses', 'Reduce clutter / visual distractions'] },
+            { h: 'Smell', ul: ['Use fragrance-free products', 'Ask for events to be perfume-free', 'Keep rooms ventilated'] },
+            { h: 'Sound', ul: ['Use noise-cancelling headphones', 'Try out earplugs', 'Have a quiet area away from background noise'] },
+            { h: 'Taste', ul: ['Eat your preferred / safe foods', 'Don’t force yourself to eat unwanted foods', 'Use chewellery (chew jewellery)'] },
+            { h: 'Proprioception', ul: ['Reduce items with buttons / laces', 'Use different seating like bean bags', 'Use grippy tools for pens or keys'] },
+            { h: 'Touch', ul: ['Remove tags from clothing', 'Use seamless socks and items', 'Ask for firmer pressure over light touch'] },
+            { h: 'Vestibular', ul: ['Reduce car ride length', 'Sit in front to reduce motion sickness', 'Take regular breaks from movement'] },
+            { h: 'Interoception', ul: ['Use visual prompts & communication scripts', 'Take frequent self-care breaks', 'Use regulation strategies early'] }
+          ]
+        },
+        {
+          id: 'hypo',
+          label: 'Hyposensitivity & Toolkit',
+          title: 'Managing Hyposensitivity & Sensory Toolkit',
+          sub: 'Under-responsiveness to sensory input — add safe, intentional sensory input.',
+          layout: 'grid2',
+          boxes: [
+            { h: 'Visual & Smell', ul: ['Open shelves & clear labels', 'Multiple forms of lighting', 'Keep favourite scented items on hand'] },
+            { h: 'Sound & Taste', ul: ['Visual cues & broken-down instructions', 'Listen to music for input', 'Crunchy snacks & safe-food list on hand'] },
+            { h: 'Touch & Proprioception', ul: ['Fidget items & weighted blankets', 'Tighter hugs / deep pressure', 'Grip or weighted pens, clear floor space'] },
+            { h: 'Vestibular & Interoception', ul: ['Exercise ball, chair swing, or movement breaks', 'Regular check-ins & accessible water/snacks', 'Build a grab-and-go Sensory Toolkit (fairy lights, putty, headphones, comfort scent)'] }
+          ]
+        }
+      ];
+
+      function renderPoster(stageEl, poster) {
+        if (!stageEl || !poster) return;
+        const containerClass = poster.layout === 'grid2' ? 'nd-poster-grid-2' : 'nd-poster-stack';
+        const boxesHtml = poster.boxes.map((b) => {
+          let inner = `<h4>${b.h}</h4>`;
+          if (b.p) inner += b.p.map((txt) => `<p>${txt}</p>`).join('');
+          if (b.ul) inner += `<ul>${b.ul.map((li) => `<li>${li}</li>`).join('')}</ul>`;
+          if (b.chips) inner += `<div class="nd-poster-chips">${b.chips.map((c) => `<span class="nd-poster-chip">${c}</span>`).join('')}</div>`;
+          return `<div class="nd-poster-box">${inner}</div>`;
+        }).join('');
+        stageEl.innerHTML = `
+          <div class="nd-poster">
+            <h3 class="nd-poster-title">${poster.title}</h3>
+            ${poster.sub ? `<p class="nd-poster-sub">${poster.sub}</p>` : ''}
+            <div class="${containerClass}">${boxesHtml}</div>
+            <p class="nd-poster-credit">${CREDIT}</p>
+          </div>`;
+      }
+
+      function mountDeck(pillsId, stageId, posters) {
+        const pillsEl = document.getElementById(pillsId);
+        const stageEl = document.getElementById(stageId);
+        if (!pillsEl || !stageEl) return;
+        pillsEl.innerHTML = '';
+        posters.forEach((p, idx) => {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'nd-poster-pill' + (idx === 0 ? ' is-active' : '');
+          btn.textContent = p.label;
+          btn.addEventListener('click', () => {
+            pillsEl.querySelectorAll('.nd-poster-pill').forEach((b) => b.classList.remove('is-active'));
+            btn.classList.add('is-active');
+            renderPoster(stageEl, p);
+          });
+          pillsEl.appendChild(btn);
+        });
+        renderPoster(stageEl, posters[0]);
+      }
+
+      mountDeck('nd-somatic-pills', 'nd-somatic-stage', SOMATIC_POSTERS);
+      mountDeck('nd-skills-pills', 'nd-skills-stage', SKILLS_POSTERS);
+    })();
+  </script>
 </body>
 
 
