@@ -8454,7 +8454,8 @@
 
         function renderSelectedBar() {
           if (!selectedBar) return;
-          const faceWord = typeof window.__anchorFaceWord === 'function' ? window.__anchorFaceWord() : '';
+          const activeFace = document.querySelector('#mood-selector [aria-pressed="true"], .mood-face-btn.active, .mood-face-btn.is-selected, button[data-mood].ring-2');
+          const faceWord = (activeFace && typeof window.__anchorFaceWord === 'function') ? window.__anchorFaceWord() : '';
           if (!selected.length && !faceWord) {
             selectedBar.classList.add('hidden');
             selectedBar.classList.remove('flex');
