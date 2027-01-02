@@ -5484,6 +5484,7 @@
         return box;
       }
       function renderPractice() {
+        if (!document.getElementById('practice-history')) return;
         practice('history').replaceChildren(...readPractice().sort((a,b) => b.created.localeCompare(a.created)).map(w => {
           const el = document.createElement('article');
           el.className = 'rounded-lg border p-3 whitespace-pre-wrap break-words';
