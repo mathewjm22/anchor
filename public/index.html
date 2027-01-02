@@ -12482,8 +12482,18 @@
     hubBox.id = 'as-hub-extras';
     let h = '';
 
-    // #2 Conditional Somatic Reset Callout Row (when SUDS >= 45)
-    if (sudsNow >= 45) {
+    // Bandwidth check card ("Can you think clearly right now?") right on the Main Hub
+    const flooded = S.canThink === 'no';
+    h += '<div class="as-card" style="--cardbg:#fff;--ac:#2F6F5E;margin-top:10px">' +
+      '<p style="font-size:14px;font-weight:800;color:#19382B;margin:0 0 4px">Can you think clearly right now?</p>' +
+      '<p style="font-size:13px;color:#4A5A53;margin:0 0 10px">If your mind is racing, blank, or flooded, your body needs help first.</p>' +
+      '<div style="display:flex;flex-wrap:wrap;gap:8px">' +
+      '<button type="button" id="hub-think-yes" class="as-btn ' + (S.canThink === 'yes' ? 'as-btn-accent' : 'as-btn-outline') + '" style="min-height:40px;font-size:13px">Yes, I can think</button>' +
+      '<button type="button" id="hub-think-no" class="as-btn ' + (flooded ? 'as-btn-accent' : 'as-btn-outline') + '" style="min-height:40px;font-size:13px">No, I am flooded</button>' +
+      '</div></div>';
+
+    // #2 Conditional Somatic Reset Callout Row (when SUDS >= 45 OR user tapped "No, I am flooded")
+    if (sudsNow >= 45 || flooded) {
       h += '<div class="hub-callout" id="hub-open-somatic" role="button" tabindex="0">' +
         '<p class="hub-callout-title">Somatic Reset recommended right now</p>' +
         '<p class="hub-callout-desc">Your distress is elevated (' + sudsNow + '/100). Regulate your nervous system first with 4·7·8 breathing, Box breathing, PMR, or 5-4-3-2-1 grounding.</p>' +
@@ -12540,6 +12550,10 @@
 
     hubBox.innerHTML = h;
     bodyEl.appendChild(hubBox);
+    const ty = $('hub-think-yes');
+    if (ty) ty.addEventListener('click', () => { S.canThink = 'yes'; renderReflect(); });
+    const tn = $('hub-think-no');
+    if (tn) tn.addEventListener('click', () => { S.canThink = 'no'; renderReflect(); });
 
     // Hide the legacy bottom wizard Next button on the Hub so the Hub's Done & Save bar is the single clear exit
     const nextBtn = $('as-next');
@@ -12578,22 +12592,17 @@
         bodyEl.innerHTML =
           '<button type="button" id="hub-back-main" class="as-btn as-btn-outline" style="margin-bottom:14px">← Back to Check-In Summary</button>' +
           '<div class="as-card" style="--cardbg:#fff;--ac:#2D5A9B">' +
-          '<h3>' + esc(sk.ref) + '</h3>' +
-          '<h2 style="font-size:22px;font-weight:800;margin:4px 0 8px;color:#19382B">' + esc(sk.name) + '</h2>' +
+          '<p style="font-size:12px;font-weight:800;letter-spacing:.05em;text-transform:uppercase;color:#2D5A9B;margin:0 0 4px">' + esc(sk.ref) + '</p>' +
+          '<div style="font-size:22px;font-weight:800;margin:0 0 10px;color:#19382B">' + esc(sk.name) + '</div>' +
           '<p style="font-size:15px;margin-bottom:12px">' + esc(sk.why) + '</p>' +
           stepsHtml +
           '<div class="nd-guide-list" style="margin-top:14px">' +
           '<button type="button" class="nd-guide-row" onclick="window.AnchorPosters?.open(\'' + sk.posterId + '\')"><span class="nd-guide-row-left">' + ico + '<span>Open Visual Poster Card for ' + esc(sk.name) + '</span></span><span>View →</span></button>' +
-          '<button type="button" class="nd-guide-row" id="hub-open-pdf"><span class="nd-guide-row-left">' + ico + '<span>Open DBT Skills Manual &amp; Workbook PDFs</span></span><span>Open →</span></button>' +
-          '<button type="button" class="nd-guide-row" id="hub-open-wslib"><span class="nd-guide-row-left">' + ico + '<span>Browse Worksheet Library</span></span><span>Open →</span></button>' +
+          '<a href="/forms.html" target="_blank" rel="noopener" class="nd-guide-row" style="text-decoration:none"><span class="nd-guide-row-left">' + ico + '<span>Open DBT Skills Manual &amp; Workbook PDFs (new tab)</span></span><span>Open ↗</span></a>' +
           '</div></div>';
         bodyEl.scrollTop = 0;
         const bk = $('hub-back-main');
         if (bk) bk.addEventListener('click', () => renderReflect());
-        const pdfBtn = $('hub-open-pdf');
-        if (pdfBtn) pdfBtn.addEventListener('click', () => { closeSession(); if (typeof window.openAnchorLibraryTab === 'function') window.openAnchorLibraryTab(); else openLibrary(); });
-        const wsBtn = $('hub-open-wslib');
-        if (wsBtn) wsBtn.addEventListener('click', () => { openLibrary(); });
       });
     });
 
