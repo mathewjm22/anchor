@@ -4179,12 +4179,55 @@
             <div class="rounded-xl bg-[#F4F6F3] p-3"><p class="text-[10px] uppercase text-[#3A5A40]">Check-Ins</p><p class="text-lg font-semibold text-[#1B3022]">${ranged.length}</p></div>
             <div class="rounded-xl bg-[#F4F6F3] p-3"><p class="text-[10px] uppercase text-[#3A5A40]">Quarantined</p><p class="text-lg font-semibold text-[#1B3022]">${qCount}</p></div>
           </div>
-          <div class="space-y-1 text-xs text-[#1F2421]">
-            <p><strong>Top Triggers / Tags:</strong> ${escapeHtml(topTrigs)}</p>
-            <p><strong>Primary Distortions:</strong> ${escapeHtml(topDists)}</p>
-            <p><strong>Core Values at Play:</strong> ${escapeHtml(topVals)}</p>
-            <p><strong>Stuck Points Observed:</strong> ${escapeHtml(topStuck)}</p>
-          </div>
+          ${(() => {
+            const parseCounts = (str) => String(str || '').split(/,\s*/).map((part) => {
+              const m = part.trim().match(/^(.+?)\s*\((\d+)\)$/);
+              return m ? { label: m[1].trim(), count: Number(m[2]) } : null;
+            }).filter(Boolean).sort((a, b) => b.count - a.count);
+            const distDefs = {
+              'emotional reasoning': 'Treating a feeling as proof that something is true',
+              'all-or-nothing thinking': 'Seeing only extremes like always or never',
+              'mind reading': 'Assuming you know what someone else is thinking',
+              'catastrophizing': 'Jumping straight to the worst possible outcome',
+              'overgeneralization': 'Treating one hard moment as a permanent pattern',
+              'fortune telling': 'Predicting a bad outcome as if it were certain',
+              'personalization': 'Taking blame for things outside your control',
+              'should statements': 'Rigid rules about how you or others must act',
+              'mental filter': 'Dwelling on one bad detail and missing the rest',
+              'disqualifying the positive': 'Waving away good moments as if they do not count',
+              'labeling': 'Attaching a harsh global label to yourself or someone else',
+            };
+            const rawDists = parseCounts(topDists);
+            const balancedItem = rawDists.find((d) => /balanced appraisal/i.test(d.label));
+            const realDists = rawDists.filter((d) => !/balanced appraisal|self-observation|^none$/i.test(d.label));
+            const tabs = [
+              { id: 'values', title: 'Values', color: '#3A5A40', items: parseCounts(topVals), note: '' },
+              { id: 'distortions', title: 'Distortions', color: '#A86414', items: realDists, note: balancedItem ? ('✓ Balanced Appraisal: ' + balancedItem.count + ' check-in' + (balancedItem.count === 1 ? '' : 's')) : '' },
+              { id: 'stuck', title: 'Stuck Points', color: '#B85038', items: parseCounts(topStuck), note: '' },
+              { id: 'triggers', title: 'Triggers', color: '#3B628C', items: parseCounts(topTrigs), note: '' },
+            ];
+            const renderBars = (t) => {
+              const max = Math.max(1, ...t.items.map((x) => x.count));
+              const winBanner = t.note ? '<div class="mb-2.5 inline-flex items-center rounded-full bg-[#E6F4EE] px-2.5 py-1 text-[11px] font-semibold text-[#1B4332]">' + escapeHtml(t.note) + '</div>' : '';
+              if (!t.items.length) return winBanner + '<p class="text-xs text-[#1F2421]/60">No items recorded in this range yet.</p>';
+              return winBanner + '<div class="space-y-2.5">' + t.items.slice(0, 6).map((item) => {
+                const pct = Math.max(10, Math.round((item.count / max) * 100));
+                const sub = t.id === 'distortions' ? (distDefs[item.label.toLowerCase()] || '') : '';
+                return '<div>' +
+                  '<div class="mb-1 flex items-baseline justify-between gap-2 text-xs">' +
+                  '<span class="font-semibold text-[#1B3022]">' + escapeHtml(item.label) + '</span>' +
+                  '<span class="font-bold text-[#3A5A40]">' + item.count + '</span></div>' +
+                  (sub ? '<p class="mb-1 text-[11px] text-[#424E46]">' + escapeHtml(sub) + '</p>' : '') +
+                  '<div class="h-2 w-full overflow-hidden rounded-full bg-[#E4EAE3]"><div class="h-full rounded-full" style="width:' + pct + '%;background:' + t.color + '"></div></div></div>';
+              }).join('') + '</div>';
+            };
+            return '<div id="brief-trend-card" class="rounded-2xl border border-[#A3B18A]/45 bg-[#FAFBF9] p-3.5">' +
+              '<div class="mb-3 flex flex-wrap items-center gap-1.5" role="tablist">' +
+              tabs.map((t, i) => '<button type="button" data-trend-tab="' + t.id + '" onclick="const c=this.closest(\'#brief-trend-card\');c.querySelectorAll(\'[data-trend-tab]\').forEach(b=>{b.style.background=\'transparent\';b.style.color=\'#3A5A40\';});this.style.background=\'#1B3022\';this.style.color=\'#FFFFFF\';c.querySelectorAll(\'[data-trend-panel]\').forEach(p=>p.classList.toggle(\'hidden\',p.getAttribute(\'data-trend-panel\')!==\'' + t.id + '\'));" class="rounded-full px-3 py-1 text-xs font-semibold transition" style="' + (i === 0 ? 'background:#1B3022;color:#FFFFFF;' : 'background:transparent;color:#3A5A40;') + '">' + t.title + '</button>').join('') +
+              '</div>' +
+              tabs.map((t, i) => '<div data-trend-panel="' + t.id + '" class="' + (i === 0 ? '' : 'hidden') + '">' + renderBars(t) + '</div>').join('') +
+              '</div>';
+          })()}
           <div class="mt-4 overflow-x-auto">
             <table class="anchor-brief-table w-full border-collapse text-left text-xs">
               <thead>
