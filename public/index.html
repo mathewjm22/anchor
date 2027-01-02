@@ -1258,7 +1258,7 @@
           <div class="flex flex-wrap items-center justify-between gap-2">
             <div>
               <p class="text-[15px] font-semibold text-[#1C332B]">Feelings Wheel</p>
-              <p class="text-[11px] text-[#424E46]">Start from a face, search any word, or browse the wheel · pick up to 3</p>
+              <p class="text-[11px] text-[#424E46]">Start from a face, search any word, or browse the wheel · pick up to 6</p>
             </div>
             <div class="inline-flex rounded-full border border-[#D8D6CA] bg-[#F4F6F3] p-0.5 text-[11px] font-semibold">
               <button id="ww-mode-wheel" type="button" class="rounded-full bg-[#19382B] px-3 py-1 text-[#FFFCF6] transition">Wheel</button>
@@ -8399,7 +8399,7 @@
           if (idx !== -1) {
             selected.splice(idx, 1);
           } else {
-            if (selected.length >= 3) selected.shift();
+            if (selected.length >= 6) selected.shift();
             selected.push(item);
           }
           afterChange();
@@ -8825,23 +8825,25 @@
             backBtn.textContent = lvl === 2 ? '\u2039 Back to ' + f.fam.core : '\u2039 Whole wheel';
           }
           const btn = 'rounded-full border border-[#C6CFC3] bg-white px-3 py-1 text-xs font-bold text-[#1C332B]';
-          // Breadcrumbs only once you have zoomed in (at the top level they just repeated the wheel itself).
+          const pillBtn = 'rounded-full border px-3 py-1 text-xs font-bold cursor-pointer transition-opacity hover:opacity-90';
+          // Breadcrumbs only once you have zoomed in — tapping the colored feeling pills selects/toggles them directly!
           let crumbs = lvl ? '<button type="button" data-wz="0" class="' + btn + '">Whole wheel</button>' : '';
-          if (f) crumbs += ' <span class="text-xs">\u203a</span> <button type="button" data-wz="1" class="' + btn + '" style="background:' + f.fam.fill + ';color:#fff;border-color:' + f.fam.border + '">' + f.fam.core + '</button>';
-          if (m) crumbs += ' <span class="text-xs">\u203a</span> <span class="' + btn + '" style="background:' + f.fam.mid + ';color:#fff;border-color:' + f.fam.border + '">' + m.name + '</span>';
+          if (f) {
+            const fPath = f.fam.core;
+            const fSel = isSelected(fPath);
+            crumbs += ' <span class="text-xs">\u203a</span> <button type="button" data-wpick="' + fPath + '" class="' + pillBtn + '" style="background:' + f.fam.fill + ';color:#FFFFFF;border-color:' + f.fam.border + ';text-shadow:0 1px 2px rgba(0,0,0,0.45)">' + (fSel ? '\u2713 ' : '') + f.fam.core + '</button>';
+          }
+          if (m) {
+            const mPath = f.fam.core + ' \u2192 ' + m.name;
+            const mSel = isSelected(mPath);
+            crumbs += ' <span class="text-xs">\u203a</span> <button type="button" data-wpick="' + mPath + '" class="' + pillBtn + '" style="background:' + f.fam.mid + ';color:#FFFFFF;border-color:' + f.fam.border + ';text-shadow:0 1px 2px rgba(0,0,0,0.45)">' + (mSel ? '\u2713 ' : '') + m.name + '</button>';
+          }
           const n = selected.length;
           const hint = lvl === 0 ? 'Tap a color to dive in, or search for a word above.'
-            : lvl === 1 ? 'Tap a slice to zoom in. Tap the big colored center to go back.'
-            : 'Tap each word that fits. You can pick up to 3 feelings in total. Tap a word again to remove it.';
-          let own = '';
-          if (lvl >= 1) {
-            const path = lvl === 1 ? f.fam.core : f.fam.core + ' \u2192 ' + (m && m.name);
-            const label = lvl === 1 ? f.fam.core : m.name;
-            const any = selected.some((s) => s.path === path || s.path.indexOf(path + ' \u2192 ') === 0);
-            if (isSelected(path)) own = '<button type="button" data-wpick="' + path + '" class="text-xs font-bold underline" style="color:' + f.fam.text + '">\u2713 \u201c' + label + '\u201d itself is added \u00b7 tap to remove</button>';
-            else if (!any) own = '<button type="button" data-wpick="' + path + '" class="text-xs font-bold underline" style="color:' + f.fam.text + '">None of the words fit? Use \u201c' + label + '\u201d itself</button>';
-          }
-          const count = '<p class="text-xs font-bold text-[#1C332B]">' + (n ? '\u2705 ' : '') + n + ' of 3 feelings picked' + (n ? ' <span style="color:#8A6D00">(highlighted in yellow)</span>' : '') + '</p>';
+            : lvl === 1 ? 'Tap a slice to zoom in, or tap the colored tag above to select it directly.'
+            : 'Tap any word on the wheel or the colored tags above. You can pick up to 6 feelings in total.';
+          const own = '';
+          const count = '<p class="text-xs font-bold text-[#1C332B]">' + (n ? '\u2705 ' : '') + n + ' of 6 feelings picked' + (n ? ' <span style="color:#8A6D00">(highlighted in yellow)</span>' : '') + '</p>';
           diveDock.innerHTML = (crumbs ? '<div class="flex flex-wrap items-center gap-1.5">' + crumbs + '</div>' : '') +
             '<div class="ww-status">' + count + '<p class="text-[11px] text-[#424E46]">' + hint + '</p></div>' + own;
           diveDock.querySelectorAll('[data-wz]').forEach((b) => b.addEventListener('click', () => diveTo(b.getAttribute('data-wz') === '0' ? null : dive.fi, null)));
