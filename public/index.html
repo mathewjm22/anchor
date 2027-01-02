@@ -743,11 +743,11 @@
         <svg class="h-4 w-4 shrink-0" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M11.47 3.84a.75.75 0 0 1 1.06 0l8.69 8.69a.75.75 0 1 0 1.06-1.06l-8.689-8.69a2.25 2.25 0 0 0-3.182 0l-8.69 8.69a.75.75 0 0 0 1.061 1.06l8.69-8.69Z"/><path d="m12 5.432 8.159 8.159c.03.03.06.058.091.086v6.198c0 1.035-.84 1.875-1.875 1.875H15a.75.75 0 0 1-.75-.75v-4.5a.75.75 0 0 0-.75-.75h-3a.75.75 0 0 0-.75.75V21a.75.75 0 0 1-.75.75H5.625a1.875 1.875 0 0 1-1.875-1.875v-6.198a2.29 2.29 0 0 0 .091-.086L12 5.432Z"/></svg>
         <span>Check-In</span>
       </button>
-      <button id="nav-btn-skills" type="button" onclick="document.querySelector('[data-tab=checkin]')?.click();document.getElementById('btn-worksheets')?.click();const p=document.getElementById('practice-panel');if(p){p.hidden=false;p.classList.remove('hidden');p.scrollIntoView({behavior:'smooth',block:'start'});}const ci=document.querySelector('[data-tab=checkin]');if(ci){ci.className='tab-btn relative inline-flex min-h-[44px] items-center justify-center gap-1.5 rounded-xl px-3 py-2 text-[14px] font-semibold text-[#1C332B] transition hover:bg-[#DFEBDD]/50';}this.className='inline-flex min-h-[44px] items-center justify-center gap-1.5 rounded-xl bg-[#19382B] px-3 py-2 text-[14px] font-semibold text-[#FFFCF6] transition';" class="inline-flex min-h-[44px] items-center justify-center gap-1.5 rounded-xl px-3 py-2 text-[14px] font-semibold text-[#1C332B] transition hover:bg-[#DFEBDD]/50">
+      <button id="nav-btn-skills" type="button" onclick="document.querySelector('[data-tab=checkin]')?.click();document.getElementById('btn-worksheets')?.click();const p=document.getElementById('practice-panel');if(p){p.hidden=false;p.classList.remove('hidden');}const ci=document.querySelector('[data-tab=checkin]');if(ci){ci.className='tab-btn relative inline-flex min-h-[44px] items-center justify-center gap-1.5 rounded-xl px-3 py-2 text-[14px] font-semibold text-[#1C332B] transition hover:bg-[#DFEBDD]/50';}const som=document.getElementById('nav-btn-somatic');if(som){som.className='inline-flex min-h-[44px] items-center justify-center gap-1.5 rounded-xl px-3 py-2 text-[14px] font-semibold text-[#1C332B] transition hover:bg-[#DFEBDD]/50';}this.className='inline-flex min-h-[44px] items-center justify-center gap-1.5 rounded-xl bg-[#19382B] px-3 py-2 text-[14px] font-semibold text-[#FFFCF6] transition';" class="inline-flex min-h-[44px] items-center justify-center gap-1.5 rounded-xl px-3 py-2 text-[14px] font-semibold text-[#1C332B] transition hover:bg-[#DFEBDD]/50">
         <svg class="h-4 w-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
         <span>Skills</span>
       </button>
-      <button id="nav-btn-somatic" type="button" onclick="document.getElementById('btn-quick-breathe')?.click();" class="inline-flex min-h-[44px] items-center justify-center gap-1.5 rounded-xl px-3 py-2 text-[14px] font-semibold text-[#1C332B] transition hover:bg-[#DFEBDD]/50">
+      <button id="nav-btn-somatic" type="button" onclick="document.querySelector('[data-tab=checkin]')?.click();document.getElementById('btn-quick-breathe')?.click();const ci=document.querySelector('[data-tab=checkin]');if(ci){ci.className='tab-btn relative inline-flex min-h-[44px] items-center justify-center gap-1.5 rounded-xl px-3 py-2 text-[14px] font-semibold text-[#1C332B] transition hover:bg-[#DFEBDD]/50';}const sk=document.getElementById('nav-btn-skills');if(sk){sk.className='inline-flex min-h-[44px] items-center justify-center gap-1.5 rounded-xl px-3 py-2 text-[14px] font-semibold text-[#1C332B] transition hover:bg-[#DFEBDD]/50';}this.className='inline-flex min-h-[44px] items-center justify-center gap-1.5 rounded-xl bg-[#19382B] px-3 py-2 text-[14px] font-semibold text-[#FFFCF6] transition';" class="inline-flex min-h-[44px] items-center justify-center gap-1.5 rounded-xl px-3 py-2 text-[14px] font-semibold text-[#1C332B] transition hover:bg-[#DFEBDD]/50">
         <svg class="h-4 w-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12c2-2 4-2 6 0s4 2 6 0 4-2 6 0"/><path d="M2 17c2-2 4-2 6 0s4 2 6 0 4-2 6 0"/><path d="M2 7c2-2 4-2 6 0s4 2 6 0 4-2 6 0"/></svg>
         <span>Somatic Reset</span>
       </button>
@@ -951,7 +951,7 @@
               <p class="text-[16px] font-bold text-[#1C332B]">4 · 7 · 8 Alternate-Nostril Breathing</p>
               <p class="mt-0.5 text-xs text-[#424E46]">5 slow rounds (~3 min) with an option to add 3 more rounds for a fast nervous-system reset.</p>
             </div>
-            <span class="shrink-0 rounded-full border border-[#19382B] px-3 py-1 text-[11px] font-semibold text-[#19382B]">Start →</span>
+            <span class="shrink-0 rounded-full bg-[#19382B] px-3 py-1 text-[11px] font-semibold text-[#FFFCF6]">Play →</span>
           </button>
         </div>
       </section>
@@ -4139,6 +4139,10 @@
           const skBtn = document.getElementById('nav-btn-skills');
           if (skBtn) {
             skBtn.className = 'inline-flex min-h-[44px] items-center justify-center gap-1.5 rounded-xl px-3 py-2 text-[14px] font-semibold text-[#1C332B] transition hover:bg-[#DFEBDD]/50';
+          }
+          const somBtn = document.getElementById('nav-btn-somatic');
+          if (somBtn) {
+            somBtn.className = 'inline-flex min-h-[44px] items-center justify-center gap-1.5 rounded-xl px-3 py-2 text-[14px] font-semibold text-[#1C332B] transition hover:bg-[#DFEBDD]/50';
           }
           if (target === 'calendar') renderCalendar();
           if (target === 'brief') renderBrief();
