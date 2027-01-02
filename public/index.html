@@ -3915,7 +3915,7 @@
                 <tr class="border-b border-[#A3B18A]/60 text-[11px] uppercase text-[#3A5A40]">
                   <th class="py-2 pr-3">Date &amp; Tags</th>
                   <th class="py-2 pr-3">Entry &amp; Noticed Thoughts</th>
-                  <th class="py-2 pr-3">Mood / SUDS</th>
+                  <th class="py-2 pr-3">Mood / SUDS / Care</th>
                   <th class="py-2 pr-3">Patterns, Stuck Points &amp; Values</th>
                   <th class="py-2">Reframe / Action / IFS</th>
                 </tr>
@@ -3925,8 +3925,20 @@
                   ranged.length
                     ? ranged
                         .slice(0, 20)
-                        .map(
-                          (e) => `
+                        .map((e) => {
+                          const rawTxt = String(e.text || '');
+                          const isLong = rawTxt.length > 180;
+                          const shortTxt = isLong ? rawTxt.slice(0, 180).trimEnd() + '…' : rawTxt;
+                          const refl = e.aiFeedback?.reflection ? String(e.aiFeedback.reflection) : '';
+                          const careLines = [];
+                          if (e.sleepHours != null && e.sleepHours !== '') careLines.push(`Sleep: ${escapeHtml(String(e.sleepHours))}h`);
+                          if (e.tookMeds) careLines.push(`Meds: ${escapeHtml(String(e.tookMeds))}`);
+                          if (e.mealQuality != null && e.mealQuality !== '') careLines.push(`Meals: ${escapeHtml(String(e.mealQuality))}/5`);
+                          if (e.qualityOfLife != null && e.qualityOfLife !== '') careLines.push(`QoL: ${escapeHtml(String(e.qualityOfLife))}/10`);
+                          if (Number(e.selfHarmUrge || 0) > 0 || Number(e.harmOthersUrge || 0) > 0) {
+                            careLines.push(`Urges: SH ${Number(e.selfHarmUrge || 0)} · HO ${Number(e.harmOthersUrge || 0)}`);
+                          }
+                          return `
                   <tr class="border-b border-[#A3B18A]/25 align-top">
                     <td data-label="Date" class="py-2.5 pr-3 whitespace-nowrap">
                       <div class="font-medium text-[#1B3022]">${e.dateStr}</div>
@@ -3940,18 +3952,32 @@
                       }
                     </td>
                     <td data-label="Entry" class="py-2.5 pr-3 max-w-[280px]">
-                      <div class="text-[#1F2421]">${e.mode === 'quarantine' ? '🛡️ ' : ''}${escapeHtml(e.text)}</div>
+                      <div class="text-[#1F2421]">
+                        <span>${e.mode === 'quarantine' ? '🛡️ ' : ''}</span><span class="hist-short">${escapeHtml(shortTxt)}</span>${isLong ? `<span class="hist-full hidden">${escapeHtml(rawTxt)}</span>` : ''}
+                      </div>
                       ${
-                        e.aiFeedback?.reflection
-                          ? `<div class="mt-1.5 border-l-2 border-[#A3B18A] pl-2 text-[11px] italic text-[#3A5A40]">${escapeHtml(e.aiFeedback.reflection)}</div>`
+                        refl
+                          ? `<div class="hist-refl ${isLong ? 'hidden ' : ''}mt-1.5 border-l-2 border-[#A3B18A] pl-2 text-[11px] italic text-[#3A5A40]">${escapeHtml(refl)}</div>`
+                          : ''
+                      }
+                      ${
+                        isLong
+                          ? `<button type="button" class="mt-1 text-[11px] font-semibold text-[#588157] underline hover:opacity-80" onclick="const td=this.closest('td');const s=td.querySelector('.hist-short');const f=td.querySelector('.hist-full');const r=td.querySelector('.hist-refl');const open=f.classList.toggle('hidden');s.classList.toggle('hidden',!open);if(r)r.classList.toggle('hidden',open);this.textContent=open?'Show more':'Show less';">Show more</button>`
                           : ''
                       }
                     </td>
-                    <td data-label="Mood / distress" class="py-2.5 pr-3 whitespace-nowrap">${e.mood}/10 · ${e.suds}</td>
+                    <td data-label="Mood / Care" class="py-2.5 pr-3 whitespace-nowrap">
+                      <div class="font-medium">${e.mood}/10 · ${e.suds}</div>
+                      ${
+                        careLines.length
+                          ? `<div class="mt-1 space-y-0.5 text-[10px] text-[#3A5A40]/90">${careLines.map((c) => `<div>${c}</div>`).join('')}</div>`
+                          : ''
+                      }
+                    </td>
                     <td data-label="Patterns" class="py-2.5 pr-3 max-w-[230px]">${formatRowPatterns(e.aiFeedback)}</td>
                     <td data-label="Reframe / action" class="py-2.5 max-w-[200px]">${formatRowSteps(e.aiFeedback)}</td>
-                  </tr>`
-                        )
+                  </tr>`;
+                        })
                         .join('')
                     : '<tr><td colspan="5" class="py-4 text-center text-[#1F2421]/60">No entries in this date range yet.</td></tr>'
                 }
