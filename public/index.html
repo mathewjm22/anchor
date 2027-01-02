@@ -12122,14 +12122,12 @@
 
   function renderClose() {
     bodyEl.innerHTML =
-      '<div class="as-hero"><div class="as-emoji">\ud83c\udf24\ufe0f</div><h1 class="as-title">How do you feel now?</h1><p class="as-sub">Checking again shows you whether the skills helped. Any answer is okay.</p></div>' +
-      '<div class="as-card" style="--cardbg:#EAF0FB;--ac:#2D5A9B"><h3>\ud83c\udf21\ufe0f DISTRESS NOW (0\u2013100)</h3><div style="display:flex;align-items:center;gap:12px"><input id="as-suds2" class="as-range" type="range" min="0" max="100" value="' + S.sudsEnd + '"><strong id="as-suds2-v" style="min-width:38px;text-align:right;font-size:22px">' + S.sudsEnd + '</strong></div>' +
-      '<p style="font-size:14px;color:#555">You started at ' + S.sudsStart + '.</p></div>' +
-      '<div class="as-card" style="--cardbg:#E6F4EE;--ac:#2F6F5E"><h3>\ud83d\udc8e ONE THING TO REMEMBER</h3><textarea id="as-take" class="as-ta" placeholder="What is one thing you learned or want to remember?">' + esc(S.takeaway) + '</textarea></div>' +
-      '<div class="as-card" style="--cardbg:#FFF3E0;--ac:#A8541A"><h3>\ud83d\udc63 ONE SMALL 5-MINUTE NEXT STEP</h3><textarea id="as-next5" class="as-ta" style="min-height:80px" placeholder="What is one small thing you can do next?">' + esc(S.nextStep) + '</textarea></div>';
+      '<div class="as-hero"><div class="as-emoji">✨</div><p class="as-eyebrow">Check-in complete</p><h1 class="as-title">Great job!</h1><p class="as-sub">Before you head back to the app home page, you can optionally update how intense things feel right now.</p></div>' +
+      '<div class="as-card" style="--cardbg:#EAF0FB;--ac:#2D5A9B"><h3>HOW INTENSE DOES IT FEEL NOW? (OPTIONAL · 0–100)</h3><div style="display:flex;align-items:center;gap:12px;margin-top:8px"><input id="as-suds2" class="as-range" type="range" min="0" max="100" value="' + S.sudsEnd + '"><strong id="as-suds2-v" style="min-width:38px;text-align:right;font-size:22px">' + S.sudsEnd + '</strong></div>' +
+      '<p style="font-size:13.5px;color:#555;margin-top:6px">You started at ' + S.sudsStart + '. Leave it as-is or slide to update, then tap Save &amp; Return Home.</p></div>';
+    const nextBtn = $('as-next');
+    if (nextBtn) { nextBtn.style.display = ''; nextBtn.textContent = 'Save & Return Home ✨'; }
     $('as-suds2').addEventListener('input', (e) => { S.sudsEnd = Number(e.target.value); $('as-suds2-v').textContent = e.target.value; });
-    $('as-take').addEventListener('input', (e) => { S.takeaway = e.target.value; });
-    $('as-next5').addEventListener('input', (e) => { S.nextStep = e.target.value; });
   }
 
   async function finish() {
@@ -12170,8 +12168,17 @@
     } catch {}
     btn.disabled = false;
     closeSession();
-    const cont = $('btn-feedback-continue');
-    if (cont) cont.click();
+    if (typeof window.__anchorCelebrate === 'function') {
+      window.__anchorCelebrate({
+        title: 'Great job!',
+        subtitle: 'Your check-in and ending rating (' + S.sudsEnd + '/100) are saved.',
+        synced: Boolean(localStorage.getItem('anchor_access_token_v1')),
+        onClose: () => { const cont = $('btn-feedback-continue'); if (cont) cont.click(); },
+      });
+    } else {
+      const cont = $('btn-feedback-continue');
+      if (cont) cont.click();
+    }
   }
 
   function goNext() {
