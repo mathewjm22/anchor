@@ -2191,6 +2191,7 @@ Return ONLY valid JSON matching the required schema.`;
     ],
   };
 
+  const deadline = Date.now() + 28000;
   // 1. Try Gemini primary model + Gemini free-tier fallback models
   if (geminiApiKey) {
     const geminiModels = Array.from(new Set([primaryModel, ...GEMINI_FALLBACK_MODELS].filter(Boolean)));
@@ -2204,6 +2205,7 @@ Return ONLY valid JSON matching the required schema.`;
     };
 
     for (const modelName of geminiModels) {
+      if (Date.now() >= deadline) break;
       try {
         const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/${modelName}:generateContent`;
         const res = await fetch(endpoint, {
@@ -2213,7 +2215,7 @@ Return ONLY valid JSON matching the required schema.`;
             'x-goog-api-key': geminiApiKey,
           },
           body: JSON.stringify(payload),
-          signal: AbortSignal.timeout(8000),
+          signal: AbortSignal.timeout(Math.max(3000, Math.min(8000, deadline - Date.now()))),
         });
 
         if (!res.ok) continue;
