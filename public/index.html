@@ -1231,7 +1231,7 @@
           <div class="grid grid-cols-1 gap-3 sm:grid-cols-2">
             <div>
               <div class="mb-1 flex items-center justify-between text-xs font-semibold text-[#1C332B]">
-                <label for="checkin-suds-input">SUDS Distress (0–100)</label>
+                <label for="checkin-suds-input" class="inline-flex flex-wrap items-center gap-1.5">SUDS Distress (0–100) <button type="button" onclick="window.AnchorPosters?.open('intensity')" class="nd-poster-pill !py-0 !px-2 !text-[10.5px]">Intensity Guide</button></label>
                 <span id="checkin-suds-val" class="rounded-md bg-[#DFEBDD] px-2 py-0.5 text-[#19382B]">50</span>
               </div>
               <input id="checkin-suds-input" type="range" min="0" max="100" value="50" class="w-full accent-[#19382B]" />
@@ -1390,7 +1390,7 @@
         <!-- Journal Textarea -->
         <div>
           <label id="entry-label" for="entry-text" class="mb-2 block text-[16px] font-semibold text-[#1C332B]">
-            Journal (optional)
+            Journal (optional) <button type="button" onclick="window.AnchorPosters?.open('check-facts')" class="nd-poster-pill !py-0 !px-2 !text-[10.5px] ml-1.5">Check the Facts</button> <button type="button" onclick="window.AnchorPosters?.open('intentional')" class="nd-poster-pill !py-0 !px-2 !text-[10.5px]">Act Intentionally</button>
           </label>
           <div class="relative">
             <textarea
@@ -2534,6 +2534,7 @@
       let state = {
         mode: 'thought',
         selectedMood: MOODS[2],
+        moodPicked: false,
         selectedTriggers: new Set(),
         customTriggers: [],
         entries: loadLocalEntries(),
@@ -3214,7 +3215,7 @@
         const grid = document.getElementById('mood-grid');
         grid.innerHTML = '';
         MOODS.forEach((m) => {
-          const active = state.selectedMood.id === m.id;
+          const active = Boolean(state.moodPicked) && state.selectedMood.id === m.id;
           const btn = document.createElement('button');
           btn.type = 'button';
           btn.title = m.label;
@@ -3228,6 +3229,7 @@
             <span class="text-[11px] sm:text-[13px] font-semibold leading-tight ${active ? 'text-[#19382B]' : 'text-[#1C332B]'}">${MOOD_SHORT_LABELS[m.id] || m.label}</span>
           `;
           btn.addEventListener('click', () => {
+            state.moodPicked = true;
             state.selectedMood = m;
             document.getElementById('selected-mood-readout').textContent = m.label;
             renderMoods();
@@ -3243,6 +3245,7 @@
       window.__anchorSetMood = (id) => {
         const m = MOODS.find((x) => x.id === id);
         if (!m) return;
+        state.moodPicked = true;
         state.selectedMood = m;
         const r = document.getElementById('selected-mood-readout');
         if (r) r.textContent = m.label;
@@ -3496,6 +3499,7 @@
         const customInput = document.getElementById('custom-trigger-input');
         if (customInput) customInput.value = '';
         state.selectedMood = MOODS[2];
+        state.moodPicked = false;
         renderMoods();
         window.dispatchEvent(new CustomEvent('anchor:mood', { detail: { id: MOODS[2].id, reset: true } }));
         renderTriggers();
