@@ -8721,13 +8721,12 @@
               addTileBubble(cfThread, 'assistant', d.reply);
               cfHist.push({ role: 'assistant', content: d.reply });
               cfReplyRow?.classList.remove('hidden');
-              saveDbtSkillRecord(
-                cfMode === 'check_facts_opposite' ? 'Opposite Action' : 'Problem Solving',
-                cfMode === 'check_facts_opposite' ? 'ER Worksheet 7 · p. 288' : 'ER Worksheet 8 · p. 289',
-                d.reply
-              );
+            } else {
+              addTileBubble(cfThread, 'assistant', d.error || 'Could not reach Anchor right now. Please try again in a moment.');
             }
-          } catch {}
+          } catch {
+            addTileBubble(cfThread, 'assistant', 'Network error while connecting to Anchor. Please try again.');
+          }
         }
 
         document.getElementById('btn-cf-no')?.addEventListener('click', () => {
@@ -8796,9 +8795,12 @@
               addTileBubble(dmThread, 'assistant', d.reply);
               dmHist.push({ role: 'assistant', content: d.reply });
               dmCopyBtn?.classList.remove('hidden');
-              saveDbtSkillRecord('DEAR MAN / GIVE / FAST', 'IE Worksheets 5–7', d.reply);
+            } else {
+              addTileBubble(dmThread, 'assistant', d.error || 'Could not reach Anchor right now. Please try again in a moment.');
             }
-          } catch {}
+          } catch {
+            addTileBubble(dmThread, 'assistant', 'Network error while connecting to Anchor. Please try again.');
+          }
           btn.disabled = false;
           btn.textContent = '✨ Coach Script with Gemini';
         });
