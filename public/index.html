@@ -185,12 +185,7 @@
     @media (prefers-reduced-motion: reduce) {
       .streak-flame-wrap, .flame-outer, .flame-inner { animation: none !important; }
     }
-    .anchor-launchpad > button { min-width: 0; }
     @media (max-width: 639px) {
-      .anchor-launchpad > button { display: flex; flex-direction: column; justify-content: flex-start; padding: 0.65rem; min-height: 76px; }
-      .anchor-launchpad #btn-quick-breathe > div { flex-direction: column; gap: 0.5rem; }
-      .anchor-launchpad > button p:first-child { font-size: 0.82rem; overflow-wrap: anywhere; }
-      .anchor-launchpad > button p + p, .anchor-launchpad #btn-quick-breathe > span { display: none; }
     }
   
     /* ---- Cosmic Full-Screen Success Celebration ---- */
@@ -358,23 +353,6 @@
 
       /* Launchpad & Accordion Tiles -> Clean Matte Cards */
       details.anchor-acc,
-      .anchor-launchpad > button.rounded-2xl,
-      a.rounded-2xl {
-        background: var(--clay-surface) !important;
-        border: 1px solid rgba(60, 48, 38, 0.07) !important;
-        border-radius: 22px !important;
-        box-shadow: var(--clay-shadow-tile) !important;
-        transition: transform 0.15s ease, box-shadow 0.15s ease !important;
-      }
-      .anchor-launchpad > button.rounded-2xl:hover,
-      details.anchor-acc:hover {
-        transform: translateY(-1px);
-        box-shadow: 0 12px 26px rgba(60, 48, 38, 0.085) !important;
-      }
-      .anchor-launchpad > button.rounded-2xl:active {
-        transform: translateY(0px) scale(0.99);
-      }
-
       /* Top Nav Tabs -> Flat Single-Color Pills */
       nav button {
         background: var(--clay-surface) !important;
@@ -503,23 +481,6 @@
         border-radius: 28px !important;
       }
       /* Active Selected Launchpad Tile Highlight (moves to whichever tile is selected) */
-      .anchor-launchpad > button.lp-selected {
-        background: linear-gradient(165deg, #7FA6A0 0%, #B4ADA6 52%, #EAB5A7 100%) !important;
-        color: #FFFFFF !important;
-        border: none !important;
-      }
-      .anchor-launchpad > button.lp-selected p,
-      .anchor-launchpad > button.lp-selected span,
-      .anchor-launchpad > button.lp-selected svg {
-        color: #FFFFFF !important;
-        stroke: #FFFFFF !important;
-      }
-      /* Circular Ring Gauge styling */
-      .calm-ring-outer {
-        background: conic-gradient(from 180deg, #E8B8A4 0%, #8BAEA9 55%, #E8B8A4 100%);
-        padding: 5px;
-        border-radius: 999px;
-      }
       .calm-ring-inner {
         background: var(--clay-surface, #FCF9F4);
         border-radius: 999px;
@@ -530,7 +491,7 @@
        (guided session, Skills Breakdown) line up with the visible viewport. */
     @media (max-width: 419px) {
       nav .tab-btn { font-size: 13px; padding-left: 6px; padding-right: 6px; gap: 4px; }
-      nav .tab-btn svg { display: none; }
+      nav .tab-btn svg { display: inline-block; }
       header h1 { font-size: 20px; }
     }
     @media (max-width: 389px) {
@@ -539,11 +500,6 @@
 
     /* Home launchpad on phones: Quick Log full width on top, the other two side by side. */
     @media (max-width: 639px) {
-      .anchor-launchpad { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; gap: 0.6rem !important; }
-      .anchor-launchpad > #btn-quick-log { grid-column: 1 / -1; flex-direction: row !important; align-items: center !important; gap: 0.85rem; min-height: 68px; padding: 0.85rem 1rem !important; }
-      .anchor-launchpad > #btn-quick-log p + p { display: block !important; font-size: 0.8rem; margin-top: 2px; }
-      .anchor-launchpad > button p:first-child { font-size: 1rem !important; overflow-wrap: normal !important; }
-      .anchor-launchpad > #btn-quick-breathe, .anchor-launchpad > #btn-worksheets { min-height: 84px; padding: 0.8rem 0.9rem !important; }
     }
 
     /* Floating theme button: steps aside while the page scrolls. */
@@ -787,7 +743,7 @@
         <svg class="h-4 w-4 shrink-0" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M11.47 3.84a.75.75 0 0 1 1.06 0l8.69 8.69a.75.75 0 1 0 1.06-1.06l-8.689-8.69a2.25 2.25 0 0 0-3.182 0l-8.69 8.69a.75.75 0 0 0 1.061 1.06l8.69-8.69Z"/><path d="m12 5.432 8.159 8.159c.03.03.06.058.091.086v6.198c0 1.035-.84 1.875-1.875 1.875H15a.75.75 0 0 1-.75-.75v-4.5a.75.75 0 0 0-.75-.75h-3a.75.75 0 0 0-.75.75V21a.75.75 0 0 1-.75.75H5.625a1.875 1.875 0 0 1-1.875-1.875v-6.198a2.29 2.29 0 0 0 .091-.086L12 5.432Z"/></svg>
         <span>Check-In</span>
       </button>
-      <button id="nav-btn-skills" type="button" onclick="document.querySelector('[data-tab=checkin]')?.click();const p=document.getElementById('practice-panel');if(p){p.classList.remove('hidden');p.scrollIntoView({behavior:'smooth',block:'start'});}" class="inline-flex min-h-[44px] items-center justify-center gap-1.5 rounded-xl px-3 py-2 text-[14px] font-semibold text-[#1C332B] transition hover:bg-[#DFEBDD]/50">
+      <button id="nav-btn-skills" type="button" onclick="document.querySelector('[data-tab=checkin]')?.click();document.getElementById('btn-worksheets')?.click();const p=document.getElementById('practice-panel');if(p){p.hidden=false;p.classList.remove('hidden');p.scrollIntoView({behavior:'smooth',block:'start'});}const ci=document.querySelector('[data-tab=checkin]');if(ci){ci.className='tab-btn relative inline-flex min-h-[44px] items-center justify-center gap-1.5 rounded-xl px-3 py-2 text-[14px] font-semibold text-[#1C332B] transition hover:bg-[#DFEBDD]/50';}this.className='inline-flex min-h-[44px] items-center justify-center gap-1.5 rounded-xl bg-[#19382B] px-3 py-2 text-[14px] font-semibold text-[#FFFCF6] transition';" class="inline-flex min-h-[44px] items-center justify-center gap-1.5 rounded-xl px-3 py-2 text-[14px] font-semibold text-[#1C332B] transition hover:bg-[#DFEBDD]/50">
         <svg class="h-4 w-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
         <span>Skills</span>
       </button>
@@ -800,8 +756,8 @@
         <span>Past Sessions</span>
         <span id="past-sessions-badge" class="hidden absolute -right-1 -top-1 inline-flex h-[18px] min-w-[18px] items-center justify-center rounded-full bg-[#1B3022] px-1 text-[10px] font-bold leading-none text-white shadow-sm">0</span>
       </button>
-      <button data-tab="calendar" class="tab-btn hidden" aria-hidden="true" tabindex="-1"></button>
     </nav>
+    <button data-tab="calendar" class="tab-btn hidden" style="display:none !important" aria-hidden="true" tabindex="-1"></button>
 
     <!-- ================= TAB 1: CHECK-IN ================= -->
     <main id="tab-checkin" class="space-y-4">
@@ -846,7 +802,7 @@
         </div>
       </section>
 
-      <details id="calm-ring-panel" class="no-print anchor-collapse mb-4 rounded-2xl px-4 py-2.5" style="background: var(--clay-surface, #FCF9F4); box-shadow: var(--clay-shadow-card);">
+      <details id="calm-ring-panel" class="hidden no-print anchor-collapse mb-4 rounded-2xl px-4 py-2.5" aria-hidden="true" style="background: var(--clay-surface, #FCF9F4); box-shadow: var(--clay-shadow-card);">
         <summary class="anchor-collapse-sum flex items-center justify-between cursor-pointer list-none">
           <span class="flex items-center gap-2">
             <span class="text-xs font-semibold tracking-wide opacity-85">Daily Balance</span>
@@ -4164,16 +4120,29 @@
         btn.addEventListener('click', () => {
           const target = btn.getAttribute('data-tab');
           ['checkin', 'calendar', 'brief'].forEach((t) => {
-            document.getElementById(`tab-${t}`).classList.toggle('hidden', t !== target);
+            const el = document.getElementById(`tab-${t}`);
+            if (el) el.classList.toggle('hidden', t !== target);
           });
+          // Always close Skills library panel when clicking Check-In (or switching tabs)
+          const pp = document.getElementById('practice-panel');
+          if (pp) { pp.hidden = true; pp.classList.add('hidden'); }
+          if (target === 'checkin') { document.getElementById('btn-quick-log')?.click(); }
+          const cf = document.getElementById('checkin-form');
+          if (cf && target === 'checkin') { cf.hidden = false; cf.classList.remove('hidden'); }
           document.querySelectorAll('.tab-btn').forEach((b) => {
-            const active = b.getAttribute('data-tab') === target;
+            if (b.getAttribute('data-tab') === 'calendar') return;
+            const active = b.getAttribute('data-tab') === (target === 'calendar' ? 'brief' : target);
             b.className = active
-              ? 'tab-btn inline-flex min-h-[44px] items-center justify-center gap-1.5 rounded-xl bg-[#19382B] px-3 py-2 text-[15px] font-semibold text-[#FFFCF6] transition'
-              : 'tab-btn inline-flex min-h-[44px] items-center justify-center gap-1.5 rounded-xl px-3 py-2 text-[15px] font-semibold text-[#1C332B] transition hover:bg-[#DFEBDD]/50';
+              ? 'tab-btn relative inline-flex min-h-[44px] items-center justify-center gap-1.5 rounded-xl bg-[#19382B] px-3 py-2 text-[14px] font-semibold text-[#FFFCF6] transition'
+              : 'tab-btn relative inline-flex min-h-[44px] items-center justify-center gap-1.5 rounded-xl px-3 py-2 text-[14px] font-semibold text-[#1C332B] transition hover:bg-[#DFEBDD]/50';
           });
+          const skBtn = document.getElementById('nav-btn-skills');
+          if (skBtn) {
+            skBtn.className = 'inline-flex min-h-[44px] items-center justify-center gap-1.5 rounded-xl px-3 py-2 text-[14px] font-semibold text-[#1C332B] transition hover:bg-[#DFEBDD]/50';
+          }
           if (target === 'calendar') renderCalendar();
           if (target === 'brief') renderBrief();
+          window.scrollTo({ top: 0, behavior: 'smooth' });
         });
       });
 
@@ -9614,19 +9583,6 @@
         setInterval(update, 4000);
       })();
     </script>
-  
-    <script>
-      (function wireLaunchpadSelection() {
-        const btns = Array.from(document.querySelectorAll('.anchor-launchpad > button'));
-        if (!btns.length) return;
-        const setSelected = (target) => {
-          btns.forEach((b) => b.classList.toggle('lp-selected', b === target));
-        };
-        setSelected(btns[0]); // Quick Log selected by default on homepage
-        btns.forEach((b) => b.addEventListener('click', () => setSelected(b)));
-      })();
-    </script>
-  
 <!-- ===== Anchor Guided Session (full-screen post-check-in flow) ===== -->
 <style>
   #as-overlay{position:fixed;inset:0;z-index:45;display:none;flex-direction:column;height:100vh;height:100dvh;background:#FFF8EE;color:#2B2A33;font-family:Inter,system-ui,sans-serif;transition:background .3s}
@@ -9729,8 +9685,7 @@
   html.anchor-dark #as-history strong,html.anchor-dark #as-history p,html.anchor-dark #as-history h3{color:#ECE6E1}
   html.anchor-dark #as-prev .as-title{color:#ECE6E1 !important}
   html.anchor-dark #as-prev .as-sub{color:#CFC6BE !important}
-  html:not(.anchor-dark) .anchor-launchpad>button.lp-selected,html:not(.anchor-dark) .anchor-launchpad>button.lp-selected *{color:#16231F !important}
-  html.anchor-dark #streak-modal [class*="text-[#A3B18A]"],html.anchor-dark #streak-modal .text-softsage{color:#E6EED6 !important}
+  html:not(.anchor-dark)  html.anchor-dark #streak-modal [class*="text-[#A3B18A]"],html.anchor-dark #streak-modal .text-softsage{color:#E6EED6 !important}
   html.anchor-dark #streak-modal [class*="text-white/65"],html.anchor-dark #streak-modal [class*="text-white/70"]{color:rgba(255,255,255,.9) !important}
   [data-color-toggle]{cursor:pointer}[data-color-toggle] svg{pointer-events:none;flex:none}
   html:not(.anchor-dark) [data-color-toggle] .i-sun{display:none}html.anchor-dark [data-color-toggle] .i-moon{display:none}
