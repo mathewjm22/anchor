@@ -10208,13 +10208,17 @@
   function buildStack(entry, fb) {
     const g = analyzeEntry(entry, fb);
     lastSigHolder.v = g;
-    const suds = Number(entry && entry.suds != null ? entry.suds : 0);
+    const rawSuds = Number(entry && entry.suds != null ? entry.suds : 0);
+    const suds = Number.isFinite(rawSuds) ? rawSuds : 0;
     const moodId = Number(entry && entry.moodId != null ? entry.moodId : 0);
     const sh = Number(entry && entry.selfHarmUrge || 0);
     const ho = Number(entry && entry.harmOthersUrge || 0);
+    const flooded = Boolean(entry && entry.canThink === 'no');
+    const needsInterpersonal = Boolean(fb && fb.interpersonalRecommended);
     const aiStack = fb && Array.isArray(fb.dbtSkillStack) ? fb.dbtSkillStack : null;
-    const isPositiveCalm = (moodId === 5 || moodId === 6) && suds <= 25 && sh === 0 && ho === 0 && !(fb && fb.crisisAlert);
-    const aiSaidNone = aiStack !== null && aiStack.length === 0 && suds <= 30 && sh === 0 && ho === 0 && !(fb && fb.crisisAlert);
+    const safeBaseline = sh === 0 && ho === 0 && !flooded && !(fb && fb.crisisAlert);
+    const isPositiveCalm = safeBaseline && !needsInterpersonal && (((moodId === 5 || moodId === 6) && suds <= 25) || (moodId === 4 && suds <= 15));
+    const aiSaidNone = safeBaseline && !needsInterpersonal && aiStack !== null && aiStack.length === 0 && suds <= 30;
     if (isPositiveCalm || aiSaidNone) return [];
     const items = planFromSignals(g);
     tiltForValues(items, fb, g);
