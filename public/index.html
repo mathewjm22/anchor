@@ -1130,7 +1130,7 @@
         </button>
         <button id="btn-worksheets" type="button" aria-controls="practice-panel" aria-pressed="false" class="flex items-start gap-2 rounded-2xl border border-[#D8D6CA] bg-[#FFFCF6] p-4 text-left text-[#1C332B] transition hover:bg-[#DFEBDD]/40">
           <svg class="h-6 w-6 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="3" width="14" height="18" rx="2"/><path d="M9 8h6m-6 4h6m-6 4h4"/></svg>
-          <div><p class="text-[19px] font-bold leading-tight">Skill Concepts</p><p class="mt-1 text-[13px] leading-snug text-[#424E46]">Review DBT worksheets · Paper page #s &amp; in-app versions.</p></div>
+          <div><p class="text-[19px] font-bold leading-tight">Skills</p><p class="mt-1 text-[13px] leading-snug text-[#424E46]">Review DBT worksheets · Paper page #s &amp; in-app versions.</p></div>
         </button>
       </section>
 
@@ -1147,7 +1147,7 @@
           <div class="flex flex-wrap items-center justify-between gap-2">
             <div>
               <p class="text-[11px] font-bold uppercase tracking-wider text-[#3A5A40]">DBT Skills Manual Library</p>
-              <h3 class="text-lg font-bold text-[#1C332B]">DBT &amp; CBT Skill Concepts</h3>
+              <h3 class="text-lg font-bold text-[#1C332B]">DBT &amp; CBT Skills</h3>
               <p class="text-xs text-[#424E46]">Do on paper using the manual page # or tap <strong>Open In-App</strong> to complete step by step.</p>
             </div>
           </div>
@@ -4168,16 +4168,15 @@
         document.getElementById('clinician-summary').innerHTML = `
           <div class="mb-4 flex items-center justify-between border-b border-[#A3B18A]/40 pb-3">
             <div>
-              <h2 class="font-serif text-xl text-[#1B3022]">Clinician Session Brief</h2>
+              <h2 class="font-serif text-xl text-[#1B3022]">Session Trends &amp; History</h2>
               <p class="text-xs text-[#3A5A40]">Last ${state.briefRangeDays} Days · Real Entries Only</p>
             </div>
             <span class="text-xs text-[#1F2421]/60">${getLocalDateStr()}</span>
           </div>
-          <div class="mb-4 grid grid-cols-2 gap-3 sm:grid-cols-4">
+          <div class="mb-4 grid grid-cols-3 gap-3">
             <div class="rounded-xl bg-[#F4F6F3] p-3"><p class="text-[10px] uppercase text-[#3A5A40]">Mean Mood</p><p class="text-lg font-semibold text-[#1B3022]">${meanMood}/10</p></div>
             <div class="rounded-xl bg-[#F4F6F3] p-3"><p class="text-[10px] uppercase text-[#3A5A40]">Mean SUDS</p><p class="text-lg font-semibold text-[#1B3022]">${meanSuds}/100</p></div>
             <div class="rounded-xl bg-[#F4F6F3] p-3"><p class="text-[10px] uppercase text-[#3A5A40]">Check-Ins</p><p class="text-lg font-semibold text-[#1B3022]">${ranged.length}</p></div>
-            <div class="rounded-xl bg-[#F4F6F3] p-3"><p class="text-[10px] uppercase text-[#3A5A40]">Quarantined</p><p class="text-lg font-semibold text-[#1B3022]">${qCount}</p></div>
           </div>
           ${(() => {
             const parseCounts = (str) => String(str || '').split(/,\s*/).map((part) => {
