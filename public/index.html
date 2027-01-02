@@ -600,11 +600,48 @@
     }
     .nd-poster-pills {
       display: flex;
-      flex-wrap: wrap;
+      flex-wrap: nowrap;
+      overflow-x: auto;
+      -webkit-overflow-scrolling: touch;
+      scrollbar-width: thin;
       gap: 0.45rem;
       margin-top: 0.65rem;
-      margin-bottom: 0.9rem;
+      margin-bottom: 0.85rem;
+      padding-bottom: 0.25rem;
     }
+    .nd-poster-pills .nd-poster-pill { flex-shrink: 0; white-space: nowrap; }
+    .nd-guide-list {
+      display: flex;
+      flex-direction: column;
+      gap: 0.45rem;
+    }
+    .nd-guide-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.6rem;
+      width: 100%;
+      min-height: 44px;
+      border-radius: 0.75rem;
+      border: 1.5px solid #8FA893;
+      background: #FFFCF6;
+      color: #19382B;
+      padding: 0.55rem 0.8rem;
+      font-size: 13px;
+      font-weight: 600;
+      text-align: left;
+      cursor: pointer;
+      transition: background 0.15s ease;
+    }
+    .nd-guide-row:hover { background: #DFEBDD; }
+    .nd-guide-row-left { display: flex; align-items: center; gap: 0.5rem; min-width: 0; }
+    .nd-guide-row svg { width: 15px; height: 15px; flex-shrink: 0; opacity: 0.8; }
+    html.anchor-dark .nd-guide-row {
+      background: #14201B;
+      border-color: #456053;
+      color: #E6EFEA;
+    }
+    html.anchor-dark .nd-guide-row:hover { background: #21342C; }
     .nd-poster-pill {
       border-radius: 9999px;
       border: 1.5px solid #8FA893;
@@ -1176,13 +1213,7 @@
       <section id="checkin-card" class="space-y-5 rounded-2xl border border-[#8FA893] p-5">
         <!-- Mood Selector -->
         <div>
-          <div class="mb-3 flex flex-wrap items-center justify-between gap-2">
-            <h2 id="dynamic-greeting-heading" class="text-[24px] font-bold tracking-tight text-[#1C332B]">How are you feeling today?</h2>
-            <div class="flex flex-wrap gap-1.5">
-              <button type="button" onclick="window.AnchorPosters?.open('self-checkin')" class="nd-guide-chip"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="3" width="16" height="18" rx="2"/><line x1="8" y1="8" x2="16" y2="8"/><line x1="8" y1="12" x2="16" y2="12"/><line x1="8" y1="16" x2="12" y2="16"/></svg><span>Self Check-In</span></button>
-              <button type="button" onclick="window.AnchorPosters?.open('window')" class="nd-guide-chip"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="3" width="16" height="18" rx="2"/><line x1="8" y1="8" x2="16" y2="8"/><line x1="8" y1="12" x2="16" y2="12"/><line x1="8" y1="16" x2="12" y2="16"/></svg><span>Window of Tolerance</span></button>
-            </div>
-          </div>
+          <h2 id="dynamic-greeting-heading" class="mb-3 text-[24px] font-bold tracking-tight text-[#1C332B]">How are you feeling today?</h2>
           <span id="selected-mood-readout" class="sr-only">Flat / Guarded</span>
           <div id="mood-grid" class="grid grid-cols-7 gap-1 sm:gap-2"></div>
 
@@ -1202,11 +1233,7 @@
         <section id="willcox-wheel-card" class="pt-2 space-y-3">
           <div class="flex flex-wrap items-center justify-between gap-2">
             <div>
-              <div class="flex flex-wrap items-center gap-2">
-                <p class="text-[15px] font-semibold text-[#1C332B]">Feelings Wheel</p>
-                <button type="button" onclick="window.AnchorPosters?.open('emotions')" class="nd-guide-chip"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="3" width="16" height="18" rx="2"/><line x1="8" y1="8" x2="16" y2="8"/><line x1="8" y1="12" x2="16" y2="12"/><line x1="8" y1="16" x2="12" y2="16"/></svg><span>Body Clues (Alexithymia)</span></button>
-                <button type="button" onclick="window.AnchorPosters?.open('role-emotions')" class="nd-guide-chip"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="3" width="16" height="18" rx="2"/><line x1="8" y1="8" x2="16" y2="8"/><line x1="8" y1="12" x2="16" y2="12"/><line x1="8" y1="16" x2="12" y2="16"/></svg><span>Role of Emotions</span></button>
-              </div>
+              <p class="text-[15px] font-semibold text-[#1C332B]">Feelings Wheel</p>
               <p class="text-[11px] text-[#424E46]">Start from a face, search any word, or browse the wheel · pick up to 3</p>
             </div>
             <div class="inline-flex rounded-full border border-[#D8D6CA] bg-[#F4F6F3] p-0.5 text-[11px] font-semibold">
@@ -1268,7 +1295,7 @@
           <div class="grid grid-cols-1 gap-3 sm:grid-cols-2">
             <div>
               <div class="mb-1 flex items-center justify-between text-xs font-semibold text-[#1C332B]">
-                <label for="checkin-suds-input" class="inline-flex flex-wrap items-center gap-1.5">SUDS Distress (0–100) <button type="button" onclick="window.AnchorPosters?.open('intensity')" class="nd-guide-chip"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="3" width="16" height="18" rx="2"/><line x1="8" y1="8" x2="16" y2="8"/><line x1="8" y1="12" x2="16" y2="12"/><line x1="8" y1="16" x2="12" y2="16"/></svg><span>Intensity Guide</span></button></label>
+                <label for="checkin-suds-input">SUDS Distress (0–100)</label>
                 <span id="checkin-suds-val" class="rounded-md bg-[#DFEBDD] px-2 py-0.5 text-[#19382B]">50</span>
               </div>
               <input id="checkin-suds-input" type="range" min="0" max="100" value="50" class="w-full accent-[#19382B]" />
@@ -1374,12 +1401,7 @@
 
           <div>
             <div class="mb-2 flex items-center justify-between gap-2">
-              <div class="flex flex-wrap items-center gap-1.5">
-                <p class="text-[14px] font-semibold text-[#1C332B]">1 Affirmation (Wise Mind)</p>
-                <button type="button" onclick="window.AnchorPosters?.open('affirmations')" class="nd-guide-chip"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="3" width="16" height="18" rx="2"/><line x1="8" y1="8" x2="16" y2="8"/><line x1="8" y1="12" x2="16" y2="12"/><line x1="8" y1="16" x2="12" y2="16"/></svg><span>ND &amp; RSD Affirmations</span></button>
-                <button type="button" onclick="window.AnchorPosters?.open('wise-mind')" class="nd-guide-chip"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="3" width="16" height="18" rx="2"/><line x1="8" y1="8" x2="16" y2="8"/><line x1="8" y1="12" x2="16" y2="12"/><line x1="8" y1="16" x2="12" y2="16"/></svg><span>Wise Mind</span></button>
-                <button type="button" onclick="window.AnchorPosters?.open('values')" class="nd-guide-chip"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="3" width="16" height="18" rx="2"/><line x1="8" y1="8" x2="16" y2="8"/><line x1="8" y1="12" x2="16" y2="12"/><line x1="8" y1="16" x2="12" y2="16"/></svg><span>Values</span></button>
-              </div>
+              <p class="text-[14px] font-semibold text-[#1C332B]">1 Affirmation (Wise Mind)</p>
               <button
                 id="btn-affirmation-help"
                 type="button"
@@ -1427,7 +1449,7 @@
         <!-- Journal Textarea -->
         <div>
           <label id="entry-label" for="entry-text" class="mb-2 block text-[16px] font-semibold text-[#1C332B]">
-            Journal (optional) <button type="button" onclick="window.AnchorPosters?.open('check-facts')" class="nd-guide-chip"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="3" width="16" height="18" rx="2"/><line x1="8" y1="8" x2="16" y2="8"/><line x1="8" y1="12" x2="16" y2="12"/><line x1="8" y1="16" x2="12" y2="16"/></svg><span>Check the Facts</span></button> <button type="button" onclick="window.AnchorPosters?.open('intentional')" class="nd-guide-chip"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="3" width="16" height="18" rx="2"/><line x1="8" y1="8" x2="16" y2="8"/><line x1="8" y1="12" x2="16" y2="12"/><line x1="8" y1="16" x2="12" y2="16"/></svg><span>Act Intentionally</span></button>
+            Journal (optional)
           </label>
           <div class="relative">
             <textarea
@@ -1467,12 +1489,12 @@
           </p>
           <div class="mt-3 rounded-xl border border-[#8FA893]/50 p-3">
             <p class="text-[11px] font-bold uppercase tracking-wider opacity-80">Immediate Physical &amp; Sensory Resets</p>
-            <div class="mt-2 flex flex-wrap gap-1.5">
-              <button type="button" onclick="window.AnchorPosters?.open('diving')" class="nd-guide-chip"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="3" width="16" height="18" rx="2"/><line x1="8" y1="8" x2="16" y2="8"/><line x1="8" y1="12" x2="16" y2="12"/><line x1="8" y1="16" x2="12" y2="16"/></svg><span>Diving Reflex</span></button>
-              <button type="button" onclick="window.AnchorPosters?.open('stop-tipp')" class="nd-guide-chip"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="3" width="16" height="18" rx="2"/><line x1="8" y1="8" x2="16" y2="8"/><line x1="8" y1="12" x2="16" y2="12"/><line x1="8" y1="16" x2="12" y2="16"/></svg><span>STOP &amp; TIPP</span></button>
-              <button type="button" onclick="window.AnchorPosters?.open('meltdowns')" class="nd-guide-chip"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="3" width="16" height="18" rx="2"/><line x1="8" y1="8" x2="16" y2="8"/><line x1="8" y1="12" x2="16" y2="12"/><line x1="8" y1="16" x2="12" y2="16"/></svg><span>Meltdowns &amp; IMPROVE</span></button>
-              <button type="button" onclick="window.AnchorPosters?.open('soothe')" class="nd-guide-chip"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="3" width="16" height="18" rx="2"/><line x1="8" y1="8" x2="16" y2="8"/><line x1="8" y1="12" x2="16" y2="12"/><line x1="8" y1="16" x2="12" y2="16"/></svg><span>Self-Soothing &amp; Stims</span></button>
-              <button type="button" onclick="window.AnchorPosters?.open('hyper')" class="nd-guide-chip"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="3" width="16" height="18" rx="2"/><line x1="8" y1="8" x2="16" y2="8"/><line x1="8" y1="12" x2="16" y2="12"/><line x1="8" y1="16" x2="12" y2="16"/></svg><span>Hypersensitivity</span></button>
+            <div class="nd-guide-list mt-2">
+              <button type="button" onclick="window.AnchorPosters?.open('diving')" class="nd-guide-row"><span class="nd-guide-row-left"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="3" width="16" height="18" rx="2"/><line x1="8" y1="8" x2="16" y2="8"/><line x1="8" y1="12" x2="16" y2="12"/><line x1="8" y1="16" x2="12" y2="16"/></svg><span>Diving Reflex</span></span><span aria-hidden="true">→</span></button>
+              <button type="button" onclick="window.AnchorPosters?.open('stop-tipp')" class="nd-guide-row"><span class="nd-guide-row-left"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="3" width="16" height="18" rx="2"/><line x1="8" y1="8" x2="16" y2="8"/><line x1="8" y1="12" x2="16" y2="12"/><line x1="8" y1="16" x2="12" y2="16"/></svg><span>STOP &amp; TIPP</span></span><span aria-hidden="true">→</span></button>
+              <button type="button" onclick="window.AnchorPosters?.open('meltdowns')" class="nd-guide-row"><span class="nd-guide-row-left"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="3" width="16" height="18" rx="2"/><line x1="8" y1="8" x2="16" y2="8"/><line x1="8" y1="12" x2="16" y2="12"/><line x1="8" y1="16" x2="12" y2="16"/></svg><span>Meltdowns &amp; IMPROVE</span></span><span aria-hidden="true">→</span></button>
+              <button type="button" onclick="window.AnchorPosters?.open('soothe')" class="nd-guide-row"><span class="nd-guide-row-left"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="3" width="16" height="18" rx="2"/><line x1="8" y1="8" x2="16" y2="8"/><line x1="8" y1="12" x2="16" y2="12"/><line x1="8" y1="16" x2="12" y2="16"/></svg><span>Self-Soothing &amp; Stims</span></span><span aria-hidden="true">→</span></button>
+              <button type="button" onclick="window.AnchorPosters?.open('hyper')" class="nd-guide-row"><span class="nd-guide-row-left"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="3" width="16" height="18" rx="2"/><line x1="8" y1="8" x2="16" y2="8"/><line x1="8" y1="12" x2="16" y2="12"/><line x1="8" y1="16" x2="12" y2="16"/></svg><span>Hypersensitivity</span></span><span aria-hidden="true">→</span></button>
             </div>
           </div>
         </div>
@@ -11271,8 +11293,8 @@
           picks.unshift(['emotions', 'Body Clues (Alexithymia)']);
         }
         const ico = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="3" width="16" height="18" rx="2"/><line x1="8" y1="8" x2="16" y2="8"/><line x1="8" y1="12" x2="16" y2="12"/><line x1="8" y1="16" x2="12" y2="16"/></svg>';
-        const btns = picks.map(([id, lbl]) => '<button type="button" onclick="window.AnchorPosters?.open(\'' + id + '\')" class="nd-guide-chip">' + ico + '<span>' + lbl + '</span></button>').join('');
-        return '<div class="as-card" style="--cardbg:#F4F8F5;--ac:#19382B"><h3>📄 HELPFUL VISUAL POSTERS FOR THIS MOMENT</h3><p style="font-size:13px;opacity:.85;margin-bottom:8px">Matched to your check-in intensity—tap any guide to view without losing your place.</p><div style="display:flex;flex-wrap:wrap;gap:6px">' + btns + '</div></div>';
+        const btns = picks.map(([id, lbl]) => '<button type="button" onclick="window.AnchorPosters?.open(\'' + id + '\')" class="nd-guide-row"><span class="nd-guide-row-left">' + ico + '<span>' + lbl + '</span></span><span aria-hidden="true">→</span></button>').join('');
+        return '<div class="as-card" style="--cardbg:#F4F8F5;--ac:#19382B"><h3>📄 HELPFUL VISUAL POSTERS FOR THIS MOMENT</h3><p style="font-size:13px;opacity:.85;margin-bottom:8px">Matched to your check-in intensity—tap any guide to view without losing your place.</p><div class="nd-guide-list">' + btns + '</div></div>';
       })();
     $('as-suds').addEventListener('input', (e) => { S.sudsStart = Number(e.target.value); $('as-suds-v').textContent = e.target.value; });
     bodyEl.querySelectorAll('[data-think]').forEach((b) => b.addEventListener('click', () => { S.canThink = b.getAttribute('data-think'); const keep = bodyEl.scrollTop; renderLand(); bodyEl.scrollTop = keep; }));
