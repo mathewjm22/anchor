@@ -15,8 +15,9 @@ export interface Env {
 }
 
 const GEMINI_FALLBACK_MODELS = [
+  'gemini-3.5-flash-lite',
+  'gemini-3.1-flash-lite',
   'gemini-2.5-flash-lite',
-  'gemini-2.5-flash',
 ];
 
 const WORKERS_AI_FALLBACK_MODELS = [
@@ -243,7 +244,7 @@ const app = {
           latestMood,
           latestSuds,
           env.GEMINI_API_KEY,
-          env.GEMINI_MODEL || 'gemini-2.5-flash-lite',
+          env.GEMINI_MODEL || 'gemini-3.5-flash-lite',
           env.AI
         );
         const replyText =
@@ -390,7 +391,7 @@ const app = {
         if (url.pathname === '/api/daily-theme' && (request.method === 'GET' || request.method === 'POST')) {
           const theme = await runDailyThemeWithFallback(
             env.GEMINI_API_KEY,
-            env.GEMINI_MODEL || 'gemini-2.5-flash-lite',
+            env.GEMINI_MODEL || 'gemini-3.5-flash-lite',
             env.AI
           );
           return jsonResponse(theme);
@@ -431,7 +432,7 @@ const app = {
               distillSys,
               distillPrompt,
               env.GEMINI_API_KEY,
-              env.GEMINI_MODEL || 'gemini-2.5-flash-lite',
+              env.GEMINI_MODEL || 'gemini-3.5-flash-lite',
               env.AI,
               180
             );
@@ -525,7 +526,7 @@ const app = {
             sysPrompt,
             promptParts,
             env.GEMINI_API_KEY,
-            env.GEMINI_MODEL || 'gemini-2.5-flash-lite',
+            env.GEMINI_MODEL || 'gemini-3.5-flash-lite',
             env.AI,
             320
           );
@@ -560,7 +561,7 @@ const app = {
           const coached = await runAffirmationCoachWithFallback(
             body,
             env.GEMINI_API_KEY,
-            env.GEMINI_MODEL || 'gemini-2.5-flash-lite',
+            env.GEMINI_MODEL || 'gemini-3.5-flash-lite',
             env.AI
           );
           if (!coached) {
@@ -580,7 +581,7 @@ const app = {
             Number(body.repsToday || 0),
             String(body.moodLabel || 'Flat / Guarded'),
             env.GEMINI_API_KEY,
-            env.GEMINI_MODEL || 'gemini-2.5-flash-lite',
+            env.GEMINI_MODEL || 'gemini-3.5-flash-lite',
             env.AI
           );
           if (!pepTalk) {
@@ -604,7 +605,7 @@ const app = {
             input.first,
             input.second,
             env.GEMINI_API_KEY,
-            env.GEMINI_MODEL || 'gemini-2.5-flash-lite',
+            env.GEMINI_MODEL || 'gemini-3.5-flash-lite',
             env.AI
           );
           if (!coached) {
@@ -672,7 +673,7 @@ const app = {
           const res = await callLiveLlmJson<{
             intro: string;
             skills: Array<{ name: string; why: string; steps: string[]; starter: string }>;
-          }>(sys, user, schema, shape, env.GEMINI_API_KEY, env.GEMINI_MODEL || 'gemini-2.5-flash-lite', env.AI, 2000, 0.5);
+          }>(sys, user, schema, shape, env.GEMINI_API_KEY, env.GEMINI_MODEL || 'gemini-3.5-flash-lite', env.AI, 2000, 0.5);
           if (!res || !Array.isArray(res.data?.skills)) {
             return jsonResponse({ error: 'All live AI models are temporarily unavailable.' }, 503);
           }
@@ -711,7 +712,7 @@ const app = {
           const user = [skillContextBlock(b), history ? `Conversation so far:\n${history}` : '', message ? `Their question: ${message}` : 'They want you to walk them through it.']
             .filter(Boolean)
             .join('\n\n');
-          const res = await callLiveLlmText(sys, user, env.GEMINI_API_KEY, env.GEMINI_MODEL || 'gemini-2.5-flash-lite', env.AI, 700);
+          const res = await callLiveLlmText(sys, user, env.GEMINI_API_KEY, env.GEMINI_MODEL || 'gemini-3.5-flash-lite', env.AI, 700);
           if (!res) return jsonResponse({ error: 'All live AI models are temporarily unavailable.' }, 503);
           return jsonResponse({ reply: res.text, source: res.source, modelUsed: res.modelUsed });
         }
@@ -757,7 +758,7 @@ const app = {
           ]
             .filter(Boolean)
             .join('\n\n');
-          const res = await callLiveLlmText(sys, user, env.GEMINI_API_KEY, env.GEMINI_MODEL || 'gemini-2.5-flash-lite', env.AI, 900);
+          const res = await callLiveLlmText(sys, user, env.GEMINI_API_KEY, env.GEMINI_MODEL || 'gemini-3.5-flash-lite', env.AI, 900);
           if (!res) return jsonResponse({ error: 'All live AI models are temporarily unavailable.' }, 503);
           return jsonResponse({ reflection: res.text, source: res.source, modelUsed: res.modelUsed });
         }
@@ -815,7 +816,7 @@ const app = {
               event: string;
               feelings: Array<{ name: string; intensity: number }>;
               candidates: Array<{ thought: string; category: string; distortions: string[]; why: string }>;
-            }>(sys, user, schema, shape, env.GEMINI_API_KEY, env.GEMINI_MODEL || 'gemini-2.5-flash-lite', env.AI, 1500, 0.4);
+            }>(sys, user, schema, shape, env.GEMINI_API_KEY, env.GEMINI_MODEL || 'gemini-3.5-flash-lite', env.AI, 1500, 0.4);
             if (!res || !Array.isArray(res.data?.candidates)) {
               return jsonResponse({ error: 'All live AI models are temporarily unavailable.' }, 503);
             }
@@ -845,7 +846,7 @@ const app = {
             .filter(Boolean)
             .join('\n');
           const res = await callLiveLlmJson<{ alternative: string; questions: string[] }>(
-            sys, user, schema, '{ alternative: string, questions: string[] }', env.GEMINI_API_KEY, env.GEMINI_MODEL || 'gemini-2.5-flash-lite', env.AI, 800, 0.5
+            sys, user, schema, '{ alternative: string, questions: string[] }', env.GEMINI_API_KEY, env.GEMINI_MODEL || 'gemini-3.5-flash-lite', env.AI, 800, 0.5
           );
           if (!res || typeof res.data?.alternative !== 'string') {
             return jsonResponse({ error: 'All live AI models are temporarily unavailable.' }, 503);
@@ -997,7 +998,7 @@ const app = {
             Number(body.streak || 0),
             lastEntry,
             env.GEMINI_API_KEY,
-            env.GEMINI_MODEL || 'gemini-2.5-flash-lite',
+            env.GEMINI_MODEL || 'gemini-3.5-flash-lite',
             env.AI,
             body.nonce || String(Date.now())
           );
@@ -1027,7 +1028,7 @@ const app = {
             Array.isArray(body.entries) ? body.entries : [],
             Array.isArray(body.coreValues) && body.coreValues.length ? body.coreValues : DEFAULT_CORE_VALUES,
             env.GEMINI_API_KEY,
-            env.GEMINI_MODEL || 'gemini-2.5-flash-lite',
+            env.GEMINI_MODEL || 'gemini-3.5-flash-lite',
             env.AI
           );
           if (!prep) {
@@ -1047,7 +1048,7 @@ const app = {
             Number(body.totalEntries || 1),
             Number(body.breathingCount || 0),
             env.GEMINI_API_KEY,
-            env.GEMINI_MODEL || 'gemini-2.5-flash-lite',
+            env.GEMINI_MODEL || 'gemini-3.5-flash-lite',
             env.AI
           );
           if (!note) {
@@ -1175,7 +1176,7 @@ const app = {
           const note = await runVoiceNoteWithFallback(
             body,
             env.GEMINI_API_KEY,
-            env.GEMINI_MODEL || 'gemini-2.5-flash-lite',
+            env.GEMINI_MODEL || 'gemini-3.5-flash-lite',
             env.AI
           );
           if (!note) {
@@ -1198,7 +1199,7 @@ const app = {
           const ifs = await runIfsResponseWithFallback(
             body,
             env.GEMINI_API_KEY,
-            env.GEMINI_MODEL || 'gemini-2.5-flash-lite',
+            env.GEMINI_MODEL || 'gemini-3.5-flash-lite',
             env.AI
           );
           if (!ifs) {
@@ -1249,7 +1250,7 @@ const app = {
               String(body?.moodLabel || ''),
               Number(body?.suds ?? 50),
               env.GEMINI_API_KEY,
-              env.GEMINI_MODEL || 'gemini-2.5-flash-lite',
+              env.GEMINI_MODEL || 'gemini-3.5-flash-lite',
               env.AI
             );
             if (!replyRes) {
@@ -1349,7 +1350,7 @@ const app = {
             'Challenging Beliefs Worksheet',
             Number(w.reratedBelief ?? 50),
             env.GEMINI_API_KEY,
-            env.GEMINI_MODEL || 'gemini-2.5-flash-lite',
+            env.GEMINI_MODEL || 'gemini-3.5-flash-lite',
             env.AI
           );
           if (!replyRes) {
@@ -1379,7 +1380,7 @@ const app = {
             'You are a concise CPT/CBT coach. Given a situation, stuck point, and challenging evidence, draft ONE realistic, non-toxic, balanced alternative thought (1-2 sentences max, first-person "I" statement) that protects the user\'s marriage and family with Kyra. Return ONLY the thought text, no quotes or preamble.',
             formatCbwForLlm(w),
             env.GEMINI_API_KEY,
-            env.GEMINI_MODEL || 'gemini-2.5-flash-lite',
+            env.GEMINI_MODEL || 'gemini-3.5-flash-lite',
             env.AI,
             180
           );
@@ -1396,7 +1397,7 @@ const app = {
           const analysis = await runRealityCheckWithFallback(
             body,
             env.GEMINI_API_KEY,
-            env.GEMINI_MODEL || 'gemini-2.5-flash-lite',
+            env.GEMINI_MODEL || 'gemini-3.5-flash-lite',
             env.AI,
             recentHistory,
             learnedRules
@@ -3091,7 +3092,7 @@ async function processDueReminders(env: Env): Promise<void> {
         `You are Anchor, a warm, steady CBT/ACT coach. Write a concise ${delayLabel} follow-up Telegram check-in (2-3 short sentences max). Gently check how he is doing after ${isSos ? 'his SOS pause' : 'a high-SUDS session'}, suggest a quick somatic reset (4-7-8 breathing or PMR) and another brief journal check-in in Anchor, and remind him he can reply right here in Telegram to talk it through. Keep his focus on Kyra and protecting his family warm and subtle.`,
         `${isSos ? '20 minutes ago he started an SOS Pause.' : `30 minutes ago he logged: ${moodLabel} (SUDS ${suds}/100). Snippet: "${snippet}"`}`,
         env.GEMINI_API_KEY,
-        env.GEMINI_MODEL || 'gemini-2.5-flash-lite',
+        env.GEMINI_MODEL || 'gemini-3.5-flash-lite',
         env.AI,
         180
       );
