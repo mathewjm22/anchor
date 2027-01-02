@@ -11819,9 +11819,8 @@
           '<div class="as-card" style="--cardbg:#F4F8F5;--ac:#19382B"><h3>SOMATIC RESET TOOLS</h3>' +
           '<p style="font-size:14px;margin-bottom:12px">Use any of your nervous-system resets right here, then head back to your Check-In Summary when you feel steadier.</p>' +
           '<div class="nd-guide-list">' +
-          '<button type="button" class="nd-guide-row" onclick="window.startBreathingExercise?.(\'478\')"><span class="nd-guide-row-left"><span>4·7·8 Calm Breathing</span></span><span>Start →</span></button>' +
-          '<button type="button" class="nd-guide-row" onclick="window.startBreathingExercise?.(\'box\')"><span class="nd-guide-row-left"><span>Box Breathing (4·4·4·4)</span></span><span>Start →</span></button>' +
-          '<button type="button" class="nd-guide-row" onclick="window.openPmrModal?.()"><span class="nd-guide-row-left"><span>Progressive Muscle Relaxation (PMR)</span></span><span>Start →</span></button>' +
+          '<button type="button" class="nd-guide-row" onclick="window.openBreath?.()"><span class="nd-guide-row-left"><span>4·7·8 Calm Breathing</span></span><span>Start →</span></button>' +
+          '<button type="button" class="nd-guide-row" onclick="window.openAudioModal?.(\'pmr\')"><span class="nd-guide-row-left"><span>Progressive Muscle Relaxation (PMR)</span></span><span>Start →</span></button>' +
           '<button type="button" class="nd-guide-row" onclick="window.AnchorPosters?.open(\'diving\')"><span class="nd-guide-row-left"><span>Diving Reflex Poster</span></span><span>View →</span></button>' +
           '<button type="button" class="nd-guide-row" onclick="window.AnchorPosters?.open(\'stop-tipp\')"><span class="nd-guide-row-left"><span>STOP &amp; TIPP Poster</span></span><span>View →</span></button>' +
           '</div></div>';
@@ -11872,8 +11871,8 @@
     if (coachBtn) {
       coachBtn.addEventListener('click', () => {
         closeSession();
-        const coachTrigger = document.querySelector('[data-open-coach], #open-coach-btn, #coach-fab');
-        if (coachTrigger) coachTrigger.click();
+        const coachTrigger = document.querySelector('[data-sbp-tab="coach"]');
+        if (coachTrigger) { coachTrigger.click(); coachTrigger.scrollIntoView({ behavior: 'smooth', block: 'center' }); }
       });
     }
   }
