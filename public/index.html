@@ -8828,7 +8828,7 @@
           if (dive.fi === fi && dive.mi === mi) diveTo(fi, null);
           else diveTo(fi, mi);
         }
-        function goBack() {
+                function goBack() {
           if (dive.mi != null) diveTo(dive.fi, null);
           else if (dive.fi != null) diveTo(null, null);
         }
@@ -8870,7 +8870,6 @@
           }
           const btn = 'rounded-full border border-[#C6CFC3] bg-white px-3 py-1 text-xs font-bold text-[#1C332B]';
           const pillBtn = 'rounded-full border px-3 py-1 text-xs font-bold cursor-pointer transition-opacity hover:opacity-90';
-          // Breadcrumbs only once you have zoomed in — tapping the colored feeling pills selects/toggles them directly!
           let crumbs = lvl ? '<button type="button" data-wz="0" class="' + btn + '">Whole wheel</button>' : '';
           if (f) {
             const fPath = f.fam.core;
@@ -9065,12 +9064,13 @@
               addTileBubble(cfThread, 'assistant', d.reply);
               cfHist.push({ role: 'assistant', content: d.reply });
               cfReplyRow?.classList.remove('hidden');
-            } else {
-              addTileBubble(cfThread, 'assistant', d.error || 'Could not reach Anchor right now. Please try again in a moment.');
+              saveDbtSkillRecord(
+                cfMode === 'check_facts_opposite' ? 'Opposite Action' : 'Problem Solving',
+                cfMode === 'check_facts_opposite' ? 'ER Worksheet 7 · p. 288' : 'ER Worksheet 8 · p. 289',
+                d.reply
+              );
             }
-          } catch {
-            addTileBubble(cfThread, 'assistant', 'Network error while connecting to Anchor. Please try again.');
-          }
+          } catch {}
         }
 
         document.getElementById('btn-cf-no')?.addEventListener('click', () => {
@@ -9139,12 +9139,9 @@
               addTileBubble(dmThread, 'assistant', d.reply);
               dmHist.push({ role: 'assistant', content: d.reply });
               dmCopyBtn?.classList.remove('hidden');
-            } else {
-              addTileBubble(dmThread, 'assistant', d.error || 'Could not reach Anchor right now. Please try again in a moment.');
+              saveDbtSkillRecord('DEAR MAN / GIVE / FAST', 'IE Worksheets 5–7', d.reply);
             }
-          } catch {
-            addTileBubble(dmThread, 'assistant', 'Network error while connecting to Anchor. Please try again.');
-          }
+          } catch {}
           btn.disabled = false;
           btn.textContent = '✨ Coach Script with Gemini';
         });
@@ -9177,7 +9174,6 @@
 
         // Tile 6C: Guided Chain Analysis & Missing-Links
         const caThread = document.getElementById('ca-thread');
-        const caFieldIds = ['ca-vuln', 'ca-prompt', 'ca-links', 'ca-behavior', 'ca-repair'];
         document.getElementById('btn-ca-analyze')?.addEventListener('click', async (e) => {
           const btn = e.currentTarget;
           const chainData = {
@@ -9187,10 +9183,6 @@
             behavior: (document.getElementById('ca-behavior')?.value || '').trim(),
             repairSkill: (document.getElementById('ca-repair')?.value || '').trim(),
           };
-          if (!Object.values(chainData).some(Boolean)) {
-            addTileBubble(caThread, 'assistant', 'Jot down at least one step of the chain above (like the prompting event or what happened) so I can help spot the missing link.');
-            return;
-          }
           btn.disabled = true;
           btn.textContent = 'Analyzing chain…';
           try {
@@ -9209,12 +9201,9 @@
             const d = await res.json().catch(() => ({}));
             if (res.ok && d.reply) {
               addTileBubble(caThread, 'assistant', d.reply);
-            } else {
-              addTileBubble(caThread, 'assistant', d.error || 'Could not reach Anchor right now. Please try again in a moment.');
+              saveDbtSkillRecord('Chain Analysis & Missing-Links', 'General Worksheets 2–3 · p. 31', d.reply);
             }
-          } catch {
-            addTileBubble(caThread, 'assistant', 'Network error while analyzing your chain. Please try again.');
-          }
+          } catch {}
           btn.disabled = false;
           btn.textContent = '✨ Find Missing Link with Gemini';
         });
@@ -9228,10 +9217,6 @@
           if (cfThread) cfThread.innerHTML = '';
           if (dmThread) dmThread.innerHTML = '';
           if (caThread) caThread.innerHTML = '';
-          caFieldIds.forEach((id) => {
-            const el = document.getElementById(id);
-            if (el) el.value = '';
-          });
           cfReplyRow?.classList.add('hidden');
           dmCopyBtn?.classList.add('hidden');
 
@@ -9570,7 +9555,7 @@
                       <p class="text-[11px] text-[#424E46]">${it.ref}</p>
                     </div>
                     <button type="button" data-open-ws="${it.key}" class="shrink-0 rounded-full px-3.5 py-1.5 text-xs font-semibold text-white transition hover:opacity-90" style="background: var(--clay-ink, #5B5056);">
-                      Review Concept →
+                      Open In-App →
                     </button>
                   </div>`
                   )
@@ -9591,273 +9576,958 @@
     </script>
   
     <script>
-      (function initSkillConceptModal() {
-        const CONCEPTS = {
-          'Wise Mind': {
-            module: 'Mindfulness',
-            what: 'The calm overlap between Emotion Mind (hot feelings/urges) and Reasonable Mind (cold logic). It is your grounded, values-led intuition.',
-            when: 'When you feel pulled between reacting emotionally and over-analyzing, or before making an important decision.',
-            steps: [
-              'Pause and take 3 slow breaths, letting your shoulders drop.',
-              'Ask: "What is my Emotion Mind screaming right now?"',
-              'Ask: "What does Reasonable Mind see as the plain facts?"',
-              'Ask: "What does my Wise Mind know is the steady, values-aligned next step?"'
-            ]
-          },
-          'Observe & Describe': {
-            module: 'Mindfulness',
-            what: 'Noticing what is happening inside and around you using your 5 senses, then putting simple, non-judgmental words to it.',
-            when: 'When your thoughts are spiraling, you feel dissociated, or you are jumping to conclusions.',
-            steps: [
-              'Observe: Notice 3 physical sensations (feet on floor, breath, jaw tension) without trying to change them.',
-              'Describe: Stick to camera-only facts ("My chest is tight and I am having the thought that...") rather than labels.',
-              'Participate: Bring your full attention back to one simple thing you are doing right now.'
-            ]
-          },
-          'Nonjudgmentally': {
-            module: 'Mindfulness',
-            what: 'Seeing facts as facts without adding "good/bad", "should/shouldn\'t", or self-attacking labels.',
-            when: 'When shame, harsh self-criticism, or resentment toward someone else is fueling your distress.',
-            steps: [
-              'Catch judgment words ("I\'m terrible", "They never care", "This shouldn\'t happen").',
-              'Replace the judgment with plain consequences ("That hurt and I feel overwhelmed").',
-              'Focus on what is effective right now rather than who is right or wrong.'
-            ]
-          },
-          'STOP': {
-            module: 'Distress Tolerance',
-            what: 'A 10-second emergency brake to keep an intense emotional surge from turning into a regretful text, argument, or action.',
-            when: 'High SUDS (60+), sudden anger, panic, or a strong urge to fire off a message or shut down.',
-            steps: [
-              'S — Stop: Freeze. Do not move a muscle or hit send.',
-              'T — Take a step back: Put the phone down, step out of the room, take one deep breath.',
-              'O — Observe: Notice what is happening in your body, thoughts, and the actual situation.',
-              'P — Proceed mindfully: Ask what action protects your values and relationships.'
-            ]
-          },
-          'Pros and Cons': {
-            module: 'Distress Tolerance',
-            what: 'A quick, honest comparison of acting on a crisis urge right now versus tolerating the distress without acting on it.',
-            when: 'When an urge feels irresistible and you need to remind yourself of the real short-term vs. long-term cost.',
-            steps: [
-              'Pros of acting on the urge: Immediate short-term relief or venting.',
-              'Cons of acting on the urge: Regret, damaged trust, making the problem worse.',
-              'Pros of resisting: Self-respect, protecting your family/values, proving you can ride the wave.',
-              'Cons of resisting: Uncomfortable feelings for the next 15–30 minutes (which will pass).'
-            ]
-          },
-          'TIPP': {
-            module: 'Distress Tolerance',
-            what: 'Fast, biology-first resets that lower your heart rate and nervous system arousal when talking yourself down isn\'t working.',
-            when: 'Extreme distress (SUDS 70+), panic, rage, or physical fight-or-flight.',
-            steps: [
-              'T — Temperature: Splash cold water on your face or hold an ice pack to your eyes/cheeks for 30 seconds.',
-              'I — Intense exercise: 1–2 minutes of brisk walking, pushups, or stairs to burn off adrenaline.',
-              'P — Paced breathing: Breathe in for 4 seconds, out for 6–8 seconds (longer exhale activates the calm reflex).',
-              'P — Paired muscle relaxation: Tense muscle groups on the inhale, release completely on the exhale.'
-            ]
-          },
-          'ACCEPTS': {
-            module: 'Distress Tolerance',
-            what: 'Intentional, healthy short-term distraction to get through an emotional storm when you cannot solve the problem right this minute.',
-            when: 'When ruminating is making things worse and you need to let the emotional wave peak and subside.',
-            steps: [
-              'Activities (a task that occupies your hands/mind), Contributing (do something small for someone else).',
-              'Comparisons (remember tougher moments you survived), Emotions (watch a comedy clip to shift mood).',
-              'Pushing away (mentally put the problem on a shelf for 30 minutes), Thoughts (count, puzzle), Sensations (cold drink, hot shower).'
-            ]
-          },
-          'Self-Soothing': {
-            module: 'Distress Tolerance',
-            what: 'Comforting and grounding your nervous system gently through your five senses.',
-            when: 'When you feel raw, exhausted, lonely, or emotionally depleted after a hard moment.',
-            steps: [
-              'Vision: Step outside, look at nature or a calming photo.',
-              'Hearing: Put on calm music, rain sounds, or a comforting voice.',
-              'Smell / Taste / Touch: Make a warm drink, take a hot shower, wrap up in a soft blanket.'
-            ]
-          },
-          'IMPROVE': {
-            module: 'Distress Tolerance',
-            what: 'Replacing a painful immediate moment with a slightly steadier, more bearable one.',
-            when: 'When you are stuck in a stressful situation you cannot immediately leave.',
-            steps: [
-              'Imagery (picture a safe, calm place), Meaning (connect to why this matters), Prayer/Reflection.',
-              'Relaxation (drop jaw and shoulders), One thing in the moment (focus only on the next 5 minutes).',
-              'Vacation (take a brief 10-minute mental break), Encouragement (talk to yourself like a good friend).'
-            ]
-          },
-          'Radical Acceptance': {
-            module: 'Distress Tolerance',
-            what: 'Completely accepting reality as it is right now—not approving of it, just stopping the exhausting fight against what already happened.',
-            when: 'When "This shouldn\'t have happened" or "It\'s not fair" is turning pain into prolonged suffering.',
-            steps: [
-              'Notice where you are fighting reality ("It shouldn\'t be this way").',
-              'Remind yourself: Fighting the past cannot change it; accepting the facts is the only way to move forward.',
-              'Relax your body (half-smile, open hands) and ask: "Given that this IS the reality, what is my wisest next step?"'
-            ]
-          },
-          'Observing Emotions': {
-            module: 'Emotion Regulation',
-            what: 'Stepping back to name an emotion, feel where it sits in your body, and watch it rise and fall like a wave.',
-            when: 'When you feel "bad" or "off" and aren\'t sure what you\'re actually feeling.',
-            steps: [
-              'Name the emotion specifically (e.g., hurt, anxious, ashamed, frustrated).',
-              'Locate it in your body (tight chest, hot face, heavy stomach).',
-              'Remember: You are not the emotion; emotions are temporary signals that peak and pass.'
-            ]
-          },
-          'Check the Facts': {
-            module: 'Emotion Regulation',
-            what: 'Separating what a video camera would record from the assumptions, mind-reading, or catastrophe stories your brain added.',
-            when: 'When an intense emotion is driven by an interpretation ("They\'re mad at me", "I ruined everything").',
-            steps: [
-              'What is the prompting event? Stick strictly to observable facts.',
-              'What interpretations or assumptions am I adding?',
-              'What is the realistic likelihood of the worst-case scenario—and could I cope if it happened?',
-              'Decide: Does my emotion/intensity fit the facts? If NO → Opposite Action. If YES → Problem Solving.'
-            ]
-          },
-          'Opposite Action': {
-            module: 'Emotion Regulation',
-            what: 'Acting completely opposite to an unhelpful emotion\'s urge—all the way (body posture, tone, and behavior)—to change the emotion itself.',
-            when: 'When your emotion or its intensity does NOT fit the facts, or acting on the urge would make things worse.',
-            steps: [
-              'Anger (urge: attack) → Gently avoid, soften voice, unclench hands, show brief empathy.',
-              'Fear/Anxiety (urge: avoid) → Approach the safe thing you are avoiding, step by step.',
-              'Sadness/Shame (urge: isolate/hide) → Get active, stand tall, reach out to someone safe.'
-            ]
-          },
-          'Problem Solving': {
-            module: 'Emotion Regulation',
-            what: 'Taking concrete, practical steps to change a situation when your emotion DOES fit the facts.',
-            when: 'After Checking the Facts confirms there is a real, solvable problem in front of you.',
-            steps: [
-              'Define the specific problem in one plain sentence.',
-              'Brainstorm 2–3 realistic options without judging them yet.',
-              'Pick the single smallest, doable 5-minute first step and try it.'
-            ]
-          },
-          'ABC PLEASE': {
-            module: 'Emotion Regulation',
-            what: 'Daily baseline maintenance that lowers your emotional vulnerability before stress even hits.',
-            when: 'Whenever you notice you are unusually reactive, irritable, or fragile—check your physical basics first.',
-            steps: [
-              'A — Accumulate positive experiences; B — Build mastery (one small win); C — Cope ahead for hard moments.',
-              'PL — Treat Physical iLlness; E — Balanced Eating; A — Avoid mood-altering substances; S — Balanced Sleep; E — Exercise.'
-            ]
-          },
-          'Clarifying Priorities': {
-            module: 'Interpersonal Effectiveness',
-            what: 'Deciding what matters most in a hard conversation before you speak: the objective, the relationship, or your self-respect.',
-            when: 'Before bringing up a boundary, request, or conflict with someone important to you.',
-            steps: [
-              'Objective (DEAR MAN): How important is getting the specific outcome?',
-              'Relationship (GIVE): How important is protecting warmth and trust?',
-              'Self-Respect (FAST): How important is sticking to your values and dignity?'
-            ]
-          },
-          'DEAR MAN': {
-            module: 'Interpersonal Effectiveness',
-            what: 'A clear, non-blaming framework for asking for what you need or setting a boundary (paired with GIVE for warmth and FAST for self-respect).',
-            when: 'When you need to have a difficult conversation, make a request, or say no without blowing up or shutting down.',
-            steps: [
-              'D — Describe the facts simply; E — Express how you feel ("I feel..."); A — Assert clearly what you want.',
-              'R — Reinforce why it helps both of you.',
-              'M — stay Mindful (broken record, don\'t get sidetracked); A — Appear confident; N — Negotiate.',
-              'Pair with GIVE (Gentle, Interested, Validate, Easy manner) and FAST (Fair, no excessive Apologies, Stick to values, Truthful).'
-            ]
-          },
-          '5 Secrets': {
-            module: 'Interpersonal Effectiveness',
-            what: 'Dr. David Burns\' EAR framework for turning tense arguments into calm, connected conversations.',
-            when: 'When someone is upset with you, defensive, or a conversation is escalating.',
-            steps: [
-              'Disarming Technique: Find the grain of truth in what the other person is saying, even if it feels small.',
-              'Empathy (Thought & Feeling): Reflect back what they are thinking and feeling without arguing.',
-              'Inquiry: Ask gentle, curious questions to understand more.',
-              'I Feel Statements & Affirmation: Share your own feelings calmly and express genuine respect.'
-            ]
-          },
-          'Chain Analysis': {
-            module: 'General & Behavior Analysis',
-            what: 'A non-judgmental, step-by-step replay of what led up to a tough reaction so you can spot the easiest place to break the chain next time.',
-            when: 'After a spike, blowup, or setback—once you are calm—to learn from it without beating yourself up.',
-            steps: [
-              'Vulnerability factors: Were you tired, hungry, stressed, or already on edge (PLEASE)?',
-              'Prompting event: What exact moment kicked it off?',
-              'Links in the chain: What thoughts, body sensations, and urges escalated it?',
-              'Missing link: Pick ONE skill (like STOP, TIPP, or Check the Facts) that could interrupt that chain next time.'
-            ]
+      (function initRichDbtWorksheetEngine() {
+        let timerInterval = null;
+        function clearActiveTimer() {
+          if (timerInterval) {
+            clearInterval(timerInterval);
+            timerInterval = null;
           }
-        };
+        }
 
         function ensureModal() {
-          let modal = document.getElementById('skill-concept-modal');
+          let modal = document.getElementById('rich-dbt-ws-modal');
           if (modal) return modal;
           modal = document.createElement('div');
-          modal.id = 'skill-concept-modal';
-          modal.className = 'fixed inset-0 z-[95] hidden items-center justify-center bg-black/50 p-4 backdrop-blur-sm';
+          modal.id = 'rich-dbt-ws-modal';
+          modal.className = 'fixed inset-0 z-[95] hidden items-end sm:items-center justify-center bg-black/45 p-0 sm:p-4 backdrop-blur-xs';
           modal.innerHTML = `
-            <div class="relative max-h-[85vh] w-full max-w-lg overflow-y-auto rounded-3xl border border-[#D8D6CA] bg-[#FFFCF6] p-5 shadow-2xl">
-              <div class="flex items-start justify-between gap-3">
+            <div class="w-full max-w-xl max-h-[92vh] overflow-y-auto rounded-t-3xl sm:rounded-3xl bg-[#FFFDF9] p-5 shadow-2xl border border-white/80">
+              <div class="flex items-start justify-between gap-3 border-b border-[#E5E3D8] pb-3">
                 <div>
-                  <p id="sc-module" class="text-[11px] font-bold uppercase tracking-wider text-[#3A5A40]"></p>
-                  <h3 id="sc-title" class="mt-0.5 font-serif text-xl font-bold text-[#1C332B]"></h3>
+                  <p id="rws-badge" class="text-[10px] font-bold uppercase tracking-wider text-[#3A5A40]"></p>
+                  <h3 id="rws-title" class="font-serif text-xl font-bold text-[#1C332B]"></h3>
                 </div>
-                <button id="sc-close" type="button" class="rounded-full border border-[#D8D6CA] bg-white px-3 py-1 text-xs font-semibold text-[#1C332B] hover:bg-[#F4F6F3]">Close</button>
+                <button id="rws-close" type="button" class="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-[#EFECE4] text-sm font-bold text-[#1C332B]">✕</button>
               </div>
-              <div class="mt-4 space-y-3 text-sm text-[#1F2421]">
-                <div class="rounded-2xl border border-[#E5E3D8] bg-white p-3.5">
-                  <p class="text-[11px] font-bold uppercase tracking-wider text-[#3A5A40]">What It Is</p>
-                  <p id="sc-what" class="mt-1 leading-relaxed"></p>
-                </div>
-                <div class="rounded-2xl border border-[#E5E3D8] bg-[#F4F6F3] p-3.5">
-                  <p class="text-[11px] font-bold uppercase tracking-wider text-[#3A5A40]">When To Use It</p>
-                  <p id="sc-when" class="mt-1 leading-relaxed"></p>
-                </div>
-                <div class="rounded-2xl border border-[#E5E3D8] bg-white p-3.5">
-                  <p class="text-[11px] font-bold uppercase tracking-wider text-[#3A5A40]">How To Apply It</p>
-                  <ul id="sc-steps" class="mt-1.5 list-disc space-y-1.5 pl-4 leading-relaxed"></ul>
-                </div>
+              <div id="rws-body" class="mt-4 space-y-4"></div>
+              <div class="mt-5 flex items-center justify-between gap-2 border-t border-[#E5E3D8] pt-3">
+                <button id="rws-cancel" type="button" class="rounded-full border border-[#D8D6CA] bg-white px-4 py-2 text-xs font-semibold text-[#1C332B]">Close</button>
+                <button id="rws-save" type="button" class="rounded-full px-5 py-2 text-xs font-semibold text-white transition hover:opacity-90" style="background: var(--clay-ink, #5B5056);">Save to Skill Log ✓</button>
               </div>
-            </div>`;
+            </div>
+          `;
           document.body.appendChild(modal);
-          const close = () => { modal.classList.add('hidden'); modal.classList.remove('flex'); };
-          modal.querySelector('#sc-close')?.addEventListener('click', close);
-          modal.addEventListener('click', (e) => { if (e.target === modal) close(); });
+          const closeFn = () => {
+            clearActiveTimer();
+            modal.classList.add('hidden'); modal.classList.remove('flex');
+          };
+          modal.querySelector('#rws-close').addEventListener('click', closeFn);
+          modal.querySelector('#rws-cancel').addEventListener('click', closeFn);
+          modal.addEventListener('click', (e) => {
+            if (e.target === modal) closeFn();
+          });
           return modal;
         }
 
-        function findConcept(rawKey) {
-          const k = String(rawKey || '').trim();
-          if (CONCEPTS[k]) return { title: k, ...CONCEPTS[k] };
-          const lower = k.toLowerCase();
-          for (const [name, data] of Object.entries(CONCEPTS)) {
-            if (lower.includes(name.toLowerCase()) || name.toLowerCase().includes(lower)) {
-              return { title: name, ...data };
-            }
-          }
-          return { title: k || 'Check the Facts', ...CONCEPTS['Check the Facts'] };
+        function sliderHtml(id, label, val, min = 0, max = 100) {
+          return `
+            <div class="rounded-xl border border-[#E5E3D8] bg-white p-3">
+              <div class="flex items-center justify-between text-xs font-semibold text-[#1C332B]">
+                <span>${label}</span>
+                <span id="${id}-val" class="rounded-full bg-[#FAF3EC] px-2.5 py-0.5 font-bold">${val}</span>
+              </div>
+              <input id="${id}" type="range" min="${min}" max="${max}" value="${val}" class="mt-2 w-full accent-[#5B5056]" oninput="document.getElementById('${id}-val').textContent=this.value" />
+            </div>`;
         }
 
-        window.openMobileDbtWorksheet = function (key) {
-          const modal = ensureModal();
-          const c = findConcept(key);
-          const modEl = modal.querySelector('#sc-module');
-          const titleEl = modal.querySelector('#sc-title');
-          const whatEl = modal.querySelector('#sc-what');
-          const whenEl = modal.querySelector('#sc-when');
-          const stepsEl = modal.querySelector('#sc-steps');
-          if (modEl) modEl.textContent = c.module;
-          if (titleEl) titleEl.textContent = c.title;
-          if (whatEl) whatEl.textContent = c.what;
-          if (whenEl) whenEl.textContent = c.when;
-          if (stepsEl) {
-            stepsEl.innerHTML = c.steps.map((s) => `<li>${s}</li>`).join('');
+        function effectivenessHtml(id) {
+          return `
+            <div class="rounded-xl border border-[#E5E3D8] bg-white p-3">
+              <p class="text-xs font-semibold text-[#1C332B] mb-2">Effectiveness (1 = couldn't stand it · 5 = tolerated distress & resisted urges)</p>
+              <div class="flex gap-1.5" data-eff-group="${id}">
+                ${[1, 2, 3, 4, 5]
+                  .map(
+                    (n) =>
+                      `<button type="button" data-eff-val="${n}" class="flex-1 rounded-full border border-[#D8D6CA] bg-white py-1.5 text-xs font-bold text-[#1C332B] transition">${n}</button>`
+                  )
+                  .join('')}
+              </div>
+            </div>`;
+        }
+
+        function wireEffectiveness(root) {
+          root.querySelectorAll('[data-eff-group]').forEach((grp) => {
+            grp.querySelectorAll('[data-eff-val]').forEach((b) => {
+              b.addEventListener('click', () => {
+                grp.querySelectorAll('[data-eff-val]').forEach((x) => {
+                  x.style.background = '#FFFFFF';
+                  x.style.color = '#1C332B';
+                });
+                b.style.background = 'var(--clay-ink, #5B5056)';
+                b.style.color = '#FFFFFF';
+                grp.setAttribute('data-selected', b.getAttribute('data-eff-val'));
+              });
+            });
+          });
+        }
+
+        function chipChecklistHtml(title, items) {
+          return `
+            <div class="rounded-xl border border-[#E5E3D8] bg-white p-3 space-y-2">
+              <p class="text-xs font-semibold text-[#1C332B]">${title}</p>
+              <div class="flex flex-wrap gap-1.5">
+                ${items
+                  .map(
+                    (it, idx) =>
+                      `<button type="button" data-chip-idx="${idx}" class="rws-chip rounded-full border border-[#D8D6CA] bg-white px-3 py-1.5 text-xs font-semibold text-[#1C332B] transition">${it}</button>`
+                  )
+                  .join('')}
+              </div>
+              <textarea data-chip-notes rows="2" placeholder="Briefly describe what you actually did for the checked items..." class="w-full rounded-xl border border-[#D8D6CA] bg-[#FAF9F6] p-2.5 text-xs text-[#1C332B]"></textarea>
+            </div>`;
+        }
+
+        function wireChips(root) {
+          root.querySelectorAll('.rws-chip').forEach((c) => {
+            c.addEventListener('click', () => {
+              const on = c.getAttribute('data-on') === '1';
+              c.setAttribute('data-on', on ? '0' : '1');
+              c.style.background = on ? '#FFFFFF' : 'var(--clay-ink, #5B5056)';
+              c.style.color = on ? '#1C332B' : '#FFFFFF';
+            });
+          });
+        }
+
+        function renderWorksheet(key) {
+          const k = String(key || '').toLowerCase();
+          if (k.includes('stop')) {
+            return {
+              badge: 'DISTRESS TOLERANCE · WORKSHEET 2 · MANUAL P. 372',
+              title: 'STOP Skill',
+              html: `
+                ${sliderHtml('rws-before', 'Distress Before (0–100)', 70)}
+                <input id="rws-beh" type="text" placeholder="Behavior or urge I am trying to stop..." class="w-full rounded-xl border border-[#D8D6CA] bg-white p-2.5 text-xs text-[#1C332B]" />
+                <div class="space-y-2">
+                  <div class="rounded-xl border border-[#E5E3D8] bg-white p-3">
+                    <label class="flex items-center gap-2 text-xs font-bold text-[#1C332B]"><input type="checkbox" class="accent-[#5B5056]" /> S — Stop (Freeze! Do not move a muscle.)</label>
+                  </div>
+                  <div class="rounded-xl border border-[#E5E3D8] bg-white p-3 space-y-2">
+                    <div class="flex items-center justify-between gap-2">
+                      <label class="flex items-center gap-2 text-xs font-bold text-[#1C332B]"><input type="checkbox" class="accent-[#5B5056]" /> T — Take a step back & breathe</label>
+                      <button id="btn-stop-timer" type="button" class="rounded-full px-3 py-1 text-[11px] font-semibold text-white" style="background: var(--clay-ink, #5B5056);">Start 10s Pause</button>
+                    </div>
+                    <p id="stop-timer-status" class="text-[11px] text-[#424E46]">Tap to take one slow breath before reacting.</p>
+                  </div>
+                  <div class="rounded-xl border border-[#E5E3D8] bg-white p-3 space-y-1.5">
+                    <label class="flex items-center gap-2 text-xs font-bold text-[#1C332B]"><input type="checkbox" class="accent-[#5B5056]" /> O — Observe (inside & outside)</label>
+                    <input type="text" placeholder="What thoughts, feelings, and facts are happening?" class="w-full rounded-lg border border-[#D8D6CA] bg-[#FAF9F6] p-2 text-xs" />
+                  </div>
+                  <div class="rounded-xl border border-[#E5E3D8] bg-white p-3 space-y-1.5">
+                    <label class="flex items-center gap-2 text-xs font-bold text-[#1C332B]"><input type="checkbox" class="accent-[#5B5056]" /> P — Proceed mindfully</label>
+                    <input type="text" placeholder="What action aligns with Wise Mind & my goals?" class="w-full rounded-lg border border-[#D8D6CA] bg-[#FAF9F6] p-2 text-xs" />
+                  </div>
+                </div>
+                ${sliderHtml('rws-after', 'Distress After (0–100)', 45)}
+                ${effectivenessHtml('stop-eff')}
+              `,
+              wire: (root) => {
+                wireEffectiveness(root);
+                root.querySelector('#btn-stop-timer')?.addEventListener('click', (e) => {
+                  clearActiveTimer();
+                  let left = 10;
+                  const st = root.querySelector('#stop-timer-status');
+                  e.target.textContent = left + 's…';
+                  st.textContent = 'Inhale slowly… drop your shoulders… do not act yet.';
+                  timerInterval = setInterval(() => {
+                    left--;
+                    if (left <= 0) {
+                      clearActiveTimer();
+                      e.target.textContent = 'Done ✓';
+                      st.textContent = 'Pause complete. Notice your body before proceeding.';
+                    } else {
+                      e.target.textContent = left + 's…';
+                    }
+                  }, 1000);
+                });
+              },
+            };
           }
-          modal.classList.remove('hidden');
-          modal.classList.add('flex');
+
+          if (k.includes('tip')) {
+            return {
+              badge: 'DISTRESS TOLERANCE · WORKSHEET 4 · MANUAL P. 376',
+              title: 'TIP / TIPP Skills (Body Chemistry Reset)',
+              html: `
+                <div class="flex flex-wrap gap-1.5" id="tipp-tabs">
+                  <button type="button" data-tipp="temp" class="rounded-full px-3 py-1.5 text-xs font-semibold text-white" style="background: var(--clay-ink, #5B5056);">T · Cold Water (30s)</button>
+                  <button type="button" data-tipp="ex" class="rounded-full border border-[#D8D6CA] bg-white px-3 py-1.5 text-xs font-semibold text-[#1C332B]">I · Intense Exercise (60s)</button>
+                  <button type="button" data-tipp="breath" class="rounded-full border border-[#D8D6CA] bg-white px-3 py-1.5 text-xs font-semibold text-[#1C332B]">P · Paced Breathing (4/6)</button>
+                  <button type="button" data-tipp="pmr" class="rounded-full border border-[#D8D6CA] bg-white px-3 py-1.5 text-xs font-semibold text-[#1C332B]">P · Paired Muscle Relax</button>
+                </div>
+                <div class="rounded-2xl border border-[#E5E3D8] bg-[#FAF3EC] p-4 text-center space-y-2">
+                  <p id="tipp-guide" class="text-xs font-semibold text-[#1C332B]">Splash cold water or hold an ice pack over eyes/cheeks while leaning forward for 30 seconds.</p>
+                  <p id="tipp-clock" class="font-serif text-3xl font-bold text-[#1C332B]">0:30</p>
+                  <button id="btn-tipp-start" type="button" class="rounded-full px-5 py-2 text-xs font-semibold text-white" style="background: var(--clay-ink, #5B5056);">Start Timer</button>
+                </div>
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                  ${sliderHtml('rws-ar-b', 'Arousal Before (0–100)', 80)}
+                  ${sliderHtml('rws-ar-a', 'Arousal After (0–100)', 50)}
+                  ${sliderHtml('rws-dt-b', 'Distress Tolerance Before', 30)}
+                  ${sliderHtml('rws-dt-a', 'Distress Tolerance After', 70)}
+                </div>
+                <textarea rows="2" placeholder="What I actually did..." class="w-full rounded-xl border border-[#D8D6CA] bg-white p-2.5 text-xs text-[#1C332B]"></textarea>
+              `,
+              wire: (root) => {
+                let mode = 'temp';
+                const guides = {
+                  temp: { sec: 30, text: 'Splash cold water or hold an ice pack over eyes/cheeks while leaning forward for 30 seconds.' },
+                  ex: { sec: 60, text: 'Do 60 seconds of brisk movement (jumping jacks, stairs, fast walk) to burn off adrenaline.' },
+                  breath: { sec: 60, text: 'Paced Breathing: Inhale 4s · Exhale 6s (longer exhale activates your parasympathetic brake).' },
+                  pmr: { sec: 45, text: 'Tense shoulders/hands while inhaling 5s, then say "Relax" and release completely on exhale.' },
+                };
+                const clock = root.querySelector('#tipp-clock');
+                const guide = root.querySelector('#tipp-guide');
+                const startBtn = root.querySelector('#btn-tipp-start');
+                root.querySelectorAll('[data-tipp]').forEach((b) => {
+                  b.addEventListener('click', () => {
+                    clearActiveTimer();
+                    mode = b.getAttribute('data-tipp');
+                    root.querySelectorAll('[data-tipp]').forEach((x) => {
+                      x.style.background = '#FFFFFF';
+                      x.style.color = '#1C332B';
+                    });
+                    b.style.background = 'var(--clay-ink, #5B5056)';
+                    b.style.color = '#FFFFFF';
+                    guide.textContent = guides[mode].text;
+                    clock.textContent = '0:' + String(guides[mode].sec).padStart(2, '0');
+                    startBtn.textContent = 'Start Timer';
+                  });
+                });
+                startBtn?.addEventListener('click', () => {
+                  clearActiveTimer();
+                  let left = guides[mode].sec;
+                  startBtn.textContent = 'Running…';
+                  timerInterval = setInterval(() => {
+                    left--;
+                    if (mode === 'breath') {
+                      const phase = (guides[mode].sec - left) % 10;
+                      guide.textContent = phase < 4 ? 'Inhale slowly (4s)…' : 'Exhale gently (6s)…';
+                    }
+                    clock.textContent = '0:' + String(Math.max(0, left)).padStart(2, '0');
+                    if (left <= 0) {
+                      clearActiveTimer();
+                      startBtn.textContent = 'Complete ✓';
+                    }
+                  }, 1000);
+                });
+              },
+            };
+          }
+
+          if (k.includes('pros')) {
+            return {
+              badge: 'DISTRESS TOLERANCE · WORKSHEET 3 · MANUAL P. 374',
+              title: 'Pros & Cons of Acting on Crisis Urges',
+              html: `
+                <input type="text" placeholder="Crisis urge / problem behavior I am weighing..." class="w-full rounded-xl border border-[#D8D6CA] bg-white p-2.5 text-xs text-[#1C332B]" />
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                  <div class="rounded-xl border border-[#E5E3D8] bg-white p-3">
+                    <p class="text-[11px] font-bold text-[#1C332B] mb-1">PROS of Acting on Urge</p>
+                    <textarea rows="3" placeholder="Short-term relief? (tag ST / LT)" class="w-full rounded-lg border border-[#D8D6CA] bg-[#FAF9F6] p-2 text-xs"></textarea>
+                  </div>
+                  <div class="rounded-xl border border-[#E5E3D8] bg-white p-3">
+                    <p class="text-[11px] font-bold text-[#7A3E36] mb-1">CONS of Acting on Urge</p>
+                    <textarea rows="3" placeholder="Long-term fallout? (tag ST / LT)" class="w-full rounded-lg border border-[#D8D6CA] bg-[#FAF9F6] p-2 text-xs"></textarea>
+                  </div>
+                  <div class="rounded-xl border border-[#E5E3D8] bg-white p-3">
+                    <p class="text-[11px] font-bold text-[#3A5A40] mb-1">PROS of Resisting Urge</p>
+                    <textarea rows="3" placeholder="Self-respect, long-term goals? (tag ST / LT)" class="w-full rounded-lg border border-[#D8D6CA] bg-[#FAF9F6] p-2 text-xs"></textarea>
+                  </div>
+                  <div class="rounded-xl border border-[#E5E3D8] bg-white p-3">
+                    <p class="text-[11px] font-bold text-[#424E46] mb-1">CONS of Resisting Urge</p>
+                    <textarea rows="3" placeholder="Short-term discomfort? (tag ST / LT)" class="w-full rounded-lg border border-[#D8D6CA] bg-[#FAF9F6] p-2 text-xs"></textarea>
+                  </div>
+                </div>
+                <div class="rounded-xl bg-[#FAF3EC] p-3">
+                  <p class="text-xs font-bold text-[#1C332B]">Wise Mind Check: Would you rather have a good day or a good life?</p>
+                  <input type="text" placeholder="My mindful choice right now..." class="mt-1.5 w-full rounded-lg border border-[#D8D6CA] bg-white p-2 text-xs" />
+                </div>
+              `,
+              wire: () => {},
+            };
+          }
+
+          if (k.includes('accepts')) {
+            return {
+              badge: 'DISTRESS TOLERANCE · WORKSHEET 5 · MANUAL P. 379',
+              title: 'Distract with Wise Mind ACCEPTS',
+              html: `
+                ${sliderHtml('rws-before', 'Distress Before (0–100)', 70)}
+                ${chipChecklistHtml('Tap the ACCEPTS skills you used:', ['A · Activities', 'C · Contributing', 'C · Comparisons', 'E · Emotions', 'P · Pushing Away', 'T · Thoughts', 'S · Sensations'])}
+                ${sliderHtml('rws-after', 'Distress After (0–100)', 45)}
+                ${effectivenessHtml('acc-eff')}
+              `,
+              wire: (root) => { wireChips(root); wireEffectiveness(root); },
+            };
+          }
+
+          if (k.includes('sooth')) {
+            return {
+              badge: 'DISTRESS TOLERANCE · WORKSHEET 6 · MANUAL P. 382',
+              title: 'Self-Soothing (5 Senses)',
+              html: `
+                ${sliderHtml('rws-before', 'Distress Before (0–100)', 65)}
+                ${chipChecklistHtml('Tap the 5 Senses you used to self-soothe:', ['Vision', 'Hearing', 'Smell', 'Taste', 'Touch'])}
+                ${sliderHtml('rws-after', 'Distress After (0–100)', 40)}
+                ${effectivenessHtml('soothe-eff')}
+              `,
+              wire: (root) => { wireChips(root); wireEffectiveness(root); },
+            };
+          }
+
+          if (k.includes('improve')) {
+            return {
+              badge: 'DISTRESS TOLERANCE · WORKSHEET 7 · MANUAL P. 386',
+              title: 'IMPROVE the Moment',
+              html: `
+                ${sliderHtml('rws-before', 'Distress Before (0–100)', 65)}
+                ${chipChecklistHtml('Tap the IMPROVE skills you used:', ['I · Imagery', 'M · Meaning', 'P · Prayer', 'R · Relaxation', 'O · One Thing', 'V · Vacation', 'E · Encouragement'])}
+                ${sliderHtml('rws-after', 'Distress After (0–100)', 40)}
+                ${effectivenessHtml('imp-eff')}
+              `,
+              wire: (root) => { wireChips(root); wireEffectiveness(root); },
+            };
+          }
+
+          if (k.includes('fact')) {
+            return {
+              badge: 'EMOTION REGULATION · WORKSHEET 5 · MANUAL P. 285',
+              title: 'Check the Facts',
+              html: `
+                <input type="text" placeholder="Emotion I want to change..." class="w-full rounded-xl border border-[#D8D6CA] bg-white p-2.5 text-xs" />
+                ${sliderHtml('rws-before', 'Emotion Intensity Before (0–100)', 75)}
+                <textarea rows="2" placeholder="Prompting Event (FACTS ONLY — what a video camera would see)..." class="w-full rounded-xl border border-[#D8D6CA] bg-white p-2.5 text-xs"></textarea>
+                <textarea rows="2" placeholder="My interpretations, assumptions, or mind-reading..." class="w-full rounded-xl border border-[#D8D6CA] bg-white p-2.5 text-xs"></textarea>
+                <textarea rows="2" placeholder="Worst-case catastrophe + how I would cope if it happened..." class="w-full rounded-xl border border-[#D8D6CA] bg-white p-2.5 text-xs"></textarea>
+                <div class="rounded-xl bg-[#FAF3EC] p-3 space-y-2">
+                  <p class="text-xs font-bold text-[#1C332B]">Does my emotion/intensity fit the actual facts?</p>
+                  <div class="flex gap-2">
+                    <button id="btn-ctf-no" type="button" class="flex-1 rounded-full border border-[#D8D6CA] bg-white py-2 text-xs font-semibold text-[#1C332B]">No → Open Opposite Action</button>
+                    <button id="btn-ctf-yes" type="button" class="flex-1 rounded-full border border-[#D8D6CA] bg-white py-2 text-xs font-semibold text-[#1C332B]">Yes → Open Problem Solving</button>
+                  </div>
+                </div>
+                ${sliderHtml('rws-after', 'Emotion Intensity After (0–100)', 45)}
+              `,
+              wire: (root) => {
+                root.querySelector('#btn-ctf-no')?.addEventListener('click', () => window.openMobileDbtWorksheet('Opposite Action'));
+                root.querySelector('#btn-ctf-yes')?.addEventListener('click', () => window.openMobileDbtWorksheet('Problem Solving'));
+              },
+            };
+          }
+
+          if (k.includes('opposite')) {
+            return {
+              badge: 'EMOTION REGULATION · WORKSHEET 7 · MANUAL P. 288',
+              title: 'Opposite Action to Change Emotions',
+              html: `
+                ${sliderHtml('rws-before', 'Emotion Intensity Before (0–100)', 75)}
+                <input type="text" placeholder="Action urge (e.g., avoid, attack, isolate)..." class="w-full rounded-xl border border-[#D8D6CA] bg-white p-2.5 text-xs" />
+                ${chipChecklistHtml('Do Opposite Action ALL THE WAY:', ['Approach / Engage', 'Soften Facial Expression', 'Open Body Posture', 'Calm Voice Tone', 'Gentle Words'])}
+                ${sliderHtml('rws-after', 'Emotion Intensity After (0–100)', 40)}
+              `,
+              wire: (root) => wireChips(root),
+            };
+          }
+
+          if (k.includes('problem')) {
+            return {
+              badge: 'EMOTION REGULATION · WORKSHEET 8 · MANUAL P. 289',
+              title: 'Problem Solving to Change Emotions',
+              html: `
+                <input type="text" placeholder="1. Facts of the problem..." class="w-full rounded-xl border border-[#D8D6CA] bg-white p-2.5 text-xs" />
+                <input type="text" placeholder="2. My specific, realistic goal..." class="w-full rounded-xl border border-[#D8D6CA] bg-white p-2.5 text-xs" />
+                <textarea rows="2" placeholder="3. Brainstorm 2–3 possible solutions..." class="w-full rounded-xl border border-[#D8D6CA] bg-white p-2.5 text-xs"></textarea>
+                <input type="text" placeholder="4. First concrete step I will take..." class="w-full rounded-xl border border-[#D8D6CA] bg-white p-2.5 text-xs" />
+              `,
+              wire: () => {},
+            };
+          }
+
+          if (k.includes('dear') || k.includes('give') || k.includes('fast') || k.includes('secret')) {
+            const isEar = k.includes('secret');
+            const fields = isEar
+              ? [
+                  ['D', 'Disarming Technique (find the grain of truth)'],
+                  ['E', 'Empathy (thought & feeling empathy)'],
+                  ['I', 'Inquiry (gentle curiosity question)'],
+                  ['F', 'I Feel statement (calm, non-blaming)'],
+                  ['R', 'Respect / Stroking (affirm care or value)'],
+                ]
+              : [
+                  ['D', 'Describe the facts objectively'],
+                  ['E', 'Express your feelings ("I feel…")'],
+                  ['A', 'Assert your clear ask or boundary'],
+                  ['R', 'Reinforce why this helps both of you'],
+                ];
+            return {
+              badge: isEar ? 'FEELING GREAT SUPPLEMENT · PP. 138–142' : 'INTERPERSONAL EFFECTIVENESS · WORKSHEETS 4–5 · PP. 174–175',
+              title: isEar ? 'Five Secrets (EAR) Script Builder' : 'DEAR MAN / GIVE / FAST Script Builder',
+              html: `
+                <div class="space-y-2">
+                  ${fields
+                    .map(
+                      ([ltr, ph]) =>
+                        `<div class="flex items-center gap-2"><span class="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-[#FAF3EC] text-xs font-bold text-[#1C332B]">${ltr}</span><input data-script-part type="text" placeholder="${ph}" class="w-full rounded-xl border border-[#D8D6CA] bg-white p-2 text-xs" /></div>`
+                    )
+                    .join('')}
+                </div>
+                <div class="rounded-xl bg-[#FAF3EC] p-3 space-y-2">
+                  <div class="flex items-center justify-between">
+                    <p class="text-[11px] font-bold uppercase tracking-wider text-[#3A5A40]">Live Assembled Script</p>
+                    <button id="btn-copy-assembled" type="button" class="rounded-full bg-white border border-[#D8D6CA] px-3 py-1 text-[11px] font-semibold text-[#1C332B]">Copy</button>
+                  </div>
+                  <p id="assembled-script-out" class="text-xs leading-relaxed text-[#1C332B] italic">Type above to assemble your ready-to-send script…</p>
+                </div>
+              `,
+              wire: (root) => {
+                const inputs = Array.from(root.querySelectorAll('[data-script-part]'));
+                const out = root.querySelector('#assembled-script-out');
+                const update = () => {
+                  const joined = inputs.map((i) => i.value.trim()).filter(Boolean).join(' ');
+                  out.textContent = joined || 'Type above to assemble your ready-to-send script…';
+                };
+                inputs.forEach((i) => i.addEventListener('input', update));
+                root.querySelector('#btn-copy-assembled')?.addEventListener('click', (e) => {
+                  navigator.clipboard?.writeText(out.textContent);
+                  e.target.textContent = 'Copied ✓';
+                  setTimeout(() => (e.target.textContent = 'Copy'), 1500);
+                });
+              },
+            };
+          }
+
+          if (k.includes('observe') || k.includes('describe')) {
+            return {
+              badge: 'MINDFULNESS · WORKSHEET 4A · MANUAL P. 85',
+              title: 'Observing, Describing, Participating (5 Senses)',
+              html: `
+                ${chipChecklistHtml('Observe using your 5 Senses (without judging):', ['1 · Vision', '2 · Hearing', '3 · Smell', '4 · Taste', '5 · Touch'])}
+                <textarea rows="2" placeholder="Describe (put words on the facts only, no labels)..." class="w-full rounded-xl border border-[#D8D6CA] bg-white p-2.5 text-xs"></textarea>
+                <input type="text" placeholder="Participate (one thing I will throw myself into right now)..." class="w-full rounded-xl border border-[#D8D6CA] bg-white p-2.5 text-xs" />
+              `,
+              wire: (root) => wireChips(root),
+            };
+          }
+
+          if (k.includes('please') || k.includes('abc')) {
+            return {
+              badge: 'EMOTION REGULATION · WORKSHEETS 11–14 · PP. 296–303',
+              title: 'ABC PLEASE (Body Care & Mastery)',
+              html: `
+                ${chipChecklistHtml('PLEASE Body-Care Check:', ['PL · Treat Physical Illness', 'E · Balanced Eating', 'A · Avoid Mood-Altering Substances', 'S · Balanced Sleep', 'E · Exercise'])}
+                <input type="text" placeholder="Build Mastery: One doable thing that makes me feel competent today..." class="w-full rounded-xl border border-[#D8D6CA] bg-white p-2.5 text-xs" />
+                <input type="text" placeholder="Cope Ahead: Upcoming trigger + exact skill I will use..." class="w-full rounded-xl border border-[#D8D6CA] bg-white p-2.5 text-xs" />
+              `,
+              wire: (root) => wireChips(root),
+            };
+          }
+
+          if (k.includes('priorit')) {
+            return {
+              badge: 'INTERPERSONAL EFFECTIVENESS · WORKSHEET 3 · MANUAL P. 173',
+              title: 'Clarifying Priorities',
+              html: `
+                <div class="space-y-2.5">
+                  ${sliderHtml('rws-p-obj', 'Objective (Getting what I want / saying no)', 7, 1, 10)}
+                  ${sliderHtml('rws-p-rel', 'Relationship (Keeping/improving the relationship)', 6, 1, 10)}
+                  ${sliderHtml('rws-p-sr', 'Self-Respect (Sticking to my values & integrity)', 8, 1, 10)}
+                </div>
+                <div class="rounded-xl bg-[#FAF3EC] p-3.5 space-y-2">
+                  <p class="text-[10px] font-bold uppercase tracking-wider text-[#3A5A40]">Recommended Lead Skill</p>
+                  <p id="rws-p-rec" class="text-sm font-bold text-[#1C332B]">Lead with FAST (Self-Respect)</p>
+                  <button id="btn-p-launch" type="button" class="rounded-full px-4 py-2 text-xs font-semibold text-white" style="background: var(--clay-ink, #5B5056);">Open Script Builder →</button>
+                </div>
+              `,
+              wire: (root) => {
+                const sObj = root.querySelector('#rws-p-obj');
+                const sRel = root.querySelector('#rws-p-rel');
+                const sSr = root.querySelector('#rws-p-sr');
+                const rec = root.querySelector('#rws-p-rec');
+                let topSkill = 'FAST';
+                const update = () => {
+                  const o = Number(sObj.value), r = Number(sRel.value), s = Number(sSr.value);
+                  if (o >= r && o >= s) { topSkill = 'DEAR MAN'; rec.textContent = 'Lead with DEAR MAN (Objective Effectiveness)'; }
+                  else if (r >= o && r >= s) { topSkill = 'GIVE'; rec.textContent = 'Lead with GIVE (Relationship Effectiveness)'; }
+                  else { topSkill = 'FAST'; rec.textContent = 'Lead with FAST (Self-Respect Effectiveness)'; }
+                };
+                [sObj, sRel, sSr].forEach((el) => el?.addEventListener('input', update));
+                update();
+                root.querySelector('#btn-p-launch')?.addEventListener('click', () => window.openMobileDbtWorksheet(topSkill));
+              },
+            };
+          }
+
+          if (k.includes('radical') || k.includes('accept')) {
+            return {
+              badge: 'DISTRESS TOLERANCE · WORKSHEETS 9–11 · MANUAL PP. 394–397',
+              title: 'Radical Acceptance & Willingness',
+              html: `
+                ${sliderHtml('rws-acc-b', 'Acceptance Before (0 = none · 5 = at peace)', 1, 0, 5)}
+                <textarea rows="2" placeholder="The reality I am fighting or struggling to accept right now..." class="w-full rounded-xl border border-[#D8D6CA] bg-white p-2.5 text-xs"></textarea>
+                ${chipChecklistHtml('Factors Interfering with Acceptance (tap any that fit):', ["It's not fair", 'Accepting means I approve', 'If I accept it, I will give up', 'The pain feels too big', 'I keep replaying "what if"'])}
+                <div class="rounded-xl border border-[#E5E3D8] bg-[#FAF3EC] p-3 space-y-1.5">
+                  <p class="text-xs font-bold text-[#1C332B]">Body Practice (DT Wk 11 · p. 397)</p>
+                  <label class="flex items-center gap-2 text-xs text-[#1C332B]"><input type="checkbox" class="accent-[#5B5056]" /> Relax jaw &amp; try a gentle Half-Smile</label>
+                  <label class="flex items-center gap-2 text-xs text-[#1C332B]"><input type="checkbox" class="accent-[#5B5056]" /> Unclench fists → open palms up (Willing Hands)</label>
+                </div>
+                ${sliderHtml('rws-acc-a', 'Acceptance After (0 = none · 5 = at peace)', 3, 0, 5)}
+              `,
+              wire: (root) => wireChips(root),
+            };
+          }
+
+          if (k.includes('chain')) {
+            return {
+              badge: 'GENERAL · WORKSHEET 2 · MANUAL PP. 31–34',
+              title: 'Chain Analysis of Problem Behavior',
+              html: `
+                <div class="space-y-2.5">
+                  <input type="text" placeholder="1. Vulnerability Factors (poor sleep, stress, hunger, prior conflict)..." class="w-full rounded-xl border border-[#D8D6CA] bg-white p-2.5 text-xs" />
+                  <input type="text" placeholder="2. Prompting Event (what kicked off the chain?)..." class="w-full rounded-xl border border-[#D8D6CA] bg-white p-2.5 text-xs" />
+                  <div class="rounded-xl border border-[#E5E3D8] bg-[#FAF3EC] p-3 space-y-2">
+                    <div class="flex items-center justify-between">
+                      <p class="text-[11px] font-bold uppercase tracking-wider text-[#3A5A40]">3. Chain of Links (Thoughts · Feelings · Body · Actions)</p>
+                      <button id="btn-add-chain-link" type="button" class="rounded-full bg-white border border-[#D8D6CA] px-2.5 py-1 text-[11px] font-semibold text-[#1C332B]">+ Add Link</button>
+                    </div>
+                    <div id="chain-links-wrap" class="space-y-1.5">
+                      <input type="text" placeholder="Link 1 (e.g., Thought: 'They are ignoring me')..." class="w-full rounded-lg border border-[#D8D6CA] bg-white p-2 text-xs" />
+                      <input type="text" placeholder="Link 2 (e.g., Body: tight chest → Emotion: panic)..." class="w-full rounded-lg border border-[#D8D6CA] bg-white p-2 text-xs" />
+                    </div>
+                  </div>
+                  <input type="text" placeholder="4. Problem Behavior (what actually happened?)..." class="w-full rounded-xl border border-[#D8D6CA] bg-white p-2.5 text-xs" />
+                  <input type="text" placeholder="5. Consequences (short-term & long-term)..." class="w-full rounded-xl border border-[#D8D6CA] bg-white p-2.5 text-xs" />
+                  <input type="text" placeholder="6. Skill Repair (which DBT skill breaks the chain next time?)..." class="w-full rounded-xl border border-[#3A5A40]/40 bg-white p-2.5 text-xs font-semibold" />
+                </div>
+              `,
+              wire: (root) => {
+                let count = 2;
+                root.querySelector('#btn-add-chain-link')?.addEventListener('click', () => {
+                  count++;
+                  const inp = document.createElement('input');
+                  inp.type = 'text';
+                  inp.placeholder = `Link ${count} (thought, feeling, sensation, or action)...`;
+                  inp.className = 'w-full rounded-lg border border-[#D8D6CA] bg-white p-2 text-xs';
+                  root.querySelector('#chain-links-wrap')?.appendChild(inp);
+                });
+              },
+            };
+          }
+
+          if (k.includes('observing emotion') || k.includes('emotion')) {
+            return {
+              badge: 'EMOTION REGULATION · WORKSHEET 4 · MANUAL P. 281',
+              title: 'Observing & Describing Emotions',
+              html: `
+                <input type="text" placeholder="Emotion Name (e.g., Anxiety, Shame, Anger, Sadness)..." class="w-full rounded-xl border border-[#D8D6CA] bg-white p-2.5 text-xs" />
+                ${sliderHtml('rws-em-b', 'Emotion Intensity Before (0–100)', 70)}
+                <input type="text" placeholder="Prompting Event (what happened right before?)..." class="w-full rounded-xl border border-[#D8D6CA] bg-white p-2.5 text-xs" />
+                ${chipChecklistHtml('Body Sensations (tap what you notice):', ['Tight chest', 'Racing heart', 'Stomach knot', 'Clenched jaw', 'Hot face', 'Heavy limbs', 'Restless energy'])}
+                <input type="text" placeholder="Action Urge (what did the emotion want me to do?)..." class="w-full rounded-xl border border-[#D8D6CA] bg-white p-2.5 text-xs" />
+                <input type="text" placeholder="Aftereffects (how did it affect my thoughts/mood afterward?)..." class="w-full rounded-xl border border-[#D8D6CA] bg-white p-2.5 text-xs" />
+                ${sliderHtml('rws-em-a', 'Emotion Intensity After Naming It (0–100)', 50)}
+              `,
+              wire: (root) => wireChips(root),
+            };
+          }
+
+          // Fallback tailored interactive worksheet for Wise Mind, Nonjudgmentally, Radical Acceptance, Priorities, Chain Analysis, Observing Emotions
+          return {
+            badge: 'DBT SKILLS MANUAL · INTERACTIVE WORKSHEET',
+            title: key || 'DBT Skill Practice',
+            html: `
+              ${sliderHtml('rws-before', 'Distress / Intensity Before (0–100)', 65)}
+              <textarea rows="2" placeholder="1. Prompting event or situation (facts only)..." class="w-full rounded-xl border border-[#D8D6CA] bg-white p-2.5 text-xs"></textarea>
+              <textarea rows="2" placeholder="2. How I practiced ${key} step by step..." class="w-full rounded-xl border border-[#D8D6CA] bg-white p-2.5 text-xs"></textarea>
+              ${sliderHtml('rws-after', 'Distress / Intensity After (0–100)', 40)}
+              ${effectivenessHtml('gen-eff')}
+            `,
+            wire: (root) => wireEffectiveness(root),
+          };
+        }
+
+        function getHandoutGuideHtml(key) {
+          const k = String(key || '').toLowerCase();
+          const GUIDES = [
+            {
+              match: (s) => s.includes('stop'),
+              ref: 'DT Handout 4 · Manual p. 327',
+              when: 'Use when emotions are spiking and you feel an urge to react impulsively.',
+              bullets: [
+                '<strong>S — Stop:</strong> Freeze. Do not move a muscle or react yet. Stay in control.',
+                '<strong>T — Take a step back:</strong> Pause, take a slow breath, and step out of the immediate reaction.',
+                '<strong>O — Observe:</strong> Notice what is happening inside (thoughts, feelings, body) and outside (facts).',
+                '<strong>P — Proceed mindfully:</strong> Ask Wise Mind what action will make the situation better, not worse.',
+              ],
+            },
+            {
+              match: (s) => s.includes('tip'),
+              ref: 'DT Handouts 6–6b · Manual pp. 329–331',
+              when: 'Use when distress is extreme (70–100) and you need to calm your body chemistry fast.',
+              bullets: [
+                '<strong>T — Tip the Temperature:</strong> Splash cold water or hold ice on your face/eyes for 30s to trigger the dive reflex and slow your heart rate.',
+                '<strong>I — Intense Exercise:</strong> 1–5 minutes of brisk movement to burn off stored adrenaline.',
+                '<strong>P — Paced Breathing:</strong> Breathe deeply so your exhale is longer than your inhale (e.g., 4s in, 6s out).',
+                '<strong>P — Paired Muscle Relaxation:</strong> Tense muscles while inhaling, then say "Relax" and release completely on the exhale.',
+              ],
+            },
+            {
+              match: (s) => s.includes('pros'),
+              ref: 'DT Handout 5 · Manual p. 328',
+              when: 'Use before acting on a crisis urge so you can see both short-term relief and long-term consequences.',
+              bullets: [
+                'List <strong>Pros &amp; Cons of Acting</strong> on the urge AND <strong>Pros &amp; Cons of Resisting</strong> it.',
+                'Notice which items are <strong>Short-Term (just today)</strong> vs. <strong>Long-Term (your life &amp; goals)</strong>.',
+                'Ask Wise Mind: <em>"Would I rather have a good day or a good life?"</em>',
+              ],
+            },
+            {
+              match: (s) => s.includes('accepts'),
+              ref: 'DT Handout 7 · Manual p. 333',
+              when: 'Use to temporarily take your mind off painful emotions when you cannot solve the problem right now.',
+              bullets: [
+                '<strong>A — Activities:</strong> Engage in a task that holds your attention.',
+                '<strong>C — Contributing:</strong> Do something helpful for someone else.',
+                '<strong>C — Comparisons:</strong> Compare to a time you coped with something harder.',
+                '<strong>E — Emotions:</strong> Trigger a different emotion (comedy, uplifting music).',
+                '<strong>P — Pushing Away:</strong> Put the painful situation on a mental shelf for a while.',
+                '<strong>T — Thoughts:</strong> Fill your mind with neutral thoughts (count, puzzles, lyrics).',
+                '<strong>S — Sensations:</strong> Use strong safe sensations (cold water, sour candy, loud music).',
+              ],
+            },
+            {
+              match: (s) => s.includes('sooth'),
+              ref: 'DT Handout 8 · Manual p. 334',
+              when: 'Use to comfort and nurture yourself gently through your 5 physical senses.',
+              bullets: [
+                '<strong>Vision:</strong> Look at something calming (nature, art, soft lighting).',
+                '<strong>Hearing:</strong> Listen to soothing music, rain, or nature sounds.',
+                '<strong>Smell:</strong> Notice a comforting scent (coffee, candle, fresh air, lotion).',
+                '<strong>Taste:</strong> Savor a warm drink or favorite snack slowly.',
+                '<strong>Touch:</strong> Wrap in a soft blanket, take a warm shower, or pet an animal.',
+              ],
+            },
+            {
+              match: (s) => s.includes('improve'),
+              ref: 'DT Handout 9 · Manual p. 336',
+              when: 'Use to replace immediate painful moments with calmer, more bearable ones.',
+              bullets: [
+                '<strong>I — Imagery:</strong> Picture a safe, peaceful room or scene.',
+                '<strong>M — Meaning:</strong> Find purpose or a lesson in enduring this moment.',
+                '<strong>P — Prayer / Grounding:</strong> Open your heart to Wise Mind or a higher purpose.',
+                '<strong>R — Relaxation:</strong> Drop your shoulders, unclench your jaw, breathe slowly.',
+                '<strong>O — One Thing in the Moment:</strong> Focus 100% on just the single thing you are doing now.',
+                '<strong>V — Vacation:</strong> Take a brief, guilt-free mental break (5–20 minutes).',
+                '<strong>E — Encouragement:</strong> Cheerlead yourself ("I can get through this").',
+              ],
+            },
+            {
+              match: (s) => s.includes('radical') || s.includes('accept'),
+              ref: 'DT Handouts 11–14 · Manual pp. 342–348',
+              when: 'Use when a painful reality cannot be changed right now—fighting it turns pain into suffering.',
+              bullets: [
+                '<strong>Radical Acceptance:</strong> Fully acknowledging reality as it is—acceptance does <em>not</em> mean approval or giving up.',
+                '<strong>Turning the Mind:</strong> Choosing acceptance again and again whenever your mind drifts back to fighting reality.',
+                '<strong>Willingness vs. Willfulness:</strong> Doing what is effective instead of digging your heels in.',
+                '<strong>Half-Smiling &amp; Willing Hands:</strong> Relaxing your face and opening your palms signals safety to your brain.',
+              ],
+            },
+            {
+              match: (s) => s.includes('fact'),
+              ref: 'ER Handout 8 · Manual p. 228',
+              when: 'Use to separate observable facts from assumptions or mind-reading before deciding how to act.',
+              bullets: [
+                'Ask: What is the <strong>exact prompting event</strong> (facts a video camera would record)?',
+                'Separate <strong>interpretations &amp; assumptions</strong> from the facts.',
+                'Check the <strong>worst-case catastrophe</strong> and how you would cope if it happened.',
+                'If the emotion <strong>does not fit the facts</strong> → use <strong>Opposite Action</strong>. If it <strong>does fit</strong> → use <strong>Problem Solving</strong>.',
+              ],
+            },
+            {
+              match: (s) => s.includes('opposite'),
+              ref: 'ER Handout 10 · Manual p. 231',
+              when: 'Use when your emotion does not fit the facts—or acting on its urge would make things worse.',
+              bullets: [
+                'Every emotion has an <strong>action urge</strong> (e.g., Fear → avoid; Anger → attack; Sadness → isolate).',
+                'Do the <strong>exact opposite</strong> of that urge <strong>ALL THE WAY</strong>: body posture, facial expression, voice tone, and actions.',
+              ],
+            },
+            {
+              match: (s) => s.includes('problem'),
+              ref: 'ER Handout 12 · Manual p. 241',
+              when: 'Use when your emotion DOES fit the facts and the situation itself needs to be changed.',
+              bullets: [
+                '1. Describe the problem factually → 2. Identify your realistic goal → 3. Brainstorm solutions → 4. Pick one and take the first concrete step.',
+              ],
+            },
+            {
+              match: (s) => s.includes('please') || s.includes('abc'),
+              ref: 'ER Handouts 14–20 · Manual pp. 247–257',
+              when: 'Use daily to lower your emotional vulnerability and build resilience.',
+              bullets: [
+                '<strong>A — Accumulate Positives:</strong> Build pleasant moments &amp; values-driven goals.',
+                '<strong>B — Build Mastery:</strong> Do one doable thing each day that makes you feel competent.',
+                '<strong>C — Cope Ahead:</strong> Rehearse your exact DBT skill before a hard situation happens.',
+                '<strong>PLEASE:</strong> Treat <strong>P</strong>hysical i<strong>L</strong>lness · Balanced <strong>E</strong>ating · <strong>A</strong>void mood-altering substances · Balanced <strong>S</strong>leep · <strong>E</strong>xercise.',
+              ],
+            },
+            {
+              match: (s) => s.includes('observing emotion') || s.includes('emotion'),
+              ref: 'ER Handouts 5–6 · Manual pp. 213–214',
+              when: 'Use to understand what an emotion is doing in your body and mind before reacting.',
+              bullets: [
+                'Follow Linehan\'s <strong>Model of Emotions</strong>: Prompting Event → Interpretation → Body Sensations → Action Urge → Expression → Aftereffects.',
+              ],
+            },
+            {
+              match: (s) => s.includes('priorit'),
+              ref: 'IE Handout 4 · Manual p. 124',
+              when: 'Use before any hard conversation to decide what matters most.',
+              bullets: [
+                '<strong>Objective (DEAR MAN):</strong> Getting what you want or saying no clearly.',
+                '<strong>Relationship (GIVE):</strong> Keeping or strengthening the relationship.',
+                '<strong>Self-Respect (FAST):</strong> Acting in line with your values so you respect yourself afterward.',
+              ],
+            },
+            {
+              match: (s) => s.includes('secret'),
+              ref: 'Feeling Great Supplement · pp. 138–142',
+              when: 'Use to defuse conflict, criticism, or defensiveness with empathy and respect.',
+              bullets: [
+                '<strong>Disarming Technique:</strong> Find the grain of truth in what the other person is saying.',
+                '<strong>Empathy:</strong> Reflect back their thoughts and feelings accurately.',
+                '<strong>Inquiry:</strong> Ask gentle, curious questions to understand more.',
+                '<strong>"I Feel" Statement:</strong> Share your own feelings calmly without blame.',
+                '<strong>Respect / Stroking:</strong> Express genuine care or appreciation even in conflict.',
+              ],
+            },
+            {
+              match: (s) => s.includes('dear') || s.includes('give') || s.includes('fast'),
+              ref: 'IE Handouts 5–7 · Manual pp. 125–130',
+              when: 'Use to ask for what you want, set a boundary, or say no effectively.',
+              bullets: [
+                '<strong>DEAR MAN (Ask/Boundary):</strong> <strong>D</strong>escribe facts · <strong>E</strong>xpress feelings · <strong>A</strong>ssert clearly · <strong>R</strong>einforce · Stay <strong>M</strong>indful · <strong>A</strong>ppear confident · <strong>N</strong>egotiate.',
+                '<strong>GIVE (Relationship):</strong> Be <strong>G</strong>entle · Act <strong>I</strong>nterested · <strong>V</strong>alidate · Use an <strong>E</strong>asy manner.',
+                '<strong>FAST (Self-Respect):</strong> Be <strong>F</strong>air · No <strong>A</strong>pologies · <strong>S</strong>tick to values · Be <strong>T</strong>ruthful.',
+              ],
+            },
+            {
+              match: (s) => s.includes('observe') || s.includes('describe'),
+              ref: 'Mindfulness Handouts 4–4c · Manual pp. 53–59',
+              when: 'Use to anchor yourself in the present moment using your 5 senses.',
+              bullets: [
+                '<strong>Observe:</strong> Notice experiences through your 5 senses (sight, sound, smell, taste, touch) without pushing them away.',
+                '<strong>Describe:</strong> Put simple, factual words on what you observe—no judgments or mind-reading.',
+                '<strong>Participate:</strong> Throw yourself fully into one present activity.',
+              ],
+            },
+            {
+              match: (s) => s.includes('wise'),
+              ref: 'Mindfulness Handout 3 · Manual p. 50',
+              when: 'Use to find your calm, grounded inner wisdom between logic and emotion.',
+              bullets: [
+                '<strong>Reasonable Mind:</strong> Cool, logical, task-focused.',
+                '<strong>Emotion Mind:</strong> Hot, mood-driven, reactive.',
+                '<strong>Wise Mind:</strong> The overlap of both—where facts and feelings meet your deepest intuition.',
+              ],
+            },
+            {
+              match: (s) => s.includes('nonjudg'),
+              ref: 'Mindfulness Handouts 5–5c · Manual pp. 60–63',
+              when: 'Use to drop harsh labels ("good/bad", "should") and focus on what actually works.',
+              bullets: [
+                '<strong>Nonjudgmentally:</strong> Stick to facts instead of "good/bad" labels.',
+                '<strong>One-Mindfully:</strong> Do one thing at a time with full attention.',
+                '<strong>Effectively:</strong> Focus on what actually works toward your goal rather than being "right".',
+              ],
+            },
+            {
+              match: (s) => s.includes('chain'),
+              ref: 'General Handouts 7–7a · Manual pp. 20–22',
+              when: 'Use after a difficult behavior or urge to map the exact chain of events and spot where a skill can break it next time.',
+              bullets: [
+                'Map: <strong>Vulnerability Factors</strong> → <strong>Prompting Event</strong> → <strong>Chain of Links</strong> (thoughts, feelings, body, actions) → <strong>Problem Behavior</strong> → <strong>Consequences</strong> → <strong>Skill Repair</strong>.',
+              ],
+            },
+          ];
+
+          function getVisualDiagramSvg(k) {
+          if (k.includes('wise')) {
+            return `<svg viewBox="0 0 320 120" class="w-full max-w-[300px] mx-auto my-2" aria-label="Wise Mind Venn Diagram">
+              <circle cx="115" cy="60" r="46" fill="var(--clay-blue, #89B0C9)" fill-opacity="0.38" stroke="var(--clay-ink, #5B5056)" stroke-width="1.5"/>
+              <circle cx="205" cy="60" r="46" fill="var(--clay-peach, #E4B9A8)" fill-opacity="0.45" stroke="var(--clay-ink, #5B5056)" stroke-width="1.5"/>
+              <text x="88" y="57" text-anchor="middle" font-size="10" font-weight="700" fill="var(--clay-ink, #1C332B)">Reasonable</text>
+              <text x="88" y="70" text-anchor="middle" font-size="9" fill="var(--clay-ink, #1C332B)">Mind</text>
+              <text x="232" y="57" text-anchor="middle" font-size="10" font-weight="700" fill="var(--clay-ink, #1C332B)">Emotion</text>
+              <text x="232" y="70" text-anchor="middle" font-size="9" fill="var(--clay-ink, #1C332B)">Mind</text>
+              <text x="160" y="57" text-anchor="middle" font-size="11" font-weight="800" fill="var(--clay-ink, #1C332B)">WISE</text>
+              <text x="160" y="71" text-anchor="middle" font-size="10" font-weight="700" fill="var(--clay-ink, #1C332B)">MIND</text>
+            </svg>`;
+          }
+          if (k.includes('fact') || k.includes('opposite') || k.includes('problem')) {
+            return `<svg viewBox="0 0 340 112" class="w-full max-w-[330px] mx-auto my-2" aria-label="Check the Facts Flowchart">
+              <rect x="95" y="6" width="150" height="28" rx="14" fill="var(--clay-ink, #5B5056)"/>
+              <text x="170" y="24" text-anchor="middle" font-size="10.5" font-weight="700" fill="#FFFFFF">1. Check the Facts</text>
+              <line x1="140" y1="34" x2="82" y2="62" stroke="var(--clay-ink, #5B5056)" stroke-width="1.5"/>
+              <line x1="200" y1="34" x2="258" y2="62" stroke="var(--clay-ink, #5B5056)" stroke-width="1.5"/>
+              <text x="95" y="52" text-anchor="middle" font-size="9" font-weight="700" fill="var(--clay-ink, #5B5056)">Doesn't fit</text>
+              <text x="245" y="52" text-anchor="middle" font-size="9" font-weight="700" fill="var(--clay-ink, #5B5056)">Fits facts</text>
+              <rect x="12" y="64" width="140" height="36" rx="12" fill="var(--clay-peach, #E4B9A8)" fill-opacity="0.45" stroke="var(--clay-ink, #5B5056)" stroke-width="1.2"/>
+              <text x="82" y="80" text-anchor="middle" font-size="10" font-weight="700" fill="var(--clay-ink, #1C332B)">Opposite Action</text>
+              <text x="82" y="93" text-anchor="middle" font-size="8.5" fill="var(--clay-ink, #1C332B)">All the way</text>
+              <rect x="188" y="64" width="140" height="36" rx="12" fill="var(--clay-blue, #89B0C9)" fill-opacity="0.4" stroke="var(--clay-ink, #5B5056)" stroke-width="1.2"/>
+              <text x="258" y="80" text-anchor="middle" font-size="10" font-weight="700" fill="var(--clay-ink, #1C332B)">Problem Solving</text>
+              <text x="258" y="93" text-anchor="middle" font-size="8.5" fill="var(--clay-ink, #1C332B)">Change the situation</text>
+            </svg>`;
+          }
+          if (k.includes('stop')) {
+            return `<svg viewBox="0 0 340 68" class="w-full max-w-[330px] mx-auto my-2" aria-label="STOP Skill Flow">
+              <rect x="6" y="12" width="72" height="44" rx="12" fill="var(--clay-ink, #5B5056)"/>
+              <text x="42" y="31" text-anchor="middle" font-size="12" font-weight="800" fill="#FFF">S</text>
+              <text x="42" y="45" text-anchor="middle" font-size="8.5" fill="#FFF">Freeze</text>
+              <text x="86" y="38" text-anchor="middle" font-size="12" fill="var(--clay-ink, #5B5056)">→</text>
+              <rect x="94" y="12" width="72" height="44" rx="12" fill="var(--clay-peach, #E4B9A8)" fill-opacity="0.55"/>
+              <text x="130" y="31" text-anchor="middle" font-size="12" font-weight="800" fill="var(--clay-ink, #1C332B)">T</text>
+              <text x="130" y="45" text-anchor="middle" font-size="8.5" fill="var(--clay-ink, #1C332B)">Step Back</text>
+              <text x="174" y="38" text-anchor="middle" font-size="12" fill="var(--clay-ink, #5B5056)">→</text>
+              <rect x="182" y="12" width="72" height="44" rx="12" fill="var(--clay-blue, #89B0C9)" fill-opacity="0.45"/>
+              <text x="218" y="31" text-anchor="middle" font-size="12" font-weight="800" fill="var(--clay-ink, #1C332B)">O</text>
+              <text x="218" y="45" text-anchor="middle" font-size="8.5" fill="var(--clay-ink, #1C332B)">Observe</text>
+              <text x="262" y="38" text-anchor="middle" font-size="12" fill="var(--clay-ink, #5B5056)">→</text>
+              <rect x="270" y="12" width="64" height="44" rx="12" fill="#FFFFFF" stroke="var(--clay-ink, #5B5056)" stroke-width="1.3"/>
+              <text x="302" y="31" text-anchor="middle" font-size="12" font-weight="800" fill="var(--clay-ink, #1C332B)">P</text>
+              <text x="302" y="45" text-anchor="middle" font-size="8.5" fill="var(--clay-ink, #1C332B)">Proceed</text>
+            </svg>`;
+          }
+          if (k.includes('priorit') || k.includes('dear') || k.includes('give') || k.includes('fast')) {
+            return `<svg viewBox="0 0 340 104" class="w-full max-w-[330px] mx-auto my-2" aria-label="Interpersonal Priorities Triangle">
+              <polygon points="170,12 52,88 288,88" fill="var(--clay-blue, #89B0C9)" fill-opacity="0.2" stroke="var(--clay-ink, #5B5056)" stroke-width="1.4"/>
+              <rect x="112" y="4" width="116" height="24" rx="12" fill="var(--clay-ink, #5B5056)"/>
+              <text x="170" y="20" text-anchor="middle" font-size="9.5" font-weight="700" fill="#FFF">Objective · DEAR MAN</text>
+              <rect x="6" y="74" width="118" height="24" rx="12" fill="var(--clay-peach, #E4B9A8)" fill-opacity="0.7"/>
+              <text x="65" y="90" text-anchor="middle" font-size="9.5" font-weight="700" fill="var(--clay-ink, #1C332B)">Relationship · GIVE</text>
+              <rect x="216" y="74" width="118" height="24" rx="12" fill="var(--clay-blue, #89B0C9)" fill-opacity="0.55"/>
+              <text x="275" y="90" text-anchor="middle" font-size="9.5" font-weight="700" fill="var(--clay-ink, #1C332B)">Self-Respect · FAST</text>
+            </svg>`;
+          }
+          if (k.includes('chain') || k.includes('observing emotion') || k.includes('emotion')) {
+            return `<svg viewBox="0 0 340 62" class="w-full max-w-[330px] mx-auto my-2" aria-label="Behavior & Emotion Chain">
+              <rect x="4" y="14" width="58" height="34" rx="10" fill="var(--clay-peach, #E4B9A8)" fill-opacity="0.5"/>
+              <text x="33" y="34" text-anchor="middle" font-size="8.5" font-weight="700" fill="var(--clay-ink, #1C332B)">Trigger</text>
+              <text x="70" y="34" text-anchor="middle" font-size="11" fill="var(--clay-ink, #5B5056)">→</text>
+              <rect x="78" y="14" width="66" height="34" rx="10" fill="var(--clay-blue, #89B0C9)" fill-opacity="0.4"/>
+              <text x="111" y="34" text-anchor="middle" font-size="8.5" font-weight="700" fill="var(--clay-ink, #1C332B)">Thoughts</text>
+              <text x="152" y="34" text-anchor="middle" font-size="11" fill="var(--clay-ink, #5B5056)">→</text>
+              <rect x="160" y="14" width="62" height="34" rx="10" fill="#FFFFFF" stroke="var(--clay-ink, #5B5056)" stroke-width="1.2"/>
+              <text x="191" y="34" text-anchor="middle" font-size="8.5" font-weight="700" fill="var(--clay-ink, #1C332B)">Body/Urge</text>
+              <text x="230" y="34" text-anchor="middle" font-size="11" fill="var(--clay-ink, #5B5056)">→</text>
+              <rect x="238" y="14" width="96" height="34" rx="10" fill="var(--clay-ink, #5B5056)"/>
+              <text x="286" y="34" text-anchor="middle" font-size="8.5" font-weight="700" fill="#FFF">Action &amp; Skill</text>
+            </svg>`;
+          }
+          if (k.includes('radical') || k.includes('accept')) {
+            return `<svg viewBox="0 0 340 94" class="w-full max-w-[330px] mx-auto my-2" aria-label="Fork in the Road Radical Acceptance">
+              <rect x="110" y="4" width="120" height="24" rx="12" fill="var(--clay-ink, #5B5056)"/>
+              <text x="170" y="20" text-anchor="middle" font-size="9.5" font-weight="700" fill="#FFF">Painful Reality</text>
+              <line x1="145" y1="28" x2="82" y2="54" stroke="var(--clay-ink, #5B5056)" stroke-width="1.4"/>
+              <line x1="195" y1="28" x2="258" y2="54" stroke="var(--clay-ink, #5B5056)" stroke-width="1.4"/>
+              <rect x="14" y="54" width="136" height="34" rx="10" fill="#FDF3F2" stroke="#C67A6E" stroke-width="1.2"/>
+              <text x="82" y="70" text-anchor="middle" font-size="9" font-weight="700" fill="#7A3E36">Fight Reality</text>
+              <text x="82" y="82" text-anchor="middle" font-size="8" fill="#7A3E36">Pain → Suffering</text>
+              <rect x="190" y="54" width="136" height="34" rx="10" fill="var(--clay-blue, #89B0C9)" fill-opacity="0.35" stroke="var(--clay-ink, #5B5056)" stroke-width="1.2"/>
+              <text x="258" y="70" text-anchor="middle" font-size="9" font-weight="700" fill="var(--clay-ink, #1C332B)">Turn the Mind</text>
+              <text x="258" y="82" text-anchor="middle" font-size="8" fill="var(--clay-ink, #1C332B)">Acceptance &amp; Freedom</text>
+            </svg>`;
+          }
+          return '';
+        }
+
+        const g = GUIDES.find((x) => x.match(k));
+          if (!g) return '';
+          const SLUG_MAP = [
+            [(s) => s.includes('stop'), 'stop'],
+            [(s) => s.includes('tip'), 'tipp'],
+            [(s) => s.includes('pros'), 'pros-cons'],
+            [(s) => s.includes('accepts'), 'accepts'],
+            [(s) => s.includes('sooth'), 'self-soothe'],
+            [(s) => s.includes('improve'), 'improve'],
+            [(s) => s.includes('radical') || s.includes('accept'), 'radical-acceptance'],
+            [(s) => s.includes('fact'), 'check-facts'],
+            [(s) => s.includes('opposite'), 'opposite-action'],
+            [(s) => s.includes('problem'), 'problem-solving'],
+            [(s) => s.includes('please') || s.includes('abc'), 'abc-please'],
+            [(s) => s.includes('observing emotion') || s.includes('emotion'), 'observing-emotions'],
+            [(s) => s.includes('priorit'), 'priorities'],
+            [(s) => s.includes('dear') || s.includes('give') || s.includes('fast'), 'dear-man'],
+            [(s) => s.includes('observe') || s.includes('describe'), 'observe-describe'],
+            [(s) => s.includes('wise'), 'wise-mind'],
+            [(s) => s.includes('nonjudg'), 'nonjudgmentally'],
+            [(s) => s.includes('chain'), 'chain-analysis'],
+          ];
+          const slugMatch = SLUG_MAP.find(([fn]) => fn(k));
+          const imgBtn = slugMatch
+            ? `<button type="button" onclick="window.openManualHandoutLightbox('/handouts/${slugMatch[1]}.jpg', '${g.ref}')" class="mt-2.5 inline-flex items-center gap-1.5 rounded-full border border-[#D8D6CA] bg-white px-3 py-1.5 text-[11px] font-semibold transition hover:opacity-85" style="color: var(--clay-ink, #1C332B);">📄 View Original Manual Handout</button>`
+            : '';
+          return `
+            <details open class="rounded-2xl border border-[#D8D6CA] p-3.5" style="background: var(--clay-surface-soft, #FAF3EC);">
+              <summary class="cursor-pointer select-none flex items-center justify-between gap-2 text-xs font-bold" style="color: var(--clay-ink, #1C332B);">
+                <span>📖 How This Skill Works (${g.ref})</span>
+                <span class="text-[10px] font-semibold opacity-70">Tap to hide/show</span>
+              </summary>
+              ${getVisualDiagramSvg(k)}<p class="mt-2 text-xs font-semibold" style="color: var(--clay-ink, #1C332B);">${g.when}</p>
+              <ul class="mt-2 space-y-1 text-xs leading-relaxed text-[#3A4741]">
+                ${g.bullets.map((b) => `<li>• ${b}</li>`).join('')}
+              </ul>
+              ${imgBtn}
+            </details>`;
+        }
+
+        window.openManualHandoutLightbox = function (src, title) {
+          let lb = document.getElementById('manual-handout-lightbox');
+          if (!lb) {
+            lb = document.createElement('div');
+            lb.id = 'manual-handout-lightbox';
+            lb.className = 'fixed inset-0 z-[110] hidden flex-col items-center justify-center bg-black/80 p-3 backdrop-blur-xs';
+            lb.innerHTML = `
+              <div class="w-full max-w-2xl flex items-center justify-between text-white mb-2 px-1">
+                <span id="mhl-title" class="text-xs font-bold"></span>
+                <button id="mhl-close" type="button" class="rounded-full bg-white/20 px-3 py-1 text-xs font-bold text-white">✕ Close</button>
+              </div>
+              <div class="w-full max-w-2xl max-h-[85vh] overflow-auto rounded-2xl bg-white p-2 shadow-2xl">
+                <img id="mhl-img" src="" alt="DBT Manual Handout" class="w-full h-auto rounded-xl" />
+              </div>
+            `;
+            document.body.appendChild(lb);
+            const hide = () => { lb.classList.add('hidden'); lb.classList.remove('flex'); };
+            lb.querySelector('#mhl-close').addEventListener('click', hide);
+            lb.addEventListener('click', (e) => { if (e.target === lb) hide(); });
+          }
+          lb.querySelector('#mhl-title').textContent = title || 'Original DBT Manual Handout';
+          lb.querySelector('#mhl-img').src = src;
+          lb.classList.remove('hidden');
+          lb.classList.add('flex');
+        };
+
+        window.openMobileDbtWorksheet = function (key) {
+          clearActiveTimer();
+          const modal = ensureModal();
+          const cfg = renderWorksheet(key);
+          modal.querySelector('#rws-badge').textContent = cfg.badge;
+          modal.querySelector('#rws-title').textContent = cfg.title;
+          const body = modal.querySelector('#rws-body');
+          body.innerHTML = getHandoutGuideHtml(key) + cfg.html;
+          cfg.wire(body);
+
+          const saveBtn = modal.querySelector('#rws-save');
+          saveBtn.onclick = () => {
+            clearActiveTimer();
+            saveBtn.textContent = 'Saved ✓';
+            setTimeout(() => {
+              saveBtn.textContent = 'Save to Skill Log ✓';
+              modal.classList.add('hidden'); modal.classList.remove('flex');
+            }, 600);
+          };
+          modal.classList.remove('hidden'); modal.classList.add('flex');
         };
       })();
     </script>
@@ -9926,6 +10596,19 @@
         setInterval(update, 4000);
       })();
     </script>
+  
+    <script>
+      (function wireLaunchpadSelection() {
+        const btns = Array.from(document.querySelectorAll('.anchor-launchpad > button'));
+        if (!btns.length) return;
+        const setSelected = (target) => {
+          btns.forEach((b) => b.classList.toggle('lp-selected', b === target));
+        };
+        setSelected(btns[0]); // Quick Log selected by default on homepage
+        btns.forEach((b) => b.addEventListener('click', () => setSelected(b)));
+      })();
+    </script>
+  
 <!-- ===== Anchor Guided Session (full-screen post-check-in flow) ===== -->
 <style>
   #as-overlay{position:fixed;inset:0;z-index:45;display:none;flex-direction:column;height:100vh;height:100dvh;background:#FFF8EE;color:#2B2A33;font-family:Inter,system-ui,sans-serif;transition:background .3s}
@@ -10028,7 +10711,8 @@
   html.anchor-dark #as-history strong,html.anchor-dark #as-history p,html.anchor-dark #as-history h3{color:#ECE6E1}
   html.anchor-dark #as-prev .as-title{color:#ECE6E1 !important}
   html.anchor-dark #as-prev .as-sub{color:#CFC6BE !important}
-  html:not(.anchor-dark)  html.anchor-dark #streak-modal [class*="text-[#A3B18A]"],html.anchor-dark #streak-modal .text-softsage{color:#E6EED6 !important}
+  html:not(.anchor-dark) .anchor-launchpad>button.lp-selected,html:not(.anchor-dark) .anchor-launchpad>button.lp-selected *{color:#16231F !important}
+  html.anchor-dark #streak-modal [class*="text-[#A3B18A]"],html.anchor-dark #streak-modal .text-softsage{color:#E6EED6 !important}
   html.anchor-dark #streak-modal [class*="text-white/65"],html.anchor-dark #streak-modal [class*="text-white/70"]{color:rgba(255,255,255,.9) !important}
   [data-color-toggle]{cursor:pointer}[data-color-toggle] svg{pointer-events:none;flex:none}
   html:not(.anchor-dark) [data-color-toggle] .i-sun{display:none}html.anchor-dark [data-color-toggle] .i-moon{display:none}
@@ -11238,7 +11922,10 @@
     renderBar(list.length, barIdx);
     $('as-tag').style.display = S.preview ? 'block' : 'none';
     $('as-next').style.display = '';
-    $('as-back').style.visibility = (S.i === 0 && !(S.lib && S.lib.sel)) ? 'hidden' : 'visible';
+    const onMainHub = cur.type === 'reflect' && !S._inSubTile;
+    $('as-back').style.visibility = (onMainHub || (S.i === 0 && !(S.lib && S.lib.sel))) ? 'hidden' : 'visible';
+    const progWrap = document.querySelector('#as-overlay .as-prog');
+    if (progWrap) progWrap.style.display = (cur.type === 'reflect' || cur.type === 'close') ? 'none' : '';
     const key = cur.type === 'skill' ? S.stack[cur.idx].skill.key : cur.type === 'close' ? 'wise-mind' : cur.type === 'plan' ? 'dear-man' : cur.type === 'reflect' ? 'check-the-facts' : cur.type === 'abc' ? 'abc' : 'wise-mind';
     applyTheme(key);
     let label = 'Next';
@@ -11715,6 +12402,8 @@
   }
 
   function renderReflect() {
+    if (S) S._inSubTile = false;
+    if ($('as-back')) $('as-back').style.visibility = 'hidden';
     const fb = S.fb || {};
     const reflection = fb.reflection || [fb.emergencyCheck, fb.distortionCallout, fb.groundedNextStep, fb.positivePerspective].filter(Boolean).join(' ');
     const paras = String(reflection || '').split(/\n{2,}|\n/).map((x) => x.trim()).filter(Boolean);
@@ -11860,12 +12549,14 @@
     const openSom = $('hub-open-somatic');
     if (openSom) {
       openSom.addEventListener('click', () => {
+        S._inSubTile = true;
+        $('as-back').style.visibility = 'visible';
         bodyEl.innerHTML =
           '<button type="button" id="hub-back-main" class="as-btn as-btn-outline" style="margin-bottom:14px">← Back to Check-In Summary</button>' +
           '<div class="as-card" style="--cardbg:#F4F8F5;--ac:#19382B"><h3>SOMATIC RESET TOOLS</h3>' +
           '<p style="font-size:14px;margin-bottom:12px">Use any of your nervous-system resets right here, then head back to your Check-In Summary when you feel steadier.</p>' +
           '<div class="nd-guide-list">' +
-          '<button type="button" class="nd-guide-row" onclick="window.openBreath?.()"><span class="nd-guide-row-left"><span>4·7·8 Calm Breathing</span></span><span>Start →</span></button>' +
+          '<button type="button" class="nd-guide-row" onclick="window.__anchorOpenBreath?.()"><span class="nd-guide-row-left"><span>4·7·8 Calm Breathing</span></span><span>Start →</span></button>' +
           '<button type="button" class="nd-guide-row" onclick="window.openAudioModal?.(\'pmr\')"><span class="nd-guide-row-left"><span>Progressive Muscle Relaxation (PMR)</span></span><span>Start →</span></button>' +
           '<button type="button" class="nd-guide-row" onclick="window.AnchorPosters?.open(\'diving\')"><span class="nd-guide-row-left"><span>Diving Reflex Poster</span></span><span>View →</span></button>' +
           '<button type="button" class="nd-guide-row" onclick="window.AnchorPosters?.open(\'stop-tipp\')"><span class="nd-guide-row-left"><span>STOP &amp; TIPP Poster</span></span><span>View →</span></button>' +
@@ -11880,6 +12571,8 @@
     hubBox.querySelectorAll('[data-hub-skill]').forEach((el) => {
       el.addEventListener('click', () => {
         const sk = pickedSkills[Number(el.getAttribute('data-hub-skill'))];
+        S._inSubTile = true;
+        $('as-back').style.visibility = 'visible';
         if (!sk) return;
         const stepsHtml = (Array.isArray(sk.steps) ? sk.steps : [sk.steps]).filter(Boolean).map((s, i) => '<p style="font-size:14.5px;margin:6px 0"><strong>' + (i + 1) + '.</strong> ' + esc(s) + '</p>').join('');
         bodyEl.innerHTML =
@@ -12379,12 +13072,16 @@
   $('as-back').addEventListener('click', () => {
     if (window.AnchorHaptic) window.AnchorHaptic(6);
     if (S && S.lib && S.lib.sel) { closeDrawer(); S.lib.sel = null; render(); return; }
-    if (!S || S.i <= 0) return;
+    if (!S || S.standalone) { closeSession(); return; }
     closeDrawer();
-    const cur = steps()[S.i];
-    S.justDone = null;
-    S.i = cur && cur.type === 'skill' ? 1 : S.i - 1;
-    render();
+    const hubIdx = steps().findIndex((st) => st.type === 'reflect');
+    if (hubIdx >= 0) {
+      S.i = hubIdx;
+      S._inSubTile = false;
+      render();
+    } else {
+      closeSession();
+    }
   });
   $('as-exit').addEventListener('click', () => { if (confirm('Leave this session? Your check-in is already saved.')) closeSession(); });
 
