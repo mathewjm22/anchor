@@ -470,7 +470,8 @@ const app = {
             return jsonResponse({ error: 'Missing tileType' }, 400);
           }
 
-          const combinedCheck = [body.userMessage, body.facts, body.reframeDraft].filter(Boolean).join(' ');
+          const chainVals = body.chainData && typeof body.chainData === 'object' ? Object.values(body.chainData) : [];
+          const combinedCheck = [body.userMessage, body.facts, body.reframeDraft, body.entryText, ...chainVals].filter(Boolean).join(' ');
           if (CRISIS_REGEX.test(combinedCheck)) {
             return jsonResponse({
               reply: 'Pause right here. If you feel like you might hurt yourself or are in immediate danger, please call or text 988 (US Suicide & Crisis Lifeline) or contact local emergency services right now.',
@@ -507,7 +508,8 @@ const app = {
               'Review the user chain (PLEASE vulnerabilities, prompting event, links, behavior, repair). Validate without judgment, pinpoint the single easiest "missing link" where a DBT skill could break the chain next time, and ask if that feels doable. Keep it 3–5 sentences, plain text.',
             ].join('\n'),
           };
-          const sysPrompt = sysPrompts[body.tileType] || sysPrompts.reframe;
+          const learnedRules = await getActiveCoachRulesText(env.DB);
+          const sysPrompt = [learnedRules, sysPrompts[body.tileType] || sysPrompts.reframe].filter(Boolean).join('\n\n');
 
           const histLines = Array.isArray(body.history)
             ? body.history.slice(-8).map((m) => `${m.role === 'user' ? 'User' : 'Anchor'}: ${m.content}`).join('\n')
@@ -1178,6 +1180,13 @@ const app = {
             relatedValues?: string[];
             valueAlignment?: ValueAlignment;
           };
+          if (CRISIS_REGEX.test(String(body.text || ''))) {
+            return jsonResponse({
+              script: 'Pause right here. If you feel like you might hurt yourself or are in immediate danger, please call or text 988 (US Suicide & Crisis Lifeline) or contact local emergency services right now. You do not have to carry this alone.',
+              source: 'safety',
+              crisisAlert: true,
+            });
+          }
           const note = await runVoiceNoteWithFallback(
             body,
             env.GEMINI_API_KEY,
@@ -1248,10 +1257,12 @@ const app = {
             const contextType = body?.contextType === 'cbw' ? 'cbw' : 'entry';
             const contextId = (body?.contextId || crypto.randomUUID()).trim();
             const history = Array.isArray(body?.history) ? body!.history.slice(-16) : [];
+            const learnedChatRules = await getActiveCoachRulesText(env.DB);
+            const chatCtx = [learnedChatRules, String(body?.contextSummary || '')].filter(Boolean).join('\n\n');
             const replyRes = await runMissionLockedChat(
               userMsg,
               history,
-              String(body?.contextSummary || ''),
+              chatCtx,
               String(body?.moodLabel || ''),
               Number(body?.suds ?? 50),
               env.GEMINI_API_KEY,
