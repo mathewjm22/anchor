@@ -8805,6 +8805,7 @@
 
         // Tile 6C: Guided Chain Analysis & Missing-Links
         const caThread = document.getElementById('ca-thread');
+        const caFieldIds = ['ca-vuln', 'ca-prompt', 'ca-links', 'ca-behavior', 'ca-repair'];
         document.getElementById('btn-ca-analyze')?.addEventListener('click', async (e) => {
           const btn = e.currentTarget;
           const chainData = {
@@ -8814,6 +8815,10 @@
             behavior: (document.getElementById('ca-behavior')?.value || '').trim(),
             repairSkill: (document.getElementById('ca-repair')?.value || '').trim(),
           };
+          if (!Object.values(chainData).some(Boolean)) {
+            addTileBubble(caThread, 'assistant', 'Jot down at least one step of the chain above (like the prompting event or what happened) so I can help spot the missing link.');
+            return;
+          }
           btn.disabled = true;
           btn.textContent = 'Analyzing chain…';
           try {
@@ -8832,9 +8837,12 @@
             const d = await res.json().catch(() => ({}));
             if (res.ok && d.reply) {
               addTileBubble(caThread, 'assistant', d.reply);
-              saveDbtSkillRecord('Chain Analysis & Missing-Links', 'General Worksheets 2–3 · p. 31', d.reply);
+            } else {
+              addTileBubble(caThread, 'assistant', d.error || 'Could not reach Anchor right now. Please try again in a moment.');
             }
-          } catch {}
+          } catch {
+            addTileBubble(caThread, 'assistant', 'Network error while analyzing your chain. Please try again.');
+          }
           btn.disabled = false;
           btn.textContent = '✨ Find Missing Link with Gemini';
         });
@@ -8848,6 +8856,10 @@
           if (cfThread) cfThread.innerHTML = '';
           if (dmThread) dmThread.innerHTML = '';
           if (caThread) caThread.innerHTML = '';
+          caFieldIds.forEach((id) => {
+            const el = document.getElementById(id);
+            if (el) el.value = '';
+          });
           cfReplyRow?.classList.add('hidden');
           dmCopyBtn?.classList.add('hidden');
 
