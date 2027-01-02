@@ -876,7 +876,7 @@
         </button>
         <button id="btn-worksheets" type="button" aria-controls="practice-panel" aria-pressed="false" class="flex items-start gap-2 rounded-2xl border border-[#D8D6CA] bg-[#FFFCF6] p-4 text-left text-[#1C332B] transition hover:bg-[#DFEBDD]/40">
           <svg class="h-6 w-6 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="3" width="14" height="18" rx="2"/><path d="M9 8h6m-6 4h6m-6 4h4"/></svg>
-          <div><p class="text-[19px] font-bold leading-tight">Worksheets</p><p class="mt-1 text-[13px] leading-snug text-[#424E46]">35 AI-guided DBT skills · Personalized practice.</p></div>
+          <div><p class="text-[19px] font-bold leading-tight">Worksheets</p><p class="mt-1 text-[13px] leading-snug text-[#424E46]">All DBT worksheets · Paper page #s &amp; in-app versions.</p></div>
         </button>
       </section>
 
@@ -1016,19 +1016,17 @@
             <div id="ww-search-results" class="mt-2 hidden max-h-60 space-y-1.5 overflow-y-auto"></div>
           </div>
 
-          <!-- Interactive wheel: turn to browse, tap any ring to open a whole family -->
+          <!-- Dive wheel: faithful colors, zoom into a family, then into a slice -->
           <div id="ww-view-wheel" class="space-y-2">
             <div class="relative mx-auto w-full max-w-[520px]">
               <button id="ww-back" type="button" class="absolute left-1 top-1 z-10 hidden rounded-full border-2 border-[#19382B] bg-white px-4 py-2 text-sm font-extrabold text-[#19382B] shadow-md">‹ Back</button>
-              <svg id="ww-dive" viewBox="-110 -110 220 220" class="block w-full select-none" style="touch-action:none;cursor:grab" role="img" aria-label="Feelings wheel. Drag or scroll to rotate; tap any color to explore its emotion family."></svg>
+              <svg id="ww-dive" viewBox="-110 -110 220 220" class="block w-full select-none" style="touch-action:manipulation" role="img" aria-label="Feelings wheel. Tap a color to zoom in."></svg>
             </div>
             <div id="ww-dock" class="space-y-2"></div>
-            <div id="ww-family-focus" class="hidden rounded-xl border border-[#D8D6CA] bg-[#FFFCF6] p-3 sm:p-4" aria-live="polite"></div>
           </div>
 
-          <!-- Selected emotions, optional per-feeling intensity, and suggested existing skills -->
-          <div id="ww-selected-bar" class="hidden rounded-xl border border-[#D8D6CA]/70 bg-[#F4F6F3]/70 px-3 py-3"></div>
-          <section id="ww-skill-suggestions" class="hidden rounded-xl border border-[#C6CFC3] bg-[#F4F6F3] p-3 sm:p-4" aria-live="polite"></section>
+          <!-- Selected Emotions Bar -->
+          <div id="ww-selected-bar" class="hidden flex-wrap items-center gap-1.5 rounded-xl border border-[#D8D6CA]/70 bg-[#F4F6F3]/70 px-3 py-2"></div>
 
           <!-- MODE 1: BY SLICE (Mobile stacked, Desktop 2-col side-by-side) -->
           <div id="ww-view-slice" class="hidden grid grid-cols-1 gap-4 md:grid-cols-[240px_1fr] md:items-start">
@@ -1113,7 +1111,6 @@
               <div>
                 <label for="checkin-meds-input" class="mb-1 block text-xs font-semibold text-[#1C332B]">Took Meds?</label>
                 <select id="checkin-meds-input" class="w-full rounded-xl border border-[#D8D6CA] bg-white px-2.5 py-1.5 text-xs font-semibold text-[#1C332B] focus:border-[#19382B] focus:outline-none">
-                  <option value="" selected>Not answered</option>
                   <option value="yes">Yes — All taken</option>
                   <option value="partial">Partial / Late</option>
                   <option value="no">No — Missed</option>
@@ -1145,12 +1142,8 @@
             const v = (id) => { const el = document.getElementById(id); return el ? el.value : ''; };
             const paint = () => {
               const sh = Number(v('checkin-sh-input')) || 0, ho = Number(v('checkin-ho-input')) || 0;
-              const rated = (id) => document.getElementById(id)?.dataset.answered === 'true';
-              const safety = rated('checkin-sh-input') || rated('checkin-ho-input');
-              sum.textContent = 'Distress ' + (rated('checkin-suds-input') ? v('checkin-suds-input') : 'not rated') +
-                ' · Life ' + (rated('checkin-qol-input') ? v('checkin-qol-input') + '/10' : 'not rated') +
-                ' · Sleep ' + (rated('checkin-sleep-input') ? v('checkin-sleep-input') + 'h' : 'not reported') +
-                (safety ? ' · Urges ' + (rated('checkin-sh-input') ? sh : '?') + '/' + (rated('checkin-ho-input') ? ho : '?') : ' · Urges not reported');
+              sum.textContent = 'Distress ' + v('checkin-suds-input') + ' · Life ' + v('checkin-qol-input') + '/10 · Sleep ' + v('checkin-sleep-input') + 'h' +
+                (sh || ho ? ' · Urges ' + sh + '/' + ho : ' · No urges');
             };
             ['checkin-suds-input', 'checkin-qol-input', 'checkin-sh-input', 'checkin-ho-input', 'checkin-sleep-input', 'checkin-meals-input'].forEach((id) => {
               const el = document.getElementById(id); if (el) { el.addEventListener('input', paint); el.addEventListener('change', paint); }
@@ -1256,14 +1249,7 @@
           type="button"
           class="min-h-[52px] w-full rounded-xl bg-[#19382B] py-3.5 text-[16px] font-semibold text-[#FFFCF6] shadow-sm transition hover:brightness-110 active:scale-[0.99] disabled:opacity-50"
         >
-          Save Check-In
-        </button>
-        <button
-          id="btn-save-only-entry"
-          type="button"
-          class="hidden mt-2 min-h-[48px] w-full rounded-xl border border-[#A3B18A] bg-[#FFFCF6] py-2.5 text-[14px] font-semibold text-[#19382B] transition hover:bg-[#EEF3EC] disabled:opacity-50"
-        >
-          Save without coaching
+          Check-In Only (or type to Get Coached)
         </button>
       </section>
 
@@ -3159,56 +3145,25 @@
         document.getElementById('entry-text').focus();
       });
 
-      // A range thumb's initial position is not an answer. Only explicit interactions count.
-      const optionalCheckinNumbers = ['checkin-suds-input', 'checkin-qol-input', 'checkin-sh-input', 'checkin-ho-input', 'checkin-sleep-input', 'checkin-meals-input'];
-      optionalCheckinNumbers.forEach((id) => {
-        const control = document.getElementById(id);
-        if (!control) return;
-        control.dataset.answered = 'false';
-        control.addEventListener('input', () => { control.dataset.answered = 'true'; });
-        control.addEventListener('change', () => { control.dataset.answered = 'true'; });
-      });
-      const reportedNumber = (id) => {
-        const el = document.getElementById(id);
-        if (!el || el.dataset.answered !== 'true') return null;
-        const num = Number(el.value);
-        return Number.isFinite(num) ? num : null;
-      };
-      const resetReportedNumbers = () => {
-        const defaults = {'checkin-suds-input': '50', 'checkin-qol-input': '6', 'checkin-sh-input': '0',
-          'checkin-ho-input': '0', 'checkin-sleep-input': '7', 'checkin-meals-input': '6'};
-        optionalCheckinNumbers.forEach((id) => {
-          const control = document.getElementById(id);
-          if (control) { control.value = defaults[id]; control.dataset.answered = 'false'; }
-          const label = document.getElementById(id.replace('-input', '-val'));
-          if (label) label.textContent = 'Not rated';
-        });
-        const meds = document.getElementById('checkin-meds-input');
-        if (meds) meds.value = '';
-        const safety = document.getElementById('checkin-safety-banner');
-        if (safety) safety.classList.add('hidden');
-      };
-
       // ---- Submit Check-In ----
       const entryTextEl = document.getElementById('entry-text');
       const submitBtnEl = document.getElementById('btn-submit-entry');
-      const saveOnlyEntryEl = document.getElementById('btn-save-only-entry');
       function updateSubmitLabel() {
-        const hasJournal = Boolean(entryTextEl.value.trim());
-        if (!submitBtnEl.disabled) submitBtnEl.textContent = hasJournal ? 'Check In & Talk With Anchor' : 'Save Check-In';
-        if (saveOnlyEntryEl) saveOnlyEntryEl.classList.toggle('hidden', !hasJournal);
+        if (!submitBtnEl.disabled) {
+          submitBtnEl.textContent = entryTextEl.value.trim()
+            ? 'Check In & Get Coached'
+            : 'Check-In Only (or type to Get Coached)';
+        }
       }
       entryTextEl.addEventListener('input', updateSubmitLabel);
 
-      const submitEntry = async (event) => {
+      submitBtnEl.addEventListener('click', async () => {
         if (window.AnchorHaptic) window.AnchorHaptic(12);
         const text = entryTextEl.value.trim();
-        const isSaveOnly = event && event.currentTarget === saveOnlyEntryEl;
-        const isQuickMoodOnly = !text || isSaveOnly;
+        const isQuickMoodOnly = !text;
         const btn = submitBtnEl;
         btn.disabled = true;
-        if (saveOnlyEntryEl) saveOnlyEntryEl.disabled = true;
-        btn.textContent = isQuickMoodOnly ? 'Saving Check-In…' : 'Getting Coached…';
+        btn.textContent = isQuickMoodOnly ? 'Saving Mood…' : 'Getting Coached…';
 
         const now = new Date();
         const entry = {
@@ -3220,13 +3175,13 @@
           moodId: state.selectedMood.id,
           moodLabel: state.selectedMood.label,
           mood: state.selectedMood.mood,
-          suds: reportedNumber('checkin-suds-input'),
-          qualityOfLife: reportedNumber('checkin-qol-input'),
-          selfHarmUrge: reportedNumber('checkin-sh-input'),
-          harmOthersUrge: reportedNumber('checkin-ho-input'),
-          sleepHours: reportedNumber('checkin-sleep-input'),
-          tookMeds: document.getElementById('checkin-meds-input')?.value || null,
-          mealQuality: reportedNumber('checkin-meals-input'),
+          suds: Number(document.getElementById('checkin-suds-input')?.value ?? state.selectedMood.suds),
+          qualityOfLife: Number(document.getElementById('checkin-qol-input')?.value ?? 6),
+          selfHarmUrge: Number(document.getElementById('checkin-sh-input')?.value ?? 0),
+          harmOthersUrge: Number(document.getElementById('checkin-ho-input')?.value ?? 0),
+          sleepHours: Number(document.getElementById('checkin-sleep-input')?.value ?? 7),
+          tookMeds: document.getElementById('checkin-meds-input')?.value || 'yes',
+          mealQuality: Number(document.getElementById('checkin-meals-input')?.value ?? 6),
           gratitude: [1,2,3,4].map(i => (document.getElementById('grat-' + i)?.value || '').trim()).filter(Boolean),
           affirmations: [1,2,3,4].map(i => (document.getElementById('aff-' + i)?.value || '').trim()).filter(Boolean),
           triggers: Array.from(state.selectedTriggers),
@@ -3240,15 +3195,14 @@
             const fw = typeof window.__anchorFaceWord === 'function' ? window.__anchorFaceWord() : '';
             return fw ? [{ word: fw, ring: 'face', core: null, middle: null, outer: null, path: 'face' }, ...ds] : ds;
           })(),
-          text: text || 'Quick mood check-in',
+          text: isQuickMoodOnly ? 'Quick mood check-in' : text,
           aiFeedback: null,
         };
 
         if (isQuickMoodOnly) {
           clearEntryInputs();
-          resetReportedNumbers();
           updateSubmitLabel();
-          const isPositive = !text && (entry.moodId === 5 || entry.moodId === 6);
+          const isPositive = entry.moodId === 5 || entry.moodId === 6;
           if (isPositive) {
             btn.textContent = 'Celebrating with Anchor…';
             try {
@@ -3267,7 +3221,6 @@
             } catch {}
           }
           state.entries.unshift(entry);
-          window.dispatchEvent(new Event('anchor:entry-saved'));
           saveLocalEntries();
           renderTodaySwing();
           updateStreakPill();
@@ -3275,12 +3228,11 @@
           renderBrief();
           syncWithD1();
           btn.disabled = false;
-          if (saveOnlyEntryEl) saveOnlyEntryEl.disabled = false;
-          btn.textContent = 'Check-In Saved ✓';
-          showToast("Check-in saved to Today's Timeline");
+          btn.textContent = 'Mood Logged ✓';
+          showToast(`${entry.moodLabel.split(' / ')[0]} logged to Today's Timeline`);
           showSuccessCelebration({
             title: window.AnchorTestMode ? 'Test Check-In (not saved)' : 'Check-In Recorded!',
-            subtitle: "Your check-in was saved to Today's Timeline.",
+            subtitle: `${entry.moodLabel.split(' / ')[0]} logged to Today's Timeline.`,
             synced: Boolean(getToken()),
             onClose: () => openStreakModal(false),
           });
@@ -3305,8 +3257,6 @@
 
         entry.aiFeedback = feedback || null;
         state.entries.unshift(entry);
-        window.dispatchEvent(new Event('anchor:entry-saved'));
-        resetReportedNumbers();
         saveLocalEntries();
         if (feedback) {
           renderFeedbackCard(feedback, entry);
@@ -3332,7 +3282,6 @@
             if (syncRes.ok) {
               cloudSynced = true;
               lastEntryCloudSynced = true;
-              window.dispatchEvent(new Event('anchor:entry-saved'));
               setSyncStatus(`Synced with Cloudflare D1 · ${state.entries.length} records`);
               if (typeof showToast === 'function') showToast(window.AnchorTestMode ? 'Test mode: coached, nothing saved' : 'Saved & synced to Cloudflare ✓');
             } else {
@@ -3346,7 +3295,6 @@
         }
 
         btn.disabled = false;
-        if (saveOnlyEntryEl) saveOnlyEntryEl.disabled = false;
         updateSubmitLabel();
         updateStreakPill();
         if (!text) {
@@ -3355,10 +3303,7 @@
           }
           openStreakModal(false);
         }
-      };
-      submitBtnEl.addEventListener('click', submitEntry);
-      if (saveOnlyEntryEl) saveOnlyEntryEl.addEventListener('click', submitEntry);
-      updateSubmitLabel();
+      });
 
       function resetCheckinForm() {
         const entryEl = document.getElementById('entry-text');
@@ -5924,7 +5869,7 @@
       feedback: fb || {},
       chatHistory: fb && fb.reflection ? [{ role: 'assistant', content: fb.reflection }] : [],
       chatSending: false,
-      sudsAfter: entry && entry.suds != null && Number.isFinite(Number(entry.suds)) ? Number(entry.suds) : 50,
+      sudsAfter: Number((entry && entry.suds) || 50),
       cbwStep: 0,
       cbw: initBlankCbw(entry),
       wheelCore: isHighArousal ? 'Anger' : 'Sadness',
@@ -6947,10 +6892,7 @@
         </div>
         <h2>Challenging Beliefs Worksheets</h2>${cbwHtml}
         <h2>Check-In Timeline</h2>${entriesHtml}
-        
-
-
-</body></html>`);
+        </body></html>`);
       win.document.close();
     }
 
@@ -7024,10 +6966,6 @@
             if (onChange) onChange();
           });
         };
-        ['checkin-suds-val','checkin-qol-val','checkin-sh-val','checkin-ho-val','checkin-sleep-val','checkin-meals-val'].forEach((id) => {
-          const mark = document.getElementById(id);
-          if (mark) mark.textContent = 'Not rated';
-        });
         const updateSafetyBanner = () => {
           const sh = Number(document.getElementById('checkin-sh-input')?.value || 0);
           const ho = Number(document.getElementById('checkin-ho-input')?.value || 0);
@@ -7067,8 +7005,8 @@
                 method: 'POST',
                 body: JSON.stringify({
                   moodLabel: state.selectedMood?.label || '',
-                  suds: document.getElementById('checkin-suds-input')?.dataset.answered === 'true' ? Number(document.getElementById('checkin-suds-input').value) : null,
-                  qualityOfLife: document.getElementById('checkin-qol-input')?.dataset.answered === 'true' ? Number(document.getElementById('checkin-qol-input').value) : null,
+                  suds: Number(document.getElementById('checkin-suds-input')?.value || 50),
+                  qualityOfLife: Number(document.getElementById('checkin-qol-input')?.value || 6),
                   coreValues: typeof getCoreValues === 'function' ? getCoreValues() : [],
                   existingAffirmations: [1,2,3,4].map(i => (document.getElementById('aff-' + i)?.value || '').trim()).filter(Boolean),
                   userNote: (document.getElementById('entry-text')?.value || '').trim(),
@@ -7683,284 +7621,7 @@
       </div>
     </div>
 
-    <script>
-      (function initMobileDbtWorksheetModal() {
-        const modal = document.getElementById('dbt-ws-modal');
-        if (!modal) return;
-
-        const DBT_TEMPLATES = [
-          {
-            match: /stop|distress tolerance worksheet 4/i,
-            binder: 'Distress Tolerance · Worksheet 4',
-            title: 'The STOP Skill',
-            steps: [
-              { prompt: 'S — Stop: What urge or reaction are you pausing right now?', hint: 'Freeze for a moment. Do not react or send anything yet.' },
-              { prompt: 'T — Take a step back & O — Observe: What are the camera-only facts inside and outside you?', hint: 'Notice your breath, body tension, and what literally happened without mind-reading.' },
-              { prompt: 'P — Proceed mindfully: What is one wise, values-aligned next step?', hint: 'Choose an action that makes things better, not worse.' },
-            ],
-          },
-          {
-            match: /pros and cons|distress tolerance worksheet 5/i,
-            binder: 'Distress Tolerance · Worksheet 5',
-            title: 'Pros and Cons',
-            steps: [
-              { prompt: 'What is the crisis urge you are deciding whether to act on?', hint: 'Name the specific impulse clearly.' },
-              { prompt: 'Pros & Cons of ACTING on the urge (short-term vs. long-term):', hint: 'Be honest about the brief relief and the real aftermath.' },
-              { prompt: 'Pros & Cons of RESISTING the urge:', hint: 'What does resisting protect (your values, relationships, self-respect)?' },
-            ],
-          },
-          {
-            match: /tip|distress tolerance worksheet 6/i,
-            binder: 'Distress Tolerance · Worksheet 6',
-            title: 'TIP Skills (Change Body Chemistry)',
-            steps: [
-              { prompt: 'Which TIP skill will you use right now? (Temperature / Intense exercise / Paced breathing / Paired muscle relaxation)', hint: 'Pick the easiest one available where you are.' },
-              { prompt: 'Before & After: What is your distress (0–100) before trying it, and after 2 minutes?', hint: 'Even a 10-point drop is a win.' },
-            ],
-          },
-          {
-            match: /self-soothe|distress tolerance worksheet 8/i,
-            binder: 'Distress Tolerance · Worksheet 8',
-            title: 'Self-Soothe with the 5 Senses',
-            steps: [
-              { prompt: 'Pick 1–2 senses (Vision, Hearing, Smell, Taste, Touch) you can soothe right now:', hint: 'Keep it simple: warm mug, cool air, calm song, soft blanket.' },
-              { prompt: 'What did you notice in your body while doing it?', hint: 'Stay present with the physical sensation for 60 seconds.' },
-            ],
-          },
-          {
-            match: /radical acceptance|distress tolerance worksheet 11/i,
-            binder: 'Distress Tolerance · Worksheet 11',
-            title: 'Radical Acceptance',
-            steps: [
-              { prompt: 'What reality or fact are you struggling to accept right now?', hint: 'Acceptance does not mean approval—it means stopping the fight with what already is.' },
-              { prompt: 'What is fighting this reality costing you right now?', hint: 'Notice how much extra suffering comes from "it should not be this way."' },
-              { prompt: 'What is one small way to practice willing hands or turning the mind today?', hint: 'Unclench your hands, soften your jaw, and choose your next doable step.' },
-            ],
-          },
-          {
-            match: /check.*fact|emotion regulation worksheet 6/i,
-            binder: 'Emotion Regulation · Worksheet 6',
-            title: 'Checking the Facts',
-            steps: [
-              { prompt: '1. What emotion do you want to check, and what prompting event triggered it?', hint: 'Stick to observable facts only—who, what, when, where.' },
-              { prompt: '2. What interpretations, assumptions, or catastrophe thoughts are you adding?', hint: 'What are you assuming others think or predicting will happen?' },
-              { prompt: '3. What are other possible interpretations, and does the emotion intensity fit the actual facts?', hint: 'If the worst happened, how could you cope?' },
-            ],
-          },
-          {
-            match: /opposite action|emotion regulation worksheet 9/i,
-            binder: 'Emotion Regulation · Worksheet 9',
-            title: 'Opposite Action',
-            steps: [
-              { prompt: 'What emotion are you feeling, and what is its action urge?', hint: 'e.g., Anger → attack; Fear → avoid; Sadness → withdraw.' },
-              { prompt: 'What is the exact Opposite Action (all the way: posture, tone, behavior)?', hint: 'e.g., Gently avoid / soften hands for anger; approach for fear; get active for sadness.' },
-              { prompt: 'What happened after you tried Opposite Action for a few minutes?', hint: 'Notice even small shifts in intensity.' },
-            ],
-          },
-          {
-            match: /problem solving|emotion regulation worksheet 10/i,
-            binder: 'Emotion Regulation · Worksheet 10',
-            title: 'Problem Solving',
-            steps: [
-              { prompt: '1. Describe the exact problem and your realistic goal:', hint: 'Keep it concrete and focused on what is in your control.' },
-              { prompt: '2. Brainstorm 2–3 possible solutions (no judging yet):', hint: 'Include at least one small, low-effort option.' },
-              { prompt: '3. Pick ONE solution and write the very first 5-minute step:', hint: 'Commit to just the first step.' },
-            ],
-          },
-          {
-            match: /accumulat.*positive|emotion regulation worksheet 14/i,
-            binder: 'Emotion Regulation · Worksheet 14',
-            title: 'Accumulating Positives',
-            steps: [
-              { prompt: 'What pleasant event or values-aligned moment can you savor or schedule today?', hint: 'Focus on connection, mastery, or genuine enjoyment.' },
-              { prompt: 'How will you stay mindful during it (without worrying about when it ends)?', hint: 'Notice one sensory detail you want to remember.' },
-            ],
-          },
-          {
-            match: /abc please|please|emotion regulation worksheet 15/i,
-            binder: 'Emotion Regulation · Worksheet 15',
-            title: 'ABC PLEASE (Vulnerability Check)',
-            steps: [
-              { prompt: 'Check your body basics: Sleep, Meds, Eating, Movement, Illness—which one needs care today?', hint: 'Low sleep or skipped meals dramatically lower emotional resilience.' },
-              { prompt: 'What is ONE concrete PLEASE action you will take in the next few hours?', hint: 'Keep it small and doable (water, protein, meds, early bedtime).' },
-            ],
-          },
-          {
-            match: /dear man|interpersonal.*worksheet 5/i,
-            binder: 'Interpersonal Effectiveness · Worksheet 5',
-            title: 'DEAR MAN Script Builder',
-            steps: [
-              { prompt: 'D & E — Describe the facts & Express your feeling ("I feel… when…"):', hint: 'No blaming or mind-reading—just clear facts and your own feeling.' },
-              { prompt: 'A & R — Assert your specific ask & Reinforce why it helps both of you:', hint: 'Ask clearly for one specific thing.' },
-              { prompt: 'M, A, N — How will you stay Mindful, Appear confident, and Negotiate if needed?', hint: 'Draft the exact 2–3 sentence message you want to say.' },
-            ],
-          },
-          {
-            match: /give|interpersonal.*worksheet 7/i,
-            binder: 'Interpersonal Effectiveness · Worksheet 7',
-            title: 'GIVE (Relationship Effectiveness)',
-            steps: [
-              { prompt: 'How can you be Gentle and show Interest in this conversation?', hint: 'No attacks, no sarcasm; listen without interrupting.' },
-              { prompt: 'What can you Validate about the other person\'s perspective while keeping an Easy manner?', hint: 'Validation means acknowledging their feelings make sense to them—not necessarily agreeing.' },
-            ],
-          },
-          {
-            match: /fast|interpersonal.*worksheet 8/i,
-            binder: 'Interpersonal Effectiveness · Worksheet 8',
-            title: 'FAST (Self-Respect Effectiveness)',
-            steps: [
-              { prompt: 'Fair & no Apologies: What boundary or truth do you need to hold without over-apologizing?', hint: 'Be fair to both yourself and the other person.' },
-              { prompt: 'Stick to values & Truthful: Which core value are you honoring here?', hint: 'Do not sell out your integrity just to keep the peace.' },
-            ],
-          },
-          {
-            match: /observ|describ|participat|mindfulness worksheet 4|wise mind|mindfulness/i,
-            binder: 'Mindfulness · Worksheet 4a',
-            title: 'Observing, Describing & Participating',
-            steps: [
-              { prompt: 'Observe: Notice 5 things right now using your 5 senses (without judging them):', hint: 'What do you see, hear, feel physically, smell, or taste?' },
-              { prompt: 'Describe: Put simple, non-judgmental words to what you notice inside:', hint: 'e.g., "I notice a warm feeling in my chest" or "I notice the thought that…"' },
-              { prompt: 'Participate: How can you throw yourself fully into the next 10 minutes?', hint: 'One-mindfully, one thing in the moment.' },
-            ],
-          },
-        ];
-
-        let activeTpl = null;
-        let stepIdx = 0;
-        let answers = [];
-
-        const binderEl = document.getElementById('dbt-ws-binder-ref');
-        const titleEl = document.getElementById('dbt-ws-title');
-        const stepLabelEl = document.getElementById('dbt-ws-step-label');
-        const progEl = document.getElementById('dbt-ws-progress');
-        const promptEl = document.getElementById('dbt-ws-prompt');
-        const hintEl = document.getElementById('dbt-ws-hint');
-        const inputEl = document.getElementById('dbt-ws-input');
-        const summaryWrap = document.getElementById('dbt-ws-summary-wrap');
-        const prevBtn = document.getElementById('dbt-ws-prev');
-        const nextBtn = document.getElementById('dbt-ws-next');
-        const savedBadge = document.getElementById('dbt-ws-saved-badge');
-
-        function resolveTemplate(wsName) {
-          const found = DBT_TEMPLATES.find((t) => t.match.test(wsName || ''));
-          if (found) {
-            return { ...found, rawName: wsName || `${found.binder}: ${found.title}` };
-          }
-          return {
-            binder: 'DBT Practice Worksheet',
-            title: wsName || 'Guided DBT Worksheet',
-            rawName: wsName || 'Guided DBT Worksheet',
-            steps: [
-              { prompt: '1. What situation or moment are you applying this skill to?', hint: 'Keep it brief and factual.' },
-              { prompt: '2. How are you practicing this skill step-by-step right now?', hint: 'Write down what you tried or plan to try.' },
-              { prompt: '3. What shifted (even slightly) in your mind, body, or next step?', hint: 'Notice what worked so you can reuse it.' },
-            ],
-          };
-        }
-
-        function renderStep() {
-          const total = activeTpl.steps.length;
-          const isReview = stepIdx >= total;
-          binderEl.textContent = activeTpl.binder;
-          titleEl.textContent = activeTpl.rawName || activeTpl.title;
-          savedBadge.classList.add('hidden');
-
-          if (!isReview) {
-            const st = activeTpl.steps[stepIdx];
-            stepLabelEl.textContent = `Step ${stepIdx + 1} of ${total}`;
-            progEl.style.width = `${Math.round(((stepIdx + 1) / total) * 100)}%`;
-            promptEl.classList.remove('hidden');
-            hintEl.classList.remove('hidden');
-            inputEl.classList.remove('hidden');
-            summaryWrap.classList.add('hidden');
-            promptEl.textContent = st.prompt;
-            hintEl.textContent = st.hint;
-            inputEl.value = answers[stepIdx] || '';
-            prevBtn.style.visibility = stepIdx === 0 ? 'hidden' : 'visible';
-            nextBtn.textContent = stepIdx === total - 1 ? 'Review & Save →' : 'Next Step →';
-            setTimeout(() => inputEl.focus(), 60);
-          } else {
-            stepLabelEl.textContent = 'Review & Save';
-            progEl.style.width = '100%';
-            promptEl.classList.add('hidden');
-            hintEl.classList.add('hidden');
-            inputEl.classList.add('hidden');
-            summaryWrap.classList.remove('hidden');
-            summaryWrap.innerHTML = activeTpl.steps
-              .map((st, idx) => `<div class="rounded-xl border border-[#A3B18A]/40 bg-white p-3"><p class="text-[11px] font-semibold text-[#3A5A40]">${st.prompt}</p><p class="mt-1 text-xs text-[#1F2421] whitespace-pre-wrap">${(answers[idx] || '—').replace(/</g, '&lt;')}</p></div>`)
-              .join('');
-            prevBtn.style.visibility = 'visible';
-            nextBtn.textContent = 'Save Worksheet ✓';
-          }
-        }
-
-        function openDbtWorksheet(wsName) {
-          activeTpl = resolveTemplate(wsName);
-          stepIdx = 0;
-          answers = activeTpl.steps.map(() => '');
-          modal.classList.remove('hidden'); modal.classList.add('flex');
-          modal.classList.add('flex');
-          renderStep();
-        }
-
-        function closeDbtWorksheet() {
-          modal.classList.add('hidden'); modal.classList.remove('flex');
-          modal.classList.remove('flex');
-        }
-
-        document.getElementById('btn-open-dbt-ws')?.addEventListener('click', (e) => {
-          const name = e.currentTarget.dataset.worksheetName || document.getElementById('fb-dbt-worksheet')?.textContent || '';
-          openDbtWorksheet(name);
-        });
-
-        document.getElementById('dbt-ws-close')?.addEventListener('click', closeDbtWorksheet);
-        modal.addEventListener('click', (e) => { if (e.target === modal) closeDbtWorksheet(); });
-
-        prevBtn?.addEventListener('click', () => {
-          if (stepIdx < activeTpl.steps.length) answers[stepIdx] = inputEl.value.trim();
-          stepIdx = Math.max(0, stepIdx - 1);
-          renderStep();
-        });
-
-        nextBtn?.addEventListener('click', async () => {
-          const total = activeTpl.steps.length;
-          if (stepIdx < total) {
-            answers[stepIdx] = inputEl.value.trim();
-            stepIdx += 1;
-            renderStep();
-            return;
-          }
-          nextBtn.disabled = true;
-          nextBtn.textContent = 'Saving…';
-          const payload = {
-            id: (crypto && crypto.randomUUID) ? crypto.randomUUID() : String(Date.now()),
-            created: new Date().toISOString(),
-            title: activeTpl.rawName || activeTpl.title,
-            first: answers.slice(0, Math.ceil(answers.length / 2)).filter(Boolean).join('\n\n') || '(completed)',
-            second: answers.slice(Math.ceil(answers.length / 2)).filter(Boolean).join('\n\n') || '(completed)',
-          };
-          try {
-            const key = 'anchor_standalone_worksheets_v1';
-            const existing = JSON.parse(localStorage.getItem(key) || '[]');
-            existing.unshift(payload);
-            localStorage.setItem(key, JSON.stringify(existing.slice(0, 100)));
-          } catch {}
-          try {
-            if (typeof apiFetch === 'function') {
-              await apiFetch('/api/worksheets', { method: 'POST', body: JSON.stringify(payload) });
-            }
-          } catch {}
-          savedBadge.classList.remove('hidden');
-          if (typeof showToast === 'function') showToast('DBT Worksheet saved ✓');
-          nextBtn.disabled = false;
-          setTimeout(closeDbtWorksheet, 450);
-        });
-
-        window.openMobileDbtWorksheet = openDbtWorksheet;
-      })();
-    </script>
-
-    <script>
+<script>
       (function initActiveCoachingTiles() {
         let distHistory = [];
         let reframeHistory = [];
@@ -8325,7 +7986,6 @@
         const RING_LABEL = { core: 'inner ring', middle: 'middle ring', outer: 'outer ring' };
         const searchEl = document.getElementById('ww-search');
         const resultsEl = document.getElementById('ww-search-results');
-        const suggestEl = document.getElementById('ww-suggest');
 
         function pickPayload(f) {
           const fam = WILLCOX_WHEEL[f.fi];
@@ -8401,7 +8061,7 @@
             btn.addEventListener('click', () => {
               const item = JSON.parse(btn.getAttribute('data-ww-pick'));
               toggleSelection(item);
-              // Search selection does not force navigation or another zoom.
+              if (isSelected(item.path) && typeof focusPath === 'function') focusPath(item.path);
             });
           });
         }
@@ -8409,7 +8069,6 @@
 
         function afterChange() {
           renderSelectedBar();
-          renderEmotionSkills();
           renderWedge();
           if (viewMode === 'all') renderAllWords();
           if (viewMode === 'az') renderAz();
@@ -8432,115 +8091,29 @@
           return selected.some((s) => s.path === path);
         }
 
-        const skillsPanel = document.getElementById('ww-skill-suggestions');
-        function htmlEscape(value) {
-          return String(value == null ? '' : value).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
-        }
-        function intensitySummary(n) {
-          return n == null ? 'Not rated' : n + '/10';
-        }
         function renderSelectedBar() {
           if (!selectedBar) return;
           const faceWord = typeof window.__anchorFaceWord === 'function' ? window.__anchorFaceWord() : '';
           if (!selected.length && !faceWord) {
             selectedBar.classList.add('hidden');
+            selectedBar.classList.remove('flex');
             selectedBar.innerHTML = '';
             return;
           }
           selectedBar.classList.remove('hidden');
-          const faceChip = faceWord ? '<p class="mb-2 text-xs font-semibold text-[#1C332B]">Face: ' + htmlEscape(faceWord) + ' <span class="font-normal text-[#424E46]">(separate from the wheel)</span></p>' : '';
-          selectedBar.innerHTML = faceChip + (selected.length ?
-            '<div class="mb-2 flex flex-wrap items-center justify-between gap-2"><p class="text-sm font-bold text-[#19382B]">Your feelings (' + selected.length + '/3)</p><span class="text-xs text-[#424E46]">Intensity is optional · 0–10</span></div>' +
-            '<div class="space-y-2">' + selected.map((s, i) => {
-              const val = s.intensity == null ? null : s.intensity;
-              const label = htmlEscape(s.label), trail = htmlEscape(s.parentTrail);
-              return '<div class="rounded-xl border bg-white p-3" style="border-color:' + s.border + '88">' +
-                '<div class="flex items-center justify-between gap-2"><div class="min-w-0"><span class="text-sm font-bold text-[#1C332B]">' + label + '</span> <span class="text-xs text-[#424E46]">' + trail + '</span></div>' +
-                '<button type="button" data-ww-remove="' + i + '" class="min-h-[44px] shrink-0 rounded-lg border border-[#D8D6CA] px-3 text-xs font-semibold text-[#19382B]" aria-label="Remove ' + label + '">Remove ×</button></div>' +
-                '<div class="mt-2 flex flex-wrap items-center gap-2"><label for="ww-intensity-' + i + '" class="text-xs font-semibold text-[#424E46]">Intensity</label>' +
-                '<select id="ww-intensity-' + i + '" data-ww-intensity="' + i + '" aria-label="Intensity of ' + label + ' from 0 to 10, optional" class="min-h-[44px] rounded-lg border border-[#C6CFC3] bg-white px-3 text-sm font-semibold text-[#19382B]">' +
-                '<option value=""' + (val == null ? ' selected' : '') + '>Not rated</option>' +
-                Array.from({length:11}, (_, n) => '<option value="' + n + '"' + (val === n ? ' selected' : '') + '>' + n + '/10</option>').join('') +
-                '</select><span class="text-xs text-[#424E46]">0 = not felt · 10 = strongest</span></div></div>';
-            }).join('') + '</div>' : '');
-          selectedBar.querySelectorAll('[data-ww-remove]').forEach((btn) => btn.addEventListener('click', () => {
-            selected.splice(Number(btn.dataset.wwRemove), 1);
-            afterChange();
-          }));
-          selectedBar.querySelectorAll('[data-ww-intensity]').forEach((control) => control.addEventListener('change', () => {
-            const item = selected[Number(control.dataset.wwIntensity)];
-            if (!item) return;
-            item.intensity = control.value === '' ? null : Math.max(0, Math.min(10, Number(control.value)));
-            renderEmotionSkills();
-          }));
-        }
-
-        // Rules are intentionally transparent, optional, and based on the wheel's
-        // existing emotion families. They make suggestions, not diagnoses.
-        const skillChoices = {
-          breath: { title: 'Guided breathing', description: 'A short pause to settle your body before deciding what to do next.', action: 'Try breathing' },
-          pmr: { title: 'Muscle relaxation', description: 'Release physical tension with the guided progressive muscle relaxation exercise.', action: 'Open muscle relaxation' },
-          bodyscan: { title: 'Guided body scan', description: 'Notice sensations and ground yourself in the present moment.', action: 'Open body scan' },
-          facts: { title: 'Check the Facts', description: 'Explore the situation, your interpretation, and what the evidence supports.', action: 'Open worksheet', worksheet: 'Check the Facts' },
-          opposite: { title: 'Opposite Action', description: 'Consider whether acting differently from an emotion urge would help.', action: 'Open worksheet', worksheet: 'Opposite Action' },
-          values: { title: 'Self-compassion and values reflection', description: 'Consider what matters to you and one kind, workable next step.', action: 'Open reflection', worksheet: 'Self-Compassion' },
-        };
-        function chooseEmotionSkills() {
-          if (!selected.length) return [];
-          const ordered = selected.slice().sort((a, b) => (b.intensity == null ? -1 : b.intensity) - (a.intensity == null ? -1 : a.intensity));
-          const choices = [];
-          const add = (id) => { if (!choices.includes(id)) choices.push(id); };
-          ordered.forEach((s) => {
-            const core = String(s.path).split(' → ')[0];
-            const word = s.label.toLowerCase();
-            const high = s.intensity != null && s.intensity >= 7;
-            if (core === 'Angry' || core === 'Fearful') {
-              if (high) add('breath');
-              if (core === 'Angry') add('pmr');
-              else add('bodyscan');
-              add('facts');
-            } else if (core === 'Sad') {
-              if (/guilt|asham|remors|worthless|inferior/i.test(word)) add('values');
-              else add('bodyscan');
-              add('values');
-            } else if (core === 'Disgusted') {
-              add(/guilt|asham|remors/i.test(word) ? 'values' : 'facts');
-              add('bodyscan');
-            } else if (core === 'Bad') {
-              add(high ? 'breath' : 'bodyscan');
-              add('facts');
-            } else if (core === 'Surprised') {
-              add('bodyscan');
-              add('facts');
-            } else if (core === 'Happy') {
-              add('values');
-              add('bodyscan');
-            }
+          selectedBar.classList.add('flex');
+          const faceChip = faceWord ? '<span class="inline-flex items-center gap-1 rounded-full border border-[#C6CFC3] bg-white px-2.5 py-1 text-xs font-semibold text-[#1C332B]" title="Your face counts as one of your feeling words">Face: ' + faceWord + '</span>' : '';
+          selectedBar.innerHTML = faceChip + selected
+            .map(
+              (s, i) => `<button type="button" data-ww-remove="${i}" style="background:${s.softBg};border-color:${s.border};color:${s.text}" class="inline-flex items-center gap-1 rounded-full border px-2.5 py-1 text-xs font-semibold shadow-xs transition hover:opacity-80"><span>${s.label}</span><span class="text-[10px] opacity-75">(${s.parentTrail})</span><span class="ml-0.5 font-bold">×</span></button>`
+            )
+            .join('');
+          selectedBar.querySelectorAll('[data-ww-remove]').forEach((btn) => {
+            btn.addEventListener('click', () => {
+              selected.splice(Number(btn.dataset.wwRemove), 1);
+              afterChange();
+            });
           });
-          return choices.slice(0, 2);
-        }
-        function launchEmotionSkill(id) {
-          const skill = skillChoices[id];
-          if (!skill) return;
-          if (id === 'breath' && typeof window.__anchorOpenBreath === 'function') window.__anchorOpenBreath();
-          else if ((id === 'pmr' || id === 'bodyscan') && typeof window.openAudioModal === 'function') window.openAudioModal(id);
-          else if (skill.worksheet && typeof window.openMobileDbtWorksheet === 'function') window.openMobileDbtWorksheet(skill.worksheet);
-        }
-        function renderEmotionSkills() {
-          if (!skillsPanel) return;
-          if (!selected.length) { skillsPanel.classList.add('hidden'); skillsPanel.innerHTML = ''; return; }
-          const names = selected.map((s) => htmlEscape(s.label) + (s.intensity == null ? '' : ' (' + intensitySummary(s.intensity) + ')')).join(', ');
-          const choices = chooseEmotionSkills();
-          skillsPanel.classList.remove('hidden');
-          skillsPanel.innerHTML = '<div class="mb-2"><h3 class="text-sm font-bold text-[#19382B]">A couple of skills you could try</h3>' +
-            '<p class="mt-1 text-xs text-[#424E46]">Based on ' + names + '. Suggestions, not prescriptions. You can use any other Anchor tool instead.</p></div>' +
-            '<div class="grid grid-cols-1 gap-2 sm:grid-cols-2">' + choices.map((id) => {
-              const c = skillChoices[id];
-              return '<div class="flex flex-col justify-between gap-3 rounded-xl border border-[#C6CFC3] bg-white p-3">' +
-                '<div><p class="text-sm font-bold text-[#19382B]">' + c.title + '</p><p class="mt-1 text-xs leading-relaxed text-[#424E46]">' + c.description + '</p></div>' +
-                '<button type="button" data-ww-skill="' + id + '" class="min-h-[44px] rounded-lg bg-[#19382B] px-3 py-2 text-sm font-semibold text-white">' + c.action + '</button></div>';
-            }).join('') + '</div><p class="mt-2 text-xs text-[#424E46]">You can change or clear any intensity above. No rating is required to check in.</p>';
-          skillsPanel.querySelectorAll('[data-ww-skill]').forEach((btn) => btn.addEventListener('click', () => launchEmotionSkill(btn.dataset.wwSkill)));
         }
 
         function renderSvgWheel() {
@@ -8712,7 +8285,6 @@
               middle: parts[1] || null,
               outer: parts[2] || null,
               path: s.path,
-              intensity: s.intensity == null ? null : s.intensity,
             };
           });
 
@@ -8723,13 +8295,9 @@
         const NS = 'http://www.w3.org/2000/svg';
         const diveSvg = document.getElementById('ww-dive');
         const diveDock = document.getElementById('ww-dock');
-        const familyFocus = document.getElementById('ww-family-focus');
         let dLayout = [];
         let dive = { fi: null, mi: null };
         let view = { rot: 0, s: 1, rc: 0 };
-        let overviewRotation = 0;
-        let wheelGesture = null;
-        let suppressWheelClick = false;
         let animId = 0;
         let diveG = null;
         const labelEls = [];
@@ -8773,10 +8341,9 @@
           Object.keys(attrs || {}).forEach((k) => el.setAttribute(k, attrs[k]));
           return el;
         }
-        function addWedge(g, d, fill, meta) {
+        function addWedge(g, d, fill, meta, onTap) {
           const p = mk('path', { d, fill, stroke: '#FFFFFF', 'stroke-width': '0.45', style: 'cursor:pointer' });
-          p.dataset.wwFamily = String(meta.fi);
-          p.dataset.wwPath = meta.path;
+          p.addEventListener('click', onTap);
           g.appendChild(p);
           wedgeEls.push(Object.assign({ el: p, base: fill }, meta));
         }
@@ -8797,13 +8364,13 @@
           dLayout.forEach((f, fi) => {
             const fam = f.fam;
             const labelSize = Math.max(4.4, Math.min(5.4, (f.a1 - f.a0) / 9));
-            addWedge(diveG, wedgeD(0, R1, f.a0, f.a1), fam.fill, { fi, kind: 'core', path: fam.core });
+            addWedge(diveG, wedgeD(0, R1, f.a0, f.a1), fam.fill, { fi, kind: 'core', path: fam.core }, () => coreTap(fi));
             addLabel(diveG, fam.core, 17, f.a0, f.a1, labelSize, { fi, kind: 'core', path: fam.core });
             f.mids.forEach((m, mi) => {
-              addWedge(diveG, wedgeD(R1, R2, m.a0, m.a1), fam.mid, { fi, mi, kind: 'mid', path: fam.core + ' \u2192 ' + m.name });
+              addWedge(diveG, wedgeD(R1, R2, m.a0, m.a1), fam.mid, { fi, mi, kind: 'mid', path: fam.core + ' \u2192 ' + m.name }, () => midTap(fi, mi));
               addLabel(diveG, m.name, 44, m.a0, m.a1, 3.9, { fi, mi, kind: 'mid', path: fam.core + ' \u2192 ' + m.name });
               m.outs.forEach((o, oi) => {
-                addWedge(diveG, wedgeD(R2, R3, o.a0, o.a1), fam.outer, { fi, mi, kind: 'outer', path: o.path });
+                addWedge(diveG, wedgeD(R2, R3, o.a0, o.a1), fam.outer, { fi, mi, kind: 'outer', path: o.path }, () => outerTap(fi, mi, oi));
                 addLabel(diveG, o.label, 79, o.a0, o.a1, 3.3, { fi, mi, kind: 'outer', path: o.path });
               });
             });
@@ -8829,7 +8396,7 @@
         }
 
         function targetFor(fi, mi) {
-          if (fi == null) return { rot: overviewRotation, s: 1, rc: 0 };
+          if (fi == null) return { rot: 0, s: 1, rc: 0 };
           const f = dLayout[fi];
           if (mi == null) {
             const w = f.a1 - f.a0;
@@ -8890,152 +8457,82 @@
           paintDim();
         }
 
-        function goBack() { diveTo(null, null); }
+        function coreTap(fi) {
+          if (dive.fi === fi && dive.mi != null) diveTo(fi, null);
+          else if (dive.fi === fi) diveTo(null, null);
+          else diveTo(fi, null);
+        }
+        function midTap(fi, mi) {
+          if (dive.fi === fi && dive.mi === mi) diveTo(fi, null);
+          else diveTo(fi, mi);
+        }
+        function goBack() {
+          if (dive.mi != null) diveTo(dive.fi, null);
+          else if (dive.fi != null) diveTo(null, null);
+        }
 
         function itemByPath(path) { return FLAT.find((x) => x.path === path); }
-        function diveTo(fi) {
-          // A family is the only zoom level. Never force a middle/outer wedge drill-down.
-          dive = { fi, mi: null };
-          ++animId;
-          animateTo(targetFor(fi, null));
+        function diveTo(fi, mi) {
+          dive = { fi, mi };
+          animateTo(targetFor(fi, mi));
           paintDim();
           renderDock();
-          renderFamilyFocus();
+        }
+        function outerTap(fi, mi, oi) {
+          const o = dLayout[fi].mids[mi].outs[oi];
+          if (dive.fi === fi && dive.mi === mi) {
+            const it = itemByPath(o.path);
+            if (it) toggleSelection(pickPayload(it));
+          } else {
+            diveTo(fi, mi);
+          }
         }
         function focusPath(path) {
-          const fi = dLayout.findIndex((f) => f.fam.core === String(path).split(' \u2192 ')[0]);
-          if (fi >= 0) diveTo(fi);
-        }
-        function rotateOverview(degrees) {
-          if (dive.fi != null) return;
-          ++animId;
-          overviewRotation += degrees;
-          view.rot = overviewRotation;
-          view.s = 1;
-          view.rc = 0;
-          applyView();
-        }
-        function pointerAngle(e) {
-          const box = diveSvg.getBoundingClientRect();
-          return Math.atan2(e.clientY - (box.top + box.height / 2), e.clientX - (box.left + box.width / 2)) * 180 / Math.PI;
-        }
-        function onWheelPointerDown(e) {
-          if (e.button !== 0 && e.pointerType === 'mouse') return;
-          const wedge = e.target.closest('[data-ww-family]');
-          wheelGesture = {
-            id: e.pointerId, x: e.clientX, y: e.clientY,
-            angle: pointerAngle(e), dragged: false,
-            family: wedge ? Number(wedge.dataset.wwFamily) : null,
-            path: wedge ? wedge.dataset.wwPath : null
-          };
-          suppressWheelClick = false;
-          try { diveSvg.setPointerCapture(e.pointerId); } catch (_) {}
-        }
-        function onWheelPointerMove(e) {
-          const g = wheelGesture;
-          if (!g || g.id !== e.pointerId) return;
-          const dist = Math.hypot(e.clientX - g.x, e.clientY - g.y);
-          if (dist > 8) g.dragged = true;
-          if (!g.dragged || dive.fi != null) return;
-          const next = pointerAngle(e);
-          let diff = next - g.angle;
-          while (diff > 180) diff -= 360;
-          while (diff < -180) diff += 360;
-          rotateOverview(diff);
-          g.angle = next;
-        }
-        function onWheelPointerUp(e) {
-          const g = wheelGesture;
-          if (!g || g.id !== e.pointerId) return;
-          wheelGesture = null;
-          suppressWheelClick = true;
-          try { if (diveSvg.hasPointerCapture(e.pointerId)) diveSvg.releasePointerCapture(e.pointerId); } catch (_) {}
-          if (g.dragged || g.family == null) return;
-          if (dive.fi == null || dive.fi !== g.family) {
-            diveTo(g.family);
-          } else if (g.path) {
-            // In the focused view, the exact tapped ring/word can be chosen directly.
-            const it = itemByPath(g.path);
-            if (it) toggleSelection(pickPayload(it));
-          }
-        }
-        if (diveSvg) {
-          diveSvg.addEventListener('pointerdown', onWheelPointerDown);
-          diveSvg.addEventListener('pointermove', onWheelPointerMove);
-          diveSvg.addEventListener('pointerup', onWheelPointerUp);
-          diveSvg.addEventListener('pointercancel', () => { wheelGesture = null; });
-          diveSvg.addEventListener('click', (e) => {
-            // Pointer events handle mouse/touch; retain keyboard/synthetic click activation.
-            if (suppressWheelClick) { suppressWheelClick = false; return; }
-            const wedge = e.target.closest('[data-ww-family]');
-            if (!wedge) return;
-            const fi = Number(wedge.dataset.wwFamily);
-            if (dive.fi !== fi) diveTo(fi);
-            else {
-              const it = itemByPath(wedge.dataset.wwPath);
-              if (it) toggleSelection(pickPayload(it));
-            }
-          });
-          diveSvg.addEventListener('wheel', (e) => {
-            if (dive.fi != null) return; // In focus, normal page scrolling remains available.
-            e.preventDefault();
-            rotateOverview(Math.max(-22, Math.min(22, e.deltaY * (e.deltaMode === 1 ? 2 : 0.18))));
-          }, { passive: false });
+          const parts = String(path).split(' \u2192 ');
+          const fi = dLayout.findIndex((f) => f.fam.core === parts[0]);
+          if (fi < 0) return;
+          if (parts.length === 1) { diveTo(fi, null); return; }
+          const mi = dLayout[fi].mids.findIndex((m) => m.name === parts[1]);
+          diveTo(fi, mi >= 0 ? mi : null);
         }
 
-        function renderFamilyFocus() {
-          if (!familyFocus) return;
-          if (dive.fi == null) {
-            familyFocus.classList.add('hidden');
-            familyFocus.innerHTML = '';
-            return;
-          }
-          const f = dLayout[dive.fi].fam;
-          const fi = dive.fi;
-          const previous = (fi - 1 + dLayout.length) % dLayout.length;
-          const next = (fi + 1) % dLayout.length;
-          const choice = (item, isCore = false) => {
-            const on = isSelected(item.path);
-            return '<button type="button" data-wfocus-pick="' + item.path + '" aria-pressed="' + on + '" class="rounded-lg border px-3 py-2.5 text-sm font-semibold text-left transition" style="min-height:44px;background:' + (on ? f.border : isCore ? f.softBg : '#FFFFFF') + ';color:' + (on ? '#FFFFFF' : f.text) + ';border-color:' + f.border + '">' + (on ? '\u2713 ' : '') + item.label + '</button>';
-          };
-          const core = itemByPath(f.core);
-          const groups = f.mids.map((m) => {
-            const middle = itemByPath(f.core + ' \u2192 ' + m.name);
-            return '<div class="rounded-xl border p-2.5 space-y-2" style="border-color:' + f.border + '66">' +
-              '<div class="flex flex-wrap gap-2">' + choice(middle) + '</div>' +
-              '<div class="flex flex-wrap gap-2">' + m.outer.map((name) => choice(itemByPath(middle.path + ' \u2192 ' + name))).join('') + '</div></div>';
-          }).join('');
-          familyFocus.innerHTML = '<div class="flex items-center justify-between gap-2 mb-3">' +
-            '<button type="button" data-wfocus-nav="' + previous + '" class="rounded-full border px-3 py-2 text-xs font-semibold" style="min-height:44px;border-color:' + f.border + '">\u2190 Prev</button>' +
-            '<div class="text-center"><p class="text-base font-bold" style="color:' + f.text + '">' + f.core + '</p><p class="text-[11px] text-[#424E46]">Choose any feeling below</p></div>' +
-            '<button type="button" data-wfocus-nav="' + next + '" class="rounded-full border px-3 py-2 text-xs font-semibold" style="min-height:44px;border-color:' + f.border + '">Next \u2192</button></div>' +
-            '<div class="space-y-3"><div><p class="mb-1.5 text-[11px] font-bold uppercase tracking-wide text-[#424E46]">Core emotion</p>' + choice(core, true) + '</div>' +
-            '<div><p class="mb-1.5 text-[11px] font-bold uppercase tracking-wide text-[#424E46]">More specific feelings and precise words</p><div class="grid grid-cols-1 sm:grid-cols-2 gap-2">' + groups + '</div></div></div>' +
-            '<button type="button" data-wfocus-back class="mt-3 w-full rounded-lg border border-[#C6CFC3] bg-white px-3 py-2.5 text-sm font-semibold text-[#19382B]">Show whole wheel</button>';
-          familyFocus.classList.remove('hidden');
-          familyFocus.querySelectorAll('[data-wfocus-pick]').forEach((btn) => btn.addEventListener('click', () => {
-            const item = itemByPath(btn.dataset.wfocusPick);
-            if (item) toggleSelection(pickPayload(item));
-          }));
-          familyFocus.querySelectorAll('[data-wfocus-nav]').forEach((btn) => btn.addEventListener('click', () => diveTo(Number(btn.dataset.wfocusNav))));
-          familyFocus.querySelector('[data-wfocus-back]')?.addEventListener('click', goBack);
-        }
         function renderDock() {
           if (!diveDock) return;
-          const focused = dive.fi != null;
+          const lvl = dive.fi == null ? 0 : dive.mi == null ? 1 : 2;
+          const f = lvl ? dLayout[dive.fi] : null;
+          const m = lvl === 2 ? f.mids[dive.mi] : null;
           const backBtn = document.getElementById('ww-back');
           if (backBtn) {
-            backBtn.classList.toggle('hidden', !focused);
-            backBtn.textContent = '\u2039 Whole wheel';
+            backBtn.classList.toggle('hidden', lvl === 0);
+            backBtn.textContent = lvl === 2 ? '\u2039 Back to ' + f.fam.core : '\u2039 Whole wheel';
           }
-          const hint = focused
-            ? 'Select any feeling in this family, or use Prev / Next to explore another. Your choices stay selected.'
-            : 'Tap any color to enlarge that whole emotion family. Drag with a finger or mouse, or scroll over the wheel, to rotate.';
-          const buttons = focused ? '' : '<div class="flex items-center justify-center gap-2"><button type="button" data-wrotate="-22.5" aria-label="Rotate wheel counterclockwise" class="rounded-full border border-[#C6CFC3] bg-white px-3 py-2 text-sm font-semibold text-[#19382B]">\u21b6 Rotate</button><button type="button" data-wrotate="22.5" aria-label="Rotate wheel clockwise" class="rounded-full border border-[#C6CFC3] bg-white px-3 py-2 text-sm font-semibold text-[#19382B]">Rotate \u21b7</button></div>';
-          diveDock.innerHTML = '<div class="ww-status"><p class="text-xs font-bold text-[#1C332B]">' + selected.length + ' of 3 feelings picked</p><p class="text-[11px] text-[#424E46]">' + hint + '</p></div>' + buttons;
-          diveDock.querySelectorAll('[data-wrotate]').forEach((btn) => btn.addEventListener('click', () => rotateOverview(Number(btn.dataset.wrotate))));
+          const btn = 'rounded-full border border-[#C6CFC3] bg-white px-3 py-1 text-xs font-bold text-[#1C332B]';
+          // Breadcrumbs only once you have zoomed in (at the top level they just repeated the wheel itself).
+          let crumbs = lvl ? '<button type="button" data-wz="0" class="' + btn + '">Whole wheel</button>' : '';
+          if (f) crumbs += ' <span class="text-xs">\u203a</span> <button type="button" data-wz="1" class="' + btn + '" style="background:' + f.fam.fill + ';color:#fff;border-color:' + f.fam.border + '">' + f.fam.core + '</button>';
+          if (m) crumbs += ' <span class="text-xs">\u203a</span> <span class="' + btn + '" style="background:' + f.fam.mid + ';color:#fff;border-color:' + f.fam.border + '">' + m.name + '</span>';
+          const n = selected.length;
+          const hint = lvl === 0 ? 'Tap a color to dive in, or search for a word above.'
+            : lvl === 1 ? 'Tap a slice to zoom in. Tap the big colored center to go back.'
+            : 'Tap each word that fits. You can pick up to 3 feelings in total. Tap a word again to remove it.';
+          let own = '';
+          if (lvl >= 1) {
+            const path = lvl === 1 ? f.fam.core : f.fam.core + ' \u2192 ' + (m && m.name);
+            const label = lvl === 1 ? f.fam.core : m.name;
+            const any = selected.some((s) => s.path === path || s.path.indexOf(path + ' \u2192 ') === 0);
+            if (isSelected(path)) own = '<button type="button" data-wpick="' + path + '" class="text-xs font-bold underline" style="color:' + f.fam.text + '">\u2713 \u201c' + label + '\u201d itself is added \u00b7 tap to remove</button>';
+            else if (!any) own = '<button type="button" data-wpick="' + path + '" class="text-xs font-bold underline" style="color:' + f.fam.text + '">None of the words fit? Use \u201c' + label + '\u201d itself</button>';
+          }
+          const count = '<p class="text-xs font-bold text-[#1C332B]">' + (n ? '\u2705 ' : '') + n + ' of 3 feelings picked' + (n ? ' <span style="color:#8A6D00">(highlighted in yellow)</span>' : '') + '</p>';
+          diveDock.innerHTML = (crumbs ? '<div class="flex flex-wrap items-center gap-1.5">' + crumbs + '</div>' : '') +
+            '<div class="ww-status">' + count + '<p class="text-[11px] text-[#424E46]">' + hint + '</p></div>' + own;
+          diveDock.querySelectorAll('[data-wz]').forEach((b) => b.addEventListener('click', () => diveTo(b.getAttribute('data-wz') === '0' ? null : dive.fi, null)));
+          diveDock.querySelectorAll('[data-wpick]').forEach((b) => b.addEventListener('click', () => {
+            const it = itemByPath(b.getAttribute('data-wpick'));
+            if (it) toggleSelection(pickPayload(it));
+          }));
         }
-        function refreshDive() { paintSel(); renderDock(); renderFamilyFocus(); }
+        function refreshDive() { paintSel(); renderDock(); }
         window.addEventListener('anchor:mood', () => renderSelectedBar());
         document.getElementById('ww-back')?.addEventListener('click', goBack);
 
@@ -9044,7 +8541,6 @@
         paintSel();
         setMode('wheel');
         renderSelectedBar();
-        renderEmotionSkills();
 
         renderSvgWheel();
         renderWedge();
@@ -9631,59 +9127,88 @@
     </script>
   
     <script>
-      // Main Worksheets panel: primary actions use the 35 guided DBT protocols.
-      // The protocol catalog is provided by AnchorSession to avoid a second,
-      // divergent mapping back to the old static worksheet modal.
-      (function initDbtGuidedLibrary() {
-        function init() {
-          const listEl = document.getElementById('dbt-library-list');
-          if (!listEl) return;
-          const section = document.getElementById('dbt-worksheets-library');
-          if (section) {
-            const title = section.querySelector('h3');
-            const description = title && title.nextElementSibling;
-            if (title) title.textContent = 'AI-Guided DBT Skills';
-            if (description) description.textContent = 'Choose any skill to practice with Anchor, one step at a time. Completed exercises can be saved to Skill History.';
-          }
-          const groups = window.AnchorSession && window.AnchorSession.getLiveSkills && window.AnchorSession.getLiveSkills();
-          if (!Array.isArray(groups) || !groups.length) {
-            listEl.textContent = 'The guided skills are temporarily unavailable. Reload this page to try again.';
-            return;
-          }
-          const safe = (value) => String(value).replace(/[&<>"']/g, ch => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
-          listEl.innerHTML = '<div class="rounded-xl border border-[#D8D6CA] bg-white/80 p-3">' +
-            '<label for="dbt-guided-search" class="block text-xs font-semibold text-[#1C332B]">Find a DBT skill</label>' +
-            '<input id="dbt-guided-search" type="search" placeholder="Search all 35 guided skills" class="mt-2 w-full rounded-lg border border-[#D8D6CA] bg-white p-3 text-sm text-[#1C332B]" autocomplete="off" />' +
-            '</div><div id="dbt-guided-results" class="space-y-3"></div>';
-          const results = listEl.querySelector('#dbt-guided-results');
-          const search = listEl.querySelector('#dbt-guided-search');
-          const draw = () => {
-            const query = search.value.toLowerCase().trim();
-            results.innerHTML = groups.map(mod => {
-              const items = mod.skills.filter(([id, title]) => !query || (title + ' ' + mod.group).toLowerCase().includes(query));
-              if (!items.length) return '';
-              return '<section class="rounded-xl border border-[#D8D6CA] bg-white/80 p-3">' +
-                '<h4 class="mb-2 text-[11px] font-bold uppercase tracking-wider text-[#3A5A40]">' + safe(mod.group) + '</h4>' +
-                '<div class="space-y-2">' + items.map(([id, title]) =>
-                  '<div class="flex flex-col gap-2 rounded-xl border border-[#E5E3D8] bg-white p-2.5 sm:flex-row sm:items-center sm:justify-between">' +
-                  '<p class="min-w-0 text-sm font-semibold text-[#1C332B]">' + safe(title) + '</p>' +
-                  '<button type="button" data-guided-skill="' + safe(id) + '" class="shrink-0 rounded-full px-3.5 py-2 text-xs font-semibold text-white transition hover:opacity-90" style="background:var(--clay-ink,#5B5056)">Practice with Anchor →</button></div>'
-                ).join('') + '</div></section>';
-            }).join('') || '<p class="rounded-xl border p-4 text-sm">No skills match that search.</p>';
-          };
-          search.addEventListener('input', draw);
-          results.addEventListener('click', event => {
-            const button = event.target.closest('[data-guided-skill]');
-            if (!button || !results.contains(button)) return;
-            const id = button.getAttribute('data-guided-skill');
-            if (window.AnchorSession && window.AnchorSession.openSkillCoach) {
-              window.AnchorSession.openSkillCoach(id);
+      (function initDbtWorksheetsLibrary() {
+        const listEl = document.getElementById('dbt-library-list');
+        if (!listEl) return;
+
+        const MODULES = [
+          {
+            name: 'Mindfulness',
+            items: [
+              { title: 'Wise Mind Practice', ref: 'Mindfulness Worksheet 3 · Manual p. 83', key: 'Wise Mind' },
+              { title: 'Observing, Describing, Participating (5 Senses)', ref: 'Mindfulness Worksheet 4a · Manual p. 85', key: 'Observe & Describe' },
+              { title: 'Nonjudgmentally, One-Mindfully, Effectively', ref: 'Mindfulness Worksheet 5a · Manual p. 89', key: 'Nonjudgmentally' },
+            ],
+          },
+          {
+            name: 'Distress Tolerance',
+            items: [
+              { title: 'STOP Skill', ref: 'DT Worksheet 2 · Manual p. 372', key: 'STOP' },
+              { title: 'Pros & Cons of Acting on Crisis Urges', ref: 'DT Worksheet 3 · Manual p. 374', key: 'Pros and Cons' },
+              { title: 'TIP / TIPP Skills (Body Chemistry Reset)', ref: 'DT Worksheet 4 · Manual p. 376', key: 'TIPP' },
+              { title: 'Distract with Wise Mind ACCEPTS', ref: 'DT Worksheet 5 · Manual p. 379', key: 'ACCEPTS' },
+              { title: 'Self-Soothing (5 Senses)', ref: 'DT Worksheet 6 · Manual p. 382', key: 'Self-Soothing' },
+              { title: 'IMPROVE the Moment', ref: 'DT Worksheet 7 · Manual p. 386', key: 'IMPROVE' },
+              { title: 'Radical Acceptance & Willingness', ref: 'DT Worksheets 9–11 · Manual pp. 394–397', key: 'Radical Acceptance' },
+            ],
+          },
+          {
+            name: 'Emotion Regulation',
+            items: [
+              { title: 'Observing & Describing Emotions', ref: 'ER Worksheet 4 · Manual p. 281', key: 'Observing Emotions' },
+              { title: 'Check the Facts', ref: 'ER Worksheet 5 · Manual p. 285', key: 'Check the Facts' },
+              { title: 'Opposite Action to Change Emotions', ref: 'ER Worksheet 7 · Manual p. 288', key: 'Opposite Action' },
+              { title: 'Problem Solving to Change Emotions', ref: 'ER Worksheet 8 · Manual p. 289', key: 'Problem Solving' },
+              { title: 'ABC PLEASE (Mastery, Cope Ahead & Body Care)', ref: 'ER Worksheets 11–14 · Manual pp. 296–303', key: 'ABC PLEASE' },
+            ],
+          },
+          {
+            name: 'Interpersonal Effectiveness',
+            items: [
+              { title: 'Clarifying Priorities', ref: 'IE Worksheet 3 · Manual p. 173', key: 'Clarifying Priorities' },
+              { title: 'DEAR MAN · GIVE · FAST Script Builder', ref: 'IE Worksheets 4–5 · Manual pp. 174–175', key: 'DEAR MAN' },
+              { title: 'Five Secrets of Effective Communication (EAR)', ref: 'Feeling Great Supplement · pp. 138–142', key: '5 Secrets' },
+            ],
+          },
+          {
+            name: 'General & Behavior Analysis',
+            items: [
+              { title: 'Chain Analysis of Problem Behavior', ref: 'General Worksheet 2 · Manual pp. 31–34', key: 'Chain Analysis' },
+            ],
+          },
+        ];
+
+        listEl.innerHTML = MODULES.map(
+          (mod) => `
+            <div class="rounded-xl border border-[#D8D6CA] bg-white/80 p-3">
+              <p class="mb-2 text-[11px] font-bold uppercase tracking-wider text-[#3A5A40]">${mod.name}</p>
+              <div class="space-y-2">
+                ${mod.items
+                  .map(
+                    (it) => `
+                  <div class="flex flex-col gap-2 rounded-xl border border-[#E5E3D8] bg-white p-2.5 sm:flex-row sm:items-center sm:justify-between">
+                    <div class="min-w-0">
+                      <p class="text-sm font-semibold text-[#1C332B]">${it.title}</p>
+                      <p class="text-[11px] text-[#424E46]">${it.ref}</p>
+                    </div>
+                    <button type="button" data-open-ws="${it.key}" class="shrink-0 rounded-full px-3.5 py-1.5 text-xs font-semibold text-white transition hover:opacity-90" style="background: var(--clay-ink, #5B5056);">
+                      Open In-App →
+                    </button>
+                  </div>`
+                  )
+                  .join('')}
+              </div>
+            </div>`
+        ).join('');
+
+        listEl.querySelectorAll('[data-open-ws]').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            const key = btn.getAttribute('data-open-ws') || 'Check the Facts';
+            if (typeof window.openMobileDbtWorksheet === 'function') {
+              window.openMobileDbtWorksheet(key);
             }
           });
-          draw();
-        }
-        if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init, { once:true });
-        else init();
+        });
       })();
     </script>
   
@@ -10578,16 +10103,16 @@
           ];
           const slugMatch = SLUG_MAP.find(([fn]) => fn(k));
           const imgBtn = slugMatch
-            ? `<button type="button" onclick="window.openManualHandoutLightbox('/handouts/${slugMatch[1]}.jpg', '${g.ref}')" class="rws-original-handout mt-2.5 inline-flex items-center gap-1.5 rounded-full border border-[#D8D6CA] bg-white px-3 py-1.5 text-[11px] font-semibold transition hover:opacity-85">📄 View Original Manual Handout</button>`
+            ? `<button type="button" onclick="window.openManualHandoutLightbox('/handouts/${slugMatch[1]}.jpg', '${g.ref}')" class="mt-2.5 inline-flex items-center gap-1.5 rounded-full border border-[#D8D6CA] bg-white px-3 py-1.5 text-[11px] font-semibold transition hover:opacity-85" style="color: var(--clay-ink, #1C332B);">📄 View Original Manual Handout</button>`
             : '';
           return `
-            <details open class="rws-skill-guide rounded-2xl border border-[#D8D6CA] p-3.5" style="background: var(--clay-surface-soft, #FAF3EC);">
-              <summary class="cursor-pointer select-none flex items-center justify-between gap-2 text-xs font-bold">
+            <details open class="rounded-2xl border border-[#D8D6CA] p-3.5" style="background: var(--clay-surface-soft, #FAF3EC);">
+              <summary class="cursor-pointer select-none flex items-center justify-between gap-2 text-xs font-bold" style="color: var(--clay-ink, #1C332B);">
                 <span>📖 How This Skill Works (${g.ref})</span>
                 <span class="text-[10px] font-semibold opacity-70">Tap to hide/show</span>
               </summary>
-              ${getVisualDiagramSvg(k)}<p class="mt-2 text-xs font-semibold">${g.when}</p>
-              <ul class="rws-guide-points mt-2 space-y-1 text-xs leading-relaxed">
+              ${getVisualDiagramSvg(k)}<p class="mt-2 text-xs font-semibold" style="color: var(--clay-ink, #1C332B);">${g.when}</p>
+              <ul class="mt-2 space-y-1 text-xs leading-relaxed text-[#3A4741]">
                 ${g.bullets.map((b) => `<li>• ${b}</li>`).join('')}
               </ul>
               ${imgBtn}
@@ -10659,7 +10184,7 @@
           let list = [];
           try { list = JSON.parse(localStorage.getItem('anchor_entries_v1') || '[]'); } catch {}
           if (!Array.isArray(list)) list = [];
-          return list.filter((e) => e && e.timestamp && !e.isSample && !e.deletedAt && e.suds !== null && e.suds !== undefined && Number.isFinite(Number(e.suds)))
+          return list.filter((e) => e && e.timestamp && !e.isSample && !e.deletedAt && Number.isFinite(Number(e.suds)))
             .sort((a, b) => String(b.timestamp).localeCompare(String(a.timestamp)));
         };
         let lastSig = '';
@@ -10796,58 +10321,6 @@
   .as-modal .box{background:#FFFCF6;border-radius:24px;padding:20px;max-width:420px;width:100%;max-height:92vh;overflow-y:auto}
   #as-history{position:fixed;inset:0;z-index:46;display:none;flex-direction:column;height:100vh;height:100dvh;background:#FFF8EE}
   #as-history.open{display:flex}
-
-  /* DBT Skills Coach: contrast-safe across light/dark themes, including active steps. */
-  #as-overlay .as-live-coach-card,
-  #as-overlay .as-live-context,
-  #as-overlay .as-live-record { color:#273B34; }
-  #as-overlay .as-live-coach-card h3,
-  #as-overlay .as-live-record h3 { color:#245C4C; }
-  #as-overlay .as-live-coach-card p,
-  #as-overlay .as-live-context p,
-  #as-overlay .as-live-record p { color:#3C5148; opacity:1; }
-  #as-overlay .as-live-coach-card label,
-  #as-overlay .as-live-context label,
-  #as-overlay .as-live-record label,
-  #as-overlay .as-live-coach-card strong { color:#273B34; }
-  #as-overlay :is(.as-live-coach-card,.as-live-context,.as-live-record) .as-ta { color:#26372F; background:#FFFEFC; border-color:#A4B0AA; }
-  #as-overlay :is(.as-live-coach-card,.as-live-context,.as-live-record) .as-ta::placeholder { color:#626F68; opacity:1; }
-  #as-overlay .as-live-turn { color:#253931; }
-  html.anchor-dark #as-overlay :is(.as-live-coach-card,.as-live-context,.as-live-record) { background:#302B36 !important; color:#F2EEF5 !important; border:1px solid #625B6B; }
-  html.anchor-dark #as-overlay :is(.as-live-coach-card,.as-live-context,.as-live-record) h3 { color:#C6E6D0 !important; }
-  html.anchor-dark #as-overlay :is(.as-live-coach-card,.as-live-context,.as-live-record) p,
-  html.anchor-dark #as-overlay :is(.as-live-coach-card,.as-live-context,.as-live-record) label,
-  html.anchor-dark #as-overlay :is(.as-live-coach-card,.as-live-context,.as-live-record) strong { color:#F0EBF3 !important; opacity:1 !important; }
-  html.anchor-dark #as-overlay :is(.as-live-coach-card,.as-live-context,.as-live-record) p[style*="font-size:12px"],
-  html.anchor-dark #as-overlay :is(.as-live-coach-card,.as-live-context,.as-live-record) p[style*="font-size:13px"] { color:#D7CFDC !important; }
-  html.anchor-dark #as-overlay :is(.as-live-coach-card,.as-live-context,.as-live-record) .as-ta { background:#292532 !important; border:1px solid #777083 !important; color:#F5F0F7 !important; caret-color:#F5F0F7; }
-  html.anchor-dark #as-overlay :is(.as-live-coach-card,.as-live-context,.as-live-record) .as-ta::placeholder { color:#C9C1D0 !important; opacity:1 !important; }
-  html.anchor-dark #as-overlay :is(.as-live-coach-card,.as-live-context,.as-live-record) .as-live-turn-user { background:#354C47 !important; color:#F3F6F4 !important; }
-  html.anchor-dark #as-overlay :is(.as-live-coach-card,.as-live-context,.as-live-record) .as-live-turn-anchor { background:#3A3442 !important; color:#F3EFF6 !important; border:1px solid #655B70; }
-  html.anchor-dark #as-overlay :is(.as-live-coach-card,.as-live-context,.as-live-record) .as-live-turn :is(p,strong) { color:inherit !important; }
-  html.anchor-dark #as-overlay :is(.as-live-coach-card,.as-live-context,.as-live-record) .as-btn.ghost { background:#3C3545 !important; color:#F3EDF5 !important; border-color:#766D81 !important; }
-  html.anchor-dark #as-overlay :is(.as-live-coach-card,.as-live-context,.as-live-record) .as-btn.pri { color:#FFFFFF !important; }
-  @media (max-width:480px) { #as-overlay :is(.as-live-coach-card,.as-live-context,.as-live-record) .as-ta { font-size:16px; } }
-
-  /* Rich DBT worksheets: readable instructions in both themes. Scoped so other pages stay unchanged. */
-  #rich-dbt-ws-modal .rws-skill-guide { color:#24352F; }
-  #rich-dbt-ws-modal .rws-skill-guide summary,
-  #rich-dbt-ws-modal .rws-skill-guide p,
-  #rich-dbt-ws-modal .rws-guide-points,
-  #rich-dbt-ws-modal .rws-guide-points li,
-  #rich-dbt-ws-modal .rws-guide-points strong { color:inherit; }
-  #rich-dbt-ws-modal .rws-original-handout { background:#FFFEFB; color:#24352F; }
-  #rich-dbt-ws-modal .rws-skill-guide svg { display:block; padding:5px; border-radius:12px; background:#F7F4ED; --clay-ink:#253830; --clay-blue:#89B0C9; --clay-peach:#E4B9A8; }
-  html.anchor-dark #rich-dbt-ws-modal .rws-skill-guide { background:#35323C !important; color:#F1EEE9 !important; border-color:#625C6A !important; }
-  html.anchor-dark #rich-dbt-ws-modal .rws-skill-guide summary,
-  html.anchor-dark #rich-dbt-ws-modal .rws-skill-guide p,
-  html.anchor-dark #rich-dbt-ws-modal .rws-guide-points,
-  html.anchor-dark #rich-dbt-ws-modal .rws-guide-points li,
-  html.anchor-dark #rich-dbt-ws-modal .rws-guide-points strong { color:#F1EEE9 !important; opacity:1; }
-  html.anchor-dark #rich-dbt-ws-modal .rws-original-handout { background:#F7F4ED !important; color:#24352F !important; border-color:#B5B1A9 !important; }
-  html.anchor-dark #rich-dbt-ws-modal #rws-body :is(p,li,label,legend,h4,h5):not(.rws-original-handout) { color:#F0EBE5; }
-  html.anchor-dark #rich-dbt-ws-modal #rws-body :is(input:not([type=checkbox]):not([type=radio]):not([type=range]),textarea,select) { color:#F5F0EB; caret-color:#F5F0EB; }
-  html.anchor-dark #rich-dbt-ws-modal #rws-body :is(input,textarea)::placeholder { color:#BBB6C1; opacity:1; }
   html.anchor-dark .ws-sheet{background:#2A2420;border-color:#54483f;box-shadow:none;color:#F0E9E4}
   html.anchor-dark .ws-head{border-bottom-color:#B5A878}
   html.anchor-dark .ws-kicker{color:#D8CFA9}
@@ -11164,7 +10637,6 @@
     return { line: BREAKDOWN, learned: no.length >= 2, n: log.length };
   }
   function logThink(suds, canThink) {
-    if (S && S.preview) return; // Never train the saved distress threshold on practice data.
     if (!canThink) return;
     const log = readThinkLog(); log.push({ suds, canThink, at: Date.now(), synced: false });
     try { localStorage.setItem(THINK_KEY, JSON.stringify(log.slice(-40))); } catch {}
@@ -11361,7 +10833,7 @@
       (by[k] = by[k] || []).push(r);
     });
     const avg = (a) => a.reduce((x, y) => x + y, 0) / a.length;
-    return Object.keys(by).map((k) => { const a = by[k]; const b = avg(a.map((r) => r.sudsBefore)); const c = avg(a.map((r) => r.sudsAfter)); return { key: k, name: a[0].skillName || k, n: a.length, before: Math.round(b), after: Math.round(c), drop: Math.round(b - c), dates: a.map((r)=>String(r.createdAt||'').slice(0,10)).filter(Boolean).slice(0,8) }; })
+    return Object.keys(by).map((k) => { const a = by[k]; const b = avg(a.map((r) => r.sudsBefore)); const c = avg(a.map((r) => r.sudsAfter)); return { key: k, name: a[0].skillName || k, n: a.length, before: Math.round(b), after: Math.round(c), drop: Math.round(b - c) }; })
       .filter((x) => x.n >= 2).sort((p, q) => q.drop - p.drop);
   }
   function planInsightsHtml() {
@@ -11535,7 +11007,6 @@
     return vals;
   }
   function wsPersist(i) {
-    if (S && S.preview) return;
     try { localStorage.setItem('anchorWs:' + String(S.entry.id) + ':' + S.stack[i].skill.key, JSON.stringify(S.ws[i])); } catch {}
   }
   // ----- Faithful worksheet pages: the real page is shown as-is and your answers are written onto it -----
@@ -12168,456 +11639,16 @@
     if (b) b.addEventListener('click', loadGuide);
   }
 
-  // These are owner-approved, short coaching memories, saved in D1 and editable at any time.
-  // The check-in conversation itself is not automatically retained as a memory.
-  let COACH_MEMORY = { items: [], loading: false, loaded: false, error: '', editing: null, note: '', category: 'other', busy: false };
-  let EMOTION_INSIGHTS = { entries: [], loading: false, loaded: false, error: '', expanded: false };
-  window.addEventListener('anchor:entry-saved', () => {
-    EMOTION_INSIGHTS.loaded = false;
-    if (S && overlay.classList.contains('open') && !EMOTION_INSIGHTS.loading) fetchEmotionInsights();
-  });
-  function memoryPanelHtml() {
-    if (S && S.preview) return ''; // Practice is not a memory-editing session.
-    const m = COACH_MEMORY;
-    let out = '<div class="as-card" style="--cardbg:#F3F4F9;--ac:#45647D"><h3>COACHING MEMORY</h3>' +
-      '<p style="font-size:13px;color:#4A5851">Only notes you choose to save become lasting memories. You can change or remove them at any time, and they can be used at your next check-in.</p>';
-    if (m.loading) out += '<p role="status">Loading memories...</p>';
-    if (m.error) out += '<p role="alert" class="as-err">' + esc(m.error) + '</p>';
-    if (!m.loading) {
-      if (!m.items.length) out += '<p style="font-size:13px;color:#59665E">No saved coaching memories yet.</p>';
-      m.items.forEach((it) => {
-        out += '<div style="border:1px solid #CFDAD8;border-radius:10px;padding:10px;margin:8px 0;background:#fff">' +
-          '<p style="font-size:12px;font-weight:700;color:#4B675D">' + esc(it.category || 'other') + '</p>' +
-          '<p style="font-size:14px;white-space:pre-wrap;overflow-wrap:anywhere">' + esc(it.note) + '</p>' +
-          '<div style="display:flex;gap:8px;flex-wrap:wrap"><button type="button" class="as-btn ghost" data-memory-edit="' + esc(it.id) + '" style="min-height:42px">Edit</button>' +
-          '<button type="button" class="as-btn ghost" data-memory-delete="' + esc(it.id) + '" style="min-height:42px">Delete</button></div></div>';
-      });
-      out += '<label for="as-memory-note" style="display:block;font-size:14px;font-weight:700;margin-top:10px">' + (m.editing ? 'Edit memory' : 'Add something useful to remember') + '</label>' +
-        '<textarea id="as-memory-note" class="as-ta" rows="2" maxlength="500" placeholder="Example: Ask me how the conversation with my sister went." style="min-height:72px">' + esc(m.note) + '</textarea>' +
-        '<label for="as-memory-category" style="display:block;font-size:13px;margin-top:8px">Category</label>' +
-        '<select id="as-memory-category" class="as-ta" style="min-height:44px">' +
-        [['other','Other'],['challenge','Recurring challenge'],['goal','Personal goal'],['strategy','Helpful strategy'],['followup','Follow-up']].map((o) => '<option value="' + o[0] + '" ' + (o[0] === m.category ? 'selected' : '') + '>' + o[1] + '</option>').join('') + '</select>' +
-        '<button type="button" id="as-memory-save" class="as-btn pri" style="width:100%;margin-top:8px" ' + (m.busy ? 'disabled' : '') + '>' + (m.editing ? 'Save changes' : 'Remember this') + '</button>' +
-        (m.editing ? '<button type="button" id="as-memory-cancel" class="as-btn ghost" style="width:100%;margin-top:6px">Cancel editing</button>' : '');
-    }
-    return out + '</div>';
-  }
-  function insightRows() {
-    const now = new Date();
-    const cutoff = now.getTime() - 30 * 86400000;
-    const previousCutoff = now.getTime() - 60 * 86400000;
-    const entries = EMOTION_INSIGHTS.entries.filter((e) => e && !e.deletedAt && !e.isSample && Number.isFinite(Date.parse(e.timestamp || e.dateStr || '')));
-    const current = entries.filter((e) => Date.parse(e.timestamp || e.dateStr) >= cutoff && Date.parse(e.timestamp || e.dateStr) <= now.getTime());
-    const prior = entries.filter((e) => Date.parse(e.timestamp || e.dateStr) >= previousCutoff && Date.parse(e.timestamp || e.dateStr) < cutoff);
-    const extract = (data) => {
-      const records = new Map();
-      data.forEach((e) => {
-        const words = new Map();
-        (Array.isArray(e.emotionDetails) ? e.emotionDetails : []).forEach((d) => {
-          const word = String(d.word || d.name || '').trim();
-          if (!word) return;
-          const num = d.intensity == null || d.intensity === '' ? null : Number(d.intensity);
-          words.set(word.toLowerCase(), { word, intensity: Number.isFinite(num) && num >= 0 && num <= 10 ? num : null });
-        });
-        if (!words.size) (Array.isArray(e.emotions) ? e.emotions : []).forEach((w) => { const word = String(w || '').trim(); if (word) words.set(word.toLowerCase(), { word, intensity: null }); });
-        words.forEach((v, k) => {
-          if (!records.has(k)) records.set(k, { label:v.word, n:0, intensities:[], sources:[] });
-          const r = records.get(k); r.n++; if (v.intensity !== null) r.intensities.push(v.intensity);
-          r.sources.push({ id:e.id, date:String(e.dateStr || e.timestamp || '').slice(0, 10), mood:String(e.moodLabel || ''), text:String(e.text || '').slice(0, 140) });
-        });
-      });
-      return records;
-    };
-    const a = extract(current), b = extract(prior);
-    const rows = Array.from(a.values()).filter((r) => r.n >= 2).sort((x,y) => y.n - x.n).slice(0,5).map((r) => {
-      const old = b.get(r.label.toLowerCase());
-      const avg = r.intensities.length ? (r.intensities.reduce((x,y)=>x+y,0)/r.intensities.length).toFixed(1) : null;
-      return { ...r, prev: old ? old.n : 0, avg, comparison: current.length >= 4 && prior.length >= 4 ?
-        (r.n / current.length > ((old ? old.n : 0) / prior.length) + 0.15 ? 'appeared in a higher share of check-ins than the previous 30 days' :
-        r.n / current.length < ((old ? old.n : 0) / prior.length) - 0.15 ? 'appeared in a lower share of check-ins than the previous 30 days' : 'had a similar share of check-ins to the previous 30 days') : '' };
-    });
-    const triggers = new Map();
-    current.forEach((e) => (Array.isArray(e.triggers) ? e.triggers : []).forEach((t) => {
-      const key = String(t || '').trim(); if (!key) return;
-      const k = key.toLowerCase(); if (!triggers.has(k)) triggers.set(k, {label:key, n:0, sources:[]});
-      const r = triggers.get(k); r.n++; r.sources.push({id:e.id,date:String(e.dateStr||e.timestamp).slice(0,10),text:String(e.text||'').slice(0,140)});
-    }));
-    return { current, prior, rows, triggers:Array.from(triggers.values()).filter((r)=>r.n>=2).sort((x,y)=>y.n-x.n).slice(0,3) };
-  }
-  function insightPanelHtml() {
-    const d = EMOTION_INSIGHTS, v = insightRows();
-    let out = '<div class="as-card" style="--cardbg:#EDF5F3;--ac:#2F6F5E"><h3>EMOTIONAL PATTERNS</h3>' +
-      '<p style="font-size:13px;color:#4A5851">Based on dated check-ins, not assumptions. Patterns describe associations, not causes.</p>';
-    if (d.loading) out += '<p role="status">Looking at your check-ins...</p>';
-    if (d.error) out += '<p role="alert" class="as-err">' + esc(d.error) + '</p>';
-    if (d.loaded && !d.loading) {
-      out += '<p style="font-size:13px"><strong>' + v.current.length + '</strong> check-ins in the last 30 days' + (v.prior.length ? ' · ' + v.prior.length + ' in the prior 30 days' : '') + '</p>';
-      if (v.current.length < 3) out += '<p style="font-size:13px">Not enough recent check-ins for a meaningful pattern yet (at least three are needed). No trend is inferred.</p>';
-      else if (!v.rows.length && !v.triggers.length) out += '<p style="font-size:13px">No feeling or trigger repeated enough to highlight. That is useful information too.</p>';
-      else {
-        v.rows.forEach((r) => {
-          out += '<p style="font-size:14px;margin:10px 0 2px"><strong>' + esc(r.label) + '</strong> appeared in ' + r.n + ' of ' + v.current.length + ' recent check-ins' +
-          (r.avg !== null ? ' (average reported intensity ' + r.avg + '/10 across ' + r.intensities.length + ' rated check-ins)' : ' (intensity not consistently rated)') + '. ' + esc(r.comparison) + '.</p>' +
-          '<p style="font-size:12px;color:#54665B">Sources: ' + r.sources.slice(0,8).map((x)=>esc(x.date)).join(', ') + (r.sources.length>8?'…':'') + '</p>';
-        });
-        v.triggers.forEach((r)=> {out += '<p style="font-size:13px;margin-top:8px"><strong>Recurring context: ' + esc(r.label) + '</strong> · ' + r.n + ' recent entries. Dates: ' + r.sources.slice(0,8).map((x)=>esc(x.date)).join(', ') + '</p>';});
-        const practices = histInsights().filter((r)=>r.n>=2).slice(0,2);
-        if (practices.length) {
-          out += '<p style="font-size:13px;font-weight:750;margin-top:12px">COPING PRACTICES FROM YOUR SKILL HISTORY</p>';
-          practices.forEach((r)=>{out += '<p style="font-size:13px"><strong>' + esc(r.name) + '</strong> · ' + r.n + ' recorded uses with before/after distress ratings; average before ' + r.before + '/100, after ' + r.after + '/100. This is an association, not evidence that the skill caused the change. Records: ' + esc(r.dates.join(', ')) + '.</p>';});
-        }
-
-        out += '<button type="button" id="as-insight-sources" class="as-btn ghost" style="width:100%;margin-top:10px">' + (d.expanded ? 'Hide' : 'Show') + ' supporting check-ins</button>';
-        if (d.expanded) {
-          const ids = new Set([...v.rows.flatMap((r)=>r.sources),...v.triggers.flatMap((r)=>r.sources)].map((x)=>x.id));
-          const currentRows = v.current.filter((e)=>ids.has(e.id));
-          currentRows.slice(0,20).forEach((e)=>{out += '<div style="border-top:1px solid #C7D5CF;padding:9px 0;font-size:13px"><strong>' + esc(String(e.dateStr||e.timestamp).slice(0,10)) + '</strong> · ' + esc(e.moodLabel||'Check-in') + '<p style="white-space:pre-wrap;overflow-wrap:anywhere">' + esc(String(e.text||'').slice(0,260)) + '</p></div>';});
-        }
-      }
-    }
-    return out + '</div>';
-  }
-  async function fetchCoachMemory() {
-    if (COACH_MEMORY.loading || COACH_MEMORY.loaded || COACH_MEMORY.editing || COACH_MEMORY.note.trim()) return;
-    COACH_MEMORY.loading = true;
-    try { const r=await api('/api/coaching-memories', {method:'GET'}); const j=await r.json(); if(!r.ok) throw Error(j.error||'Could not load memories'); if(!COACH_MEMORY.editing && !COACH_MEMORY.note.trim()) { COACH_MEMORY.items=Array.isArray(j.memories)?j.memories:[]; COACH_MEMORY.loaded=true; } COACH_MEMORY.error=''; }
-    catch(e){ COACH_MEMORY.error=String(e.message||e); }
-    finally { COACH_MEMORY.loading=false; refreshIfOn(['land']); }
-  }
-  let emotionInsightsVersion = 0;
-  window.addEventListener('anchor:entry-saved', () => { emotionInsightsVersion++; });
-  async function fetchEmotionInsights() {
-    if (EMOTION_INSIGHTS.loading || EMOTION_INSIGHTS.loaded) return;
-    EMOTION_INSIGHTS.loading=true;
-    const fetchVersion = emotionInsightsVersion;
-    try { const r=await api('/api/entries',{method:'GET'}); const j=await r.json(); if(!r.ok) throw Error(j.error||'Could not load entries'); EMOTION_INSIGHTS.entries=Array.isArray(j.entries)?j.entries:[]; EMOTION_INSIGHTS.loaded = (fetchVersion === emotionInsightsVersion); EMOTION_INSIGHTS.error=''; }
-    catch(e){ EMOTION_INSIGHTS.error=String(e.message||e); }
-    finally{EMOTION_INSIGHTS.loading=false;refreshIfOn(['land']);if(!EMOTION_INSIGHTS.loaded && fetchVersion !== emotionInsightsVersion) fetchEmotionInsights();}
-  }
-  function wireMemoryInsights() {
-    const note=$('as-memory-note'), category=$('as-memory-category');
-    if(note) note.addEventListener('input',()=>{COACH_MEMORY.note=note.value;});
-    if(category) category.addEventListener('change',()=>{COACH_MEMORY.category=category.value;});
-    const save=$('as-memory-save');
-    if(save) save.addEventListener('click',async()=>{
-      if(COACH_MEMORY.busy)return;
-      const val=String(COACH_MEMORY.note||'').trim();
-      if(!val){COACH_MEMORY.error='Write a short note first.';renderLand();return;}
-      COACH_MEMORY.busy=true; COACH_MEMORY.error='';save.disabled=true;
-      try { const r=await api('/api/coaching-memories',{method:'POST',body:JSON.stringify({id:COACH_MEMORY.editing||undefined,note:val,category:COACH_MEMORY.category})});const j=await r.json();if(!r.ok)throw Error(j.error||'Could not save');COACH_MEMORY.loaded=false;COACH_MEMORY.note='';COACH_MEMORY.editing=null;COACH_MEMORY.category='other';await fetchCoachMemory(); }
-      catch(e){COACH_MEMORY.error=String(e.message||e);}finally{COACH_MEMORY.busy=false;renderLand();}
-    });
-    bodyEl.querySelectorAll('[data-memory-edit]').forEach((el)=>el.addEventListener('click',()=>{const it=COACH_MEMORY.items.find((m)=>m.id===el.getAttribute('data-memory-edit'));if(it){COACH_MEMORY.editing=it.id;COACH_MEMORY.note=it.note;COACH_MEMORY.category=it.category;renderLand();const field=$('as-memory-note');if(field)field.focus();}}));
-    bodyEl.querySelectorAll('[data-memory-delete]').forEach((el)=>el.addEventListener('click',async()=>{
-      const id=el.getAttribute('data-memory-delete');if(!confirm('Delete this coaching memory?'))return;
-      try { const r=await api('/api/coaching-memories?id='+encodeURIComponent(id),{method:'DELETE'});if(!r.ok)throw Error('Could not delete');COACH_MEMORY.items=COACH_MEMORY.items.filter((m)=>m.id!==id);if(COACH_MEMORY.editing===id){COACH_MEMORY.editing=null;COACH_MEMORY.note='';}COACH_MEMORY.error=''; }
-      catch(e){COACH_MEMORY.error=String(e.message||e);}renderLand();
-    }));
-    const cancel=$('as-memory-cancel');if(cancel)cancel.addEventListener('click',()=>{COACH_MEMORY.editing=null;COACH_MEMORY.note='';COACH_MEMORY.category='other';renderLand();});
-    const sources=$('as-insight-sources');if(sources)sources.addEventListener('click',()=>{EMOTION_INSIGHTS.expanded=!EMOTION_INSIGHTS.expanded;renderLand();});
-  }
-
-  // Live skill practice stays in session memory only; preview and normal sessions use the same no-write path.
-  const LIVE_DBT_OPTIONS = [
-    { group: 'Mindfulness', skills: [
-      ['wise_mind', 'Wise Mind'],
-      ['observe', 'Observe'],
-      ['describe', 'Describe'],
-      ['participate', 'Participate'],
-      ['nonjudgmental', 'Nonjudgmentally'],
-      ['one_mindfully', 'One-Mindfully'],
-      ['effectively', 'Effectively'],
-    ] },
-    { group: 'Distress Tolerance', skills: [
-      ['stop', 'STOP'],
-      ['tipp', 'TIPP'],
-      ['pros_cons', 'Pros and Cons'],
-      ['accepts', 'ACCEPTS'],
-      ['self_soothe', 'Self-Soothe'],
-      ['improve', 'IMPROVE the Moment'],
-      ['acceptance', 'Radical Acceptance'],
-      ['turning_mind', 'Turning the Mind'],
-      ['willingness', 'Willingness'],
-      ['half_smile', 'Half-Smile'],
-      ['willing_hands', 'Willing Hands'],
-    ] },
-    { group: 'Emotion Regulation', skills: [
-      ['check_facts', 'Check the Facts'],
-      ['opposite_action', 'Opposite Action'],
-      ['problem_solving', 'Problem Solving'],
-      ['abc_please', 'ABC PLEASE'],
-      ['accumulate_positives', 'Accumulating Positive Emotions'],
-      ['build_mastery', 'Build Mastery'],
-      ['cope_ahead', 'Cope Ahead'],
-      ['mindfulness_emotions', 'Mindfulness of Current Emotions'],
-      ['please', 'PLEASE Skills'],
-    ] },
-    { group: 'Interpersonal Effectiveness', skills: [
-      ['dear_man', 'DEAR MAN'],
-      ['give', 'GIVE'],
-      ['fast', 'FAST'],
-      ['priorities', 'Clarifying Priorities'],
-      ['validate', 'Validation'],
-      ['dialectics', 'Dialectical Thinking'],
-    ] },
-    { group: 'DBT Application', skills: [
-      ['chain_analysis', 'Behavior Chain Analysis'],
-      ['solution_analysis', 'Solution Analysis'],
-    ] },
-  ];
-  // Offline practice uses the same reviewed step text as the Worker.
-  const LIVE_DBT_PROTOCOLS = {"stop":{"title":"STOP","purpose":"Pause an impulsive reaction and act deliberately, especially with anger or conflict.","steps":["Stop. Pause the action or message for this moment; notice the urge without acting.","Take a step back. Create a little space, and breathe at a comfortable pace.","Observe. Name the facts, emotion, body sensations, urges, and what is interpretation.","Proceed mindfully. Choose one effective next action aligned with your priorities and safety."]},"tipp":{"title":"TIPP: settle your body","purpose":"Reduce acute physical activation before working through thoughts. Offer accessible, gentle options.","steps":["Notice how activated your body feels; choose a safe soothing or cooling sensation, such as a cool cloth, if comfortable.","Choose gentle movement appropriate to your health and circumstances, or skip movement.","Try a comfortable paced exhale without breath holding or straining; stop if uncomfortable.","Gently tense and relax one muscle group, if comfortable, then notice what changed without judging it."]},"wise_mind":{"title":"Wise Mind","purpose":"Notice emotional experience and practical facts together without dismissing either.","steps":["Describe what Emotion Mind is telling you and how it feels in your body.","Describe what Reasonable Mind knows from observable facts.","Consider what Wise Mind might choose while honoring both facts and feelings."]},"check_facts":{"title":"Check the Facts","purpose":"Explore interpretations and evidence without invalidating emotions.","steps":["Name the prompting event as objectively as possible.","Notice your interpretation, assumptions, and what the emotion is telling you.","Consider what facts support and do not support that interpretation, without forcing a positive conclusion.","Decide whether a changeable problem, a valid boundary, or a different interpretation needs attention."]},"dear_man":{"title":"DEAR MAN","purpose":"Prepare a clear, respectful request or boundary in a relationship.","steps":["Describe the situation using observable facts and no accusations.","Express your feelings and opinions clearly without implying they are facts.","Assert your request or boundary directly, and reinforce why cooperation might help.","Practice staying mindful, appearing confident, and negotiating if appropriate. You do not have to compromise safety or core boundaries."]},"acceptance":{"title":"Radical Acceptance","purpose":"Respond to painful realities that cannot be changed right now, without approving of harm.","steps":["Name the specific fact that is difficult to accept, without judging yourself for it.","Notice the urge to fight a reality you cannot currently change.","Practice willingness for one moment; acceptance does not mean approval, forgiveness, or passivity.","Choose one caring next action within your control."]},"self_soothe":{"title":"Self-Soothe","purpose":"Offer comfort through safe sensory grounding during distress.","steps":["Notice what feels accessible and safe in your environment.","Choose one comforting sight, sound, touch, smell, or taste, without forcing a sensation.","Spend a moment noticing it without needing to change your emotion.","Decide whether to continue grounding or take another small action."]},"opposite_action":{"title":"Opposite Action","purpose":"Choose effective actions when an emotion-driven urge does not fit the facts or does not help.","steps":["Identify the emotion and the action urge; validate the emotion before changing action.","Check whether the emotion and the urge fit the facts, and whether the urge serves your goals.","If opposite action is appropriate and safe, choose a small opposite behavior you can genuinely attempt.","Reflect on what happened. If the emotion fits the facts, consider problem solving or boundaries instead."]},"observe":{"title":"Observe","purpose":"Notice sensations, thoughts, and emotions without needing to change them.","steps":["Pick one present-moment experience you can comfortably notice.","Observe what is happening, including thoughts and body sensations, without chasing them.","When attention wanders, gently return to noticing."]},"describe":{"title":"Describe","purpose":"Put words to observable experiences, distinguishing facts and interpretations.","steps":["Name something you can directly observe right now.","Describe your emotion or sensations in simple, specific words.","Notice whether a judgment or story has entered the description; gently separate it from observations."]},"participate":{"title":"Participate","purpose":"Engage fully and effectively in a chosen present-moment activity.","steps":["Choose a small safe activity that matters for this moment.","Bring your attention into doing it instead of evaluating your performance.","Notice what it was like to participate without needing perfection."]},"nonjudgmental":{"title":"Nonjudgmentally","purpose":"Notice judgmental language and practice describing experience without condemning it.","steps":["Notice a judgment about yourself, another person, or a situation.","Translate it into a description of facts, preferences, or consequences.","Notice whether you can hold your view with a little less self-criticism."]},"one_mindfully":{"title":"One-Mindfully","purpose":"Bring attention to one thing at a time instead of splitting focus.","steps":["Choose one small activity or sensation.","Focus on that one thing for a brief moment, setting other tasks aside if safe.","Notice distractions and come back without criticizing yourself."]},"effectively":{"title":"Effectively","purpose":"Choose what works for current goals rather than focusing on being right or winning.","steps":["Name your practical goal in this situation.","Notice the urge to prove a point or act on an emotion, if present.","Choose one action likely to help your goal without abandoning important values or boundaries."]},"pros_cons":{"title":"Pros and Cons","purpose":"Compare short- and long-term consequences of acting on an urge versus using a skill.","steps":["Identify the immediate urge or decision without judging it.","Consider the short- and long-term pros and cons of acting on the urge.","Consider the short- and long-term pros and cons of resisting it or choosing a safer response.","Choose a next step and revisit the comparison if the urge intensifies."]},"accepts":{"title":"ACCEPTS","purpose":"Use brief healthy distraction during distress when problem solving is not yet useful.","steps":["Name the distress and decide whether a short distraction would help you get through this moment.","Choose one ACCEPTS option: Activities, Contributing, Comparisons, Emotions, Pushing away, Thoughts, or Sensations, using a safe approach.","Try that option briefly, then check whether you want to continue, seek support, or address the problem."]},"improve":{"title":"IMPROVE the Moment","purpose":"Make a difficult moment more bearable without denying reality.","steps":["Name what is difficult about this moment.","Choose a gentle IMPROVE option: Imagery, Meaning, Prayer or contemplation if desired, Relaxation, One thing at a time, Vacation break, or Encouragement.","Try one small step and decide what support or action you need next."]},"turning_mind":{"title":"Turning the Mind","purpose":"Repeatedly choose willingness to accept present reality without approving it.","steps":["Notice the moment you are resisting a fact that cannot be changed right now.","Gently choose to turn toward acknowledging that fact for this moment.","If resistance returns, practice turning the mind again without treating it as failure."]},"willingness":{"title":"Willingness","purpose":"Replace rigid resistance with openness to doing what is effective.","steps":["Notice where willfulness or resistance is making this moment harder.","Name one thing you can do willingly without agreeing that the situation is fair.","Try one effective action while allowing discomfort to be present."]},"half_smile":{"title":"Half-Smile","purpose":"Use a gentle facial posture as an optional aid to acceptance.","steps":["Notice tension in your face and jaw; do not force a smile.","If comfortable, allow a slight relaxed half-smile for a few breaths.","Observe your experience without needing the emotion to change."]},"willing_hands":{"title":"Willing Hands","purpose":"Use a gentle open-handed posture to support willingness and acceptance.","steps":["Notice whether your fists or arms are clenched; adjust only if comfortable.","If you wish, gently open your hands with palms up or relaxed.","Observe whether this posture helps you approach the moment with willingness."]},"problem_solving":{"title":"Problem Solving","purpose":"Address a changeable situation through specific, realistic steps.","steps":["Describe the problem in concrete, observable terms.","Clarify what you would like to be different and what is within your influence.","Brainstorm possible approaches without committing yet.","Choose a safe, feasible action and decide when to reassess."]},"abc_please":{"title":"ABC PLEASE","purpose":"Build emotional resilience through positive experiences, mastery, planning, and attention to physical needs.","steps":["Check whether a basic need or vulnerability factor needs attention, without judgment.","Choose an achievable positive experience or mastery step for today.","Consider one longer-term positive activity or a cope-ahead plan.","Identify a gentle physical self-care action within your health needs and resources."]},"accumulate_positives":{"title":"Accumulating Positive Emotions","purpose":"Make room for short- and long-term positive experiences without requiring happiness.","steps":["Identify one small enjoyable or meaningful activity that is accessible today.","Consider how you could be present for it rather than multitasking.","Name a value or longer-term direction you might want to invest in."]},"build_mastery":{"title":"Build Mastery","purpose":"Increase confidence through small, achievable activities that develop competence.","steps":["Identify an area where you want to feel more capable.","Choose a small challenge that is achievable but not trivial.","Plan when to try it and how you will acknowledge effort rather than perfection."]},"cope_ahead":{"title":"Cope Ahead","purpose":"Rehearse a helpful response to a predictable challenging situation.","steps":["Describe a likely upcoming situation and what makes it difficult.","Choose a DBT skill or effective response you want to use.","Mentally rehearse the first steps, including possible obstacles.","Set a small reminder or practical preparation if helpful."]},"mindfulness_emotions":{"title":"Mindfulness of Current Emotions","purpose":"Allow emotions to rise and fall without avoiding or acting automatically.","steps":["Name the emotion and notice where it shows up in your body.","Allow the feeling to be present briefly without labeling it good or bad.","Notice urges and thoughts as passing experiences, not commands.","Choose how to respond while respecting the emotion and your safety."]},"please":{"title":"PLEASE Skills","purpose":"Reduce emotional vulnerability by attending to physical health and basic needs.","steps":["Notice sleep, food, hydration, movement, illness, or substance-related factors without judgment.","Pick one realistic health-supporting action that fits your medical needs.","Make a compassionate plan for follow-through, without seeking perfection."]},"give":{"title":"GIVE","purpose":"Protect relationships while communicating with gentleness, interest, validation, and an easy manner.","steps":["Identify the relationship and what you hope to preserve during the interaction.","Choose a gentle, respectful opening that still reflects your needs.","Practice showing interest and validating the other person without agreeing with everything.","Choose an appropriate tone while preserving your own boundaries."]},"fast":{"title":"FAST","purpose":"Maintain self-respect while asking for what you need or setting a boundary.","steps":["Identify the value or boundary that matters here.","Consider how to be Fair to yourself and the other person.","Avoid unnecessary Apologies and Stick to your values.","Practice being Truthful and direct without overstating or attacking."]},"priorities":{"title":"Clarifying Interpersonal Priorities","purpose":"Balance objectives, relationship needs, and self-respect in an interaction.","steps":["Describe the specific conversation or interaction.","Consider the importance of getting your objective, maintaining the relationship, and preserving self-respect.","Choose the priority for this situation and a matching communication skill."]},"validate":{"title":"Validation","purpose":"Acknowledge emotions and understandable experiences without agreeing with harmful behavior.","steps":["Identify the emotion or perspective you want to validate.","Reflect what you can understand based on the circumstances, without assuming agreement.","Practice one validating statement that also preserves appropriate boundaries."]},"dialectics":{"title":"Dialectical Thinking","purpose":"Hold apparently opposing truths together and search for workable synthesis.","steps":["Name two perspectives or needs that seem to conflict.","Ask what may be valid in each without forcing them to be equally true.","Create a both-and statement that respects your experience and the evidence.","Consider an effective next step that honors the important parts of both."]},"chain_analysis":{"title":"Behavior Chain Analysis","purpose":"Understand vulnerability factors, prompting events, links, behaviors, and consequences without blame.","steps":["Name the specific behavior or sequence you want to understand, without judging yourself.","Identify vulnerability factors and the prompting event as best you can.","Trace thoughts, emotions, body sensations, urges, and actions in order, leaving unknown links unknown.","Describe immediate and later consequences without moral judgment.","Identify a point where support or an alternative skill may be useful next time."]},"solution_analysis":{"title":"Solution Analysis","purpose":"Identify specific alternative skills at points along a behavior chain.","steps":["Choose a point in the chain where a different response might have been possible.","Consider which skill or support could realistically help at that point.","Plan for likely obstacles and what to do if the first approach does not work.","Choose one small behavior to rehearse before the next similar situation."]}};
-  function liveDbtHtml() {
-    if (!S || !S.entry) return '';
-    const c = S.liveDbt || { open:false, history:[], step:0, skill:'', chosen:'', busy:false };
-    let h = '<div class="as-card as-live-coach-card" style="--cardbg:#EAF4F1;--ac:#2F6F5E"><h3>LIVE DBT SKILLS COACH</h3>' +
-      '<p style="font-size:14px;color:#475B52">Practice a DBT skill with step-by-step guidance tailored to what you shared. Choose a skill or let Anchor suggest one. You can stop or switch anytime.</p>';
-    if (!c.open) return h + '<button type="button" id="as-live-open" class="as-btn pri" style="width:100%">Practice a DBT skill with me</button></div>';
-    h += '<label for="as-live-choice" style="display:block;font-weight:700;font-size:13px;margin:10px 0 5px">Skill</label><select id="as-live-choice" class="as-ta" style="min-height:46px;width:100%">' + '<option value=""' + (!c.chosen?' selected':'') + '>Let Anchor suggest a skill</option>' + LIVE_DBT_OPTIONS.map(g => '<optgroup label="' + esc(g.group) + '">' + g.skills.map(([id,title]) => '<option value="' + id + '"' + (c.chosen===id?' selected':'') + '>' + esc(title) + '</option>').join('') + '</optgroup>').join('') + '</select>';
-    if (!c.steps && !(S.lib && S.lib.coach) && !S.preview) h += '<label style="display:block;margin-top:10px;font-weight:700;font-size:13px">Distress before skill (0–100, optional)<input id="as-live-before" type="number" min="0" max="100" step="1" inputmode="numeric" class="as-ta" style="min-height:44px" placeholder="Not rated" value="' + esc(c.before ?? '') + '"></label>';
-    if (!c.steps) h += '<button type="button" id="as-live-start" class="as-btn pri" style="width:100%;margin-top:8px"' + (c.busy?' disabled':'') + '>Start guided practice</button>';
-    else {
-      h += '<div style="margin:14px 0 8px"><strong>' + esc(c.title) + '</strong><p style="font-size:13px;color:#526A5D;margin-top:4px">' + (c.complete ? 'Completed' : 'Step ' + (c.step+1) + ' of ' + c.steps.length) + ' · ' + esc(c.steps[c.step]) + '</p></div>';
-      h += '<div role="log" aria-label="Live skills coaching" style="display:flex;flex-direction:column;gap:8px;max-height:300px;overflow-y:auto">' + c.history.map(t => '<div class="as-live-turn ' + (t.role==='user'?'as-live-turn-user':'as-live-turn-anchor') + '" style="border-radius:12px;background:' + (t.role==='user'?'#DCEBE5':'#fff') + ';padding:10px 12px"><strong style="font-size:12px">' + (t.role==='user'?'You':'Anchor') + '</strong><p style="white-space:pre-wrap;font-size:14px;margin:3px 0 0">' + esc(t.content) + '</p></div>').join('') + '</div>';
-      if (!c.complete) h += '<label for="as-live-reply" style="display:block;font-weight:700;font-size:13px;margin:12px 0 5px">What did you notice? (optional)</label><textarea id="as-live-reply" class="as-ta" rows="2" maxlength="1800" placeholder="Tell Anchor what happened, or move to the next step"' + (c.busy?' disabled':'') + '>' + esc(c.draft||'') + '</textarea>' +
-        '<button type="button" id="as-live-reply-send" class="as-btn ghost" style="width:100%;margin-top:8px"' + (c.busy?' disabled':'') + '>Discuss this step</button>' +
-        '<div style="display:flex;gap:8px;margin-top:8px"><button type="button" id="as-live-prev" class="as-btn ghost" style="flex:1"' + (c.busy||c.step===0?' disabled':'') + '>Previous</button><button type="button" id="as-live-next" class="as-btn pri" style="flex:1"' + (c.busy?' disabled':'') + '>' + (c.step===c.steps.length-1?'Finish skill':'Next step') + '</button></div>';
-      else h += '<button type="button" id="as-live-restart" class="as-btn ghost" style="width:100%;margin-top:8px">Practice this skill again</button>';
-    }
-    if (c.complete && !S.preview) {
-      h += '<div class="as-card as-live-record" style="--cardbg:#FFF9EF;--ac:#2F6F5E;margin-top:12px"><h3>RECORD YOUR PRACTICE</h3>' +
-        '<p style="font-size:13px">Optional ratings and notes. Save this skill to Skill History' + (S.lib && S.lib.coach ? ' without creating a check-in.' : ', linked to this check-in.') + ' Ratings can stay blank.</p>' +
-        '<p style="font-size:13px">Before: ' + (c.before !== '' && c.before != null ? esc(c.before) + '/100' : 'Not rated') + '</p>' +
-        '<label style="display:block;font-weight:700;font-size:13px">After (0–100)<input id="as-live-after" type="number" min="0" max="100" step="1" inputmode="numeric" class="as-ta" style="min-height:44px" placeholder="Not rated" value="' + esc(c.after ?? '') + '"></label>' +
-        '<label style="display:block;margin-top:10px;font-weight:700;font-size:13px">What did you learn or notice?<textarea id="as-live-takeaway" class="as-ta" rows="3" maxlength="3000" placeholder="Optional takeaway">' + esc(c.takeaway || '') + '</textarea></label>' +
-        '<label style="display:flex;align-items:center;gap:8px;font-size:13px;margin-top:8px"><input type="checkbox" id="as-live-include-chat"' + (c.includeChat ? ' checked' : '') + '> Include my practice conversation in the saved record</label>' +
-        '<button type="button" id="as-live-save" class="as-btn pri" style="width:100%;margin-top:12px"' + (c.saved || c.saving ? ' disabled' : '') + '>' + (c.saved ? 'Saved to Skill History ✓' : c.saving ? 'Saving…' : 'Save practice to Skill History') + '</button>' +
-        (c.saved ? '<p role="status" style="font-size:13px">Your practice is in Skill History. You can browse the library or practice another skill.</p>' : '') + '</div>';
-    }
-    if (c.complete) h += '<p role="status" style="font-size:14px;margin:10px 0">Practice complete. Your conversation remains above for review until you close or restart. Feeling better immediately is not required.</p>';
-    if (c.busy) h += '<p role="status" style="font-size:13px">Anchor is preparing personalized guidance...</p>';
-    if (c.error) h += '<p role="alert" class="as-err">' + esc(c.error) + '</p>';
-    h += '<button type="button" id="as-live-close" class="as-btn ghost" style="width:100%;margin-top:9px">' + (c.complete?'Close practice':'Stop / close practice') + '</button>' +
-      '<p style="font-size:12px;color:#607068;margin-top:8px">Practice replies are not saved to check-in history or coaching memory. For immediate danger, seek emergency support rather than using this coach.</p></div>';
-    return h;
-  }
-  // A request ID invalidates stale replies when a skill is changed or the practice is closed.
-  function resetLiveDbt(c, chosen) {
-    c.requestId = (c.requestId || 0) + 1;
-    c.chosen=chosen; c.steps=null; c.skill=''; c.title=''; c.history=[];
-    c.step=0;c.complete=false;c.busy=false;c.draft='';c.error='';c.before='';c.after='';c.takeaway='';c.includeChat=false;c.saved=false;c.saving=false;
-  }
-  function renderLiveSurface() {
-    if (S && S.lib && S.lib.coach) render();
-    else renderLand();
-  }
-  // Completed skill results use the existing Skill History sync, never create another check-in.
-  function liveNumber(value) {
-    if (value === '' || value === null || value === undefined) return null;
-    const n=Number(value);
-    return Number.isInteger(n) && n>=0 && n<=100 ? n : NaN;
-  }
-  async function saveLiveDbtPractice(c) {
-    if(!S || S.preview || !c.complete || c.saved || c.saving) return;
-    const before=liveNumber(c.before), after=liveNumber(c.after);
-    if(Number.isNaN(before)||Number.isNaN(after)) { c.error='Ratings must be whole numbers from 0 to 100, or left blank.';renderLiveSurface();return; }
-    const skill=LIVE_DBT_PROTOCOLS[c.skill];
-    if(!skill) { c.error='Please select and complete a skill before saving.';renderLiveSurface();return; }
-    c.saving=true;c.error='';renderLiveSurface();
-    try {
-      const inLibrary=Boolean(S.lib && S.lib.coach);
-      const data={stage:inLibrary?'standalone-live-dbt':'checkin-live-dbt',stepsCompleted:c.steps.length,
-        situation:String(S.entry.text||'').slice(0,3000),takeaway:String(c.takeaway||'').slice(0,3000),
-        notes:String(c.takeaway||'').slice(0,3000)};
-      if(c.includeChat) data.practiceConversation=c.history.map(t=>({role:t.role,content:String(t.content||'').slice(0,2000)})).slice(-35);
-      const record=await saveResult({entryId:inLibrary?null:(S.entry && S.entry.id || null),skillKey:c.skill,skillName:skill.title,worksheetRef:'',
-        source:inLibrary?'standalone':'checkin',sudsBefore:before,sudsAfter:after,data});
-      c.saved=true;c.savedRecordId=record.id;
-      window.dispatchEvent(new Event('anchor:skill-saved'));
-    }catch(err){c.error='Could not save this practice. Please try again.';}
-    finally{c.saving=false;renderLiveSurface();}
-  }
-  function wireLiveDbt() {
-    const open=$('as-live-open'); if(open)open.addEventListener('click',()=>{S.liveDbt={open:true,chosen:'',history:[],step:0,busy:false,requestId:0,before:'',after:'',takeaway:'',includeChat:false,saved:false,saving:false};renderLiveSurface();});
-    const c=S && S.liveDbt; if(!c || !c.open)return;
-    const choice=$('as-live-choice');if(choice)choice.addEventListener('change',()=>{resetLiveDbt(c,choice.value);renderLiveSurface();});
-    const reply=$('as-live-reply'); if(reply)reply.addEventListener('input',()=>{c.draft=reply.value;});
-    const start=$('as-live-start');if(start)start.addEventListener('click',()=>sendLiveDbt('start',0));
-    const send=$('as-live-reply-send');if(send)send.addEventListener('click',()=>sendLiveDbt('respond',c.step));
-    const next=$('as-live-next');if(next)next.addEventListener('click',()=>{
-      if(c.busy||c.complete)return;
-      if(c.step>=c.steps.length-1){c.complete=true;c.error='';renderLiveSurface();return;}
-      sendLiveDbt('start',c.step+1);
-    });
-    const prev=$('as-live-prev');if(prev)prev.addEventListener('click',()=>{if(!c.busy&&c.step>0)sendLiveDbt('start',c.step-1);});
-    const restart=$('as-live-restart');if(restart)restart.addEventListener('click',()=>{const selected=c.chosen||c.skill;resetLiveDbt(c,selected);renderLiveSurface();});
-    const before=$('as-live-before'),after=$('as-live-after'),takeaway=$('as-live-takeaway'),includeChat=$('as-live-include-chat');
-    if(before)before.addEventListener('input',()=>{c.before=before.value;});
-    if(after)after.addEventListener('input',()=>{c.after=after.value;});
-    if(takeaway)takeaway.addEventListener('input',()=>{c.takeaway=takeaway.value;});
-    if(includeChat)includeChat.addEventListener('change',()=>{c.includeChat=includeChat.checked;});
-    const save=$('as-live-save');if(save)save.addEventListener('click',()=>saveLiveDbtPractice(c));
-    const close=$('as-live-close');if(close)close.addEventListener('click',()=>{c.requestId=(c.requestId||0)+1;S.liveDbt=null;renderLiveSurface();});
-  }
-  // When the connection or AI fails, show the curated skill steps instead of skipping practice.
-  function liveDbtFallbackSkill(c, session) {
-    if(c.skill && LIVE_DBT_PROTOCOLS[c.skill])return c.skill;
-    if(c.chosen && LIVE_DBT_PROTOCOLS[c.chosen])return c.chosen;
-    const suds = Number(session.sudsMid != null ? session.sudsMid : session.sudsStart);
-    const message = String(session.entry.text||'').toLowerCase();
-    if(Number.isFinite(suds) && suds>=70)return 'stop';
-    if(/argument|relationship|boundary|conversation|partner|coworker|boss/.test(message))return 'dear_man';
-    if(/anger|angry|furious|impulse/.test(message))return 'stop';
-    if(/worry|anxious|anxiety|panic|tense/.test(message))return 'tipp';
-    return 'wise_mind';
-  }
-  async function sendLiveDbt(action, targetStep) {
-    if(!S||!S.liveDbt||S.liveDbt.busy)return;
-    const c=S.liveDbt, session=S, answer=action==='respond'?String(c.draft||'').trim():'';
-    if(action==='respond'&&!answer){c.error='Write what you noticed, or choose Next step.';renderLiveSurface();return;}
-    const requestedStep=Number.isFinite(Number(targetStep))?Math.max(0,Math.floor(Number(targetStep))):c.step;
-    const requestId=c.requestId=(c.requestId||0)+1;
-    const history=c.history.slice(-6).map(t=>({role:t.role,content:t.content}));
-    c.busy=true;c.error='';renderLiveSurface();
-    const stillCurrent=()=>S===session&&S.liveDbt===c&&c.requestId===requestId;
-    try {
-      const updatedEntry=Object.assign({},session.entry,{suds:session.sudsMid!=null?session.sudsMid:session.sudsStart});
-      const r=await api('/api/dbt-live-coach',{method:'POST',body:JSON.stringify({entry:updatedEntry,action,skill:c.skill||c.chosen||'',step:requestedStep,message:answer,history})});
-      const j=await r.json().catch(()=>({}));
-      if(!stillCurrent())return;
-      if(j.crisis){c.error=String(j.reply||'If you are in immediate danger, seek emergency support.');return;}
-      if(!r.ok||!j.reply||!LIVE_DBT_PROTOCOLS[j.skill]||!Array.isArray(j.steps))throw Error(j.error||'Live coaching is unavailable.');
-      if(answer){c.history.push({role:'user',content:answer});c.draft='';}
-      c.skill=j.skill;c.title=j.title;c.steps=LIVE_DBT_PROTOCOLS[j.skill].steps.slice();c.step=requestedStep;
-      c.history.push({role:'assistant',content:String(j.reply).slice(0,2000)});
-    }catch(e){
-      if(!stillCurrent())return;
-      // A failed Next/Previous still shows the requested validated step, never a phantom or skipped step.
-      // An unanswered Discussion remains in the draft so the person can retry it.
-      if(action==='respond'){
-        c.error='Personalized coaching is unavailable. Your reply is still here; you can retry, or continue through the steps.';
-      }else{
-        const safetyText=[session.entry.text||'',answer||''].join(' ');
-        const urgent=/\b(kill(ing)?\s+myself|end(ing)?\s+(my\s+life|it\s+all)|suicid(e|al)|want(ing)?\s+to\s+die|wish\s+i\s+(was|were)\s+dead|hurt(ing)?\s+myself|self[- ]harm(ing)?|overdos(e|ing))\b/i.test(safetyText) ||
-          Number(session.entry.selfHarmUrge||0)>0 || Number(session.entry.harmOthersUrge||0)>0;
-        if(urgent){c.error='This exercise is not appropriate for an urgent safety concern. Please seek immediate human support; call emergency services if there is immediate danger, or call/text 988 in the US for suicide-related crisis support.';return;}
-        const key=liveDbtFallbackSkill(c,session),protocol=LIVE_DBT_PROTOCOLS[key];
-        c.skill=key;c.title=protocol.title;c.steps=protocol.steps.slice();
-        c.step=Math.min(requestedStep,c.steps.length-1);
-        c.history.push({role:'assistant',content:'Guided step (offline): '+c.steps[c.step]});
-        c.error='AI guidance is unavailable. You can continue using the built-in DBT steps.';
-      }
-    }finally{
-      if(stillCurrent()){c.busy=false;const keep=bodyEl.scrollTop;renderLiveSurface();bodyEl.scrollTop=keep;}
-    }
-  }
-
-  // Check-in dialogue is genuinely turn-by-turn, not a predetermined list of prompts.
-  // The existing DBT plan below remains available regardless of whether this is used.
-  function conversationHtml() {
-    if (!S || !S.entry || !String(S.entry.text || '').trim() || S.entry.text === 'Quick mood check-in') return '';
-    const chat = S.conversation || { open: false, turns: [], pending: false, error: '' };
-    let out = '<div class="as-card" style="--cardbg:#F1F7F3;--ac:#2F6F5E"><h3>TALK IT THROUGH WITH ANCHOR</h3>' +
-      '<p style="font-size:14px;color:#4A5851">A real conversation about what you wrote. Your replies change what Anchor asks next. You can stop anytime or move straight to skills.</p>';
-    if (!chat.open) {
-      out += '<button type="button" class="as-btn pri" id="as-chat-open" style="width:100%">Talk about my check-in</button>';
-    } else {
-      out += '<div id="as-chat-transcript" role="log" aria-label="Check-in conversation" style="display:flex;flex-direction:column;gap:10px;margin:12px 0">';
-      chat.turns.forEach((turn, turnIndex) => {
-        const mine = turn.role === 'user';
-        out += '<div style="align-self:' + (mine ? 'flex-end' : 'flex-start') + ';max-width:95%;padding:12px 14px;border-radius:16px;background:' + (mine ? '#DFEBE3' : '#fff') + ';color:#263A31;overflow-wrap:anywhere">' +
-          '<div style="font-size:12px;font-weight:750;margin-bottom:5px">' + (mine ? 'You' : 'Anchor') + '</div><p style="white-space:pre-wrap;font-size:15px;margin:0">' + esc(turn.content) + '</p>' + (mine ? '<button type="button" class="as-btn ghost" data-chat-remember="' + turnIndex + '" style="min-height:40px;font-size:12px;margin-top:6px">Remember a detail from this</button>' : '') + '</div>';
-      });
-      if (chat.pending) out += '<p role="status" style="font-size:14px;color:#58685F">Anchor is considering what you shared...</p>';
-      out += '</div>';
-      if (chat.error) out += '<div role="alert" class="as-err">' + esc(chat.error) + '</div>';
-      out += '<label for="as-chat-reply" style="font-weight:700;font-size:14px">Your reply (optional)</label>' +
-        '<textarea id="as-chat-reply" class="as-ta" rows="3" maxlength="3000" style="min-height:78px" placeholder="What would you like Anchor to understand next?" ' + (chat.pending ? 'disabled' : '') + '>' + esc(chat.draft || '') + '</textarea>' +
-        '<button type="button" id="as-chat-send" class="as-btn pri" style="width:100%;margin-top:8px" ' + (chat.pending ? 'disabled' : '') + '>Send reply</button>' +
-        '<button type="button" id="as-chat-hide" class="as-btn ghost" style="width:100%;margin-top:8px">Pause conversation</button>';
-    }
-    return out + '<p style="font-size:12px;color:#607068;margin:10px 0 0">' +
-      (S.preview ? 'Practice only: no check-in, conversation, worksheet, or thinking-log answers will be saved.' : 'Your check-in is saved separately. Conversation replies are kept only while this session is open.') +
-      '</p></div>';
-  }
-
-  function wireConversation() {
-    const open = $('as-chat-open');
-    if (open) open.addEventListener('click', () => {
-      if (!S.conversation) S.conversation = { open: false, turns: [], pending: false, error: '', draft: '' };
-      S.conversation.open = true;
-      const currentScroll = bodyEl.scrollTop;
-      renderLand(); bodyEl.scrollTop = currentScroll;
-      if (!S.conversation.turns.length) sendConversation('');
-    });
-    const chat = S.conversation;
-    const reply = $('as-chat-reply');
-    if (reply && chat) {
-      reply.addEventListener('input', () => { chat.draft = reply.value; });
-      reply.addEventListener('keydown', (e) => { if (e.key === 'Enter' && (e.ctrlKey || e.metaKey)) { e.preventDefault(); sendConversation(reply.value); } });
-    }
-    const send = $('as-chat-send');
-    if (send) send.addEventListener('click', () => { sendConversation(reply ? reply.value : ''); });
-    bodyEl.querySelectorAll('[data-chat-remember]').forEach((el) => el.addEventListener('click', () => {
-      const idx=Number(el.getAttribute('data-chat-remember'));
-      const turn=chat && chat.turns[idx];
-      if(!turn || turn.role!=='user') return;
-      COACH_MEMORY.note=String(turn.content).slice(0,500);
-      COACH_MEMORY.editing=null;COACH_MEMORY.category='followup';
-      renderLand();const field=$('as-memory-note');if(field){field.focus();field.scrollIntoView({block:'center',behavior:'smooth'});}
-    }));
-    const hide = $('as-chat-hide');
-    if (hide) hide.addEventListener('click', () => { if (S.conversation) { S.conversation.open = false; renderLand(); } });
-  }
-
-  async function sendConversation(message) {
-    if (!S || !S.conversation || S.conversation.pending) return;
-    const chat = S.conversation;
-    const answer = String(message || '').trim();
-    if (chat.turns.length && !answer) { chat.error = 'Write a reply, or continue to the skills below.'; renderLand(); return; }
-    const history = chat.turns.slice(-12).map((t) => ({ role: t.role, content: t.content }));
-    if (answer) chat.turns.push({ role: 'user', content: answer.slice(0, 3000) });
-    chat.draft = ''; chat.pending = true; chat.error = '';
-    const session = S;
-    const keep = bodyEl.scrollTop;
-    renderLand(); bodyEl.scrollTop = keep;
-    try {
-      const response = await api('/api/checkin-conversation', {
-        method: 'POST',
-        body: JSON.stringify({ entry: session.entry, turns: history, message: answer }),
-      });
-      const result = await response.json().catch(() => ({}));
-      if (!response.ok || !result.reply) throw new Error(result.error || 'The coach is unavailable right now.');
-      if (S !== session) return;
-      chat.turns.push({ role: 'assistant', content: String(result.reply).slice(0, 2400) });
-    } catch (err) {
-      if (S !== session) return;
-      // Keep the person's typed response, allowing retry without losing their words.
-      if (answer) { chat.turns.pop(); chat.draft = answer; }
-      chat.error = String(err && err.message || 'Unable to reach the coach. You can still use the skills plan.');
-    } finally {
-      if (S === session) {
-        chat.pending = false;
-        if (chat.open && steps()[S.i] && steps()[S.i].type === 'land') {
-          const scroll = bodyEl.scrollTop;
-          renderLand();
-          bodyEl.scrollTop = scroll;
-        }
-      }
-    }
-  }
-
   function renderLand() {
     const fb = S.fb || {};
     const crisis = fb.crisisAlert ? '<div class="as-err" style="margin:0 0 12px"><strong>You are not alone.</strong> If you might hurt yourself or are in danger, call or text 988 (US) or local emergency services now.</div>' : '';
     const intro = (S.guide && S.guide.state === 'ready' && S.guide.data && S.guide.data.intro) || fb.reflection || '';
     bodyEl.innerHTML = crisis +
-      '<div class="as-hero"><div class="as-emoji">\ud83c\udf31</div><h1 class="as-title">' + (S.preview ? 'Practice session' : 'Your check-in') + '</h1><p class="as-sub">' + (S.preview ? 'Practice only. Your responses will not be saved.' : 'We can explore what you shared, at your pace.') + '</p></div>' +
+      '<div class="as-hero"><div class="as-emoji">\ud83c\udf31</div><h1 class="as-title">Let\u2019s slow down together</h1><p class="as-sub">You showed up. That is the hardest part.</p></div>' +
       '<div class="as-card" style="--cardbg:#FFF3E0;--ac:#A8541A"><h3>\ud83d\udcdd WHAT YOU SHARED</h3><p style="white-space:pre-wrap">' + esc(String(S.entry.text || '')) + '</p>' +
       (S.entry.moodLabel ? '<span class="as-pill">' + esc(S.entry.moodLabel) + '</span>' : '') + emotionChips() + '</div>' +
       guideStatusHtml() +
       '<div class="as-card" style="--cardbg:#E6F4EE;--ac:#2F6F5E"><h3>\ud83d\udc9a WHAT I HEARD</h3>' + (intro ? '<p>' + esc(intro) + '</p>' : '') +
-      conversationHtml() + liveDbtHtml() + memoryPanelHtml() + insightPanelHtml() +
       '<div style="border-top:2px dashed rgba(47,111,94,.25);margin:12px 0 10px"></div>' +
       '<p style="font-weight:800;margin-bottom:2px">\ud83c\udf21\ufe0f How intense is it right now?</p>' +
       '<p style="font-size:14px;color:#555">Rate your distress from 0 (completely calm) to 100 (the worst you can imagine). Therapists call this a SUDS rating.</p>' +
@@ -12630,9 +11661,6 @@
       '<p style="font-size:12px;color:#666;margin-top:6px">Your breakdown line right now: about ' + refreshLine().line + (refreshLine().learned ? ' (learned from you, ' + (localStorage.getItem('anchor_access_token_v1') ? 'saved to your account' : 'on this device only') + ')' : ' (a starting estimate, it adjusts as you answer)') + '</p></div>';
     $('as-suds').addEventListener('input', (e) => { S.sudsStart = Number(e.target.value); $('as-suds-v').textContent = e.target.value; });
     bodyEl.querySelectorAll('[data-think]').forEach((b) => b.addEventListener('click', () => { S.canThink = b.getAttribute('data-think'); const keep = bodyEl.scrollTop; renderLand(); bodyEl.scrollTop = keep; }));
-    wireConversation();
-    wireLiveDbt();
-    wireMemoryInsights();
     wireGuideRetry();
   }
 
@@ -12681,7 +11709,6 @@
     if (S.justDone != null && S.stack[S.justDone]) {
       html += '<div class="as-toast">\ud83c\udf89 Nice work! ' + esc(S.stack[S.justDone].skill.name) + (S.stack[S.justDone].kind === 'check' ? ' is answered.' : ' is done.') + '</div>';
     }
-    html += '<div class="as-card" style="--cardbg:#EAF4F1;--ac:#2F6F5E"><h3>LIVE DBT SKILLS COACH</h3><p style="font-size:14px">Want someone to guide you through a skill for this exact situation, one step at a time? You can practice without completing the worksheets.</p><button type="button" id="as-plan-live-coach" class="as-btn pri" style="width:100%;margin-top:8px">Practice a skill with Anchor</button></div>';
     html += guideStatusHtml();
     const wsCount = S.stack.filter((s0) => s0.kind !== 'check' && (WORKSHEETS[s0.skill.key] || WS_MAP[s0.skill.key])).length;
     if (wsCount) {
@@ -12741,7 +11768,6 @@
       '<span class="as-check done" style="margin-right:8px">\u2713</span>' +
       '<div style="flex:1;min-width:0"><h3>\u2728 WRAP UP</h3><p style="font-size:18px;font-weight:800;margin-bottom:2px">Close &amp; Save Check-In</p><p style="font-size:13px;color:#555">Rate how you feel now, jot one takeaway, and save your session.</p></div></div>';
     bodyEl.innerHTML = html;
-    const liveOpen=$('as-plan-live-coach'); if(liveOpen)liveOpen.addEventListener('click',()=>{S.i=0; S.liveDbt={open:true,chosen:'',history:[],step:0,busy:false};render();});
     bodyEl.querySelectorAll('[data-start]').forEach((b) => b.addEventListener('click', () => { S.i = 2 + Number(b.getAttribute('data-start')); render(); }));
     bodyEl.querySelectorAll('[data-step-toggle]').forEach((cb) => cb.addEventListener('change', (e) => {
       const idx = Number(e.target.getAttribute('data-step-toggle'));
@@ -13262,7 +12288,7 @@
       try { if (typeof state !== 'undefined') e = (state.entries || []).find((x) => !x.isSample && x.text && x.text !== 'Quick mood check-in'); } catch {}
       if (!e) { fill.textContent = 'No saved check-in found. Type your own below.'; return; }
       S.entry = Object.assign({}, S.entry, { text: e.text, moodLabel: e.moodLabel, emotions: e.emotions || [], suds: e.suds, id: e.id });
-      S.sudsStart = e.suds !== null && e.suds !== undefined && Number.isFinite(Number(e.suds)) ? Number(e.suds) : 50;
+      S.sudsStart = Number(e.suds) || 50;
       const keep = { standalone: true }; S.abc = Object.assign(newAbc(S.entry, true), keep);
       renderAbc(); loadAbc();
     });
@@ -13363,29 +12389,23 @@
   }
 
   function openSession(entry, fb) {
-    const rawSuds = entry && entry.suds;
-    const s0 = Math.max(0, Math.min(100, rawSuds !== null && rawSuds !== undefined && rawSuds !== '' && Number.isFinite(Number(rawSuds)) ? Number(rawSuds) : 50));
+    const s0 = Math.max(0, Math.min(100, Number(entry && entry.suds) || 50));
     S = {
       entry: entry || { id: String(Date.now()), text: '', suds: 50 }, fb: fb || {}, i: 1,
       stack: buildStack(entry, fb), decisions: [], checks: {}, rounds: 0, sudsMid: null, notes: {}, starter: {}, replies: {}, hist: {}, skipped: {}, fails: {},
       wsSkip: {}, wsForce: {}, includeAbc: true, includeReflect: true,
       sudsStart: s0, sudsEnd: s0, takeaway: '', nextStep: '', sosPending: false,
-      preview: Boolean(entry && entry.__preview), guide: null, conversation: { open: false, turns: [], pending: false, error: '', draft: '' }, done: {}, justDone: null, friend: null, standalone: false, abc: newAbc(entry, false),
+      preview: Boolean(entry && entry.__preview), guide: null, done: {}, justDone: null, friend: null, standalone: false, abc: newAbc(entry, false),
     };
     S.sig = lastSigHolder.v;
     overlay.classList.add('open');
     document.body.style.overflow = 'hidden';
-    if (!S.preview) flushQueue();
-    // Each session starts with current server-backed insights and memories.
-    EMOTION_INSIGHTS.loaded = false;
-    if (!COACH_MEMORY.editing && !COACH_MEMORY.note.trim()) COACH_MEMORY.loaded = false;
+    flushQueue();
     render();
     loadGuide();
     loadWsDb().then(() => { try { const cur = steps()[S.i]; if (S && cur && cur.type === 'skill') render(); } catch {} });
-    if (!S.preview) syncThinkLog();
+    syncThinkLog();
     loadHistInsights();
-    fetchCoachMemory();
-    fetchEmotionInsights();
     if (S.entry && S.entry.text && !S.standalone) loadFriend();
   }
   function openWorksheet() {
@@ -13424,48 +12444,8 @@
     S.ws = {}; S.lib.sel = id;
     render();
   }
-  function matchWorksheetLiveSkill(sheet) {
-    const title=String(sheet && sheet.title || '').toLowerCase();
-    const names=[['wise mind','wise_mind'],['stop skill','stop'],['tipp','tipp'],['pros & cons','pros_cons'],['pros and cons','pros_cons'],
-      ['accepts','accepts'],['self-sooth','self_soothe'],['improve','improve'],['radical acceptance','acceptance'],
-      ['turning the mind','turning_mind'],['willing hands','willing_hands'],['half-smile','half_smile'],
-      ['opposite action','opposite_action'],['check the facts','check_facts'],['dear man','dear_man'],
-      ['give skill','give'],['fast skill','fast'],['chain analysis','chain_analysis'],['solution analysis','solution_analysis'],
-      ['cope ahead','cope_ahead'],['building mastery','build_mastery']];
-    const found=names.find(([term,key])=>title.includes(term)&&LIVE_DBT_PROTOCOLS[key]);
-    return found ? found[1] : '';
-  }
-  function openStandaloneDbtCoach(preselected) {
-    if(!S || !S.lib)return;
-    S.lib.coach=true;S.lib.sel=null;
-    S.entry={id:'standalone_dbt_'+Date.now(),text:'',emotions:[],suds:null};
-    S.sudsStart=null;S.sudsMid=null;
-    S.liveDbt={open:true,chosen:LIVE_DBT_PROTOCOLS[preselected]?preselected:'',history:[],step:0,busy:false,requestId:0,
-      before:'',after:'',takeaway:'',includeChat:false,saved:false,saving:false};
-    render();
-  }
   function renderLib() {
     const nextBtn = $('as-next');
-    if(S.lib && S.lib.coach) {
-      nextBtn.style.display='none';
-      bodyEl.innerHTML='<div class="as-hero"><h1 class="as-title">DBT Skills Coach</h1><p class="as-sub">Practice any of 35 guided skills outside a check-in. Record what helped in your Skill History.</p></div>' +
-        '<button type="button" id="as-live-library-back" class="as-btn ghost" style="width:100%;margin:0 0 12px">← Traditional worksheets / reference</button>' +
-        '<div class="as-card as-live-context" style="--cardbg:#F5F8F2;--ac:#2F6F5E"><label for="as-live-situation" style="font-weight:750;font-size:14px">What are you working through? (optional)</label>' +
-        '<textarea id="as-live-situation" class="as-ta" rows="3" maxlength="3000" placeholder="Describe a situation so Anchor can tailor the practice. You can also leave this blank.">' + esc(S.entry.text||'') + '</textarea>' +
-        (!S.liveDbt.steps ? '<label style="display:block;margin-top:10px;font-weight:700;font-size:13px">Distress before practice (0–100, optional)<input id="as-live-before-start" type="number" min="0" max="100" step="1" inputmode="numeric" class="as-ta" style="min-height:44px" placeholder="Not rated" value="' + esc(S.liveDbt.before ?? '') + '"></label>' : '') +
-        '<p style="font-size:12px;color:#58675C;margin:6px 0 0">This gives the coach context. Nothing is saved until you choose Save practice.</p></div>' +
-        liveDbtHtml();
-      const back=$('as-live-library-back');if(back)back.addEventListener('click',()=>{
-        if(S.liveDbt && S.liveDbt.busy && !confirm('Leave this skill while guidance is loading?'))return;
-        if(S.liveDbt && S.liveDbt.complete && !S.liveDbt.saved && !confirm('Leave without saving this completed practice?'))return;
-        if(S.liveDbt)S.liveDbt.requestId=(S.liveDbt.requestId||0)+1;
-        S.lib.coach=false;S.liveDbt=null;render();
-      });
-      const situation=$('as-live-situation');if(situation)situation.addEventListener('input',()=>{S.entry.text=situation.value;});
-      const beforeStart=$('as-live-before-start');if(beforeStart)beforeStart.addEventListener('input',()=>{S.liveDbt.before=beforeStart.value;});
-      wireLiveDbt();
-      return;
-    }
     if (!WSDB) {
       nextBtn.style.display = 'none';
       bodyEl.innerHTML = '<div class="as-hero"><div class="as-emoji">\ud83d\udcda</div><h1 class="as-title">Worksheet library</h1></div><div class="as-card" style="--cardbg:#fff"><p>' + (WSFAIL ? 'The worksheet pages could not be loaded. Check your connection and reopen the library.' : 'Loading the worksheet pages\u2026') + '</p></div>';
@@ -13475,19 +12455,13 @@
     if (S.lib.sel) {
       nextBtn.style.display = '';
       const s = WSDB[S.lib.sel];
-      bodyEl.innerHTML = '<div class="as-hero"><div class="as-emoji">\ud83d\udccb</div><h1 class="as-title">' + esc(libTitle(s)) + '</h1><span class="as-ref">' + esc(wsRefOf(s)) + '</span></div>' +
-        '<button type="button" id="as-lib-coach-from-worksheet" class="as-btn ghost" style="width:100%;margin-bottom:10px">Practice a skill with the DBT Coach instead</button>' + wsHtml(0);
-      $('as-lib-coach-from-worksheet').addEventListener('click',()=>{
-        if(wsHasContent(0) && !confirm('Switch to the Skills Coach? Unsaved worksheet answers will be lost.'))return;
-        const skill=matchWorksheetLiveSkill(s);S.lib.sel=null;openStandaloneDbtCoach(skill);
-      });
+      bodyEl.innerHTML = '<div class="as-hero"><div class="as-emoji">\ud83d\udccb</div><h1 class="as-title">' + esc(libTitle(s)) + '</h1><span class="as-ref">' + esc(wsRefOf(s)) + '</span></div>' + wsHtml(0);
       wsWire(0);
       return;
     }
     nextBtn.style.display = 'none';
     const q = S.lib.q || '';
     bodyEl.innerHTML = '<div class="as-hero"><div class="as-emoji">\ud83d\udcda</div><h1 class="as-title">Worksheet library</h1><p class="as-sub">Every worksheet from the manual, recreated as a fill-in form. Pick one, fill it in, and save it to your history.</p></div>' +
-      '<button id="as-lib-live-start" type="button" class="as-btn pri" style="width:100%;margin-bottom:12px">Practice any DBT skill with the guided coach (35 skills)</button>' +
       '<div class="as-card" style="--cardbg:#fff"><input id="lib-q" class="as-ta" style="min-height:0;height:46px" placeholder="Search by name or number" value="' + esc(q) + '"></div><div id="lib-list"></div>';
     const draw = () => {
       const qq = ($('lib-q').value || '').toLowerCase().trim(); S.lib.q = qq;
@@ -13502,7 +12476,6 @@
       $('lib-list').innerHTML = out || '<div class="as-card" style="--cardbg:#fff"><p>No worksheet matches that search.</p></div>';
       $('lib-list').querySelectorAll('[data-lib]').forEach((b) => b.addEventListener('click', () => selectLib(b.getAttribute('data-lib'))));
     };
-    $('as-lib-live-start').addEventListener('click',()=>openStandaloneDbtCoach(''));
     $('lib-q').addEventListener('input', draw); draw();
   }
   async function saveLib() {
@@ -13533,9 +12506,7 @@
     S.i = cur && cur.type === 'skill' ? 1 : S.i - 1;
     render();
   });
-  $('as-exit').addEventListener('click', () => {
-    if (confirm(S && S.preview ? 'Leave this practice session? Nothing from this practice will be saved.' : S && S.lib ? 'Leave the worksheet library? Unsaved work will be lost.' : 'Leave this session? Your check-in is already saved.')) closeSession();
-  });
+  $('as-exit').addEventListener('click', () => { if (confirm('Leave this session? Your check-in is already saved.')) closeSession(); });
 
   $('as-calm').addEventListener('click', () => {
     if (!S) return;
@@ -13608,9 +12579,6 @@
       if (dt.worksheet.drawingsNote) add('Pen marks', dt.worksheet.drawingsNote);
     }
     if (dt.lens) { if (dt.lens.burns) add('Book lens (Feeling Great): ' + dt.lens.burnsPrompt, dt.lens.burns); if (dt.lens.wiest) add('Book lens (The Mountain Is You): ' + dt.lens.wiestPrompt, dt.lens.wiest); }
-    add('Practice situation', dt.stage === 'standalone-live-dbt' ? dt.situation : '');
-    if (dt.stage === 'standalone-live-dbt') add('Completed guided steps', dt.stepsCompleted);
-    if (dt.stage === 'standalone-live-dbt' && Array.isArray(dt.practiceConversation)) add('Practice conversation', dt.practiceConversation.map(t => (t.role === 'user' ? 'You: ' : 'Anchor: ') + t.content).join(' | '));
     add('Takeaway', dt.takeaway);
     add('Next step', dt.nextStep);
     return L;
@@ -13708,7 +12676,7 @@
     card.appendChild(w);
   }
   function injectLibraryButtons() {
-    const mk = (id, style) => { const b = document.createElement('button'); b.type = 'button'; b.id = id; b.className = 'as-btn pri'; b.style.cssText = style; b.textContent = 'Practice with AI-Guided DBT Coach (35 skills)'; b.addEventListener('click', () => { openLibrary(); openStandaloneDbtCoach(''); }); return b; };
+    const mk = (id, style) => { const b = document.createElement('button'); b.type = 'button'; b.id = id; b.className = 'as-btn pri'; b.style.cssText = style; b.textContent = '\ud83d\udcda Worksheet library (every worksheet page)'; b.addEventListener('click', openLibrary); return b; };
     const card = $('dbt-skills-log-card');
     if (card && !card.querySelector('#as-lib-open')) card.appendChild(mk('as-lib-open', 'width:100%;margin-top:8px'));
     const panel = $('practice-panel');
@@ -13717,303 +12685,10 @@
   injectHistoryButton(); injectLibraryButtons();
   window.addEventListener('load', () => { injectHistoryButton(); injectLibraryButtons(); flushQueue(); });
 
-  window.AnchorSession = { openLibrary: openLibrary, openWorksheet: openWorksheet, preview: previewSession, open: openSession, close: closeSession, openHistory: openHistory, saveResult: saveResult, getLiveSkills: () => LIVE_DBT_OPTIONS.map(g => ({group:g.group,skills:g.skills.map(pair => pair.slice())})), openSkillCoach: (skillId) => { openLibrary(); openStandaloneDbtCoach(skillId); } };
+  window.AnchorSession = { openLibrary: openLibrary, openWorksheet: openWorksheet, preview: previewSession, open: openSession, close: closeSession, openHistory: openHistory, saveResult: saveResult };
 })();
 </script>
 
-<script>
-/* Anchor DBT Diary and Behavior Chain workspace. Uses existing Cloudflare D1 skill-results and entries APIs. */
-(function AnchorDbtJourney(){
-  'use strict';
-  const host=document.getElementById('practice-panel');
-  if(!host || document.getElementById('dbtj-overlay'))return;
-  const css=document.createElement('style');
-  css.textContent=`
-    /* DBT Diary + Chain Analysis: use the same clay theme tokens as Anchor's homepage. */
-    #dbtj-overlay{
-      --dbtj-canvas:var(--clay-bg,#F3ECE2);
-      --dbtj-surface:var(--clay-surface,#FCF9F4);
-      --dbtj-soft:var(--clay-surface-soft,#F6EFE6);
-      --dbtj-ink:var(--clay-ink,#2C302E);
-      --dbtj-accent:var(--clay-cta,#4D655F);
-      --dbtj-rule:color-mix(in srgb,var(--dbtj-ink) 13%,transparent);
-      --dbtj-muted:color-mix(in srgb,var(--dbtj-ink) 75%,var(--dbtj-surface));
-      position:fixed;inset:0;z-index:65;display:none;flex-direction:column;
-      background:var(--dbtj-canvas);color:var(--dbtj-ink);
-      font-family:'Inter',system-ui,-apple-system,sans-serif;
-      font-size:14px;line-height:1.5;
-    }
-    #dbtj-overlay.dbtj-open{display:flex}
-    #dbtj-overlay *{box-sizing:border-box}
-    #dbtj-overlay .dbtj-head{
-      display:flex;justify-content:space-between;align-items:center;gap:12px;
-      padding:calc(env(safe-area-inset-top,0px) + 15px) max(18px,env(safe-area-inset-right,0px)) 15px max(18px,env(safe-area-inset-left,0px));
-      background:var(--dbtj-surface);color:var(--dbtj-ink);border-bottom:1px solid var(--dbtj-rule);
-    }
-    #dbtj-overlay .dbtj-head strong{font-size:17px;font-weight:700;letter-spacing:-.02em}
-    #dbtj-overlay .dbtj-tabs{
-      display:flex;gap:8px;padding:12px max(18px,env(safe-area-inset-right,0px)) 10px max(18px,env(safe-area-inset-left,0px));
-      background:var(--dbtj-canvas);border-bottom:1px solid var(--dbtj-rule);
-    }
-    #dbtj-overlay button{cursor:pointer;font-family:inherit;touch-action:manipulation}
-    #dbtj-overlay button:disabled{opacity:.55;cursor:wait}
-    #dbtj-overlay .dbtj-tab{
-      flex:1;min-width:0;min-height:44px;border-radius:999px;border:1px solid var(--dbtj-rule);
-      padding:10px 12px;background:var(--dbtj-surface);color:var(--dbtj-ink);
-      font-size:13px;font-weight:650;box-shadow:var(--clay-shadow-pill,0 3px 10px #0000000a);
-      transition:background-color .15s ease,transform .15s ease;
-    }
-    #dbtj-overlay .dbtj-tab[aria-selected=true]{background:var(--dbtj-ink);color:var(--dbtj-surface);border-color:var(--dbtj-ink)}
-    #dbtj-overlay .dbtj-main{
-      flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;
-      padding:18px max(18px,env(safe-area-inset-right,0px)) calc(env(safe-area-inset-bottom,0px) + 32px) max(18px,env(safe-area-inset-left,0px));
-      scrollbar-color:var(--dbtj-rule) transparent;
-    }
-    #dbtj-overlay .dbtj-inner{max-width:880px;margin:0 auto;display:grid;gap:16px}
-    #dbtj-overlay .dbtj-card{
-      display:grid;gap:14px;min-width:0;padding:22px;
-      background:var(--dbtj-surface);border:1px solid var(--dbtj-rule);border-radius:26px;
-      box-shadow:var(--clay-shadow-card,0 10px 28px #0000000a);
-    }
-    #dbtj-overlay h2,#dbtj-overlay h3{color:var(--dbtj-ink);font-family:inherit;letter-spacing:-.02em;line-height:1.3}
-    #dbtj-overlay h2{font-size:20px;font-weight:750;margin:0}
-    #dbtj-overlay h3{font-size:16px;font-weight:700;margin:0}
-    #dbtj-overlay p{margin:0;line-height:1.65}
-    #dbtj-overlay .muted{color:var(--dbtj-muted);font-size:13px;line-height:1.6}
-    #dbtj-overlay label{display:grid;gap:7px;min-width:0;font-size:13px;font-weight:650;color:var(--dbtj-ink)}
-    #dbtj-overlay input:not([type=checkbox]),#dbtj-overlay select,#dbtj-overlay textarea{
-      width:100%;min-width:0;min-height:44px;padding:12px 14px;
-      background:var(--dbtj-soft)!important;color:var(--dbtj-ink)!important;
-      border:1px solid var(--dbtj-rule)!important;border-radius:16px!important;
-      font-family:inherit;font-size:15px;line-height:1.5;box-shadow:none!important;
-    }
-    #dbtj-overlay textarea{min-height:86px;resize:vertical}
-    #dbtj-overlay input::placeholder,#dbtj-overlay textarea::placeholder{color:var(--dbtj-muted);opacity:.8}
-    #dbtj-overlay input:focus-visible,#dbtj-overlay textarea:focus-visible,#dbtj-overlay select:focus-visible,
-    #dbtj-overlay button:focus-visible{outline:2px solid var(--dbtj-accent)!important;outline-offset:2px}
-    #dbtj-overlay .dbtj-btn{
-      display:inline-flex;align-items:center;justify-content:center;gap:7px;
-      min-height:43px;max-width:100%;padding:10px 16px;border-radius:999px;
-      border:1px solid var(--dbtj-rule);background:var(--dbtj-surface);color:var(--dbtj-ink);
-      font-size:13px;font-weight:650;line-height:1.35;
-      box-shadow:var(--clay-shadow-pill,0 3px 9px #0000000a);
-      transition:opacity .14s ease,transform .14s ease,background-color .14s ease;
-    }
-    #dbtj-overlay .dbtj-btn:hover{opacity:.86}
-    #dbtj-overlay .dbtj-btn:active{transform:scale(.985)}
-    #dbtj-overlay .dbtj-btn.primary{
-      background:var(--dbtj-ink);color:var(--dbtj-surface);
-      border-color:var(--dbtj-ink);box-shadow:var(--clay-shadow-btn,0 6px 16px #00000018);
-    }
-    #dbtj-overlay .dbtj-btn.danger{color:#a33b3b;border-color:color-mix(in srgb,#a33b3b 32%,transparent)}
-    #dbtj-overlay .dbtj-actions{display:flex;flex-wrap:wrap;gap:8px}
-    #dbtj-overlay .dbtj-two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
-    #dbtj-overlay .dbtj-status{font-size:13px;min-height:20px;color:var(--dbtj-ink);line-height:1.5}
-    #dbtj-overlay .dbtj-item{
-      display:grid;gap:7px;padding:15px;min-width:0;
-      border:1px solid var(--dbtj-rule);border-radius:20px;
-      background:var(--dbtj-soft);color:var(--dbtj-ink);
-    }
-    #dbtj-overlay .dbtj-item b{font-size:15px;font-weight:700;overflow-wrap:anywhere}
-    #dbtj-overlay .dbtj-note{
-      padding:12px 15px;border-left:3px solid var(--clay-blue,#8BAEA9);
-      border-radius:0 15px 15px 0;background:var(--dbtj-soft);
-      color:var(--dbtj-ink);font-size:13px;line-height:1.65;overflow-wrap:anywhere;
-    }
-    #dbtj-overlay .dbtj-line{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
-    #dbtj-overlay .dbtj-line>*{min-width:0}
-    #dbtj-overlay [data-day]{white-space:normal;overflow-wrap:anywhere;text-align:left}
-    #dbtj-overlay [data-day][style*="background:#dbe9dc"]{
-      background:var(--dbtj-soft)!important;
-      border-color:color-mix(in srgb,var(--clay-blue,#8BAEA9) 68%,var(--dbtj-rule));
-      box-shadow:inset 3px 0 var(--clay-blue,#8BAEA9);
-    }
-    html.anchor-dark #dbtj-overlay .dbtj-btn.danger{color:#ffb4ae;border-color:#a96860}
-    @media(max-width:520px){
-      #dbtj-overlay .dbtj-two{grid-template-columns:1fr}
-      #dbtj-overlay .dbtj-card{padding:17px;border-radius:23px;gap:12px}
-      #dbtj-overlay .dbtj-main{padding-top:12px}
-      #dbtj-overlay .dbtj-inner{gap:12px}
-      #dbtj-overlay .dbtj-actions .dbtj-btn{flex:1 1 auto}
-      #dbtj-overlay .dbtj-line .dbtj-btn{flex-shrink:0}
-      #dbtj-overlay h2{font-size:19px}
-    }
-    @media(prefers-reduced-motion:reduce){#dbtj-overlay .dbtj-btn,#dbtj-overlay .dbtj-tab{transition:none}}
-  `;
-  document.head.appendChild(css);
-  const overlay=document.createElement('div');overlay.id='dbtj-overlay';overlay.setAttribute('role','dialog');overlay.setAttribute('aria-modal','true');overlay.setAttribute('aria-label','DBT diary and behavior chain workspace');
-  overlay.innerHTML='<div class="dbtj-head"><strong>My DBT Practice</strong><button class="dbtj-btn" id="dbtj-close" type="button">Close</button></div><div class="dbtj-tabs" role="tablist"><button class="dbtj-tab" id="dbtj-tab-diary" role="tab" aria-selected="true" type="button">Diary card</button><button class="dbtj-tab" id="dbtj-tab-chain" role="tab" aria-selected="false" type="button">Behavior chains</button></div><div class="dbtj-main"><div class="dbtj-inner" id="dbtj-content" aria-live="polite"></div></div>';
-  document.body.appendChild(overlay);
-  const $=id=>document.getElementById(id);
-  const safe=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-  const today=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');};
-  const shift=(date,n)=>{const [y,m,d]=date.split('-').map(Number);const x=new Date(y,m-1,d+n);return x.getFullYear()+'-'+String(x.getMonth()+1).padStart(2,'0')+'-'+String(x.getDate()).padStart(2,'0');};
-  const weekStart=date=>{const [y,m,d]=date.split('-').map(Number);const x=new Date(y,m-1,d);return shift(date,-((x.getDay()+6)%7));};
-  const localDate=iso=>{const d=new Date(iso);return Number.isNaN(d.getTime())?'':d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');};
-  const state={tab:'diary',date:today(),week:weekStart(today()),entries:[],records:[],ready:false,busy:false,chain:null,diary:null,guide:[],status:'',error:'',loading:false,previousFocus:null};
-  function headers(){let token='';try{token=localStorage.getItem('anchor_access_token_v1')||'';}catch{}return {'Content-Type':'application/json',...(token?{'X-Anchor-Token':token}:{})};}
-  async function req(path,options={}){const res=await fetch(path,{...options,headers:headers()});let data={};try{data=await res.json();}catch{}if(!res.ok)throw Error(data.error||'Unable to connect to Anchor.');return data;}
-  function records(key){return state.records.filter(r=>r.skillKey===key);}
-  function isPractice(r){return !['dbt_diary_card','dbt_behavior_chain','_think','checkin-session'].includes(r.skillKey);}
-  function blankChain(){return {id:'chain_'+Date.now()+'_'+Math.random().toString(36).slice(2,9),entryId:'',title:'',vulnerabilities:'',event:'',target:'',links:[{thought:'',emotion:'',body:'',urge:'',action:'',alternative:''}],shortTerm:'',longTerm:'',repair:'',plan:'',notes:'',createdAt:new Date().toISOString()};}
-  function blankDiary(date){return {date,behavior:'',urge:'',urgeLevel:'',skillNote:'',whatHelped:'',nextStep:''};}
-  function findDiary(date){return records('dbt_diary_card').find(r=>(r.data||{}).date===date);}
-  function pickDiary(date){state.date=date;state.diary={...blankDiary(date),...((findDiary(date)||{}).data||{}),date};state.diaryBaseline=JSON.stringify(state.diary);}
-  function setStatus(s,err=false){state.status=s;state.error=err?s:'';const box=$('dbtj-status');if(box){box.textContent=s;box.style.color=err?'#af3434':'#345f46';}}
-  async function refresh(){state.loading=true;render();try{const [e,r]=await Promise.all([req('/api/entries'),req('/api/skill-results')]);state.entries=(e.entries||[]).filter(x=>!x.deletedAt && !x.isSample);state.records=r.results||[];state.ready=true;pickDiary(state.date);setStatus('');}catch(err){state.ready=false;setStatus('Could not load synced records: '+err.message,true);}finally{state.loading=false;render();}}
-  function open(tab='diary'){state.tab=tab;state.previousFocus=document.activeElement;state.previousOverflow=document.body.style.overflow;overlay.classList.add('dbtj-open');document.body.style.overflow='hidden';render();refresh();$('dbtj-close').focus();}
-  function close(){if(state.busy)return;capture();if(!canLeaveDraft())return;overlay.classList.remove('dbtj-open');document.body.style.overflow=state.previousOverflow||'';state.guide=[];if(state.previousFocus&&state.previousFocus.focus)state.previousFocus.focus();}
-  $('dbtj-close').addEventListener('click',close);
-  $('dbtj-tab-diary').addEventListener('click',()=>{capture();state.tab='diary';render();});
-  $('dbtj-tab-chain').addEventListener('click',()=>{capture();state.tab='chain';render();});
-  overlay.addEventListener('keydown',e=>{if(e.key==='Escape'&&!state.busy){e.preventDefault();close();}});
-  function hasDirtyDraft(){return Boolean((state.diary&&JSON.stringify(state.diary)!==state.diaryBaseline)||(state.chain&&JSON.stringify(state.chain)!==state.chainBaseline));}
-  function canLeaveDraft(){return !hasDirtyDraft()||confirm('You have unsaved DBT reflections. Leave without saving these changes?');}
-  function field(label,key,value,placeholder='',rows=0){return '<label>'+safe(label)+(rows?'<textarea data-field="'+safe(key)+'" maxlength="3500" placeholder="'+safe(placeholder)+'">'+safe(value||'')+'</textarea>':'<input data-field="'+safe(key)+'" maxlength="3500" value="'+safe(value||'')+'" placeholder="'+safe(placeholder)+'">')+'</label>';}
-  function numField(label,key,value){return '<label>'+safe(label)+'<input type="number" min="0" max="10" step="1" inputmode="numeric" data-field="'+safe(key)+'" value="'+safe(value||'')+'" placeholder="Optional (0–10)"></label>';}
-  function capture(){const root=$('dbtj-content');if(!root)return;const obj=state.tab==='diary'?state.diary:state.chain;if(!obj)return;root.querySelectorAll('[data-field]').forEach(el=>{if(el.dataset.link!=null){const i=Number(el.dataset.link);if(obj.links[i])obj.links[i][el.dataset.field]=el.value;}else obj[el.dataset.field]=el.value;});}
-  function button(text,id,cls=''){return '<button type="button" class="dbtj-btn '+cls+'" id="'+id+'">'+text+'</button>';}
-  function status(){return '<div id="dbtj-status" class="dbtj-status" role="status">'+safe(state.status)+'</div>';}
-  function diaryView(){const d=state.diary||blankDiary(state.date),w=state.week;const dates=Array.from({length:7},(_,i)=>shift(w,i));const recent=state.entries.filter(e=>dates.includes(e.dateStr||String(e.timestamp||'').slice(0,10)));
-    const skillRows=state.records.filter(r=>isPractice(r) && dates.includes(localDate(r.createdAt)));
-    const measured=recent.filter(e=>e.suds!==null&&e.suds!==undefined&&Number.isFinite(Number(e.suds)));
-    const avg=measured.length?(measured.reduce((n,e)=>n+Number(e.suds),0)/measured.length).toFixed(0):null;
-    let html='<div class="dbtj-card"><h2>Weekly DBT diary card</h2><p class="muted">Your check-ins and saved skills appear automatically. Add only the urges, behaviors, or reflections that matter to your DBT goals. Missing days are not counted as zero.</p><div class="dbtj-actions">'+button('← Previous week','dbtj-prev-week')+button('This week','dbtj-current-week')+button('Next week →','dbtj-next-week')+'</div><h3>'+safe(w)+' to '+safe(shift(w,6))+'</h3><div class="dbtj-two"><div class="dbtj-item"><b>'+recent.length+' check-in'+(recent.length===1?'':'s')+'</b><small class="muted">'+measured.length+' with reported distress'+(avg!==null?' · mean '+avg+'/100':'')+'</small></div><div class="dbtj-item"><b>'+skillRows.length+' saved skill practice'+(skillRows.length===1?'':'s')+'</b><small class="muted">Based on dated Skill History records</small></div></div>';
-    dates.forEach(dt=>{const es=recent.filter(e=>(e.dateStr||'')===dt),rs=skillRows.filter(r=>localDate(r.createdAt)===dt),dr=findDiary(dt);const hasAny=es.length||rs.length||dr;html+='<button type="button" class="dbtj-btn" data-day="'+dt+'" style="width:100%;text-align:left;justify-content:space-between;'+(dt===state.date?'background:#dbe9dc;':'')+'"><span><strong>'+safe(dt)+'</strong> · '+es.length+' check-in · '+rs.length+' skills'+(dr?' · diary ✓':'')+'</span><span>›</span></button>';});
-    html+='</div><div class="dbtj-card"><div class="dbtj-line"><h3>Daily reflection · '+safe(state.date)+'</h3>'+button('Save day','dbtj-save-diary','primary')+'</div>';
-    html+=field('Target behavior or situation (optional)','behavior',d.behavior,'What happened, if anything?',2)+field('Urge you noticed','urge',d.urge,'For example: avoid the conversation',2)+numField('Urge intensity','urgeLevel',d.urgeLevel)+field('Skills you tried or considered','skillNote',d.skillNote,'Include something you tried even if it did not lower distress.',2)+field('What helped, or what did you learn?','whatHelped',d.whatHelped,'It is okay if nothing helped immediately.',2)+field('One thing to try next','nextStep',d.nextStep,'Optional, small and realistic',2)+status()+'</div>';
-    const dayEntries=recent.filter(e=>e.dateStr===state.date),daySkills=skillRows.filter(r=>localDate(r.createdAt)===state.date);
-    html+='<div class="dbtj-card"><h3>Source records for '+safe(state.date)+'</h3>'+(dayEntries.length?dayEntries.map(e=>'<div class="dbtj-item"><b>Check-in · '+safe(e.moodLabel||'Mood not specified')+'</b><span class="muted">Distress '+(e.suds==null?'not reported':safe(e.suds)+'/100')+' · Feelings: '+safe((e.emotions||[]).join(', ')||'not recorded')+'</span><p class="muted">'+safe(String(e.text||'').slice(0,250))+'</p></div>').join(''):'<p class="muted">No check-in recorded for this date.</p>')+(daySkills.length?daySkills.map(r=>'<div class="dbtj-item"><b>'+safe(r.skillName)+'</b><span class="muted">Before '+(r.sudsBefore==null?'unrated':safe(r.sudsBefore))+' · After '+(r.sudsAfter==null?'unrated':safe(r.sudsAfter))+'</span></div>').join(''):'<p class="muted">No saved skill practice for this date.</p>')+'</div>';
-    const withData=dates.filter(x=>recent.some(e=>e.dateStr===x)||skillRows.some(r=>String(r.createdAt||'').slice(0,10)===x)||findDiary(x));
-    const emotionCounts={};recent.forEach(e=>(e.emotionDetails&&e.emotionDetails.length?e.emotionDetails:e.emotions||[]).forEach(v=>{const name=typeof v==='string'?v:String(v.name||v.label||v.emotion||v.word||'').trim();if(name)emotionCounts[name]=(emotionCounts[name]||0)+1;}));
-    const frequent=Object.entries(emotionCounts).sort((a,b)=>b[1]-a[1]).slice(0,3);
-    html+='<div class="dbtj-card"><h3>Weekly reflection · '+safe(w)+'</h3>';
-    if(withData.length<3)html+='<p class="dbtj-note">Only '+withData.length+' of 7 days have a recorded check-in, skill, or diary reflection. That is too little information for a reliable weekly pattern. The records below are observations, not conclusions.</p>';
-    else html+='<p class="dbtj-note">Recorded activity on '+withData.length+' of 7 days. These patterns describe your available entries only; they cannot establish causes or what happened on unrecorded days.</p>';
-    html+='<p><b>Common recorded emotions:</b> '+(frequent.length?frequent.map(([n,c])=>safe(n)+' ('+c+' entries)').join(', '):'No labeled emotions recorded this week.')+'</p>';
-    const skillCount={};skillRows.forEach(r=>skillCount[r.skillName]=(skillCount[r.skillName]||0)+1);
-    html+='<p><b>Skills practiced:</b> '+(Object.keys(skillCount).length?Object.entries(skillCount).sort((a,b)=>b[1]-a[1]).map(([name,n])=>safe(name)+' ('+n+')').join(', '):'No saved practice this week.')+'</p>';
-    const rated=skillRows.filter(r=>r.sudsBefore!=null&&r.sudsAfter!=null);html+='<p><b>Before/after ratings:</b> '+(rated.length?rated.length+' paired record(s); '+rated.filter(r=>r.sudsAfter<r.sudsBefore).length+' had lower reported distress afterward. These associations do not prove the skill caused the change.':'No paired ratings recorded.')+'</p>';
-    html+=button('Copy weekly review','dbtj-copy-week')+'</div>';return html;
-  }
-  function chainView(){const c=state.chain;let html='<div class="dbtj-card"><h2>Behavior Chain + Solution Analysis</h2><p class="muted">Explore what happened, link by link, without judgment. You decide what is accurate. Anchor can ask one context-specific question at a time; it will not invent missing steps or save automatically.</p><div class="dbtj-actions">'+button('New chain','dbtj-new-chain','primary')+button('Refresh saved chains','dbtj-refresh-chains')+'</div>';
-    const saved=records('dbt_behavior_chain');html+='<h3>Saved, editable chains ('+saved.length+')</h3>'+(saved.length?saved.map(r=>'<div class="dbtj-item dbtj-line"><div><b>'+safe(r.data?.title||r.data?.target||'Untitled chain')+'</b><p class="muted">'+safe(String(r.createdAt||'').slice(0,10))+'</p></div>'+button('Open','dbtj-restore-'+safe(r.id))+'</div>').join(''):'<p class="muted">No saved chains yet.</p>')+'</div>';
-    if(!c)return html;
-    html+='<div class="dbtj-card"><div class="dbtj-line"><h3>Edit behavior chain</h3>'+button('Save chain','dbtj-save-chain','primary')+'</div>'+field('Short title','title',c.title,'Name this situation')+field('Specific behavior or sequence to understand','target',c.target,'What did you do or feel tempted to do?',2);
-    html+='<label>Connect to a past check-in (optional)<select data-field="entryId"><option value="">No linked check-in</option>'+state.entries.slice(0,100).map(e=>'<option value="'+safe(e.id)+'" '+(e.id===c.entryId?'selected':'')+'>'+safe(e.dateStr||'')+' · '+safe(e.moodLabel||'Check-in')+' · '+safe(String(e.text||'').slice(0,62))+'</option>').join('')+'</select></label>';
-    html+=field('Vulnerability factors before the event','vulnerabilities',c.vulnerabilities,'Sleep, stress, illness, hunger, or other context; unknown is okay.',3)+field('Prompting event (observable facts)','event',c.event,'What happened immediately before the chain began?',3)+'<h3>Links in order</h3><p class="muted">Add as many meaningful links as needed. Keep facts separate from interpretations and leave uncertain information blank.</p>';
-    c.links.forEach((link,i)=>{html+='<div class="dbtj-item"><div class="dbtj-line"><b>Link '+(i+1)+'</b>'+button('Remove','dbtj-remove-'+i,'danger')+'</div>'+[['Thought or interpretation','thought'],['Emotion','emotion'],['Body sensation','body'],['Urge','urge'],['Action or what happened next','action'],['Alternative skill or support at this point','alternative']].map(([label,k])=>'<label>'+label+'<textarea data-link="'+i+'" data-field="'+k+'" maxlength="2500" rows="2" placeholder="Optional">'+safe(link[k]||'')+'</textarea></label>').join('')+'</div>';});
-    html+=button('+ Add another link','dbtj-add-link')+field('Immediate consequences','shortTerm',c.shortTerm,'What happened right away?',2)+field('Later consequences','longTerm',c.longTerm,'What happened afterward?',2)+field('Repair or support (if useful)','repair',c.repair,'What could help now?',2)+field('Solution plan / next time','plan',c.plan,'Which link could you approach differently, and what if the first plan does not work?',3)+field('Other reflections or corrections','notes',c.notes,'Your interpretation takes priority over AI suggestions.',2)+'<div class="dbtj-actions">'+button('Save or update','dbtj-save-chain-bottom','primary')+button('Copy chain summary','dbtj-copy-chain')+button('Delete saved chain','dbtj-delete-chain','danger')+'</div>'+status()+'</div>';
-    html+='<div class="dbtj-card"><h3>AI-guided chain reflection</h3><p class="muted">Ask Anchor for one useful next question based on this chain. Its response is a suggestion, not a confirmed fact. Nothing is automatically added to your chain.</p><div class="dbtj-actions">'+button('Ask a guiding question','dbtj-ask-guide','primary')+'</div><div id="dbtj-guide">'+(state.guide.length?state.guide.map(t=>'<div class="dbtj-note">'+safe(t)+'</div>').join(''):'')+'</div></div>';return html;
-  }
-  function render(){if(!overlay.classList.contains('dbtj-open'))return;$('dbtj-tab-diary').setAttribute('aria-selected',String(state.tab==='diary'));$('dbtj-tab-chain').setAttribute('aria-selected',String(state.tab==='chain'));
-    $('dbtj-content').innerHTML=state.loading?'<div class="dbtj-card"><p>Loading your dated check-ins and saved DBT skills…</p></div>':!state.ready?'<div class="dbtj-card"><p>'+safe(state.error||'Sign in to Anchor to access your synced diary and behavior chains.')+'</p>'+button('Retry','dbtj-retry')+'</div>':state.tab==='diary'?diaryView():chainView();
-    const on=(id,fn)=>{const b=$(id);if(b)b.addEventListener('click',fn);};
-    on('dbtj-retry',refresh);
-    if(state.tab==='diary'){
-      on('dbtj-prev-week',()=>{capture();if(state.diary&&JSON.stringify(state.diary)!==state.diaryBaseline&&!confirm('Discard unsaved diary edits?'))return;state.week=shift(state.week,-7);state.date=state.week;pickDiary(state.date);render();});
-      on('dbtj-next-week',()=>{capture();if(state.diary&&JSON.stringify(state.diary)!==state.diaryBaseline&&!confirm('Discard unsaved diary edits?'))return;state.week=shift(state.week,7);state.date=state.week;pickDiary(state.date);render();});
-      on('dbtj-current-week',()=>{capture();if(state.diary&&JSON.stringify(state.diary)!==state.diaryBaseline&&!confirm('Discard unsaved diary edits?'))return;state.week=weekStart(today());pickDiary(today());render();});
-      $('dbtj-content').querySelectorAll('[data-day]').forEach(b=>b.addEventListener('click',()=>{capture();if(state.diary&&JSON.stringify(state.diary)!==state.diaryBaseline&&!confirm('Discard unsaved diary edits?'))return;pickDiary(b.dataset.day);render();}));
-      on('dbtj-save-diary',saveDiary);
-      on('dbtj-copy-week',()=>{const week=state.week,days=Array.from({length:7},(_,i)=>shift(week,i));const es=state.entries.filter(e=>days.includes(e.dateStr)),rs=state.records.filter(r=>days.includes(localDate(r.createdAt))&&isPractice(r));const lines=['DBT diary review: '+week+' to '+shift(week,6),'Check-ins: '+es.length,'Saved skills: '+rs.length,...days.map(dt=>{const r=findDiary(dt);return dt+': '+(r?JSON.stringify(r.data):'No diary reflection recorded');})];copy(lines.join('\n'));});
-    }else{
-      on('dbtj-new-chain',()=>{capture();if(state.chain&&JSON.stringify(state.chain)!==state.chainBaseline&&!confirm('Discard changes to this unsaved chain?'))return;state.chain=blankChain();state.chainBaseline=JSON.stringify(state.chain);state.guide=[];render();});
-      on('dbtj-refresh-chains',()=>{capture();if(canLeaveDraft())refresh();});
-      records('dbt_behavior_chain').forEach(r=>on('dbtj-restore-'+r.id,()=>{capture();if(state.chain&&JSON.stringify(state.chain)!==state.chainBaseline&&!confirm('Discard changes to this unsaved chain?'))return;state.chain={...blankChain(),...(r.data||{}),id:r.id,createdAt:r.createdAt,entryId:r.entryId||r.data?.entryId||'',links:(r.data?.links||[]).map(x=>({...x}))};state.chainBaseline=JSON.stringify(state.chain);state.guide=[];render();}));
-      on('dbtj-add-link',()=>{capture();if(state.chain.links.length<30)state.chain.links.push({thought:'',emotion:'',body:'',urge:'',action:'',alternative:''});render();});
-      if(state.chain)state.chain.links.forEach((_,i)=>on('dbtj-remove-'+i,()=>{capture();if(state.chain.links.length>1)state.chain.links.splice(i,1);render();}));
-      on('dbtj-save-chain',saveChain);on('dbtj-save-chain-bottom',saveChain);on('dbtj-delete-chain',deleteChain);on('dbtj-ask-guide',askGuide);
-      on('dbtj-copy-chain',()=>{capture();const c=state.chain;if(!c)return;const lines=['DBT Behavior Chain & Solution Analysis',c.title?'Title: '+c.title:'',c.target?'Target: '+c.target:'',c.vulnerabilities?'Vulnerabilities: '+c.vulnerabilities:'',c.event?'Prompting event: '+c.event:'',...c.links.map((l,i)=>'Link '+(i+1)+': '+['Thought: '+l.thought,'Emotion: '+l.emotion,'Body: '+l.body,'Urge: '+l.urge,'Action: '+l.action,'Alternative: '+l.alternative].filter(v=>v.split(': ').at(-1)).join(' | ')),c.shortTerm?'Immediate consequences: '+c.shortTerm:'',c.longTerm?'Later consequences: '+c.longTerm:'',c.repair?'Repair/support: '+c.repair:'',c.plan?'Solution plan: '+c.plan:'',c.notes?'Notes: '+c.notes:''];copy(lines.filter(Boolean).join('\n'));});
-    }
-  }
-  async function copy(text){try{await navigator.clipboard.writeText(text);setStatus('Copied to clipboard.');}catch{setStatus('Copy is not available in this browser.',true);}}
-  const hasText=x=>String(x??'').trim().length>0;
-  async function persist(rec){const data=await req('/api/skill-results',{method:'POST',body:JSON.stringify(rec)});return data;}
-  async function saveDiary(){if(state.busy)return;capture();const d=state.diary;if(d.urgeLevel!==''&&(!Number.isInteger(Number(d.urgeLevel))||Number(d.urgeLevel)<0||Number(d.urgeLevel)>10)){setStatus('Urge intensity must be 0–10 or left blank.',true);return;}
-    if(!['behavior','urge','urgeLevel','skillNote','whatHelped','nextStep'].some(k=>hasText(d[k]))){setStatus('Write at least one reflection before saving. Empty days stay unrecorded.',true);return;}
-    const old=findDiary(d.date);state.busy=true;setStatus('Saving your diary reflection…');try{await persist({id:old?.id||'diary_'+d.date.replace(/-/g,''),entryId:null,skillKey:'dbt_diary_card',skillName:'DBT Diary Card',source:'standalone',data:{...d},createdAt:old?.createdAt||new Date().toISOString()});await refresh();setStatus('Diary reflection saved in Anchor.');}catch(e){setStatus('Diary not saved: '+e.message,true);}finally{state.busy=false;}
-  }
-  async function saveChain(){if(state.busy)return;capture();const c=state.chain;if(!c)return;if(!hasText(c.target)&&!hasText(c.event)){setStatus('Describe the target behavior or prompting event before saving.',true);return;}
-    state.busy=true;setStatus('Saving your behavior chain…');try{await persist({id:c.id,entryId:c.entryId||null,skillKey:'dbt_behavior_chain',skillName:'Behavior Chain & Solution Analysis',source:'standalone',createdAt:c.createdAt,data:{...c,links:c.links.map(x=>({...x}))}});await refresh();state.chainBaseline=JSON.stringify(state.chain);setStatus('Behavior chain saved and editable from this library.');}catch(e){setStatus('Chain not saved: '+e.message,true);}finally{state.busy=false;}
-  }
-  async function deleteChain(){if(state.busy||!state.chain)return;const c=state.chain;if(!records('dbt_behavior_chain').some(r=>r.id===c.id)){state.chain=null;state.chainBaseline='';render();return;}if(!confirm('Delete this saved behavior chain? This cannot be undone.'))return;
-    state.busy=true;try{await req('/api/skill-results?id='+encodeURIComponent(c.id),{method:'DELETE'});state.chain=null;state.chainBaseline='';await refresh();setStatus('Behavior chain deleted.');}catch(e){setStatus('Delete failed: '+e.message,true);}finally{state.busy=false;}
-  }
-  async function askGuide(){if(state.busy||!state.chain)return;capture();const c=state.chain;if(!hasText(c.target)&&!hasText(c.event)&&!c.links.some(l=>Object.values(l).some(hasText))){setStatus('Describe a little of your chain first so the question can be personalized.',true);return;}
-    state.busy=true;setStatus('Anchor is considering your chain…');const btn=$('dbtj-ask-guide');if(btn)btn.disabled=true;
-    try{const data=await req('/api/dbt-chain-guide',{method:'POST',body:JSON.stringify({chain:{target:c.target,event:c.event,vulnerabilities:c.vulnerabilities,links:c.links.slice(0,20),shortTerm:c.shortTerm,longTerm:c.longTerm,repair:c.repair,plan:c.plan},previousQuestions:state.guide.slice(-4)})});state.guide.push(String(data.question||data.reply||'').slice(0,900));setStatus('One suggested question. Answer it in your own words in the relevant field, if useful.');render();}
-    catch(e){setStatus('AI guidance unavailable. You can continue the chain and save it without AI.',true);}
-    finally{state.busy=false;if($('dbtj-ask-guide'))$('dbtj-ask-guide').disabled=false;}
-  }
-  const launch=(title,tab)=>{const b=document.createElement('button');b.type='button';b.className='as-btn pri dbtj-launch';b.style.cssText='width:100%;margin-top:10px;min-height:44px';b.textContent=title;b.addEventListener('click',()=>open(tab));return b;};
-  const library=$('dbt-worksheets-library');if(library){const b=document.createElement('div');b.className='dbtj-shortcuts';b.style.cssText='display:grid;gap:8px;margin:12px 0';b.appendChild(launch('My DBT Diary Card + Weekly Review','diary'));b.appendChild(launch('Behavior Chain + Solution Analysis','chain'));library.insertBefore(b,library.children[1]||null);}
-  const log=$('dbt-skills-log-card');if(log){log.appendChild(launch('Open my DBT Diary Card','diary'));log.appendChild(launch('Open saved Behavior Chains','chain'));}
-  window.AnchorDbtJourney={openDiary:()=>open('diary'),openChains:()=>open('chain')};
-})();
-
-
-</script>
-<!-- ANCHOR GLOBAL TEXT-CONTRAST AUDIT 2026-12-31 -->
-<style id="anchor-text-contrast-audit">
-  /* Override obsolete inline light-theme helper colors in the guided-session
-     cards. The coach creates these paragraphs on demand, so fix the common
-     component, not a single exercise. Do not override colored skill buttons. */
-  html.anchor-dark #as-overlay .as-card :is(p,small,span,label,li,div)[style*="color:#555"],
-  html.anchor-dark #as-overlay .as-card :is(p,small,span,label,li,div)[style*="color:#666"],
-  html.anchor-dark #as-overlay .as-card :is(p,small,span,label,li,div)[style*="color:#777"],
-  html.anchor-dark #as-overlay .as-card :is(p,small,span,label,li,div)[style*="color:#59655D"],
-  html.anchor-dark #as-overlay .as-card :is(p,small,span,label,li,div)[style*="color:#4A5851"],
-  html.anchor-dark #as-overlay .as-card :is(p,small,span,label,li,div)[style*="color:#59665E"],
-  html.anchor-dark #as-overlay .as-card :is(p,small,span,label,li,div)[style*="color:#4B675D"],
-  html.anchor-dark #as-overlay .as-card :is(p,small,span,label,li,div)[style*="color:#54665B"],
-  html.anchor-dark #as-overlay .as-card :is(p,small,span,label,li,div)[style*="color:#475B52"],
-  html.anchor-dark #as-overlay .as-card :is(p,small,span,label,li,div)[style*="color:#526A5D"],
-  html.anchor-dark #as-overlay .as-card :is(p,small,span,label,li,div)[style*="color:#607068"],
-  html.anchor-dark #as-overlay .as-card :is(p,small,span,label,li,div)[style*="color:#58685F"],
-  html.anchor-dark #as-overlay .as-card :is(p,small,span,label,li,div)[style*="color:#3C5148"] {
-    color: color-mix(in srgb, var(--clay-ink, #EEE9F0) 90%, var(--clay-surface, #302B36)) !important;
-    opacity: 1 !important;
-  }
-  /* Some muted copy is displayed outside an as-card. */
-  html.anchor-dark #as-overlay #as-body > :is(p,h2)[style*="color:#"],
-  html.anchor-dark #as-drawer .pic > p[style*="color:#777"],
-  html.anchor-dark #as-history :is(p,span)[style*="color:#555"],
-  html.anchor-dark #as-history :is(p,span)[style*="color:#666"] {
-    color: var(--clay-ink, #EEE9F0) !important;
-  }
-  /* Old guided worksheet paper uses dark captions; it must not inherit
-     light-mode fixed grays when the paper is converted to a dark surface. */
-  html.anchor-dark #as-overlay .ws-sheet :is(.ws-meta,.ws-note,.ws-intro,.ws-hint,.ws-lbl,.ws-stephead),
-  html.anchor-dark #as-overlay .ws-sheet [style*="color:#555"],
-  html.anchor-dark #as-overlay .ws-sheet [style*="color:#666"],
-  html.anchor-dark #as-overlay .ws-sheet [style*="color:#777"] {
-    color: #E7DED6 !important;
-  }
-  /* The edit/delete controls in the newer diary and chain workspace use
-     theme backgrounds; keep the danger action visibly red in night mode. */
-  html.anchor-dark #dbtj-overlay .dbtj-btn.danger { color: #FFB4AA !important; border-color: rgba(255,180,170,.48) !important; }
-  /* The diary's placeholders were previously muted twice (mixed color +
-     80% opacity), making them hard to discover in several palettes. */
-  #dbtj-overlay :is(input,textarea)::placeholder { color: var(--dbtj-muted) !important; opacity: 1 !important; }
-  /* The reference/worksheet editor has its own DOM and is distinct from the
-     full-screen coach. Keep muted instructions legible in both themes. */
-  html.anchor-dark #rich-dbt-ws-modal :is(p,li,span,small)[style*="color:#555"],
-  html.anchor-dark #rich-dbt-ws-modal :is(p,li,span,small)[style*="color:#666"],
-  html.anchor-dark #rich-dbt-ws-modal :is(p,li,span,small)[style*="color:#777"],
-  html.anchor-dark #rich-dbt-ws-modal :is(p,li,span,small)[style*="color:#59655D"] {
-    color: #EEE8F0 !important;
-  }
-  /* Preserve intentionally dark ink on white manual diagrams and light
-     handout buttons. Those belong to the light surfaces, even in night mode. */
-  html.anchor-dark #rich-dbt-ws-modal .rws-original-handout,
-  html.anchor-dark #rich-dbt-ws-modal .rws-original-handout * { color: #24352F !important; }
-  /* The coach displays several forms with native selectors and placeholders. */
-  html.anchor-dark #as-overlay :is(input,textarea,select)::placeholder {
-    color: color-mix(in srgb, var(--clay-ink, #EEE9F0) 82%, var(--clay-surface, #302B36)) !important;
-    opacity: 1 !important;
-  }
-</style>
 </body>
 
 
