@@ -603,7 +603,39 @@
   <link rel="stylesheet" href="/polish.css" />
   <!-- "Morning Light" base design shared by every color theme (see calm.css). Loaded last. -->
   <link rel="stylesheet" href="/calm.css" />
-</head>
+
+    <style id="anchor-readability-guard">
+      /* Permanent theme readability guard for Past Sessions / History table */
+      html.anchor-dark .anchor-brief-table td,
+      html.anchor-dark .anchor-brief-table th {
+        color: #E8ECE9 !important;
+      }
+      html.anchor-dark .anchor-brief-table .hist-care,
+      html.anchor-dark .anchor-brief-table .hist-care div {
+        color: #C2D4C6 !important;
+      }
+      html.anchor-dark .anchor-brief-table .hist-refl {
+        color: #CFDCD2 !important;
+        border-color: #7FA385 !important;
+      }
+      html.anchor-dark .anchor-brief-table .hist-toggle {
+        color: #9ED1A8 !important;
+      }
+      /* Ensure light-tinted Values / Stuck Point / Trigger badges always use dark ink on light fills */
+      html.anchor-dark .anchor-brief-table [class*="bg-[#E"],
+      html.anchor-dark .anchor-brief-table [class*="bg-[#F"],
+      html.anchor-dark .anchor-brief-table [class*="bg-[#D"],
+      html.anchor-dark .anchor-brief-table [class*="bg-[#A3B18A"] {
+        color: #16241B !important;
+      }
+      html.anchor-dark .anchor-brief-table [class*="bg-[#E"] *,
+      html.anchor-dark .anchor-brief-table [class*="bg-[#F"] *,
+      html.anchor-dark .anchor-brief-table [class*="bg-[#D"] *,
+      html.anchor-dark .anchor-brief-table [class*="bg-[#A3B18A"] * {
+        color: #16241B !important;
+      }
+    </style>
+  </head>
 <body class="min-h-[100dvh] overflow-x-hidden bg-[#F5F1E8] text-[#1C332B] antialiased">
 
   <!-- ================= FULL-SCREEN STREAK CELEBRATION MODAL ================= -->
@@ -3927,13 +3959,16 @@
                         .slice(0, 20)
                         .map((e) => {
                           const rawTxt = String(e.text || '');
-                          const isLong = rawTxt.length > 180;
-                          const shortTxt = isLong ? rawTxt.slice(0, 180).trimEnd() + '…' : rawTxt;
+                          const isLongTxt = rawTxt.length > 180;
+                          const shortTxt = isLongTxt ? rawTxt.slice(0, 180).trimEnd() + '…' : rawTxt;
                           const refl = e.aiFeedback?.reflection ? String(e.aiFeedback.reflection) : '';
+                          const isLongRefl = refl.length > 160;
+                          const shortRefl = isLongRefl ? refl.slice(0, 160).trimEnd() + '…' : refl;
+                          const hasMore = isLongTxt || isLongRefl;
                           const careLines = [];
                           if (e.sleepHours != null && e.sleepHours !== '') careLines.push(`Sleep: ${escapeHtml(String(e.sleepHours))}h`);
                           if (e.tookMeds) careLines.push(`Meds: ${escapeHtml(String(e.tookMeds))}`);
-                          if (e.mealQuality != null && e.mealQuality !== '') careLines.push(`Meals: ${escapeHtml(String(e.mealQuality))}/5`);
+                          if (e.mealQuality != null && e.mealQuality !== '') careLines.push(`Meals: ${escapeHtml(String(e.mealQuality))}/10`);
                           if (e.qualityOfLife != null && e.qualityOfLife !== '') careLines.push(`QoL: ${escapeHtml(String(e.qualityOfLife))}/10`);
                           if (Number(e.selfHarmUrge || 0) > 0 || Number(e.harmOthersUrge || 0) > 0) {
                             careLines.push(`Urges: SH ${Number(e.selfHarmUrge || 0)} · HO ${Number(e.harmOthersUrge || 0)}`);
@@ -3953,16 +3988,16 @@
                     </td>
                     <td data-label="Entry" class="py-2.5 pr-3 max-w-[280px]">
                       <div class="text-[#1F2421]">
-                        <span>${e.mode === 'quarantine' ? '🛡️ ' : ''}</span><span class="hist-short">${escapeHtml(shortTxt)}</span>${isLong ? `<span class="hist-full hidden">${escapeHtml(rawTxt)}</span>` : ''}
+                        <span>${e.mode === 'quarantine' ? '🛡️ ' : ''}</span><span class="hist-short">${escapeHtml(shortTxt)}</span>${isLongTxt ? `<span class="hist-full hidden">${escapeHtml(rawTxt)}</span>` : ''}
                       </div>
                       ${
                         refl
-                          ? `<div class="hist-refl ${isLong ? 'hidden ' : ''}mt-1.5 border-l-2 border-[#A3B18A] pl-2 text-[11px] italic text-[#3A5A40]">${escapeHtml(refl)}</div>`
+                          ? `<div class="hist-refl mt-1.5 border-l-2 border-[#A3B18A] pl-2 text-[11px] italic text-[#3A5A40]"><span class="hist-refl-short">${escapeHtml(shortRefl)}</span>${isLongRefl ? `<span class="hist-refl-full hidden">${escapeHtml(refl)}</span>` : ''}</div>`
                           : ''
                       }
                       ${
-                        isLong
-                          ? `<button type="button" class="mt-1 text-[11px] font-semibold text-[#588157] underline hover:opacity-80" onclick="const td=this.closest('td');const s=td.querySelector('.hist-short');const f=td.querySelector('.hist-full');const r=td.querySelector('.hist-refl');const open=f.classList.toggle('hidden');s.classList.toggle('hidden',!open);if(r)r.classList.toggle('hidden',open);this.textContent=open?'Show more':'Show less';">Show more</button>`
+                        hasMore
+                          ? `<button type="button" class="hist-toggle mt-1 text-[11px] font-semibold text-[#588157] underline hover:opacity-80" onclick="const td=this.closest('td');const expanded=this.dataset.open==='1';this.dataset.open=expanded?'0':'1';const s=td.querySelector('.hist-short');const f=td.querySelector('.hist-full');if(f){f.classList.toggle('hidden',expanded);s.classList.toggle('hidden',!expanded);}const rs=td.querySelector('.hist-refl-short');const rf=td.querySelector('.hist-refl-full');if(rf){rf.classList.toggle('hidden',expanded);rs.classList.toggle('hidden',!expanded);}this.textContent=expanded?'Show more':'Show less';">Show more</button>`
                           : ''
                       }
                     </td>
@@ -3970,7 +4005,7 @@
                       <div class="font-medium">${e.mood}/10 · ${e.suds}</div>
                       ${
                         careLines.length
-                          ? `<div class="mt-1 space-y-0.5 text-[10px] text-[#3A5A40]/90">${careLines.map((c) => `<div>${c}</div>`).join('')}</div>`
+                          ? `<div class="hist-care mt-1 space-y-0.5 text-[10px] text-[#3A5A40]">${careLines.map((c) => `<div>${c}</div>`).join('')}</div>`
                           : ''
                       }
                     </td>
