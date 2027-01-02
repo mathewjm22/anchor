@@ -1157,21 +1157,18 @@
           })();
         </script>
 
-        <!-- 4 Gratitude & 4 Affirmations (with Socratic "Help Me" Coach) -->
+        <!-- 1 Gratitude & 1 Affirmation (with Socratic "Help Me" Coach) -->
         <div class="rounded-2xl border border-[#D8D6CA] bg-[#FFFCF6] p-4 space-y-4">
           <div>
-            <p class="mb-2 text-[14px] font-semibold text-[#1C332B]">4 Things I'm Grateful For</p>
-            <div class="grid grid-cols-1 gap-2 sm:grid-cols-2">
-              <input id="grat-1" type="text" placeholder="1. Grateful for..." class="rounded-xl border border-[#D8D6CA] bg-white px-3 py-2 text-sm text-[#1C332B] focus:border-[#19382B] focus:outline-none" />
-              <input id="grat-2" type="text" placeholder="2. Grateful for..." class="rounded-xl border border-[#D8D6CA] bg-white px-3 py-2 text-sm text-[#1C332B] focus:border-[#19382B] focus:outline-none" />
-              <input id="grat-3" type="text" placeholder="3. Grateful for..." class="rounded-xl border border-[#D8D6CA] bg-white px-3 py-2 text-sm text-[#1C332B] focus:border-[#19382B] focus:outline-none" />
-              <input id="grat-4" type="text" placeholder="4. Grateful for..." class="rounded-xl border border-[#D8D6CA] bg-white px-3 py-2 text-sm text-[#1C332B] focus:border-[#19382B] focus:outline-none" />
+            <p class="mb-2 text-[14px] font-semibold text-[#1C332B]">1 Thing I'm Grateful For</p>
+            <div class="grid grid-cols-1 gap-2">
+              <input id="grat-1" type="text" placeholder="Grateful for..." class="rounded-xl border border-[#D8D6CA] bg-white px-3 py-2 text-sm text-[#1C332B] focus:border-[#19382B] focus:outline-none" />
             </div>
           </div>
 
           <div>
             <div class="mb-2 flex items-center justify-between gap-2">
-              <p class="text-[14px] font-semibold text-[#1C332B]">4 Affirmations (Wise Mind)</p>
+              <p class="text-[14px] font-semibold text-[#1C332B]">1 Affirmation (Wise Mind)</p>
               <button
                 id="btn-affirmation-help"
                 type="button"
@@ -1185,14 +1182,11 @@
               <p id="aff-coach-starter" class="italic text-[#19382B]"></p>
               <p id="aff-coach-tip" class="text-[11px] text-[#424E46]"></p>
               <button id="btn-use-aff-starter" type="button" class="mt-1 rounded-lg bg-[#19382B] px-2.5 py-1 text-[11px] font-semibold text-white">
-                Drop Starter Into Next Blank Box
+                Use Starter
               </button>
             </div>
-            <div class="grid grid-cols-1 gap-2 sm:grid-cols-2">
-              <input id="aff-1" type="text" placeholder="1. Grounded affirmation..." class="rounded-xl border border-[#D8D6CA] bg-white px-3 py-2 text-sm text-[#1C332B] focus:border-[#19382B] focus:outline-none" />
-              <input id="aff-2" type="text" placeholder="2. Grounded affirmation..." class="rounded-xl border border-[#D8D6CA] bg-white px-3 py-2 text-sm text-[#1C332B] focus:border-[#19382B] focus:outline-none" />
-              <input id="aff-3" type="text" placeholder="3. Grounded affirmation..." class="rounded-xl border border-[#D8D6CA] bg-white px-3 py-2 text-sm text-[#1C332B] focus:border-[#19382B] focus:outline-none" />
-              <input id="aff-4" type="text" placeholder="4. Grounded affirmation..." class="rounded-xl border border-[#D8D6CA] bg-white px-3 py-2 text-sm text-[#1C332B] focus:border-[#19382B] focus:outline-none" />
+            <div class="grid grid-cols-1 gap-2">
+              <input id="aff-1" type="text" placeholder="Grounded affirmation..." class="rounded-xl border border-[#D8D6CA] bg-white px-3 py-2 text-sm text-[#1C332B] focus:border-[#19382B] focus:outline-none" />
             </div>
           </div>
         </div>
@@ -3182,8 +3176,8 @@
           sleepHours: Number(document.getElementById('checkin-sleep-input')?.value ?? 7),
           tookMeds: document.getElementById('checkin-meds-input')?.value || 'yes',
           mealQuality: Number(document.getElementById('checkin-meals-input')?.value ?? 6),
-          gratitude: [1,2,3,4].map(i => (document.getElementById('grat-' + i)?.value || '').trim()).filter(Boolean),
-          affirmations: [1,2,3,4].map(i => (document.getElementById('aff-' + i)?.value || '').trim()).filter(Boolean),
+          gratitude: [1].map(i => (document.getElementById('grat-' + i)?.value || '').trim()).filter(Boolean),
+          affirmations: [1].map(i => (document.getElementById('aff-' + i)?.value || '').trim()).filter(Boolean),
           triggers: Array.from(state.selectedTriggers),
           emotions: (() => {
             const ws = typeof window.getSelectedWillcoxEmotions === 'function' ? window.getSelectedWillcoxEmotions() : [];
@@ -7008,7 +7002,7 @@
                   suds: Number(document.getElementById('checkin-suds-input')?.value || 50),
                   qualityOfLife: Number(document.getElementById('checkin-qol-input')?.value || 6),
                   coreValues: typeof getCoreValues === 'function' ? getCoreValues() : [],
-                  existingAffirmations: [1,2,3,4].map(i => (document.getElementById('aff-' + i)?.value || '').trim()).filter(Boolean),
+                  existingAffirmations: [1].map(i => (document.getElementById('aff-' + i)?.value || '').trim()).filter(Boolean),
                   userNote: (document.getElementById('entry-text')?.value || '').trim(),
                 }),
               });
