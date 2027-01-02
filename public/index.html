@@ -781,21 +781,26 @@
       </div>
     </header>
 
-    <!-- Primary Navigation Tabs -->
-    <nav class="no-print mb-5 grid grid-cols-3 gap-2 border-b border-[#D8D6CA] pb-3.5">
-      <button data-tab="checkin" class="tab-btn inline-flex min-h-[44px] items-center justify-center gap-1.5 rounded-xl bg-[#19382B] px-3 py-2 text-[15px] font-semibold text-[#FFFCF6] transition">
+    <!-- Primary Navigation Tabs (4-Tab Unified Bar) -->
+    <nav class="no-print mb-5 grid grid-cols-2 gap-2 border-b border-[#D8D6CA] pb-3.5 sm:grid-cols-4">
+      <button data-tab="checkin" class="tab-btn inline-flex min-h-[44px] items-center justify-center gap-1.5 rounded-xl bg-[#19382B] px-3 py-2 text-[14px] font-semibold text-[#FFFCF6] transition">
         <svg class="h-4 w-4 shrink-0" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M11.47 3.84a.75.75 0 0 1 1.06 0l8.69 8.69a.75.75 0 1 0 1.06-1.06l-8.689-8.69a2.25 2.25 0 0 0-3.182 0l-8.69 8.69a.75.75 0 0 0 1.061 1.06l8.69-8.69Z"/><path d="m12 5.432 8.159 8.159c.03.03.06.058.091.086v6.198c0 1.035-.84 1.875-1.875 1.875H15a.75.75 0 0 1-.75-.75v-4.5a.75.75 0 0 0-.75-.75h-3a.75.75 0 0 0-.75.75V21a.75.75 0 0 1-.75.75H5.625a1.875 1.875 0 0 1-1.875-1.875v-6.198a2.29 2.29 0 0 0 .091-.086L12 5.432Z"/></svg>
         <span>Check-In</span>
       </button>
-      <button data-tab="calendar" class="tab-btn inline-flex min-h-[44px] items-center justify-center gap-1.5 rounded-xl px-3 py-2 text-[15px] font-semibold text-[#1C332B] transition hover:bg-[#DFEBDD]/50">
-        <svg class="h-4 w-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
-        <span>CBT Calendar</span>
+      <button id="nav-btn-skills" type="button" onclick="document.querySelector('[data-tab=checkin]')?.click();const p=document.getElementById('practice-panel');if(p){p.classList.remove('hidden');p.scrollIntoView({behavior:'smooth',block:'start'});}" class="inline-flex min-h-[44px] items-center justify-center gap-1.5 rounded-xl px-3 py-2 text-[14px] font-semibold text-[#1C332B] transition hover:bg-[#DFEBDD]/50">
+        <svg class="h-4 w-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
+        <span>Skills</span>
       </button>
-      <button data-tab="brief" class="tab-btn relative inline-flex min-h-[44px] items-center justify-center gap-1.5 rounded-xl px-3 py-2 text-[15px] font-semibold text-[#1C332B] transition hover:bg-[#DFEBDD]/50">
+      <button id="nav-btn-somatic" type="button" onclick="document.getElementById('btn-quick-breathe')?.click();" class="inline-flex min-h-[44px] items-center justify-center gap-1.5 rounded-xl px-3 py-2 text-[14px] font-semibold text-[#1C332B] transition hover:bg-[#DFEBDD]/50">
+        <svg class="h-4 w-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12c2-2 4-2 6 0s4 2 6 0 4-2 6 0"/><path d="M2 17c2-2 4-2 6 0s4 2 6 0 4-2 6 0"/><path d="M2 7c2-2 4-2 6 0s4 2 6 0 4-2 6 0"/></svg>
+        <span>Somatic Reset</span>
+      </button>
+      <button data-tab="brief" class="tab-btn relative inline-flex min-h-[44px] items-center justify-center gap-1.5 rounded-xl px-3 py-2 text-[14px] font-semibold text-[#1C332B] transition hover:bg-[#DFEBDD]/50">
         <svg class="h-4 w-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20c4.5-2.5 7-6 7-10.5 0-1.5-.5-3-1.5-4-1.5 1-3 2.5-3.5 4-.5-2-1-4-2-5.5-1 1.5-1.5 3.5-2 5.5-.5-1.5-2-3-3.5-4-1 1-1.5 2.5-1.5 4C5 14 7.5 17.5 12 20Z"/></svg>
         <span>Past Sessions</span>
         <span id="past-sessions-badge" class="hidden absolute -right-1 -top-1 inline-flex h-[18px] min-w-[18px] items-center justify-center rounded-full bg-[#1B3022] px-1 text-[10px] font-bold leading-none text-white shadow-sm">0</span>
       </button>
+      <button data-tab="calendar" class="tab-btn hidden" aria-hidden="true" tabindex="-1"></button>
     </nav>
 
     <!-- ================= TAB 1: CHECK-IN ================= -->
@@ -875,7 +880,7 @@
       </details>
 
       <!-- Three-Action Launchpad -->
-      <section class="anchor-launchpad grid grid-cols-3 gap-2 sm:gap-3">
+      <section class="anchor-launchpad hidden" aria-hidden="true">
         <button
           id="btn-quick-log"
           type="button"
@@ -1003,20 +1008,7 @@
           <span id="selected-mood-readout" class="sr-only">Flat / Guarded</span>
           <div id="mood-grid" class="grid grid-cols-7 gap-1 sm:gap-2"></div>
 
-        <!-- On-Demand Interpersonal Effectiveness Coach (Replaces Text Quarantine) -->
-        <div class="mt-4 flex flex-wrap items-center justify-between gap-2 rounded-2xl border border-[#A3B18A]/50 bg-[#F4F6F3] px-4 py-3">
-          <div class="min-w-0">
-            <p class="text-xs font-bold text-[#1C332B]">💬 Need to handle a tough text or conversation?</p>
-            <p class="text-[11px] text-[#424E46]">Draft &amp; practice with DEAR MAN, GIVE, or FAST + 1-tap Copy</p>
-          </div>
-          <button
-            id="btn-open-dearman-ondemand"
-            type="button"
-            class="shrink-0 rounded-full bg-[#19382B] px-3.5 py-1.5 text-xs font-semibold text-[#FFFCF6] shadow-xs transition hover:brightness-110"
-          >
-            Draft Script →
-          </button>
-        </div>
+
 
           <!-- State-Aware Inline Somatic CTA -->
           <div
@@ -1736,7 +1728,11 @@
     </main>
 
     <!-- ================= TAB 2: CBT CALENDAR ================= -->
-    <main id="tab-calendar" class="hidden space-y-5">
+        <main id="tab-calendar" class="hidden space-y-5">
+      <div class="no-print inline-flex rounded-xl border border-[#D8D6CA] bg-[#F4F6F3] p-1 text-xs font-semibold">
+        <button type="button" onclick="document.querySelector('[data-tab=brief]')?.click();" class="rounded-lg px-3.5 py-1.5 text-[#1C332B] hover:bg-[#DFEBDD]/60">Sessions View</button>
+        <button type="button" class="rounded-lg bg-[#19382B] px-3.5 py-1.5 text-[#FFFCF6]">Calendar View</button>
+      </div>
       <section id="cal-empty" class="anchor-empty hidden" aria-live="polite">
         <div class="anchor-empty-ico" data-icon="calendar"></div>
         <h3>Your calendar fills in as you check in</h3>
@@ -1821,7 +1817,11 @@
     </main>
 
     <!-- ================= TAB 3: SESSION BRIEF ================= -->
-    <main id="tab-brief" class="hidden space-y-5">
+        <main id="tab-brief" class="hidden space-y-5">
+      <div class="no-print inline-flex rounded-xl border border-[#D8D6CA] bg-[#F4F6F3] p-1 text-xs font-semibold">
+        <button type="button" class="rounded-lg bg-[#19382B] px-3.5 py-1.5 text-[#FFFCF6]">Sessions View</button>
+        <button type="button" onclick="document.querySelector('[data-tab=calendar]')?.click();" class="rounded-lg px-3.5 py-1.5 text-[#1C332B] hover:bg-[#DFEBDD]/60">Calendar View</button>
+      </div>
       <section id="brief-empty" class="anchor-empty hidden" aria-live="polite">
         <div class="anchor-empty-ico" data-icon="clipboard"></div>
         <h3>Nothing to brief yet</h3>
@@ -1841,10 +1841,7 @@
         </div>
       </div>
 
-      <details class="rounded-2xl border border-[#8FA893] p-4">
-        <summary class="cursor-pointer font-semibold">Standalone Worksheets <button type="button" onclick="window.AnchorFlow && window.AnchorFlow.openStandaloneCbw()" class="ml-2 inline-flex items-center gap-1 rounded-full bg-[#1B3022] px-3 py-1 text-[11px] font-semibold text-white shadow-sm hover:bg-[#3A5A40]">✦ Challenging Beliefs (CPT 8.1)</button></summary>
-        <div id="practice-history" class="mt-3 space-y-3"></div>
-      </details>
+
       <!-- #5: AI Therapy-Prep Brief Card -->
       <section id="therapy-prep-card" class="print-flat hidden rounded-2xl border border-[#8FA893] bg-[#FFFCF6] p-5 shadow-sm">
         <div class="flex flex-wrap items-center justify-between gap-2">
